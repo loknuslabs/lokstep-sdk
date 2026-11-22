@@ -1,0 +1,6 @@
+* text=auto eol=lf
+
+packages/javascript/src/generated/** linguist-generated=true
+packages/python/src/lokstep/generated/** linguist-generated=true
+packages/java/lokstep-api/** linguist-generated=true
+openapi/openapi.json linguist-generated=true

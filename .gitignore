@@ -24,3 +24,19 @@ hs_err_pid*
 replay_pid*
 
 .idea
+
+# SDK generation and build outputs
+.tools/
+node_modules/
+dist/
+coverage/
+.venv/
+build/
+*.egg-info/
+target/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.tsbuildinfo
+.openapi-generator-cache/
+.service/

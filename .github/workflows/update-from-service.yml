@@ -1,0 +1,114 @@
+name: Update SDKs from service
+
+on:
+  schedule:
+    # Monday 14:00 UTC.
+    - cron: "0 14 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the SDK
+        uses: actions/checkout@v4
+
+      - name: Check out lokstep-services
+        uses: actions/checkout@v4
+        with:
+          repository: loknuslabs/lokstep-services
+          ref: main
+          path: .service
+          persist-credentials: false
+          token: ${{ secrets.LOKSTEP_SERVICES_READ_TOKEN || secrets.GITHUB_TOKEN }}
+          sparse-checkout: |
+            documentation
+          sparse-checkout-cone-mode: true
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: yarn
+          cache-dependency-path: packages/javascript/yarn.lock
+
+      - name: Install Yarn 1
+        run: npm install --global yarn@1.22.22
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Regenerate the SDKs from the service schema
+        run: python scripts/generate_all.py --sdk all --sync-from .service/documentation/openapi.json
+
+      - name: See whether the schema or clients changed
+        id: changes
+        run: |
+          git add -A -- openapi packages
+          if git diff --cached --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Format TypeScript
+        if: steps.changes.outputs.changed == 'true'
+        working-directory: packages/javascript
+        run: yarn lint --fix
+
+      - name: Format Python
+        if: steps.changes.outputs.changed == 'true'
+        working-directory: packages/python
+        run: |
+          .venv/bin/python -m pip install -e ".[dev]"
+          .venv/bin/ruff format src/lokstep tests
+          .venv/bin/ruff check src/lokstep tests
+
+      - name: Format Java
+        if: steps.changes.outputs.changed == 'true'
+        working-directory: packages/java
+        run: ./mvnw -B -pl lokstep spotless:apply
+
+      - name: Test TypeScript
+        if: steps.changes.outputs.changed == 'true'
+        working-directory: packages/javascript
+        run: |
+          yarn typecheck
+          yarn test
+          yarn build
+
+      - name: Test Python
+        if: steps.changes.outputs.changed == 'true'
+        working-directory: packages/python
+        run: .venv/bin/pytest
+
+      - name: Test Java
+        if: steps.changes.outputs.changed == 'true'
+        working-directory: packages/java
+        run: ./mvnw -B -pl lokstep -am test
+
+      - name: Open a pull request
+        if: steps.changes.outputs.changed == 'true'
+        uses: peter-evans/create-pull-request@v7
+        with:
+          commit-message: "Update generated SDKs from lokstep-services"
+          title: "Update generated SDKs from lokstep-services"
+          body: |
+            Weekly regeneration from `loknuslabs/lokstep-services` `documentation/openapi.json`.
+
+            Formatting and tests ran in this workflow. Review the API diff before merging. This workflow does not publish packages.
+          branch: update-sdks-from-service
+          base: main
+          delete-branch: true
+          add-paths: |
+            openapi
+            packages

@@ -1,0 +1,53 @@
+# lokstep
+
+Official LokSTEP SDK for Python 3.11+. Django is not required.
+
+## Install
+
+The package is `ghcr.io/loknuslabs/lokstep-sdk/lokstep` on GitHub Packages. GitHub Packages has no PyPI index, so install the wheel from that package.
+
+```bash
+oras pull ghcr.io/loknuslabs/lokstep-sdk/lokstep:0.1.0
+pip install lokstep-0.1.0-py3-none-any.whl
+```
+
+A private package requires `read:packages`. Log in before pulling:
+
+```bash
+oras login ghcr.io -u YOUR_GITHUB_USERNAME
+```
+
+## Start
+
+```python
+from lokstep import LokSTEP
+
+with LokSTEP(
+    "your-application-id",
+    base_url="https://api.lokstep.com",
+    api_key="your-api-key",
+    timeout=10000,
+) as lokstep:
+    testimonials = lokstep.public.testimonials.list()
+```
+
+`timeout` and `retry_base_delay_ms` are milliseconds. `retries=0` disables retries. Only `GET` and `HEAD` are retried. `cache=True` stores `GET` responses that include `Cache-Control: max-age`.
+
+Public calls do not send credentials. `api_key` is sent as `Authorization: Api-Key ...` and is preferred over `access_token`. Authenticated modules are `licensing`, `builds`, `payments`, `beta`, `feedback`, and `analytics`. `lokstep.raw` is the generated client.
+
+`pricing`, `features`, `changelog`, `announcements`, and `downloads` raise `LokSTEPError` with code `unsupported`. The HTTP stack is `httpx2`, which is what the generated client uses.
+
+Pass `transport` to replace the underlying sync transport, or `http_client` to replace the `httpx2.Client` entirely.
+
+## Errors
+
+`LokSTEPError` exposes `status`, `code`, `request_id`, `retryable`, and the exception message. Stack traces from the response body are not included.
+
+## Build
+
+```bash
+pip install -e ".[dev]"
+ruff check src/lokstep tests
+pytest
+python -m build
+```

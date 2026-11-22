@@ -1,0 +1,120 @@
+name: Publish SDK
+
+on:
+  workflow_dispatch:
+    inputs:
+      sdk:
+        description: SDK to publish
+        type: choice
+        options:
+          - typescript
+          - python
+          - java
+        required: true
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Check the version and refuse an existing tag
+        id: version
+        run: |
+          TAG=$(python scripts/check_versions.py --sdk "${{ inputs.sdk }}" --require-untagged --print-tag)
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-node@v4
+        if: inputs.sdk == 'typescript'
+        with:
+          node-version: "20"
+          registry-url: "https://npm.pkg.github.com"
+          scope: "@loknuslabs"
+          cache: yarn
+          cache-dependency-path: packages/javascript/yarn.lock
+
+      - uses: actions/setup-java@v4
+        if: inputs.sdk == 'java'
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: oras-project/setup-oras@v1
+        if: inputs.sdk == 'python'
+
+      - name: Test, format, and publish the TypeScript SDK
+        if: inputs.sdk == 'typescript'
+        working-directory: packages/javascript
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          yarn install --frozen-lockfile
+          yarn lint
+          yarn typecheck
+          yarn test
+          yarn build
+          npm publish
+
+      - name: Test, format, and build the Python SDK
+        if: inputs.sdk == 'python'
+        working-directory: packages/python
+        run: |
+          python -m pip install -e ".[dev]" build
+          ruff check src/lokstep tests
+          ruff format --check src/lokstep tests
+          pytest
+          python -m build
+
+      - name: Publish the Python SDK to GitHub Packages
+        if: inputs.sdk == 'python'
+        working-directory: packages/python
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_ACTOR: ${{ github.actor }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          VERSION="${TAG#python-v}"
+          echo "$GITHUB_TOKEN" | oras login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          oras push "ghcr.io/loknuslabs/lokstep-sdk/lokstep:${VERSION}" \
+            --artifact-type application/vnd.lokstep.python \
+            --annotation "org.opencontainers.image.source=https://github.com/loknuslabs/lokstep-sdk" \
+            --annotation "org.opencontainers.image.version=${VERSION}" \
+            dist/*
+
+      - name: Check Java formatting and run tests
+        if: inputs.sdk == 'java'
+        working-directory: packages/java
+        run: |
+          ./mvnw -B -pl lokstep spotless:check
+          ./mvnw -B -pl lokstep -am test
+
+      - name: Publish the Java SDK to GitHub Packages
+        if: inputs.sdk == 'java'
+        working-directory: packages/java
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_ACTOR: ${{ github.actor }}
+        run: |
+          mkdir -p "$HOME/.m2"
+          python -c 'from pathlib import Path; import os; Path.home().joinpath(".m2", "settings.xml").write_text("<settings><servers><server><id>github</id><username>" + os.environ["GITHUB_ACTOR"] + "</username><password>${env.GITHUB_TOKEN}</password></server></servers></settings>\n")'
+          ./mvnw -B deploy -DskipTests
+
+      - name: Tag the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          gh release create "$TAG" \
+            --repo "${{ github.repository }}" \
+            --title "$TAG" \
+            --generate-notes

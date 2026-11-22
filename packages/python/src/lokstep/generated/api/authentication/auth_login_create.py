@@ -1,0 +1,200 @@
+from http import HTTPStatus
+from typing import Any, cast
+from urllib.parse import quote
+
+import httpx2
+
+from ...client import AuthenticatedClient, Client
+from ...types import Response, UNSET
+from ... import errors
+
+from ...models.login_init_request_request import LoginInitRequestRequest
+from ...models.pre_2fa_login_response import Pre2FALoginResponse
+from typing import cast
+
+
+def _get_kwargs(
+    *,
+    body: LoginInitRequestRequest
+    | LoginInitRequestRequest
+    | LoginInitRequestRequest
+    | Unset = UNSET,
+) -> dict[str, Any]:
+    headers: dict[str, Any] = {}
+
+    _kwargs: dict[str, Any] = {
+        "method": "post",
+        "url": "/api/auth/login",
+    }
+
+    if isinstance(body, LoginInitRequestRequest):
+        _kwargs["json"] = body.to_dict()
+
+        headers["Content-Type"] = "application/json"
+    if isinstance(body, LoginInitRequestRequest):
+        _kwargs["data"] = body.to_dict()
+        headers["Content-Type"] = "application/x-www-form-urlencoded"
+    if isinstance(body, LoginInitRequestRequest):
+        _kwargs["files"] = body.to_multipart()
+
+    _kwargs["headers"] = headers
+    return _kwargs
+
+
+def _parse_response(
+    *, client: AuthenticatedClient | Client, response: httpx2.Response
+) -> Any | Pre2FALoginResponse | None:
+    if response.status_code == 200:
+        response_200 = Pre2FALoginResponse.from_dict(response.json())
+
+        return response_200
+
+    if response.status_code == 401:
+        response_401 = cast(Any, None)
+        return response_401
+
+    if response.status_code == 429:
+        response_429 = cast(Any, None)
+        return response_429
+
+    if client.raise_on_unexpected_status:
+        raise errors.UnexpectedStatus(response.status_code, response.content)
+    else:
+        return None
+
+
+def _build_response(
+    *, client: AuthenticatedClient | Client, response: httpx2.Response
+) -> Response[Any | Pre2FALoginResponse]:
+    return Response(
+        status_code=HTTPStatus(response.status_code),
+        content=response.content,
+        headers=response.headers,
+        parsed=_parse_response(client=client, response=response),
+    )
+
+
+def sync_detailed(
+    *,
+    client: AuthenticatedClient,
+    body: LoginInitRequestRequest
+    | LoginInitRequestRequest
+    | LoginInitRequestRequest
+    | Unset = UNSET,
+) -> Response[Any | Pre2FALoginResponse]:
+    """Initialize login with 2FA
+
+    Args:
+        body (LoginInitRequestRequest):
+        body (LoginInitRequestRequest):
+        body (LoginInitRequestRequest):
+
+    Raises:
+        errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
+        httpx2.TimeoutException: If the request takes longer than Client.timeout.
+
+    Returns:
+        Response[Any | Pre2FALoginResponse]
+    """
+
+    kwargs = _get_kwargs(
+        body=body,
+    )
+
+    response = client.get_httpx_client().request(
+        **kwargs,
+    )
+
+    return _build_response(client=client, response=response)
+
+
+def sync(
+    *,
+    client: AuthenticatedClient,
+    body: LoginInitRequestRequest
+    | LoginInitRequestRequest
+    | LoginInitRequestRequest
+    | Unset = UNSET,
+) -> Any | Pre2FALoginResponse | None:
+    """Initialize login with 2FA
+
+    Args:
+        body (LoginInitRequestRequest):
+        body (LoginInitRequestRequest):
+        body (LoginInitRequestRequest):
+
+    Raises:
+        errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
+        httpx2.TimeoutException: If the request takes longer than Client.timeout.
+
+    Returns:
+        Any | Pre2FALoginResponse
+    """
+
+    return sync_detailed(
+        client=client,
+        body=body,
+    ).parsed
+
+
+async def asyncio_detailed(
+    *,
+    client: AuthenticatedClient,
+    body: LoginInitRequestRequest
+    | LoginInitRequestRequest
+    | LoginInitRequestRequest
+    | Unset = UNSET,
+) -> Response[Any | Pre2FALoginResponse]:
+    """Initialize login with 2FA
+
+    Args:
+        body (LoginInitRequestRequest):
+        body (LoginInitRequestRequest):
+        body (LoginInitRequestRequest):
+
+    Raises:
+        errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
+        httpx2.TimeoutException: If the request takes longer than Client.timeout.
+
+    Returns:
+        Response[Any | Pre2FALoginResponse]
+    """
+
+    kwargs = _get_kwargs(
+        body=body,
+    )
+
+    response = await client.get_async_httpx_client().request(**kwargs)
+
+    return _build_response(client=client, response=response)
+
+
+async def asyncio(
+    *,
+    client: AuthenticatedClient,
+    body: LoginInitRequestRequest
+    | LoginInitRequestRequest
+    | LoginInitRequestRequest
+    | Unset = UNSET,
+) -> Any | Pre2FALoginResponse | None:
+    """Initialize login with 2FA
+
+    Args:
+        body (LoginInitRequestRequest):
+        body (LoginInitRequestRequest):
+        body (LoginInitRequestRequest):
+
+    Raises:
+        errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
+        httpx2.TimeoutException: If the request takes longer than Client.timeout.
+
+    Returns:
+        Any | Pre2FALoginResponse
+    """
+
+    return (
+        await asyncio_detailed(
+            client=client,
+            body=body,
+        )
+    ).parsed
