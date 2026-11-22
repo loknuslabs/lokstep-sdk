@@ -1280,11 +1280,11 @@ paths:
         \ includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than,\
         \ less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple\
         \ properties within one filter are ORed. Allowed properties for this endpoint:\
-        \ `created_at` (datetime), `description` (string), `is_active` (boolean),\
-        \ `is_public` (boolean), `name` (string), `slug` (string), `tagline` (string),\
-        \ `updated_at` (datetime). Optional `ordering` is one of `name`, `slug`, `description`,\
-        \ `tagline`, `is_active`, `is_public`, `created_at`, `updated_at`, with an\
-        \ optional leading `-`."
+        \ `category` (string), `created_at` (datetime), `description` (string), `is_active`\
+        \ (boolean), `is_public` (boolean), `name` (string), `slug` (string), `tagline`\
+        \ (string), `updated_at` (datetime). Optional `ordering` is one of `name`,\
+        \ `slug`, `description`, `tagline`, `category`, `is_active`, `is_public`,\
+        \ `created_at`, `updated_at`, with an optional leading `-`."
       operationId: v1_admin_organizations_apps_query_create
       parameters:
       - explode: false
@@ -2444,6 +2444,26 @@ paths:
         \ active."
       operationId: v1_public_apps_list
       parameters:
+      - description: Exact app category
+        explode: true
+        in: query
+        name: category
+        required: false
+        schema:
+          enum:
+          - business
+          - commerce
+          - communication
+          - developer_tools
+          - education
+          - entertainment
+          - finance
+          - health
+          - other
+          - productivity
+          - security
+          type: string
+        style: form
       - description: A page number within the paginated result set.
         explode: true
         in: query
@@ -2607,11 +2627,11 @@ paths:
         \ includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than,\
         \ less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple\
         \ properties within one filter are ORed. Allowed properties for this endpoint:\
-        \ `created_at` (datetime), `description` (string), `is_active` (boolean),\
-        \ `is_public` (boolean), `name` (string), `slug` (string), `tagline` (string),\
-        \ `updated_at` (datetime). Optional `ordering` is one of `name`, `slug`, `description`,\
-        \ `tagline`, `is_active`, `is_public`, `created_at`, `updated_at`, with an\
-        \ optional leading `-`."
+        \ `category` (string), `created_at` (datetime), `description` (string), `is_active`\
+        \ (boolean), `is_public` (boolean), `name` (string), `slug` (string), `tagline`\
+        \ (string), `updated_at` (datetime). Optional `ordering` is one of `name`,\
+        \ `slug`, `description`, `tagline`, `category`, `is_active`, `is_public`,\
+        \ `created_at`, `updated_at`, with an optional leading `-`."
       operationId: v1_apps_query_create
       parameters:
       - description: A page number within the paginated result set.
@@ -22169,152 +22189,6 @@ paths:
       x-content-type: application/json
       x-accepts:
       - application/json
-  /api/auth/login/setup/totp:
-    post:
-      operationId: auth_login_setup_totp_create
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/LoginSessionRequestRequest"
-          application/x-www-form-urlencoded:
-            schema:
-              $ref: "#/components/schemas/LoginSessionRequestRequest"
-          multipart/form-data:
-            schema:
-              $ref: "#/components/schemas/LoginSessionRequestRequest"
-        required: true
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/TOTPSetupResponse"
-          description: ""
-        "400":
-          description: Invalid session or setup state
-        "403":
-          description: Not authorized
-      security:
-      - {}
-      summary: Begin TOTP setup during staff first login
-      tags:
-      - Authentication
-      x-content-type: application/json
-      x-accepts:
-      - application/json
-  /api/auth/login/verify/totp:
-    post:
-      operationId: auth_login_verify_totp_create
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/LoginTotpVerifySetupRequestRequest"
-          application/x-www-form-urlencoded:
-            schema:
-              $ref: "#/components/schemas/LoginTotpVerifySetupRequestRequest"
-          multipart/form-data:
-            schema:
-              $ref: "#/components/schemas/LoginTotpVerifySetupRequestRequest"
-        required: true
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/StaffLoginSetupCompleteResponse"
-          description: ""
-        "401":
-          description: Invalid TOTP token
-        "400":
-          description: Invalid session or setup state
-        "403":
-          description: Not authorized
-        "500":
-          description: Failed to complete TOTP setup
-      security:
-      - {}
-      summary: Complete TOTP setup during staff first login
-      tags:
-      - Authentication
-      x-content-type: application/json
-      x-accepts:
-      - application/json
-  /api/auth/login/setup/passkey:
-    post:
-      operationId: auth_login_setup_passkey_create
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/LoginSessionRequestRequest"
-          application/x-www-form-urlencoded:
-            schema:
-              $ref: "#/components/schemas/LoginSessionRequestRequest"
-          multipart/form-data:
-            schema:
-              $ref: "#/components/schemas/LoginSessionRequestRequest"
-        required: true
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PasskeySetupResponse"
-          description: ""
-        "400":
-          description: Invalid session or setup state
-        "403":
-          description: Not authorized
-        "500":
-          description: Failed to generate passkey options or session
-      security:
-      - {}
-      summary: Begin passkey setup during staff first login
-      tags:
-      - Authentication
-      x-content-type: application/json
-      x-accepts:
-      - application/json
-  /api/auth/login/verify/passkey:
-    post:
-      operationId: auth_login_verify_passkey_create
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/PasskeyVerifySetupRequestRequest"
-          application/x-www-form-urlencoded:
-            schema:
-              $ref: "#/components/schemas/PasskeyVerifySetupRequestRequest"
-          multipart/form-data:
-            schema:
-              $ref: "#/components/schemas/PasskeyVerifySetupRequestRequest"
-        required: true
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/StaffLoginSetupCompleteResponse"
-          description: ""
-        "401":
-          description: Invalid passkey response
-        "400":
-          description: Invalid session or setup state
-        "403":
-          description: Not authorized
-        "500":
-          description: Failed to save passkey credential
-      security:
-      - {}
-      summary: Complete passkey setup during staff first login
-      tags:
-      - Authentication
-      x-content-type: application/json
-      x-accepts:
-      - application/json
   /api/auth/oauth/providers:
     get:
       description: "Returns headless redirect metadata for each provider configured\
@@ -22369,8 +22243,7 @@ paths:
         \ `process=login`, and `csrfmiddlewaretoken` (synchronous form submit, not\
         \ XHR). `callback_url` must pass allauth `is_safe_url` and, when set, `LOKDOWN_SOCIALAUTH_ALLOWED_CALLBACK_ORIGINS`.\
         \ After OAuth completes, call `POST /api/auth/oauth/callback` from your SPA\
-        \ with session cookie and `X-CSRFToken` to receive JWTs. Social login does\
-        \ not require TOTP, backup codes, or passkey (including for staff)."
+        \ with session cookie and `X-CSRFToken` to receive JWTs or a pre-2FA `session_id`."
       operationId: auth_oauth_login_retrieve
       parameters:
       - description: Post-OAuth redirect URL passed to allauth headless. Prefer your
@@ -22422,14 +22295,14 @@ paths:
     post:
       description: "Primary SPA callback endpoint. Call after OAuth when the browser\
         \ has a Django session cookie (`sessionid` on the API origin). Returns JSON\
-        \ only — JWT pair with `requires_2fa: false`. Social login does **not** require\
-        \ TOTP, backup codes, or passkey, including for staff when `ADMIN_2FA_REQUIRED`\
-        \ is True. Authenticates via Django **session cookie** (`sessionid`), not\
-        \ Bearer JWT. Requires **POST** with CSRF protection (`X-CSRFToken` header\
-        \ or `csrfmiddlewaretoken` body field). Same-origin SPAs can proxy `/accounts/*`\
-        \ and `/api/*` through Vite (e.g. `http://localhost:5173`) so the cookie is\
-        \ set on one host. Cross-origin SPAs need `fetch(..., { credentials: 'include'\
-        \ })` plus `CSRF_TRUSTED_ORIGINS` / `CORS_ALLOW_CREDENTIALS`."
+        \ only — same shape as `POST /api/auth/login` when 2FA is off, or `session_id`\
+        \ + flags for `POST /api/auth/verify` when 2FA is enabled. Authenticates via\
+        \ Django **session cookie** (`sessionid`), not Bearer JWT. Requires **POST**\
+        \ with CSRF protection (`X-CSRFToken` header or `csrfmiddlewaretoken` body\
+        \ field). Same-origin SPAs can proxy `/accounts/*` and `/api/*` through Vite\
+        \ (e.g. `http://localhost:5173`) so the cookie is set on one host. Cross-origin\
+        \ SPAs need `fetch(..., { credentials: 'include' })` plus `CSRF_TRUSTED_ORIGINS`\
+        \ / `CORS_ALLOW_CREDENTIALS`."
       operationId: auth_oauth_callback_create
       responses:
         "200":
@@ -22445,7 +22318,7 @@ paths:
         "503":
           description: allauth not installed
         "500":
-          description: Failed to issue lokdown tokens
+          description: Failed to create lokdown login session
       summary: Complete OAuth login (session to JWT)
       tags:
       - OAuth
@@ -22593,7 +22466,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/MessageResponse"
+                $ref: "#/components/schemas/TwoFactorSetupCompleteResponse"
           description: ""
         "401":
           content:
@@ -23265,6 +23138,18 @@ components:
         tagline: tagline
         logo_url: https://openapi-generator.tech
         website_url: https://openapi-generator.tech
+        category: finance
+        links:
+        - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          kind: github
+          label: ""
+          url: https://openapi-generator.tech
+          sort_order: 738633633822310400
+        - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          kind: github
+          label: ""
+          url: https://openapi-generator.tech
+          sort_order: 738633633822310400
         is_active: true
         is_public: true
         created_at: 2000-01-23T04:56:07.000+00:00
@@ -23297,6 +23182,25 @@ components:
           format: uri
           maxLength: 500
           type: string
+        category:
+          enum:
+          - finance
+          - health
+          - productivity
+          - developer_tools
+          - education
+          - communication
+          - entertainment
+          - commerce
+          - security
+          - business
+          - other
+          - ""
+          type: string
+        links:
+          items:
+            $ref: "#/components/schemas/AppLink"
+          type: array
         is_active:
           type: boolean
         is_public:
@@ -23338,6 +23242,65 @@ components:
       - access
       - id
       - name
+      type: object
+    AppLink:
+      example:
+        id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        kind: github
+        label: ""
+        url: https://openapi-generator.tech
+        sort_order: 738633633822310400
+      properties:
+        id:
+          format: uuid
+          readOnly: true
+          type: string
+        kind:
+          $ref: "#/components/schemas/KindEnum"
+        label:
+          default: ""
+          maxLength: 120
+          type: string
+        url:
+          format: uri
+          maxLength: 500
+          type: string
+        sort_order:
+          format: int64
+          maximum: 9223372036854775807
+          minimum: 0
+          type: integer
+      required:
+      - id
+      - kind
+      - url
+      type: object
+    AppLinkRequest:
+      example:
+        kind: github
+        label: ""
+        url: https://openapi-generator.tech
+        sort_order: 738633633822310400
+      properties:
+        kind:
+          $ref: "#/components/schemas/KindEnum"
+        label:
+          default: ""
+          maxLength: 120
+          type: string
+        url:
+          format: uri
+          maxLength: 500
+          minLength: 1
+          type: string
+        sort_order:
+          format: int64
+          maximum: 9223372036854775807
+          minimum: 0
+          type: integer
+      required:
+      - kind
+      - url
       type: object
     AppPaymentSettings:
       example:
@@ -23402,6 +23365,16 @@ components:
         tagline: tagline
         logo_url: https://openapi-generator.tech
         website_url: https://openapi-generator.tech
+        category: finance
+        links:
+        - kind: github
+          label: ""
+          url: https://openapi-generator.tech
+          sort_order: 738633633822310400
+        - kind: github
+          label: ""
+          url: https://openapi-generator.tech
+          sort_order: 738633633822310400
         is_active: true
         is_public: true
       properties:
@@ -23425,6 +23398,25 @@ components:
           format: uri
           maxLength: 500
           type: string
+        category:
+          enum:
+          - finance
+          - health
+          - productivity
+          - developer_tools
+          - education
+          - communication
+          - entertainment
+          - commerce
+          - security
+          - business
+          - other
+          - ""
+          type: string
+        links:
+          items:
+            $ref: "#/components/schemas/AppLinkRequest"
+          type: array
         is_active:
           type: boolean
         is_public:
@@ -25593,6 +25585,32 @@ components:
       - builds
       - compatible_builds
       type: object
+    CategoryEnum:
+      description: |-
+        * `finance` - Finance
+        * `health` - Health
+        * `productivity` - Productivity
+        * `developer_tools` - Developer tools
+        * `education` - Education
+        * `communication` - Communication
+        * `entertainment` - Entertainment
+        * `commerce` - Commerce
+        * `security` - Security
+        * `business` - Business
+        * `other` - Other
+      enum:
+      - finance
+      - health
+      - productivity
+      - developer_tools
+      - education
+      - communication
+      - entertainment
+      - commerce
+      - security
+      - business
+      - other
+      type: string
     ChannelTypeEnum:
       description: |-
         * `slack` - Slack
@@ -26549,6 +26567,20 @@ components:
       - beta
       - automation
       type: string
+    KindEnum:
+      description: |-
+        * `github` - GitHub
+        * `documentation` - Documentation
+        * `package` - Package
+        * `download` - Download
+        * `other` - Other
+      enum:
+      - github
+      - documentation
+      - package
+      - download
+      - other
+      type: string
     LicenseActivation:
       example:
         machine_id: machine_id
@@ -26782,31 +26814,6 @@ components:
       required:
       - password
       - username
-      type: object
-    LoginSessionRequestRequest:
-      example:
-        session_id: session_id
-      properties:
-        session_id:
-          minLength: 1
-          type: string
-      required:
-      - session_id
-      type: object
-    LoginTotpVerifySetupRequestRequest:
-      example:
-        session_id: session_id
-        totp_token: totp_token
-      properties:
-        session_id:
-          minLength: 1
-          type: string
-        totp_token:
-          minLength: 1
-          type: string
-      required:
-      - session_id
-      - totp_token
       type: object
     LoginVerifyRequestRequest:
       example:
@@ -27214,12 +27221,16 @@ components:
       - providers
       type: object
     OAuthSessionBridgeResponse:
-      description: JWT pair after OAuth. Social login never requires a lokdown 2FA
-        step.
+      description: JWT pair or pre-2FA session after OAuth (same shape as password
+        login).
       example:
         requires_2fa: true
         access_token: access_token
         refresh_token: refresh_token
+        session_id: session_id
+        totp_enabled: true
+        passkey_enabled: true
+        backup_codes_available: true
       properties:
         requires_2fa:
           type: boolean
@@ -27227,9 +27238,15 @@ components:
           type: string
         refresh_token:
           type: string
+        session_id:
+          type: string
+        totp_enabled:
+          type: boolean
+        passkey_enabled:
+          type: boolean
+        backup_codes_available:
+          type: boolean
       required:
-      - access_token
-      - refresh_token
       - requires_2fa
       type: object
     Organization:
@@ -27568,6 +27585,18 @@ components:
           tagline: tagline
           logo_url: https://openapi-generator.tech
           website_url: https://openapi-generator.tech
+          category: finance
+          links:
+          - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            kind: github
+            label: ""
+            url: https://openapi-generator.tech
+            sort_order: 738633633822310400
+          - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            kind: github
+            label: ""
+            url: https://openapi-generator.tech
+            sort_order: 738633633822310400
           is_active: true
           is_public: true
           created_at: 2000-01-23T04:56:07.000+00:00
@@ -27580,6 +27609,18 @@ components:
           tagline: tagline
           logo_url: https://openapi-generator.tech
           website_url: https://openapi-generator.tech
+          category: finance
+          links:
+          - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            kind: github
+            label: ""
+            url: https://openapi-generator.tech
+            sort_order: 738633633822310400
+          - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            kind: github
+            label: ""
+            url: https://openapi-generator.tech
+            sort_order: 738633633822310400
           is_active: true
           is_public: true
           created_at: 2000-01-23T04:56:07.000+00:00
@@ -29627,6 +29668,39 @@ components:
           description: description
           logo_url: https://openapi-generator.tech
           website_url: https://openapi-generator.tech
+          category: finance
+          links:
+          - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            kind: github
+            label: ""
+            url: https://openapi-generator.tech
+            sort_order: 738633633822310400
+          - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            kind: github
+            label: ""
+            url: https://openapi-generator.tech
+            sort_order: 738633633822310400
+          downloads:
+          - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            version_number: version_number
+            release_notes: release_notes
+            release_link: https://openapi-generator.tech
+            platform: ""
+            deployment_type: ""
+            component: ""
+            released_at: 2000-01-23T04:56:07.000+00:00
+            download_links: ""
+            checksum: checksum
+          - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            version_number: version_number
+            release_notes: release_notes
+            release_link: https://openapi-generator.tech
+            platform: ""
+            deployment_type: ""
+            component: ""
+            released_at: 2000-01-23T04:56:07.000+00:00
+            download_links: ""
+            checksum: checksum
           organization: ""
         - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
           name: name
@@ -29635,6 +29709,39 @@ components:
           description: description
           logo_url: https://openapi-generator.tech
           website_url: https://openapi-generator.tech
+          category: finance
+          links:
+          - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            kind: github
+            label: ""
+            url: https://openapi-generator.tech
+            sort_order: 738633633822310400
+          - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            kind: github
+            label: ""
+            url: https://openapi-generator.tech
+            sort_order: 738633633822310400
+          downloads:
+          - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            version_number: version_number
+            release_notes: release_notes
+            release_link: https://openapi-generator.tech
+            platform: ""
+            deployment_type: ""
+            component: ""
+            released_at: 2000-01-23T04:56:07.000+00:00
+            download_links: ""
+            checksum: checksum
+          - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            version_number: version_number
+            release_notes: release_notes
+            release_link: https://openapi-generator.tech
+            platform: ""
+            deployment_type: ""
+            component: ""
+            released_at: 2000-01-23T04:56:07.000+00:00
+            download_links: ""
+            checksum: checksum
           organization: ""
       properties:
         count:
@@ -30263,6 +30370,16 @@ components:
         tagline: tagline
         logo_url: https://openapi-generator.tech
         website_url: https://openapi-generator.tech
+        category: finance
+        links:
+        - kind: github
+          label: ""
+          url: https://openapi-generator.tech
+          sort_order: 738633633822310400
+        - kind: github
+          label: ""
+          url: https://openapi-generator.tech
+          sort_order: 738633633822310400
         is_active: true
         is_public: true
       properties:
@@ -30286,6 +30403,25 @@ components:
           format: uri
           maxLength: 500
           type: string
+        category:
+          enum:
+          - finance
+          - health
+          - productivity
+          - developer_tools
+          - education
+          - communication
+          - entertainment
+          - commerce
+          - security
+          - business
+          - other
+          - ""
+          type: string
+        links:
+          items:
+            $ref: "#/components/schemas/AppLinkRequest"
+          type: array
         is_active:
           type: boolean
         is_public:
@@ -31942,29 +32078,19 @@ components:
       example:
         session_id: session_id
         requires_2fa: true
-        requires_2fa_setup: false
         totp_enabled: true
         passkey_enabled: true
         backup_codes_available: true
-        totp_available: true
-        passkey_available: true
       properties:
         session_id:
           type: string
         requires_2fa:
-          type: boolean
-        requires_2fa_setup:
-          default: false
           type: boolean
         totp_enabled:
           type: boolean
         passkey_enabled:
           type: boolean
         backup_codes_available:
-          type: boolean
-        totp_available:
-          type: boolean
-        passkey_available:
           type: boolean
       required:
       - backup_codes_available
@@ -32103,6 +32229,39 @@ components:
         description: description
         logo_url: https://openapi-generator.tech
         website_url: https://openapi-generator.tech
+        category: finance
+        links:
+        - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          kind: github
+          label: ""
+          url: https://openapi-generator.tech
+          sort_order: 738633633822310400
+        - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          kind: github
+          label: ""
+          url: https://openapi-generator.tech
+          sort_order: 738633633822310400
+        downloads:
+        - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          version_number: version_number
+          release_notes: release_notes
+          release_link: https://openapi-generator.tech
+          platform: ""
+          deployment_type: ""
+          component: ""
+          released_at: 2000-01-23T04:56:07.000+00:00
+          download_links: ""
+          checksum: checksum
+        - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          version_number: version_number
+          release_notes: release_notes
+          release_link: https://openapi-generator.tech
+          platform: ""
+          deployment_type: ""
+          component: ""
+          released_at: 2000-01-23T04:56:07.000+00:00
+          download_links: ""
+          checksum: checksum
         organization: ""
       properties:
         id:
@@ -32130,19 +32289,108 @@ components:
           format: uri
           readOnly: true
           type: string
+        category:
+          enum:
+          - finance
+          - health
+          - productivity
+          - developer_tools
+          - education
+          - communication
+          - entertainment
+          - commerce
+          - security
+          - business
+          - other
+          - ""
+          readOnly: true
+          type: string
+        links:
+          items:
+            $ref: "#/components/schemas/AppLink"
+          readOnly: true
+          type: array
+        downloads:
+          items:
+            $ref: "#/components/schemas/PublicBuildDownload"
+          readOnly: true
+          type: array
         organization:
           allOf:
           - $ref: "#/components/schemas/PublicOrganization"
           readOnly: true
       required:
+      - category
       - description
+      - downloads
       - id
+      - links
       - logo_url
       - name
       - organization
       - slug
       - tagline
       - website_url
+      type: object
+    PublicBuildDownload:
+      example:
+        id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        version_number: version_number
+        release_notes: release_notes
+        release_link: https://openapi-generator.tech
+        platform: ""
+        deployment_type: ""
+        component: ""
+        released_at: 2000-01-23T04:56:07.000+00:00
+        download_links: ""
+        checksum: checksum
+      properties:
+        id:
+          format: uuid
+          readOnly: true
+          type: string
+        version_number:
+          readOnly: true
+          type: string
+        release_notes:
+          readOnly: true
+          type: string
+        release_link:
+          format: uri
+          readOnly: true
+          type: string
+        platform:
+          allOf:
+          - $ref: "#/components/schemas/PlatformEnum"
+          readOnly: true
+        deployment_type:
+          allOf:
+          - $ref: "#/components/schemas/DeploymentTypeEnum"
+          readOnly: true
+        component:
+          allOf:
+          - $ref: "#/components/schemas/ComponentEnum"
+          readOnly: true
+        released_at:
+          format: date-time
+          readOnly: true
+          type: string
+        download_links:
+          readOnly: true
+        checksum:
+          readOnly: true
+          type: string
+      required:
+      - checksum
+      - component
+      - deployment_type
+      - download_links
+      - id
+      - platform
+      - release_link
+      - release_notes
+      - released_at
+      - version_number
       type: object
     PublicOrganization:
       properties:
@@ -32322,35 +32570,6 @@ components:
       required:
       - access
       - refresh
-      - requires_2fa
-      type: object
-    StaffLoginSetupCompleteResponse:
-      example:
-        access_token: access_token
-        refresh_token: refresh_token
-        requires_2fa: true
-        message: message
-        backup_codes:
-        - backup_codes
-        - backup_codes
-      properties:
-        access_token:
-          type: string
-        refresh_token:
-          type: string
-        requires_2fa:
-          type: boolean
-        message:
-          type: string
-        backup_codes:
-          description: Present only after TOTP setup. Passkey enrollment does not
-            generate backup codes.
-          items:
-            type: string
-          type: array
-      required:
-      - access_token
-      - refresh_token
       - requires_2fa
       type: object
     Statistics:
@@ -33434,7 +33653,7 @@ components:
       - dev
       type: string
     TwoFactorSetupCompleteResponse:
-      description: Returned after successful TOTP enrollment verification.
+      description: Returned after successful TOTP or passkey enrollment verification.
       example:
         message: message
         backup_codes:
@@ -33444,8 +33663,8 @@ components:
         message:
           type: string
         backup_codes:
-          description: Plaintext backup codes shown once after TOTP setup. They are
-            not returned again via the API.
+          description: Plaintext backup codes shown once after setup. Empty when passkey
+            enrollment did not generate new codes (user already had codes).
           items:
             type: string
           type: array

@@ -162,10 +162,6 @@ Class | Method | HTTP request | Description
 *AuditApi* | [**v1OrganizationsAuditLogsList**](docs/AuditApi.md#v1OrganizationsAuditLogsList) | **GET** /api/v1/organizations/{organization_id}/audit-logs/ | List audit logs for an organization
 *AuditApi* | [**v1OrganizationsAuditLogsQueryCreate**](docs/AuditApi.md#v1OrganizationsAuditLogsQueryCreate) | **POST** /api/v1/organizations/{organization_id}/audit-logs/query/ | Query audit logs for an organization
 *AuthenticationApi* | [**authLoginCreate**](docs/AuthenticationApi.md#authLoginCreate) | **POST** /api/auth/login | Initialize login with 2FA
-*AuthenticationApi* | [**authLoginSetupPasskeyCreate**](docs/AuthenticationApi.md#authLoginSetupPasskeyCreate) | **POST** /api/auth/login/setup/passkey | Begin passkey setup during staff first login
-*AuthenticationApi* | [**authLoginSetupTotpCreate**](docs/AuthenticationApi.md#authLoginSetupTotpCreate) | **POST** /api/auth/login/setup/totp | Begin TOTP setup during staff first login
-*AuthenticationApi* | [**authLoginVerifyPasskeyCreate**](docs/AuthenticationApi.md#authLoginVerifyPasskeyCreate) | **POST** /api/auth/login/verify/passkey | Complete passkey setup during staff first login
-*AuthenticationApi* | [**authLoginVerifyTotpCreate**](docs/AuthenticationApi.md#authLoginVerifyTotpCreate) | **POST** /api/auth/login/verify/totp | Complete TOTP setup during staff first login
 *AuthenticationApi* | [**authTokenCreate**](docs/AuthenticationApi.md#authTokenCreate) | **POST** /api/auth/token | Obtain JWT token pair
 *AuthenticationApi* | [**authTokenRefreshCreate**](docs/AuthenticationApi.md#authTokenRefreshCreate) | **POST** /api/auth/token/refresh | Refresh JWT token
 *AuthenticationApi* | [**authTokenVerifyCreate**](docs/AuthenticationApi.md#authTokenVerifyCreate) | **POST** /api/auth/token/verify | Complete token generation after 2FA
@@ -690,6 +686,8 @@ Class | Method | HTTP request | Description
  - [ApiKeyRevokeResponse](docs/ApiKeyRevokeResponse.md)
  - [App](docs/App.md)
  - [AppEntitlement](docs/AppEntitlement.md)
+ - [AppLink](docs/AppLink.md)
+ - [AppLinkRequest](docs/AppLinkRequest.md)
  - [AppPaymentSettings](docs/AppPaymentSettings.md)
  - [AppPaymentSettingsRequest](docs/AppPaymentSettingsRequest.md)
  - [AppRequest](docs/AppRequest.md)
@@ -747,6 +745,7 @@ Class | Method | HTTP request | Description
  - [BuildVersionCompatibility](docs/BuildVersionCompatibility.md)
  - [BuildVersionCompatibilityRequest](docs/BuildVersionCompatibilityRequest.md)
  - [BuildVersionCompatibilityResponse](docs/BuildVersionCompatibilityResponse.md)
+ - [CategoryEnum](docs/CategoryEnum.md)
  - [ChannelTypeEnum](docs/ChannelTypeEnum.md)
  - [CheckoutSessionRequest](docs/CheckoutSessionRequest.md)
  - [CheckoutSessionResponse](docs/CheckoutSessionResponse.md)
@@ -775,6 +774,7 @@ Class | Method | HTTP request | Description
  - [Group](docs/Group.md)
  - [GroupRequest](docs/GroupRequest.md)
  - [KeyEnum](docs/KeyEnum.md)
+ - [KindEnum](docs/KindEnum.md)
  - [LicenseActivation](docs/LicenseActivation.md)
  - [LicenseActivationRequest](docs/LicenseActivationRequest.md)
  - [LicenseKey](docs/LicenseKey.md)
@@ -782,8 +782,6 @@ Class | Method | HTTP request | Description
  - [ListFilterItemRequest](docs/ListFilterItemRequest.md)
  - [ListQueryRequestRequest](docs/ListQueryRequestRequest.md)
  - [LoginInitRequestRequest](docs/LoginInitRequestRequest.md)
- - [LoginSessionRequestRequest](docs/LoginSessionRequestRequest.md)
- - [LoginTotpVerifySetupRequestRequest](docs/LoginTotpVerifySetupRequestRequest.md)
  - [LoginVerifyRequestRequest](docs/LoginVerifyRequestRequest.md)
  - [MessageResponse](docs/MessageResponse.md)
  - [Module](docs/Module.md)
@@ -915,6 +913,7 @@ Class | Method | HTTP request | Description
  - [ProcessRefundResponse](docs/ProcessRefundResponse.md)
  - [ProviderEnum](docs/ProviderEnum.md)
  - [PublicApp](docs/PublicApp.md)
+ - [PublicBuildDownload](docs/PublicBuildDownload.md)
  - [PublicOrganization](docs/PublicOrganization.md)
  - [RatingEnum](docs/RatingEnum.md)
  - [Refund](docs/Refund.md)
@@ -924,7 +923,6 @@ Class | Method | HTTP request | Description
  - [RichTextFormatEnum](docs/RichTextFormatEnum.md)
  - [ScopeEnum](docs/ScopeEnum.md)
  - [SimpleJwtTokenPairResponse](docs/SimpleJwtTokenPairResponse.md)
- - [StaffLoginSetupCompleteResponse](docs/StaffLoginSetupCompleteResponse.md)
  - [Statistics](docs/Statistics.md)
  - [Status0d0Enum](docs/Status0d0Enum.md)
  - [Status4e4Enum](docs/Status4e4Enum.md)

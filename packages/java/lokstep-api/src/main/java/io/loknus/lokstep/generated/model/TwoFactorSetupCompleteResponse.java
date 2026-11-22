@@ -49,7 +49,7 @@ import java.util.Set;
 import io.loknus.lokstep.generated.client.JSON;
 
 /**
- * Returned after successful TOTP enrollment verification.
+ * Returned after successful TOTP or passkey enrollment verification.
  */
 @javax.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.27.0")
 public class TwoFactorSetupCompleteResponse {
@@ -99,7 +99,7 @@ public class TwoFactorSetupCompleteResponse {
   }
 
   /**
-   * Plaintext backup codes shown once after TOTP setup. They are not returned again via the API.
+   * Plaintext backup codes shown once after setup. Empty when passkey enrollment did not generate new codes (user already had codes).
    * @return backupCodes
    */
   @javax.annotation.Nonnull

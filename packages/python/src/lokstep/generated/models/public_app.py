@@ -8,10 +8,16 @@ from attrs import field as _attrs_field
 
 from ..types import UNSET, Unset
 
+from ..models.blank_enum import BlankEnum
+from ..models.blank_enum import check_blank_enum
+from ..models.category_enum import CategoryEnum
+from ..models.category_enum import check_category_enum
 from typing import cast
 from uuid import UUID
 
 if TYPE_CHECKING:
+    from ..models.app_link import AppLink
+    from ..models.public_build_download import PublicBuildDownload
     from ..models.public_organization import PublicOrganization
 
 
@@ -29,6 +35,9 @@ class PublicApp:
         description (str):
         logo_url (str):
         website_url (str):
+        category (BlankEnum | CategoryEnum):
+        links (list[AppLink]):
+        downloads (list[PublicBuildDownload]):
         organization (PublicOrganization):
     """
 
@@ -39,10 +48,15 @@ class PublicApp:
     description: str
     logo_url: str
     website_url: str
+    category: BlankEnum | CategoryEnum
+    links: list[AppLink]
+    downloads: list[PublicBuildDownload]
     organization: PublicOrganization
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
+        from ..models.app_link import AppLink  # noqa: PLC0415
+        from ..models.public_build_download import PublicBuildDownload  # noqa: PLC0415
         from ..models.public_organization import PublicOrganization  # noqa: PLC0415
 
         id = str(self.id)
@@ -59,6 +73,22 @@ class PublicApp:
 
         website_url = self.website_url
 
+        category: str
+        if isinstance(self.category, str):
+            category = self.category
+        else:
+            category = self.category
+
+        links = []
+        for links_item_data in self.links:
+            links_item = links_item_data.to_dict()
+            links.append(links_item)
+
+        downloads = []
+        for downloads_item_data in self.downloads:
+            downloads_item = downloads_item_data.to_dict()
+            downloads.append(downloads_item)
+
         organization = self.organization.to_dict()
 
         field_dict: dict[str, Any] = {}
@@ -72,6 +102,9 @@ class PublicApp:
                 "description": description,
                 "logo_url": logo_url,
                 "website_url": website_url,
+                "category": category,
+                "links": links,
+                "downloads": downloads,
                 "organization": organization,
             }
         )
@@ -80,6 +113,8 @@ class PublicApp:
 
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
+        from ..models.app_link import AppLink  # noqa: PLC0415
+        from ..models.public_build_download import PublicBuildDownload  # noqa: PLC0415
         from ..models.public_organization import PublicOrganization  # noqa: PLC0415
 
         d = dict(src_dict)
@@ -97,6 +132,37 @@ class PublicApp:
 
         website_url = d.pop("website_url")
 
+        def _parse_category(data: object) -> BlankEnum | CategoryEnum:
+            try:
+                if not isinstance(data, str):
+                    raise TypeError()
+                category_type_0 = check_category_enum(data)
+
+                return category_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            if not isinstance(data, str):
+                raise TypeError()
+            category_type_1 = check_blank_enum(data)
+
+            return category_type_1
+
+        category = _parse_category(d.pop("category"))
+
+        links = []
+        _links = d.pop("links")
+        for links_item_data in _links:
+            links_item = AppLink.from_dict(links_item_data)
+
+            links.append(links_item)
+
+        downloads = []
+        _downloads = d.pop("downloads")
+        for downloads_item_data in _downloads:
+            downloads_item = PublicBuildDownload.from_dict(downloads_item_data)
+
+            downloads.append(downloads_item)
+
         organization = PublicOrganization.from_dict(d.pop("organization"))
 
         public_app = cls(
@@ -107,6 +173,9 @@ class PublicApp:
             description=description,
             logo_url=logo_url,
             website_url=website_url,
+            category=category,
+            links=links,
+            downloads=downloads,
             organization=organization,
         )
 

@@ -70,13 +70,13 @@ def sync_detailed(
     """Complete OAuth login (session to JWT)
 
      Primary SPA callback endpoint. Call after OAuth when the browser has a Django session cookie
-    (`sessionid` on the API origin). Returns JSON only — JWT pair with `requires_2fa: false`. Social
-    login does **not** require TOTP, backup codes, or passkey, including for staff when
-    `ADMIN_2FA_REQUIRED` is True. Authenticates via Django **session cookie** (`sessionid`), not Bearer
-    JWT. Requires **POST** with CSRF protection (`X-CSRFToken` header or `csrfmiddlewaretoken` body
-    field). Same-origin SPAs can proxy `/accounts/*` and `/api/*` through Vite (e.g.
-    `http://localhost:5173`) so the cookie is set on one host. Cross-origin SPAs need `fetch(..., {
-    credentials: 'include' })` plus `CSRF_TRUSTED_ORIGINS` / `CORS_ALLOW_CREDENTIALS`.
+    (`sessionid` on the API origin). Returns JSON only — same shape as `POST /api/auth/login` when 2FA
+    is off, or `session_id` + flags for `POST /api/auth/verify` when 2FA is enabled. Authenticates via
+    Django **session cookie** (`sessionid`), not Bearer JWT. Requires **POST** with CSRF protection
+    (`X-CSRFToken` header or `csrfmiddlewaretoken` body field). Same-origin SPAs can proxy `/accounts/*`
+    and `/api/*` through Vite (e.g. `http://localhost:5173`) so the cookie is set on one host. Cross-
+    origin SPAs need `fetch(..., { credentials: 'include' })` plus `CSRF_TRUSTED_ORIGINS` /
+    `CORS_ALLOW_CREDENTIALS`.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -102,13 +102,13 @@ def sync(
     """Complete OAuth login (session to JWT)
 
      Primary SPA callback endpoint. Call after OAuth when the browser has a Django session cookie
-    (`sessionid` on the API origin). Returns JSON only — JWT pair with `requires_2fa: false`. Social
-    login does **not** require TOTP, backup codes, or passkey, including for staff when
-    `ADMIN_2FA_REQUIRED` is True. Authenticates via Django **session cookie** (`sessionid`), not Bearer
-    JWT. Requires **POST** with CSRF protection (`X-CSRFToken` header or `csrfmiddlewaretoken` body
-    field). Same-origin SPAs can proxy `/accounts/*` and `/api/*` through Vite (e.g.
-    `http://localhost:5173`) so the cookie is set on one host. Cross-origin SPAs need `fetch(..., {
-    credentials: 'include' })` plus `CSRF_TRUSTED_ORIGINS` / `CORS_ALLOW_CREDENTIALS`.
+    (`sessionid` on the API origin). Returns JSON only — same shape as `POST /api/auth/login` when 2FA
+    is off, or `session_id` + flags for `POST /api/auth/verify` when 2FA is enabled. Authenticates via
+    Django **session cookie** (`sessionid`), not Bearer JWT. Requires **POST** with CSRF protection
+    (`X-CSRFToken` header or `csrfmiddlewaretoken` body field). Same-origin SPAs can proxy `/accounts/*`
+    and `/api/*` through Vite (e.g. `http://localhost:5173`) so the cookie is set on one host. Cross-
+    origin SPAs need `fetch(..., { credentials: 'include' })` plus `CSRF_TRUSTED_ORIGINS` /
+    `CORS_ALLOW_CREDENTIALS`.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -130,13 +130,13 @@ async def asyncio_detailed(
     """Complete OAuth login (session to JWT)
 
      Primary SPA callback endpoint. Call after OAuth when the browser has a Django session cookie
-    (`sessionid` on the API origin). Returns JSON only — JWT pair with `requires_2fa: false`. Social
-    login does **not** require TOTP, backup codes, or passkey, including for staff when
-    `ADMIN_2FA_REQUIRED` is True. Authenticates via Django **session cookie** (`sessionid`), not Bearer
-    JWT. Requires **POST** with CSRF protection (`X-CSRFToken` header or `csrfmiddlewaretoken` body
-    field). Same-origin SPAs can proxy `/accounts/*` and `/api/*` through Vite (e.g.
-    `http://localhost:5173`) so the cookie is set on one host. Cross-origin SPAs need `fetch(..., {
-    credentials: 'include' })` plus `CSRF_TRUSTED_ORIGINS` / `CORS_ALLOW_CREDENTIALS`.
+    (`sessionid` on the API origin). Returns JSON only — same shape as `POST /api/auth/login` when 2FA
+    is off, or `session_id` + flags for `POST /api/auth/verify` when 2FA is enabled. Authenticates via
+    Django **session cookie** (`sessionid`), not Bearer JWT. Requires **POST** with CSRF protection
+    (`X-CSRFToken` header or `csrfmiddlewaretoken` body field). Same-origin SPAs can proxy `/accounts/*`
+    and `/api/*` through Vite (e.g. `http://localhost:5173`) so the cookie is set on one host. Cross-
+    origin SPAs need `fetch(..., { credentials: 'include' })` plus `CSRF_TRUSTED_ORIGINS` /
+    `CORS_ALLOW_CREDENTIALS`.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -160,13 +160,13 @@ async def asyncio(
     """Complete OAuth login (session to JWT)
 
      Primary SPA callback endpoint. Call after OAuth when the browser has a Django session cookie
-    (`sessionid` on the API origin). Returns JSON only — JWT pair with `requires_2fa: false`. Social
-    login does **not** require TOTP, backup codes, or passkey, including for staff when
-    `ADMIN_2FA_REQUIRED` is True. Authenticates via Django **session cookie** (`sessionid`), not Bearer
-    JWT. Requires **POST** with CSRF protection (`X-CSRFToken` header or `csrfmiddlewaretoken` body
-    field). Same-origin SPAs can proxy `/accounts/*` and `/api/*` through Vite (e.g.
-    `http://localhost:5173`) so the cookie is set on one host. Cross-origin SPAs need `fetch(..., {
-    credentials: 'include' })` plus `CSRF_TRUSTED_ORIGINS` / `CORS_ALLOW_CREDENTIALS`.
+    (`sessionid` on the API origin). Returns JSON only — same shape as `POST /api/auth/login` when 2FA
+    is off, or `session_id` + flags for `POST /api/auth/verify` when 2FA is enabled. Authenticates via
+    Django **session cookie** (`sessionid`), not Bearer JWT. Requires **POST** with CSRF protection
+    (`X-CSRFToken` header or `csrfmiddlewaretoken` body field). Same-origin SPAs can proxy `/accounts/*`
+    and `/api/*` through Vite (e.g. `http://localhost:5173`) so the cookie is set on one host. Cross-
+    origin SPAs need `fetch(..., { credentials: 'include' })` plus `CSRF_TRUSTED_ORIGINS` /
+    `CORS_ALLOW_CREDENTIALS`.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.

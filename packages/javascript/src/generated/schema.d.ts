@@ -568,7 +568,7 @@ export interface paths {
         put?: never;
         /**
          * Query apps (admin only)
-         * @description Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `created_at` (datetime), `description` (string), `is_active` (boolean), `is_public` (boolean), `name` (string), `slug` (string), `tagline` (string), `updated_at` (datetime). Optional `ordering` is one of `name`, `slug`, `description`, `tagline`, `is_active`, `is_public`, `created_at`, `updated_at`, with an optional leading `-`.
+         * @description Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `category` (string), `created_at` (datetime), `description` (string), `is_active` (boolean), `is_public` (boolean), `name` (string), `slug` (string), `tagline` (string), `updated_at` (datetime). Optional `ordering` is one of `name`, `slug`, `description`, `tagline`, `category`, `is_active`, `is_public`, `created_at`, `updated_at`, with an optional leading `-`.
          */
         post: operations["v1_admin_organizations_apps_query_create"];
         delete?: never;
@@ -972,7 +972,7 @@ export interface paths {
         put?: never;
         /**
          * Query apps (non-admin)
-         * @description Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `created_at` (datetime), `description` (string), `is_active` (boolean), `is_public` (boolean), `name` (string), `slug` (string), `tagline` (string), `updated_at` (datetime). Optional `ordering` is one of `name`, `slug`, `description`, `tagline`, `is_active`, `is_public`, `created_at`, `updated_at`, with an optional leading `-`.
+         * @description Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `category` (string), `created_at` (datetime), `description` (string), `is_active` (boolean), `is_public` (boolean), `name` (string), `slug` (string), `tagline` (string), `updated_at` (datetime). Optional `ordering` is one of `name`, `slug`, `description`, `tagline`, `category`, `is_active`, `is_public`, `created_at`, `updated_at`, with an optional leading `-`.
          */
         post: operations["v1_apps_query_create"];
         delete?: never;
@@ -6721,74 +6721,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/auth/login/setup/totp": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Begin TOTP setup during staff first login */
-        post: operations["auth_login_setup_totp_create"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/auth/login/verify/totp": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Complete TOTP setup during staff first login */
-        post: operations["auth_login_verify_totp_create"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/auth/login/setup/passkey": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Begin passkey setup during staff first login */
-        post: operations["auth_login_setup_passkey_create"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/auth/login/verify/passkey": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Complete passkey setup during staff first login */
-        post: operations["auth_login_verify_passkey_create"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/auth/oauth/providers": {
         parameters: {
             query?: never;
@@ -6818,7 +6750,7 @@ export interface paths {
         };
         /**
          * OAuth redirect metadata for one provider
-         * @description Returns headless redirect metadata to start browser OAuth for Google/GitHub/etc. POST a form to `redirect_url` with `provider`, `callback_url`, `process=login`, and `csrfmiddlewaretoken` (synchronous form submit, not XHR). `callback_url` must pass allauth `is_safe_url` and, when set, `LOKDOWN_SOCIALAUTH_ALLOWED_CALLBACK_ORIGINS`. After OAuth completes, call `POST /api/auth/oauth/callback` from your SPA with session cookie and `X-CSRFToken` to receive JWTs. Social login does not require TOTP, backup codes, or passkey (including for staff).
+         * @description Returns headless redirect metadata to start browser OAuth for Google/GitHub/etc. POST a form to `redirect_url` with `provider`, `callback_url`, `process=login`, and `csrfmiddlewaretoken` (synchronous form submit, not XHR). `callback_url` must pass allauth `is_safe_url` and, when set, `LOKDOWN_SOCIALAUTH_ALLOWED_CALLBACK_ORIGINS`. After OAuth completes, call `POST /api/auth/oauth/callback` from your SPA with session cookie and `X-CSRFToken` to receive JWTs or a pre-2FA `session_id`.
          */
         get: operations["auth_oauth_login_retrieve"];
         put?: never;
@@ -6840,7 +6772,7 @@ export interface paths {
         put?: never;
         /**
          * Complete OAuth login (session to JWT)
-         * @description Primary SPA callback endpoint. Call after OAuth when the browser has a Django session cookie (`sessionid` on the API origin). Returns JSON only — JWT pair with `requires_2fa: false`. Social login does **not** require TOTP, backup codes, or passkey, including for staff when `ADMIN_2FA_REQUIRED` is True. Authenticates via Django **session cookie** (`sessionid`), not Bearer JWT. Requires **POST** with CSRF protection (`X-CSRFToken` header or `csrfmiddlewaretoken` body field). Same-origin SPAs can proxy `/accounts/*` and `/api/*` through Vite (e.g. `http://localhost:5173`) so the cookie is set on one host. Cross-origin SPAs need `fetch(..., { credentials: 'include' })` plus `CSRF_TRUSTED_ORIGINS` / `CORS_ALLOW_CREDENTIALS`.
+         * @description Primary SPA callback endpoint. Call after OAuth when the browser has a Django session cookie (`sessionid` on the API origin). Returns JSON only — same shape as `POST /api/auth/login` when 2FA is off, or `session_id` + flags for `POST /api/auth/verify` when 2FA is enabled. Authenticates via Django **session cookie** (`sessionid`), not Bearer JWT. Requires **POST** with CSRF protection (`X-CSRFToken` header or `csrfmiddlewaretoken` body field). Same-origin SPAs can proxy `/accounts/*` and `/api/*` through Vite (e.g. `http://localhost:5173`) so the cookie is set on one host. Cross-origin SPAs need `fetch(..., { credentials: 'include' })` plus `CSRF_TRUSTED_ORIGINS` / `CORS_ALLOW_CREDENTIALS`.
          */
         post: operations["auth_oauth_callback_create"];
         delete?: never;
@@ -7164,6 +7096,8 @@ export interface components {
             logo_url?: string;
             /** Format: uri */
             website_url?: string;
+            category?: components["schemas"]["CategoryEnum"] | components["schemas"]["BlankEnum"];
+            links?: components["schemas"]["AppLink"][];
             is_active?: boolean;
             is_public?: boolean;
             /** Format: date-time */
@@ -7176,6 +7110,26 @@ export interface components {
             id: string;
             name: string;
             access: components["schemas"]["EntitlementAccess"];
+        };
+        AppLink: {
+            /** Format: uuid */
+            readonly id: string;
+            kind: components["schemas"]["KindEnum"];
+            /** @default  */
+            label: string;
+            /** Format: uri */
+            url: string;
+            /** Format: int64 */
+            sort_order?: number;
+        };
+        AppLinkRequest: {
+            kind: components["schemas"]["KindEnum"];
+            /** @default  */
+            label: string;
+            /** Format: uri */
+            url: string;
+            /** Format: int64 */
+            sort_order?: number;
         };
         AppPaymentSettings: {
             /** Format: uuid */
@@ -7203,6 +7157,8 @@ export interface components {
             logo_url?: string;
             /** Format: uri */
             website_url?: string;
+            category?: components["schemas"]["CategoryEnum"] | components["schemas"]["BlankEnum"];
+            links?: components["schemas"]["AppLinkRequest"][];
             is_active?: boolean;
             is_public?: boolean;
         };
@@ -7897,6 +7853,21 @@ export interface components {
             compatible_builds: components["schemas"]["CompatibilityObj"][];
         };
         /**
+         * @description * `finance` - Finance
+         *     * `health` - Health
+         *     * `productivity` - Productivity
+         *     * `developer_tools` - Developer tools
+         *     * `education` - Education
+         *     * `communication` - Communication
+         *     * `entertainment` - Entertainment
+         *     * `commerce` - Commerce
+         *     * `security` - Security
+         *     * `business` - Business
+         *     * `other` - Other
+         * @enum {string}
+         */
+        CategoryEnum: "finance" | "health" | "productivity" | "developer_tools" | "education" | "communication" | "entertainment" | "commerce" | "security" | "business" | "other";
+        /**
          * @description * `slack` - Slack
          *     * `discord` - Discord
          * @enum {string}
@@ -8197,6 +8168,15 @@ export interface components {
          * @enum {string}
          */
         KeyEnum: "licensing" | "builds" | "billing" | "feedback" | "beta" | "automation";
+        /**
+         * @description * `github` - GitHub
+         *     * `documentation` - Documentation
+         *     * `package` - Package
+         *     * `download` - Download
+         *     * `other` - Other
+         * @enum {string}
+         */
+        KindEnum: "github" | "documentation" | "package" | "download" | "other";
         LicenseActivation: {
             machine_id: string;
             /** Format: uuid */
@@ -8259,13 +8239,6 @@ export interface components {
         LoginInitRequestRequest: {
             username: string;
             password: string;
-        };
-        LoginSessionRequestRequest: {
-            session_id: string;
-        };
-        LoginTotpVerifySetupRequestRequest: {
-            session_id: string;
-            totp_token: string;
         };
         LoginVerifyRequestRequest: {
             session_id: string;
@@ -8409,11 +8382,15 @@ export interface components {
         OAuthProvidersResponse: {
             providers: components["schemas"]["OAuthProviderRedirect"][];
         };
-        /** @description JWT pair after OAuth. Social login never requires a lokdown 2FA step. */
+        /** @description JWT pair or pre-2FA session after OAuth (same shape as password login). */
         OAuthSessionBridgeResponse: {
             requires_2fa: boolean;
-            access_token: string;
-            refresh_token: string;
+            access_token?: string;
+            refresh_token?: string;
+            session_id?: string;
+            totp_enabled?: boolean;
+            passkey_enabled?: boolean;
+            backup_codes_available?: boolean;
         };
         Organization: {
             /** Format: uuid */
@@ -9244,6 +9221,8 @@ export interface components {
             logo_url?: string;
             /** Format: uri */
             website_url?: string;
+            category?: components["schemas"]["CategoryEnum"] | components["schemas"]["BlankEnum"];
+            links?: components["schemas"]["AppLinkRequest"][];
             is_active?: boolean;
             is_public?: boolean;
         };
@@ -9807,13 +9786,9 @@ export interface components {
         Pre2FALoginResponse: {
             session_id: string;
             requires_2fa: boolean;
-            /** @default false */
-            requires_2fa_setup: boolean;
             totp_enabled: boolean;
             passkey_enabled: boolean;
             backup_codes_available: boolean;
-            totp_available?: boolean;
-            passkey_available?: boolean;
         };
         /**
          * @description * `low` - Low
@@ -9863,7 +9838,25 @@ export interface components {
             readonly logo_url: string;
             /** Format: uri */
             readonly website_url: string;
+            readonly category: components["schemas"]["CategoryEnum"] | components["schemas"]["BlankEnum"];
+            readonly links: components["schemas"]["AppLink"][];
+            readonly downloads: components["schemas"]["PublicBuildDownload"][];
             readonly organization: components["schemas"]["PublicOrganization"];
+        };
+        PublicBuildDownload: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly version_number: string;
+            readonly release_notes: string;
+            /** Format: uri */
+            readonly release_link: string;
+            readonly platform: components["schemas"]["PlatformEnum"];
+            readonly deployment_type: components["schemas"]["DeploymentTypeEnum"];
+            readonly component: components["schemas"]["ComponentEnum"];
+            /** Format: date-time */
+            readonly released_at: string;
+            readonly download_links: unknown;
+            readonly checksum: string;
         };
         PublicOrganization: {
             name: string;
@@ -9940,14 +9933,6 @@ export interface components {
             access: string;
             refresh: string;
             requires_2fa: boolean;
-        };
-        StaffLoginSetupCompleteResponse: {
-            access_token: string;
-            refresh_token: string;
-            requires_2fa: boolean;
-            message?: string;
-            /** @description Present only after TOTP setup. Passkey enrollment does not generate backup codes. */
-            backup_codes?: string[];
         };
         Statistics: {
             scope: string;
@@ -10317,10 +10302,10 @@ export interface components {
          * @enum {string}
          */
         TrackEnum: "stable" | "beta" | "dev";
-        /** @description Returned after successful TOTP enrollment verification. */
+        /** @description Returned after successful TOTP or passkey enrollment verification. */
         TwoFactorSetupCompleteResponse: {
             message: string;
-            /** @description Plaintext backup codes shown once after TOTP setup. They are not returned again via the API. */
+            /** @description Plaintext backup codes shown once after setup. Empty when passkey enrollment did not generate new codes (user already had codes). */
             backup_codes: string[];
         };
         TwoFactorStatusResponse: {
@@ -12197,6 +12182,8 @@ export interface operations {
     v1_public_apps_list: {
         parameters: {
             query?: {
+                /** @description Exact app category */
+                category?: "business" | "commerce" | "communication" | "developer_tools" | "education" | "entertainment" | "finance" | "health" | "other" | "productivity" | "security";
                 /** @description A page number within the paginated result set. */
                 page?: number;
                 /** @description Match name, tagline, or description */
@@ -25088,197 +25075,6 @@ export interface operations {
             };
         };
     };
-    auth_login_setup_totp_create: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["LoginSessionRequestRequest"];
-                "application/x-www-form-urlencoded": components["schemas"]["LoginSessionRequestRequest"];
-                "multipart/form-data": components["schemas"]["LoginSessionRequestRequest"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TOTPSetupResponse"];
-                };
-            };
-            /** @description Invalid session or setup state */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Not authorized */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    auth_login_verify_totp_create: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["LoginTotpVerifySetupRequestRequest"];
-                "application/x-www-form-urlencoded": components["schemas"]["LoginTotpVerifySetupRequestRequest"];
-                "multipart/form-data": components["schemas"]["LoginTotpVerifySetupRequestRequest"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["StaffLoginSetupCompleteResponse"];
-                };
-            };
-            /** @description Invalid session or setup state */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Invalid TOTP token */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Not authorized */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Failed to complete TOTP setup */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    auth_login_setup_passkey_create: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["LoginSessionRequestRequest"];
-                "application/x-www-form-urlencoded": components["schemas"]["LoginSessionRequestRequest"];
-                "multipart/form-data": components["schemas"]["LoginSessionRequestRequest"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PasskeySetupResponse"];
-                };
-            };
-            /** @description Invalid session or setup state */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Not authorized */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Failed to generate passkey options or session */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    auth_login_verify_passkey_create: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["PasskeyVerifySetupRequestRequest"];
-                "application/x-www-form-urlencoded": components["schemas"]["PasskeyVerifySetupRequestRequest"];
-                "multipart/form-data": components["schemas"]["PasskeyVerifySetupRequestRequest"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["StaffLoginSetupCompleteResponse"];
-                };
-            };
-            /** @description Invalid session or setup state */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Invalid passkey response */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Not authorized */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Failed to save passkey credential */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
     auth_oauth_providers_retrieve: {
         parameters: {
             query?: {
@@ -25396,7 +25192,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Failed to issue lokdown tokens */
+            /** @description Failed to create lokdown login session */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -25567,7 +25363,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["MessageResponse"];
+                    "application/json": components["schemas"]["TwoFactorSetupCompleteResponse"];
                 };
             };
             401: {

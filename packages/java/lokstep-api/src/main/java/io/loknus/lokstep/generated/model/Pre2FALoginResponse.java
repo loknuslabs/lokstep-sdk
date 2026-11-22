@@ -61,11 +61,6 @@ public class Pre2FALoginResponse {
   @javax.annotation.Nonnull
   private Boolean requires2fa;
 
-  public static final String SERIALIZED_NAME_REQUIRES2FA_SETUP = "requires_2fa_setup";
-  @SerializedName(SERIALIZED_NAME_REQUIRES2FA_SETUP)
-  @javax.annotation.Nullable
-  private Boolean requires2faSetup = false;
-
   public static final String SERIALIZED_NAME_TOTP_ENABLED = "totp_enabled";
   @SerializedName(SERIALIZED_NAME_TOTP_ENABLED)
   @javax.annotation.Nonnull
@@ -80,16 +75,6 @@ public class Pre2FALoginResponse {
   @SerializedName(SERIALIZED_NAME_BACKUP_CODES_AVAILABLE)
   @javax.annotation.Nonnull
   private Boolean backupCodesAvailable;
-
-  public static final String SERIALIZED_NAME_TOTP_AVAILABLE = "totp_available";
-  @SerializedName(SERIALIZED_NAME_TOTP_AVAILABLE)
-  @javax.annotation.Nullable
-  private Boolean totpAvailable;
-
-  public static final String SERIALIZED_NAME_PASSKEY_AVAILABLE = "passkey_available";
-  @SerializedName(SERIALIZED_NAME_PASSKEY_AVAILABLE)
-  @javax.annotation.Nullable
-  private Boolean passkeyAvailable;
 
   public Pre2FALoginResponse() {
   }
@@ -129,25 +114,6 @@ public class Pre2FALoginResponse {
 
   public void setRequires2fa(@javax.annotation.Nonnull Boolean requires2fa) {
     this.requires2fa = requires2fa;
-  }
-
-
-  public Pre2FALoginResponse requires2faSetup(@javax.annotation.Nullable Boolean requires2faSetup) {
-    this.requires2faSetup = requires2faSetup;
-    return this;
-  }
-
-  /**
-   * Get requires2faSetup
-   * @return requires2faSetup
-   */
-  @javax.annotation.Nullable
-  public Boolean getRequires2faSetup() {
-    return requires2faSetup;
-  }
-
-  public void setRequires2faSetup(@javax.annotation.Nullable Boolean requires2faSetup) {
-    this.requires2faSetup = requires2faSetup;
   }
 
 
@@ -208,44 +174,6 @@ public class Pre2FALoginResponse {
   }
 
 
-  public Pre2FALoginResponse totpAvailable(@javax.annotation.Nullable Boolean totpAvailable) {
-    this.totpAvailable = totpAvailable;
-    return this;
-  }
-
-  /**
-   * Get totpAvailable
-   * @return totpAvailable
-   */
-  @javax.annotation.Nullable
-  public Boolean getTotpAvailable() {
-    return totpAvailable;
-  }
-
-  public void setTotpAvailable(@javax.annotation.Nullable Boolean totpAvailable) {
-    this.totpAvailable = totpAvailable;
-  }
-
-
-  public Pre2FALoginResponse passkeyAvailable(@javax.annotation.Nullable Boolean passkeyAvailable) {
-    this.passkeyAvailable = passkeyAvailable;
-    return this;
-  }
-
-  /**
-   * Get passkeyAvailable
-   * @return passkeyAvailable
-   */
-  @javax.annotation.Nullable
-  public Boolean getPasskeyAvailable() {
-    return passkeyAvailable;
-  }
-
-  public void setPasskeyAvailable(@javax.annotation.Nullable Boolean passkeyAvailable) {
-    this.passkeyAvailable = passkeyAvailable;
-  }
-
-
 
   @Override
   public boolean equals(Object o) {
@@ -258,17 +186,14 @@ public class Pre2FALoginResponse {
     Pre2FALoginResponse pre2FALoginResponse = (Pre2FALoginResponse) o;
     return Objects.equals(this.sessionId, pre2FALoginResponse.sessionId) &&
         Objects.equals(this.requires2fa, pre2FALoginResponse.requires2fa) &&
-        Objects.equals(this.requires2faSetup, pre2FALoginResponse.requires2faSetup) &&
         Objects.equals(this.totpEnabled, pre2FALoginResponse.totpEnabled) &&
         Objects.equals(this.passkeyEnabled, pre2FALoginResponse.passkeyEnabled) &&
-        Objects.equals(this.backupCodesAvailable, pre2FALoginResponse.backupCodesAvailable) &&
-        Objects.equals(this.totpAvailable, pre2FALoginResponse.totpAvailable) &&
-        Objects.equals(this.passkeyAvailable, pre2FALoginResponse.passkeyAvailable);
+        Objects.equals(this.backupCodesAvailable, pre2FALoginResponse.backupCodesAvailable);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(sessionId, requires2fa, requires2faSetup, totpEnabled, passkeyEnabled, backupCodesAvailable, totpAvailable, passkeyAvailable);
+    return Objects.hash(sessionId, requires2fa, totpEnabled, passkeyEnabled, backupCodesAvailable);
   }
 
   @Override
@@ -277,12 +202,9 @@ public class Pre2FALoginResponse {
     sb.append("class Pre2FALoginResponse {\n");
     sb.append("    sessionId: ").append(toIndentedString(sessionId)).append("\n");
     sb.append("    requires2fa: ").append(toIndentedString(requires2fa)).append("\n");
-    sb.append("    requires2faSetup: ").append(toIndentedString(requires2faSetup)).append("\n");
     sb.append("    totpEnabled: ").append(toIndentedString(totpEnabled)).append("\n");
     sb.append("    passkeyEnabled: ").append(toIndentedString(passkeyEnabled)).append("\n");
     sb.append("    backupCodesAvailable: ").append(toIndentedString(backupCodesAvailable)).append("\n");
-    sb.append("    totpAvailable: ").append(toIndentedString(totpAvailable)).append("\n");
-    sb.append("    passkeyAvailable: ").append(toIndentedString(passkeyAvailable)).append("\n");
     sb.append("}");
     return sb.toString();
   }
@@ -301,7 +223,7 @@ public class Pre2FALoginResponse {
 
   static {
     // a set of all properties/fields (JSON key names)
-    openapiFields = new HashSet<String>(Arrays.asList("session_id", "requires_2fa", "requires_2fa_setup", "totp_enabled", "passkey_enabled", "backup_codes_available", "totp_available", "passkey_available"));
+    openapiFields = new HashSet<String>(Arrays.asList("session_id", "requires_2fa", "totp_enabled", "passkey_enabled", "backup_codes_available"));
 
     // a set of required properties/fields (JSON key names)
     openapiRequiredFields = new HashSet<String>(Arrays.asList("session_id", "requires_2fa", "totp_enabled", "passkey_enabled", "backup_codes_available"));

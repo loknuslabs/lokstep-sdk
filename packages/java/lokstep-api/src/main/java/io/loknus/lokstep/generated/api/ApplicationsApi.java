@@ -1651,7 +1651,7 @@ public class ApplicationsApi {
 
     /**
      * Query apps (admin only)
-     * Query list records with optional filters and pagination in the request body. Each filter object has &#x60;value&#x60;, &#x60;filter_type&#x60; (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and &#x60;properties&#x60;. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: &#x60;created_at&#x60; (datetime), &#x60;description&#x60; (string), &#x60;is_active&#x60; (boolean), &#x60;is_public&#x60; (boolean), &#x60;name&#x60; (string), &#x60;slug&#x60; (string), &#x60;tagline&#x60; (string), &#x60;updated_at&#x60; (datetime). Optional &#x60;ordering&#x60; is one of &#x60;name&#x60;, &#x60;slug&#x60;, &#x60;description&#x60;, &#x60;tagline&#x60;, &#x60;is_active&#x60;, &#x60;is_public&#x60;, &#x60;created_at&#x60;, &#x60;updated_at&#x60;, with an optional leading &#x60;-&#x60;.
+     * Query list records with optional filters and pagination in the request body. Each filter object has &#x60;value&#x60;, &#x60;filter_type&#x60; (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and &#x60;properties&#x60;. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: &#x60;category&#x60; (string), &#x60;created_at&#x60; (datetime), &#x60;description&#x60; (string), &#x60;is_active&#x60; (boolean), &#x60;is_public&#x60; (boolean), &#x60;name&#x60; (string), &#x60;slug&#x60; (string), &#x60;tagline&#x60; (string), &#x60;updated_at&#x60; (datetime). Optional &#x60;ordering&#x60; is one of &#x60;name&#x60;, &#x60;slug&#x60;, &#x60;description&#x60;, &#x60;tagline&#x60;, &#x60;category&#x60;, &#x60;is_active&#x60;, &#x60;is_public&#x60;, &#x60;created_at&#x60;, &#x60;updated_at&#x60;, with an optional leading &#x60;-&#x60;.
      * @param organizationId  (required)
      * @param page A page number within the paginated result set. (optional)
      * @param listQueryRequestRequest  (optional)
@@ -1671,7 +1671,7 @@ public class ApplicationsApi {
 
     /**
      * Query apps (admin only)
-     * Query list records with optional filters and pagination in the request body. Each filter object has &#x60;value&#x60;, &#x60;filter_type&#x60; (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and &#x60;properties&#x60;. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: &#x60;created_at&#x60; (datetime), &#x60;description&#x60; (string), &#x60;is_active&#x60; (boolean), &#x60;is_public&#x60; (boolean), &#x60;name&#x60; (string), &#x60;slug&#x60; (string), &#x60;tagline&#x60; (string), &#x60;updated_at&#x60; (datetime). Optional &#x60;ordering&#x60; is one of &#x60;name&#x60;, &#x60;slug&#x60;, &#x60;description&#x60;, &#x60;tagline&#x60;, &#x60;is_active&#x60;, &#x60;is_public&#x60;, &#x60;created_at&#x60;, &#x60;updated_at&#x60;, with an optional leading &#x60;-&#x60;.
+     * Query list records with optional filters and pagination in the request body. Each filter object has &#x60;value&#x60;, &#x60;filter_type&#x60; (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and &#x60;properties&#x60;. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: &#x60;category&#x60; (string), &#x60;created_at&#x60; (datetime), &#x60;description&#x60; (string), &#x60;is_active&#x60; (boolean), &#x60;is_public&#x60; (boolean), &#x60;name&#x60; (string), &#x60;slug&#x60; (string), &#x60;tagline&#x60; (string), &#x60;updated_at&#x60; (datetime). Optional &#x60;ordering&#x60; is one of &#x60;name&#x60;, &#x60;slug&#x60;, &#x60;description&#x60;, &#x60;tagline&#x60;, &#x60;category&#x60;, &#x60;is_active&#x60;, &#x60;is_public&#x60;, &#x60;created_at&#x60;, &#x60;updated_at&#x60;, with an optional leading &#x60;-&#x60;.
      * @param organizationId  (required)
      * @param page A page number within the paginated result set. (optional)
      * @param listQueryRequestRequest  (optional)
@@ -1692,7 +1692,7 @@ public class ApplicationsApi {
 
     /**
      * Query apps (admin only) (asynchronously)
-     * Query list records with optional filters and pagination in the request body. Each filter object has &#x60;value&#x60;, &#x60;filter_type&#x60; (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and &#x60;properties&#x60;. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: &#x60;created_at&#x60; (datetime), &#x60;description&#x60; (string), &#x60;is_active&#x60; (boolean), &#x60;is_public&#x60; (boolean), &#x60;name&#x60; (string), &#x60;slug&#x60; (string), &#x60;tagline&#x60; (string), &#x60;updated_at&#x60; (datetime). Optional &#x60;ordering&#x60; is one of &#x60;name&#x60;, &#x60;slug&#x60;, &#x60;description&#x60;, &#x60;tagline&#x60;, &#x60;is_active&#x60;, &#x60;is_public&#x60;, &#x60;created_at&#x60;, &#x60;updated_at&#x60;, with an optional leading &#x60;-&#x60;.
+     * Query list records with optional filters and pagination in the request body. Each filter object has &#x60;value&#x60;, &#x60;filter_type&#x60; (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and &#x60;properties&#x60;. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: &#x60;category&#x60; (string), &#x60;created_at&#x60; (datetime), &#x60;description&#x60; (string), &#x60;is_active&#x60; (boolean), &#x60;is_public&#x60; (boolean), &#x60;name&#x60; (string), &#x60;slug&#x60; (string), &#x60;tagline&#x60; (string), &#x60;updated_at&#x60; (datetime). Optional &#x60;ordering&#x60; is one of &#x60;name&#x60;, &#x60;slug&#x60;, &#x60;description&#x60;, &#x60;tagline&#x60;, &#x60;category&#x60;, &#x60;is_active&#x60;, &#x60;is_public&#x60;, &#x60;created_at&#x60;, &#x60;updated_at&#x60;, with an optional leading &#x60;-&#x60;.
      * @param organizationId  (required)
      * @param page A page number within the paginated result set. (optional)
      * @param listQueryRequestRequest  (optional)
@@ -3610,7 +3610,7 @@ public class ApplicationsApi {
 
     /**
      * Query apps (non-admin)
-     * Query list records with optional filters and pagination in the request body. Each filter object has &#x60;value&#x60;, &#x60;filter_type&#x60; (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and &#x60;properties&#x60;. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: &#x60;created_at&#x60; (datetime), &#x60;description&#x60; (string), &#x60;is_active&#x60; (boolean), &#x60;is_public&#x60; (boolean), &#x60;name&#x60; (string), &#x60;slug&#x60; (string), &#x60;tagline&#x60; (string), &#x60;updated_at&#x60; (datetime). Optional &#x60;ordering&#x60; is one of &#x60;name&#x60;, &#x60;slug&#x60;, &#x60;description&#x60;, &#x60;tagline&#x60;, &#x60;is_active&#x60;, &#x60;is_public&#x60;, &#x60;created_at&#x60;, &#x60;updated_at&#x60;, with an optional leading &#x60;-&#x60;.
+     * Query list records with optional filters and pagination in the request body. Each filter object has &#x60;value&#x60;, &#x60;filter_type&#x60; (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and &#x60;properties&#x60;. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: &#x60;category&#x60; (string), &#x60;created_at&#x60; (datetime), &#x60;description&#x60; (string), &#x60;is_active&#x60; (boolean), &#x60;is_public&#x60; (boolean), &#x60;name&#x60; (string), &#x60;slug&#x60; (string), &#x60;tagline&#x60; (string), &#x60;updated_at&#x60; (datetime). Optional &#x60;ordering&#x60; is one of &#x60;name&#x60;, &#x60;slug&#x60;, &#x60;description&#x60;, &#x60;tagline&#x60;, &#x60;category&#x60;, &#x60;is_active&#x60;, &#x60;is_public&#x60;, &#x60;created_at&#x60;, &#x60;updated_at&#x60;, with an optional leading &#x60;-&#x60;.
      * @param page A page number within the paginated result set. (optional)
      * @param listQueryRequestRequest  (optional)
      * @return PaginatedAppList
@@ -3629,7 +3629,7 @@ public class ApplicationsApi {
 
     /**
      * Query apps (non-admin)
-     * Query list records with optional filters and pagination in the request body. Each filter object has &#x60;value&#x60;, &#x60;filter_type&#x60; (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and &#x60;properties&#x60;. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: &#x60;created_at&#x60; (datetime), &#x60;description&#x60; (string), &#x60;is_active&#x60; (boolean), &#x60;is_public&#x60; (boolean), &#x60;name&#x60; (string), &#x60;slug&#x60; (string), &#x60;tagline&#x60; (string), &#x60;updated_at&#x60; (datetime). Optional &#x60;ordering&#x60; is one of &#x60;name&#x60;, &#x60;slug&#x60;, &#x60;description&#x60;, &#x60;tagline&#x60;, &#x60;is_active&#x60;, &#x60;is_public&#x60;, &#x60;created_at&#x60;, &#x60;updated_at&#x60;, with an optional leading &#x60;-&#x60;.
+     * Query list records with optional filters and pagination in the request body. Each filter object has &#x60;value&#x60;, &#x60;filter_type&#x60; (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and &#x60;properties&#x60;. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: &#x60;category&#x60; (string), &#x60;created_at&#x60; (datetime), &#x60;description&#x60; (string), &#x60;is_active&#x60; (boolean), &#x60;is_public&#x60; (boolean), &#x60;name&#x60; (string), &#x60;slug&#x60; (string), &#x60;tagline&#x60; (string), &#x60;updated_at&#x60; (datetime). Optional &#x60;ordering&#x60; is one of &#x60;name&#x60;, &#x60;slug&#x60;, &#x60;description&#x60;, &#x60;tagline&#x60;, &#x60;category&#x60;, &#x60;is_active&#x60;, &#x60;is_public&#x60;, &#x60;created_at&#x60;, &#x60;updated_at&#x60;, with an optional leading &#x60;-&#x60;.
      * @param page A page number within the paginated result set. (optional)
      * @param listQueryRequestRequest  (optional)
      * @return ApiResponse&lt;PaginatedAppList&gt;
@@ -3649,7 +3649,7 @@ public class ApplicationsApi {
 
     /**
      * Query apps (non-admin) (asynchronously)
-     * Query list records with optional filters and pagination in the request body. Each filter object has &#x60;value&#x60;, &#x60;filter_type&#x60; (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and &#x60;properties&#x60;. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: &#x60;created_at&#x60; (datetime), &#x60;description&#x60; (string), &#x60;is_active&#x60; (boolean), &#x60;is_public&#x60; (boolean), &#x60;name&#x60; (string), &#x60;slug&#x60; (string), &#x60;tagline&#x60; (string), &#x60;updated_at&#x60; (datetime). Optional &#x60;ordering&#x60; is one of &#x60;name&#x60;, &#x60;slug&#x60;, &#x60;description&#x60;, &#x60;tagline&#x60;, &#x60;is_active&#x60;, &#x60;is_public&#x60;, &#x60;created_at&#x60;, &#x60;updated_at&#x60;, with an optional leading &#x60;-&#x60;.
+     * Query list records with optional filters and pagination in the request body. Each filter object has &#x60;value&#x60;, &#x60;filter_type&#x60; (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and &#x60;properties&#x60;. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: &#x60;category&#x60; (string), &#x60;created_at&#x60; (datetime), &#x60;description&#x60; (string), &#x60;is_active&#x60; (boolean), &#x60;is_public&#x60; (boolean), &#x60;name&#x60; (string), &#x60;slug&#x60; (string), &#x60;tagline&#x60; (string), &#x60;updated_at&#x60; (datetime). Optional &#x60;ordering&#x60; is one of &#x60;name&#x60;, &#x60;slug&#x60;, &#x60;description&#x60;, &#x60;tagline&#x60;, &#x60;category&#x60;, &#x60;is_active&#x60;, &#x60;is_public&#x60;, &#x60;created_at&#x60;, &#x60;updated_at&#x60;, with an optional leading &#x60;-&#x60;.
      * @param page A page number within the paginated result set. (optional)
      * @param listQueryRequestRequest  (optional)
      * @param _callback The callback to be executed when the API call finishes
@@ -5131,6 +5131,7 @@ public class ApplicationsApi {
     }
     /**
      * Build call for v1PublicAppsList
+     * @param category Exact app category (optional)
      * @param page A page number within the paginated result set. (optional)
      * @param search Match name, tagline, or description (optional)
      * @param _callback Callback for upload/download progress
@@ -5143,7 +5144,7 @@ public class ApplicationsApi {
         <tr><td> 200 </td><td>  </td><td>  -  </td></tr>
      </table>
      */
-    public okhttp3.Call v1PublicAppsListCall(@javax.annotation.Nullable Integer page, @javax.annotation.Nullable String search, final ApiCallback _callback) throws ApiException {
+    public okhttp3.Call v1PublicAppsListCall(@javax.annotation.Nullable String category, @javax.annotation.Nullable Integer page, @javax.annotation.Nullable String search, final ApiCallback _callback) throws ApiException {
         String basePath = null;
         // Operation Servers
         String[] localBasePaths = new String[] {  };
@@ -5167,6 +5168,10 @@ public class ApplicationsApi {
         Map<String, String> localVarHeaderParams = new HashMap<String, String>();
         Map<String, String> localVarCookieParams = new HashMap<String, String>();
         Map<String, Object> localVarFormParams = new HashMap<String, Object>();
+
+        if (category != null) {
+            localVarQueryParams.addAll(localVarApiClient.parameterToPair("category", category));
+        }
 
         if (page != null) {
             localVarQueryParams.addAll(localVarApiClient.parameterToPair("page", page));
@@ -5196,14 +5201,15 @@ public class ApplicationsApi {
     }
 
     @SuppressWarnings("rawtypes")
-    private okhttp3.Call v1PublicAppsListValidateBeforeCall(@javax.annotation.Nullable Integer page, @javax.annotation.Nullable String search, final ApiCallback _callback) throws ApiException {
-        return v1PublicAppsListCall(page, search, _callback);
+    private okhttp3.Call v1PublicAppsListValidateBeforeCall(@javax.annotation.Nullable String category, @javax.annotation.Nullable Integer page, @javax.annotation.Nullable String search, final ApiCallback _callback) throws ApiException {
+        return v1PublicAppsListCall(category, page, search, _callback);
 
     }
 
     /**
      * List public apps
      * Public catalog of apps an organization has chosen to list. An app is included only when it is public, active, and its organization is active.
+     * @param category Exact app category (optional)
      * @param page A page number within the paginated result set. (optional)
      * @param search Match name, tagline, or description (optional)
      * @return PaginatedPublicAppList
@@ -5215,14 +5221,15 @@ public class ApplicationsApi {
         <tr><td> 200 </td><td>  </td><td>  -  </td></tr>
      </table>
      */
-    public PaginatedPublicAppList v1PublicAppsList(@javax.annotation.Nullable Integer page, @javax.annotation.Nullable String search) throws ApiException {
-        ApiResponse<PaginatedPublicAppList> localVarResp = v1PublicAppsListWithHttpInfo(page, search);
+    public PaginatedPublicAppList v1PublicAppsList(@javax.annotation.Nullable String category, @javax.annotation.Nullable Integer page, @javax.annotation.Nullable String search) throws ApiException {
+        ApiResponse<PaginatedPublicAppList> localVarResp = v1PublicAppsListWithHttpInfo(category, page, search);
         return localVarResp.getData();
     }
 
     /**
      * List public apps
      * Public catalog of apps an organization has chosen to list. An app is included only when it is public, active, and its organization is active.
+     * @param category Exact app category (optional)
      * @param page A page number within the paginated result set. (optional)
      * @param search Match name, tagline, or description (optional)
      * @return ApiResponse&lt;PaginatedPublicAppList&gt;
@@ -5234,8 +5241,8 @@ public class ApplicationsApi {
         <tr><td> 200 </td><td>  </td><td>  -  </td></tr>
      </table>
      */
-    public ApiResponse<PaginatedPublicAppList> v1PublicAppsListWithHttpInfo(@javax.annotation.Nullable Integer page, @javax.annotation.Nullable String search) throws ApiException {
-        okhttp3.Call localVarCall = v1PublicAppsListValidateBeforeCall(page, search, null);
+    public ApiResponse<PaginatedPublicAppList> v1PublicAppsListWithHttpInfo(@javax.annotation.Nullable String category, @javax.annotation.Nullable Integer page, @javax.annotation.Nullable String search) throws ApiException {
+        okhttp3.Call localVarCall = v1PublicAppsListValidateBeforeCall(category, page, search, null);
         Type localVarReturnType = new TypeToken<PaginatedPublicAppList>(){}.getType();
         return localVarApiClient.execute(localVarCall, localVarReturnType);
     }
@@ -5243,6 +5250,7 @@ public class ApplicationsApi {
     /**
      * List public apps (asynchronously)
      * Public catalog of apps an organization has chosen to list. An app is included only when it is public, active, and its organization is active.
+     * @param category Exact app category (optional)
      * @param page A page number within the paginated result set. (optional)
      * @param search Match name, tagline, or description (optional)
      * @param _callback The callback to be executed when the API call finishes
@@ -5255,9 +5263,9 @@ public class ApplicationsApi {
         <tr><td> 200 </td><td>  </td><td>  -  </td></tr>
      </table>
      */
-    public okhttp3.Call v1PublicAppsListAsync(@javax.annotation.Nullable Integer page, @javax.annotation.Nullable String search, final ApiCallback<PaginatedPublicAppList> _callback) throws ApiException {
+    public okhttp3.Call v1PublicAppsListAsync(@javax.annotation.Nullable String category, @javax.annotation.Nullable Integer page, @javax.annotation.Nullable String search, final ApiCallback<PaginatedPublicAppList> _callback) throws ApiException {
 
-        okhttp3.Call localVarCall = v1PublicAppsListValidateBeforeCall(page, search, _callback);
+        okhttp3.Call localVarCall = v1PublicAppsListValidateBeforeCall(category, page, search, _callback);
         Type localVarReturnType = new TypeToken<PaginatedPublicAppList>(){}.getType();
         localVarApiClient.executeAsync(localVarCall, localVarReturnType, _callback);
         return localVarCall;

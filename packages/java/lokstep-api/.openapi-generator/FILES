@@ -86,6 +86,8 @@ src/main/java/io/loknus/lokstep/generated/model/ApiKeyMetadata.java
 src/main/java/io/loknus/lokstep/generated/model/ApiKeyRevokeResponse.java
 src/main/java/io/loknus/lokstep/generated/model/App.java
 src/main/java/io/loknus/lokstep/generated/model/AppEntitlement.java
+src/main/java/io/loknus/lokstep/generated/model/AppLink.java
+src/main/java/io/loknus/lokstep/generated/model/AppLinkRequest.java
 src/main/java/io/loknus/lokstep/generated/model/AppPaymentSettings.java
 src/main/java/io/loknus/lokstep/generated/model/AppPaymentSettingsRequest.java
 src/main/java/io/loknus/lokstep/generated/model/AppRequest.java
@@ -143,6 +145,7 @@ src/main/java/io/loknus/lokstep/generated/model/BuildRequest.java
 src/main/java/io/loknus/lokstep/generated/model/BuildVersionCompatibility.java
 src/main/java/io/loknus/lokstep/generated/model/BuildVersionCompatibilityRequest.java
 src/main/java/io/loknus/lokstep/generated/model/BuildVersionCompatibilityResponse.java
+src/main/java/io/loknus/lokstep/generated/model/CategoryEnum.java
 src/main/java/io/loknus/lokstep/generated/model/ChannelTypeEnum.java
 src/main/java/io/loknus/lokstep/generated/model/CheckoutSessionRequest.java
 src/main/java/io/loknus/lokstep/generated/model/CheckoutSessionResponse.java
@@ -171,6 +174,7 @@ src/main/java/io/loknus/lokstep/generated/model/FilterTypeEnum.java
 src/main/java/io/loknus/lokstep/generated/model/Group.java
 src/main/java/io/loknus/lokstep/generated/model/GroupRequest.java
 src/main/java/io/loknus/lokstep/generated/model/KeyEnum.java
+src/main/java/io/loknus/lokstep/generated/model/KindEnum.java
 src/main/java/io/loknus/lokstep/generated/model/LicenseActivation.java
 src/main/java/io/loknus/lokstep/generated/model/LicenseActivationRequest.java
 src/main/java/io/loknus/lokstep/generated/model/LicenseKey.java
@@ -178,8 +182,6 @@ src/main/java/io/loknus/lokstep/generated/model/LicenseKeyRequest.java
 src/main/java/io/loknus/lokstep/generated/model/ListFilterItemRequest.java
 src/main/java/io/loknus/lokstep/generated/model/ListQueryRequestRequest.java
 src/main/java/io/loknus/lokstep/generated/model/LoginInitRequestRequest.java
-src/main/java/io/loknus/lokstep/generated/model/LoginSessionRequestRequest.java
-src/main/java/io/loknus/lokstep/generated/model/LoginTotpVerifySetupRequestRequest.java
 src/main/java/io/loknus/lokstep/generated/model/LoginVerifyRequestRequest.java
 src/main/java/io/loknus/lokstep/generated/model/MessageResponse.java
 src/main/java/io/loknus/lokstep/generated/model/Module.java
@@ -311,6 +313,7 @@ src/main/java/io/loknus/lokstep/generated/model/ProcessRefundRequest.java
 src/main/java/io/loknus/lokstep/generated/model/ProcessRefundResponse.java
 src/main/java/io/loknus/lokstep/generated/model/ProviderEnum.java
 src/main/java/io/loknus/lokstep/generated/model/PublicApp.java
+src/main/java/io/loknus/lokstep/generated/model/PublicBuildDownload.java
 src/main/java/io/loknus/lokstep/generated/model/PublicOrganization.java
 src/main/java/io/loknus/lokstep/generated/model/RatingEnum.java
 src/main/java/io/loknus/lokstep/generated/model/Refund.java
@@ -320,7 +323,6 @@ src/main/java/io/loknus/lokstep/generated/model/RequestStatusEnum.java
 src/main/java/io/loknus/lokstep/generated/model/RichTextFormatEnum.java
 src/main/java/io/loknus/lokstep/generated/model/ScopeEnum.java
 src/main/java/io/loknus/lokstep/generated/model/SimpleJwtTokenPairResponse.java
-src/main/java/io/loknus/lokstep/generated/model/StaffLoginSetupCompleteResponse.java
 src/main/java/io/loknus/lokstep/generated/model/Statistics.java
 src/main/java/io/loknus/lokstep/generated/model/Status0d0Enum.java
 src/main/java/io/loknus/lokstep/generated/model/Status4e4Enum.java
