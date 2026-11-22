@@ -110,6 +110,8 @@ public class JSON {
         gsonBuilder.registerTypeAdapterFactory(new io.loknus.lokstep.generated.model.ApiKeyRevokeResponse.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new io.loknus.lokstep.generated.model.App.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new io.loknus.lokstep.generated.model.AppEntitlement.CustomTypeAdapterFactory());
+        gsonBuilder.registerTypeAdapterFactory(new io.loknus.lokstep.generated.model.AppLink.CustomTypeAdapterFactory());
+        gsonBuilder.registerTypeAdapterFactory(new io.loknus.lokstep.generated.model.AppLinkRequest.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new io.loknus.lokstep.generated.model.AppPaymentSettings.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new io.loknus.lokstep.generated.model.AppPaymentSettingsRequest.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new io.loknus.lokstep.generated.model.AppRequest.CustomTypeAdapterFactory());
@@ -184,8 +186,6 @@ public class JSON {
         gsonBuilder.registerTypeAdapterFactory(new io.loknus.lokstep.generated.model.ListFilterItemRequest.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new io.loknus.lokstep.generated.model.ListQueryRequestRequest.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new io.loknus.lokstep.generated.model.LoginInitRequestRequest.CustomTypeAdapterFactory());
-        gsonBuilder.registerTypeAdapterFactory(new io.loknus.lokstep.generated.model.LoginSessionRequestRequest.CustomTypeAdapterFactory());
-        gsonBuilder.registerTypeAdapterFactory(new io.loknus.lokstep.generated.model.LoginTotpVerifySetupRequestRequest.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new io.loknus.lokstep.generated.model.LoginVerifyRequestRequest.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new io.loknus.lokstep.generated.model.MessageResponse.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new io.loknus.lokstep.generated.model.Module.CustomTypeAdapterFactory());
@@ -307,11 +307,11 @@ public class JSON {
         gsonBuilder.registerTypeAdapterFactory(new io.loknus.lokstep.generated.model.ProcessRefundRequest.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new io.loknus.lokstep.generated.model.ProcessRefundResponse.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new io.loknus.lokstep.generated.model.PublicApp.CustomTypeAdapterFactory());
+        gsonBuilder.registerTypeAdapterFactory(new io.loknus.lokstep.generated.model.PublicBuildDownload.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new io.loknus.lokstep.generated.model.PublicOrganization.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new io.loknus.lokstep.generated.model.Refund.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new io.loknus.lokstep.generated.model.RefundRequest.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new io.loknus.lokstep.generated.model.SimpleJwtTokenPairResponse.CustomTypeAdapterFactory());
-        gsonBuilder.registerTypeAdapterFactory(new io.loknus.lokstep.generated.model.StaffLoginSetupCompleteResponse.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new io.loknus.lokstep.generated.model.Statistics.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new io.loknus.lokstep.generated.model.StripeAccount.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new io.loknus.lokstep.generated.model.StripeAccountConnectRequest.CustomTypeAdapterFactory());

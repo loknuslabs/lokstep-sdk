@@ -19,10 +19,13 @@ import com.google.gson.annotations.JsonAdapter;
 import com.google.gson.annotations.SerializedName;
 import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonWriter;
+import io.loknus.lokstep.generated.model.AppLink;
 import java.io.IOException;
 import java.net.URI;
 import java.time.OffsetDateTime;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 import java.util.UUID;
 
 import com.google.gson.Gson;
@@ -93,6 +96,88 @@ public class App {
   @SerializedName(SERIALIZED_NAME_WEBSITE_URL)
   @javax.annotation.Nullable
   private URI websiteUrl;
+
+  /**
+   * Gets or Sets category
+   */
+  @JsonAdapter(CategoryEnum.Adapter.class)
+  public enum CategoryEnum {
+    FINANCE("finance"),
+    
+    HEALTH("health"),
+    
+    PRODUCTIVITY("productivity"),
+    
+    DEVELOPER_TOOLS("developer_tools"),
+    
+    EDUCATION("education"),
+    
+    COMMUNICATION("communication"),
+    
+    ENTERTAINMENT("entertainment"),
+    
+    COMMERCE("commerce"),
+    
+    SECURITY("security"),
+    
+    BUSINESS("business"),
+    
+    OTHER("other"),
+    
+    EMPTY("");
+
+    private String value;
+
+    CategoryEnum(String value) {
+      this.value = value;
+    }
+
+    public String getValue() {
+      return value;
+    }
+
+    @Override
+    public String toString() {
+      return String.valueOf(value);
+    }
+
+    public static CategoryEnum fromValue(String value) {
+      for (CategoryEnum b : CategoryEnum.values()) {
+        if (b.value.equals(value)) {
+          return b;
+        }
+      }
+      throw new IllegalArgumentException("Unexpected value '" + value + "'");
+    }
+
+    public static class Adapter extends TypeAdapter<CategoryEnum> {
+      @Override
+      public void write(final JsonWriter jsonWriter, final CategoryEnum enumeration) throws IOException {
+        jsonWriter.value(enumeration.getValue());
+      }
+
+      @Override
+      public CategoryEnum read(final JsonReader jsonReader) throws IOException {
+        String value =  jsonReader.nextString();
+        return CategoryEnum.fromValue(value);
+      }
+    }
+
+    public static void validateJsonElement(JsonElement jsonElement) throws IOException {
+      String value = jsonElement.getAsString();
+      CategoryEnum.fromValue(value);
+    }
+  }
+
+  public static final String SERIALIZED_NAME_CATEGORY = "category";
+  @SerializedName(SERIALIZED_NAME_CATEGORY)
+  @javax.annotation.Nullable
+  private CategoryEnum category;
+
+  public static final String SERIALIZED_NAME_LINKS = "links";
+  @SerializedName(SERIALIZED_NAME_LINKS)
+  @javax.annotation.Nullable
+  private List<AppLink> links = new ArrayList<>();
 
   public static final String SERIALIZED_NAME_IS_ACTIVE = "is_active";
   @SerializedName(SERIALIZED_NAME_IS_ACTIVE)
@@ -266,6 +351,52 @@ public class App {
   }
 
 
+  public App category(@javax.annotation.Nullable CategoryEnum category) {
+    this.category = category;
+    return this;
+  }
+
+  /**
+   * Get category
+   * @return category
+   */
+  @javax.annotation.Nullable
+  public CategoryEnum getCategory() {
+    return category;
+  }
+
+  public void setCategory(@javax.annotation.Nullable CategoryEnum category) {
+    this.category = category;
+  }
+
+
+  public App links(@javax.annotation.Nullable List<AppLink> links) {
+    this.links = links;
+    return this;
+  }
+
+  public App addLinksItem(AppLink linksItem) {
+    if (this.links == null) {
+      this.links = new ArrayList<>();
+    }
+    this.links.add(linksItem);
+    return this;
+  }
+
+  /**
+   * Get links
+   * @return links
+   */
+  @javax.annotation.Nullable
+  public List<AppLink> getLinks() {
+    return links;
+  }
+
+  public void setLinks(@javax.annotation.Nullable List<AppLink> links) {
+    this.links = links;
+  }
+
+
   public App isActive(@javax.annotation.Nullable Boolean isActive) {
     this.isActive = isActive;
     return this;
@@ -344,6 +475,8 @@ public class App {
         Objects.equals(this.tagline, app.tagline) &&
         Objects.equals(this.logoUrl, app.logoUrl) &&
         Objects.equals(this.websiteUrl, app.websiteUrl) &&
+        Objects.equals(this.category, app.category) &&
+        Objects.equals(this.links, app.links) &&
         Objects.equals(this.isActive, app.isActive) &&
         Objects.equals(this.isPublic, app.isPublic) &&
         Objects.equals(this.createdAt, app.createdAt) &&
@@ -352,7 +485,7 @@ public class App {
 
   @Override
   public int hashCode() {
-    return Objects.hash(id, organization, name, slug, description, tagline, logoUrl, websiteUrl, isActive, isPublic, createdAt, updatedAt);
+    return Objects.hash(id, organization, name, slug, description, tagline, logoUrl, websiteUrl, category, links, isActive, isPublic, createdAt, updatedAt);
   }
 
   @Override
@@ -367,6 +500,8 @@ public class App {
     sb.append("    tagline: ").append(toIndentedString(tagline)).append("\n");
     sb.append("    logoUrl: ").append(toIndentedString(logoUrl)).append("\n");
     sb.append("    websiteUrl: ").append(toIndentedString(websiteUrl)).append("\n");
+    sb.append("    category: ").append(toIndentedString(category)).append("\n");
+    sb.append("    links: ").append(toIndentedString(links)).append("\n");
     sb.append("    isActive: ").append(toIndentedString(isActive)).append("\n");
     sb.append("    isPublic: ").append(toIndentedString(isPublic)).append("\n");
     sb.append("    createdAt: ").append(toIndentedString(createdAt)).append("\n");
@@ -389,7 +524,7 @@ public class App {
 
   static {
     // a set of all properties/fields (JSON key names)
-    openapiFields = new HashSet<String>(Arrays.asList("id", "organization", "name", "slug", "description", "tagline", "logo_url", "website_url", "is_active", "is_public", "created_at", "updated_at"));
+    openapiFields = new HashSet<String>(Arrays.asList("id", "organization", "name", "slug", "description", "tagline", "logo_url", "website_url", "category", "links", "is_active", "is_public", "created_at", "updated_at"));
 
     // a set of required properties/fields (JSON key names)
     openapiRequiredFields = new HashSet<String>(Arrays.asList("id", "organization", "name", "slug", "created_at", "updated_at"));
@@ -446,6 +581,27 @@ public class App {
       }
       if ((jsonObj.get("website_url") != null && !jsonObj.get("website_url").isJsonNull()) && !jsonObj.get("website_url").isJsonPrimitive()) {
         throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `website_url` to be a primitive type in the JSON string but got `%s`", jsonObj.get("website_url").toString()));
+      }
+      if ((jsonObj.get("category") != null && !jsonObj.get("category").isJsonNull()) && !jsonObj.get("category").isJsonPrimitive()) {
+        throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `category` to be a primitive type in the JSON string but got `%s`", jsonObj.get("category").toString()));
+      }
+      // validate the optional field `category`
+      if (jsonObj.get("category") != null && !jsonObj.get("category").isJsonNull()) {
+        CategoryEnum.validateJsonElement(jsonObj.get("category"));
+      }
+      if (jsonObj.get("links") != null && !jsonObj.get("links").isJsonNull()) {
+        JsonArray jsonArraylinks = jsonObj.getAsJsonArray("links");
+        if (jsonArraylinks != null) {
+          // ensure the json data is an array
+          if (!jsonObj.get("links").isJsonArray()) {
+            throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `links` to be an array in the JSON string but got `%s`", jsonObj.get("links").toString()));
+          }
+
+          // validate the optional field `links` (array)
+          for (int i = 0; i < jsonArraylinks.size(); i++) {
+            AppLink.validateJsonElement(jsonArraylinks.get(i));
+          };
+        }
       }
   }
 

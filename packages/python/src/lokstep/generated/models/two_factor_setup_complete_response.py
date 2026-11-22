@@ -16,12 +16,12 @@ T = TypeVar("T", bound="TwoFactorSetupCompleteResponse")
 
 @_attrs_define
 class TwoFactorSetupCompleteResponse:
-    """Returned after successful TOTP enrollment verification.
+    """Returned after successful TOTP or passkey enrollment verification.
 
     Attributes:
         message (str):
-        backup_codes (list[str]): Plaintext backup codes shown once after TOTP setup. They are not returned again via
-            the API.
+        backup_codes (list[str]): Plaintext backup codes shown once after setup. Empty when passkey enrollment did not
+            generate new codes (user already had codes).
     """
 
     message: str

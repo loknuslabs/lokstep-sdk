@@ -8,10 +8,17 @@ from attrs import field as _attrs_field
 
 from ..types import UNSET, Unset
 
+from ..models.blank_enum import BlankEnum
+from ..models.blank_enum import check_blank_enum
+from ..models.category_enum import CategoryEnum
+from ..models.category_enum import check_category_enum
 from ..types import UNSET, Unset
 from typing import cast
 from uuid import UUID
 import datetime
+
+if TYPE_CHECKING:
+    from ..models.app_link import AppLink
 
 
 T = TypeVar("T", bound="App")
@@ -31,6 +38,8 @@ class App:
         tagline (str | Unset):
         logo_url (str | Unset):
         website_url (str | Unset):
+        category (BlankEnum | CategoryEnum | Unset):
+        links (list[AppLink] | Unset):
         is_active (bool | Unset):
         is_public (bool | Unset):
     """
@@ -45,11 +54,15 @@ class App:
     tagline: str | Unset = UNSET
     logo_url: str | Unset = UNSET
     website_url: str | Unset = UNSET
+    category: BlankEnum | CategoryEnum | Unset = UNSET
+    links: list[AppLink] | Unset = UNSET
     is_active: bool | Unset = UNSET
     is_public: bool | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
+        from ..models.app_link import AppLink  # noqa: PLC0415
+
         id = str(self.id)
 
         organization = str(self.organization)
@@ -69,6 +82,21 @@ class App:
         logo_url = self.logo_url
 
         website_url = self.website_url
+
+        category: str | Unset
+        if isinstance(self.category, Unset):
+            category = UNSET
+        elif isinstance(self.category, str):
+            category = self.category
+        else:
+            category = self.category
+
+        links: list[dict[str, Any]] | Unset = UNSET
+        if not isinstance(self.links, Unset):
+            links = []
+            for links_item_data in self.links:
+                links_item = links_item_data.to_dict()
+                links.append(links_item)
 
         is_active = self.is_active
 
@@ -94,6 +122,10 @@ class App:
             field_dict["logo_url"] = logo_url
         if website_url is not UNSET:
             field_dict["website_url"] = website_url
+        if category is not UNSET:
+            field_dict["category"] = category
+        if links is not UNSET:
+            field_dict["links"] = links
         if is_active is not UNSET:
             field_dict["is_active"] = is_active
         if is_public is not UNSET:
@@ -103,6 +135,8 @@ class App:
 
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
+        from ..models.app_link import AppLink  # noqa: PLC0415
+
         d = dict(src_dict)
         id = UUID(d.pop("id"))
 
@@ -124,6 +158,34 @@ class App:
 
         website_url = d.pop("website_url", UNSET)
 
+        def _parse_category(data: object) -> BlankEnum | CategoryEnum | Unset:
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, str):
+                    raise TypeError()
+                category_type_0 = check_category_enum(data)
+
+                return category_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            if not isinstance(data, str):
+                raise TypeError()
+            category_type_1 = check_blank_enum(data)
+
+            return category_type_1
+
+        category = _parse_category(d.pop("category", UNSET))
+
+        _links = d.pop("links", UNSET)
+        links: list[AppLink] | Unset = UNSET
+        if _links is not UNSET:
+            links = []
+            for links_item_data in _links:
+                links_item = AppLink.from_dict(links_item_data)
+
+                links.append(links_item)
+
         is_active = d.pop("is_active", UNSET)
 
         is_public = d.pop("is_public", UNSET)
@@ -139,6 +201,8 @@ class App:
             tagline=tagline,
             logo_url=logo_url,
             website_url=website_url,
+            category=category,
+            links=links,
             is_active=is_active,
             is_public=is_public,
         )

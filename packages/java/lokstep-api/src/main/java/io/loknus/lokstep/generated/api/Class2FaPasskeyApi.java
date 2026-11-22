@@ -35,6 +35,7 @@ import io.loknus.lokstep.generated.model.PasskeyAuthOptionsResponse;
 import io.loknus.lokstep.generated.model.PasskeyCredential;
 import io.loknus.lokstep.generated.model.PasskeySetupResponse;
 import io.loknus.lokstep.generated.model.PasskeyVerifySetupRequestRequest;
+import io.loknus.lokstep.generated.model.TwoFactorSetupCompleteResponse;
 
 import java.lang.reflect.Type;
 import java.util.ArrayList;
@@ -653,7 +654,7 @@ public class Class2FaPasskeyApi {
      * Verify passkey setup
      * 
      * @param passkeyVerifySetupRequestRequest  (required)
-     * @return MessageResponse
+     * @return TwoFactorSetupCompleteResponse
      * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
      * @http.response.details
      <table border="1">
@@ -664,8 +665,8 @@ public class Class2FaPasskeyApi {
         <tr><td> 403 </td><td>  </td><td>  -  </td></tr>
      </table>
      */
-    public MessageResponse auth2faPasskeyVerifyCreate(@javax.annotation.Nonnull PasskeyVerifySetupRequestRequest passkeyVerifySetupRequestRequest) throws ApiException {
-        ApiResponse<MessageResponse> localVarResp = auth2faPasskeyVerifyCreateWithHttpInfo(passkeyVerifySetupRequestRequest);
+    public TwoFactorSetupCompleteResponse auth2faPasskeyVerifyCreate(@javax.annotation.Nonnull PasskeyVerifySetupRequestRequest passkeyVerifySetupRequestRequest) throws ApiException {
+        ApiResponse<TwoFactorSetupCompleteResponse> localVarResp = auth2faPasskeyVerifyCreateWithHttpInfo(passkeyVerifySetupRequestRequest);
         return localVarResp.getData();
     }
 
@@ -673,7 +674,7 @@ public class Class2FaPasskeyApi {
      * Verify passkey setup
      * 
      * @param passkeyVerifySetupRequestRequest  (required)
-     * @return ApiResponse&lt;MessageResponse&gt;
+     * @return ApiResponse&lt;TwoFactorSetupCompleteResponse&gt;
      * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
      * @http.response.details
      <table border="1">
@@ -684,9 +685,9 @@ public class Class2FaPasskeyApi {
         <tr><td> 403 </td><td>  </td><td>  -  </td></tr>
      </table>
      */
-    public ApiResponse<MessageResponse> auth2faPasskeyVerifyCreateWithHttpInfo(@javax.annotation.Nonnull PasskeyVerifySetupRequestRequest passkeyVerifySetupRequestRequest) throws ApiException {
+    public ApiResponse<TwoFactorSetupCompleteResponse> auth2faPasskeyVerifyCreateWithHttpInfo(@javax.annotation.Nonnull PasskeyVerifySetupRequestRequest passkeyVerifySetupRequestRequest) throws ApiException {
         okhttp3.Call localVarCall = auth2faPasskeyVerifyCreateValidateBeforeCall(passkeyVerifySetupRequestRequest, null);
-        Type localVarReturnType = new TypeToken<MessageResponse>(){}.getType();
+        Type localVarReturnType = new TypeToken<TwoFactorSetupCompleteResponse>(){}.getType();
         return localVarApiClient.execute(localVarCall, localVarReturnType);
     }
 
@@ -706,10 +707,10 @@ public class Class2FaPasskeyApi {
         <tr><td> 403 </td><td>  </td><td>  -  </td></tr>
      </table>
      */
-    public okhttp3.Call auth2faPasskeyVerifyCreateAsync(@javax.annotation.Nonnull PasskeyVerifySetupRequestRequest passkeyVerifySetupRequestRequest, final ApiCallback<MessageResponse> _callback) throws ApiException {
+    public okhttp3.Call auth2faPasskeyVerifyCreateAsync(@javax.annotation.Nonnull PasskeyVerifySetupRequestRequest passkeyVerifySetupRequestRequest, final ApiCallback<TwoFactorSetupCompleteResponse> _callback) throws ApiException {
 
         okhttp3.Call localVarCall = auth2faPasskeyVerifyCreateValidateBeforeCall(passkeyVerifySetupRequestRequest, _callback);
-        Type localVarReturnType = new TypeToken<MessageResponse>(){}.getType();
+        Type localVarReturnType = new TypeToken<TwoFactorSetupCompleteResponse>(){}.getType();
         localVarApiClient.executeAsync(localVarCall, localVarReturnType, _callback);
         return localVarCall;
     }

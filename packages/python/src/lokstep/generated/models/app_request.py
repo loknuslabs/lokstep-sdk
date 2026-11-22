@@ -10,8 +10,16 @@ from .. import types
 
 from ..types import UNSET, Unset
 
+from ..models.blank_enum import BlankEnum
+from ..models.blank_enum import check_blank_enum
+from ..models.category_enum import CategoryEnum
+from ..models.category_enum import check_category_enum
 from ..types import UNSET, Unset
+from typing import cast
 from uuid import UUID
+
+if TYPE_CHECKING:
+    from ..models.app_link_request import AppLinkRequest
 
 
 T = TypeVar("T", bound="AppRequest")
@@ -27,6 +35,8 @@ class AppRequest:
         tagline (str | Unset):
         logo_url (str | Unset):
         website_url (str | Unset):
+        category (BlankEnum | CategoryEnum | Unset):
+        links (list[AppLinkRequest] | Unset):
         is_active (bool | Unset):
         is_public (bool | Unset):
     """
@@ -37,11 +47,15 @@ class AppRequest:
     tagline: str | Unset = UNSET
     logo_url: str | Unset = UNSET
     website_url: str | Unset = UNSET
+    category: BlankEnum | CategoryEnum | Unset = UNSET
+    links: list[AppLinkRequest] | Unset = UNSET
     is_active: bool | Unset = UNSET
     is_public: bool | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
+        from ..models.app_link_request import AppLinkRequest  # noqa: PLC0415
+
         organization = str(self.organization)
 
         name = self.name
@@ -53,6 +67,21 @@ class AppRequest:
         logo_url = self.logo_url
 
         website_url = self.website_url
+
+        category: str | Unset
+        if isinstance(self.category, Unset):
+            category = UNSET
+        elif isinstance(self.category, str):
+            category = self.category
+        else:
+            category = self.category
+
+        links: list[dict[str, Any]] | Unset = UNSET
+        if not isinstance(self.links, Unset):
+            links = []
+            for links_item_data in self.links:
+                links_item = links_item_data.to_dict()
+                links.append(links_item)
 
         is_active = self.is_active
 
@@ -74,6 +103,10 @@ class AppRequest:
             field_dict["logo_url"] = logo_url
         if website_url is not UNSET:
             field_dict["website_url"] = website_url
+        if category is not UNSET:
+            field_dict["category"] = category
+        if links is not UNSET:
+            field_dict["links"] = links
         if is_active is not UNSET:
             field_dict["is_active"] = is_active
         if is_public is not UNSET:
@@ -82,6 +115,8 @@ class AppRequest:
         return field_dict
 
     def to_multipart(self) -> types.RequestFiles:
+        from ..models.app_link_request import AppLinkRequest  # noqa: PLC0415
+
         files: types.RequestFiles = []
 
         files.append(("organization", (None, str(self.organization), "text/plain")))
@@ -100,6 +135,25 @@ class AppRequest:
         if not isinstance(self.website_url, Unset):
             files.append(("website_url", (None, str(self.website_url).encode(), "text/plain")))
 
+        if not isinstance(self.category, Unset):
+            if isinstance(self.category, str):
+                files.append(("category", (None, str(self.category).encode(), "text/plain")))
+            else:
+                files.append(("category", (None, str(self.category).encode(), "text/plain")))
+
+        if not isinstance(self.links, Unset):
+            for links_item_element in self.links:
+                files.append(
+                    (
+                        "links",
+                        (
+                            None,
+                            json.dumps(links_item_element.to_dict()).encode(),
+                            "application/json",
+                        ),
+                    )
+                )
+
         if not isinstance(self.is_active, Unset):
             files.append(("is_active", (None, str(self.is_active).encode(), "text/plain")))
 
@@ -113,6 +167,8 @@ class AppRequest:
 
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
+        from ..models.app_link_request import AppLinkRequest  # noqa: PLC0415
+
         d = dict(src_dict)
         organization = UUID(d.pop("organization"))
 
@@ -126,6 +182,34 @@ class AppRequest:
 
         website_url = d.pop("website_url", UNSET)
 
+        def _parse_category(data: object) -> BlankEnum | CategoryEnum | Unset:
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, str):
+                    raise TypeError()
+                category_type_0 = check_category_enum(data)
+
+                return category_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            if not isinstance(data, str):
+                raise TypeError()
+            category_type_1 = check_blank_enum(data)
+
+            return category_type_1
+
+        category = _parse_category(d.pop("category", UNSET))
+
+        _links = d.pop("links", UNSET)
+        links: list[AppLinkRequest] | Unset = UNSET
+        if _links is not UNSET:
+            links = []
+            for links_item_data in _links:
+                links_item = AppLinkRequest.from_dict(links_item_data)
+
+                links.append(links_item)
+
         is_active = d.pop("is_active", UNSET)
 
         is_public = d.pop("is_public", UNSET)
@@ -137,6 +221,8 @@ class AppRequest:
             tagline=tagline,
             logo_url=logo_url,
             website_url=website_url,
+            category=category,
+            links=links,
             is_active=is_active,
             is_public=is_public,
         )

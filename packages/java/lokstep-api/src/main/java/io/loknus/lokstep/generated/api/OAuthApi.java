@@ -87,7 +87,7 @@ public class OAuthApi {
         <tr><td> 401 </td><td> Not authenticated (no OAuth session cookie) </td><td>  -  </td></tr>
         <tr><td> 403 </td><td> CSRF verification failed </td><td>  -  </td></tr>
         <tr><td> 503 </td><td> allauth not installed </td><td>  -  </td></tr>
-        <tr><td> 500 </td><td> Failed to issue lokdown tokens </td><td>  -  </td></tr>
+        <tr><td> 500 </td><td> Failed to create lokdown login session </td><td>  -  </td></tr>
      </table>
      */
     public okhttp3.Call authOauthCallbackCreateCall(final ApiCallback _callback) throws ApiException {
@@ -142,7 +142,7 @@ public class OAuthApi {
 
     /**
      * Complete OAuth login (session to JWT)
-     * Primary SPA callback endpoint. Call after OAuth when the browser has a Django session cookie (&#x60;sessionid&#x60; on the API origin). Returns JSON only — JWT pair with &#x60;requires_2fa: false&#x60;. Social login does **not** require TOTP, backup codes, or passkey, including for staff when &#x60;ADMIN_2FA_REQUIRED&#x60; is True. Authenticates via Django **session cookie** (&#x60;sessionid&#x60;), not Bearer JWT. Requires **POST** with CSRF protection (&#x60;X-CSRFToken&#x60; header or &#x60;csrfmiddlewaretoken&#x60; body field). Same-origin SPAs can proxy &#x60;/accounts/_*&#x60; and &#x60;/api/_*&#x60; through Vite (e.g. &#x60;http://localhost:5173&#x60;) so the cookie is set on one host. Cross-origin SPAs need &#x60;fetch(..., { credentials: &#39;include&#39; })&#x60; plus &#x60;CSRF_TRUSTED_ORIGINS&#x60; / &#x60;CORS_ALLOW_CREDENTIALS&#x60;.
+     * Primary SPA callback endpoint. Call after OAuth when the browser has a Django session cookie (&#x60;sessionid&#x60; on the API origin). Returns JSON only — same shape as &#x60;POST /api/auth/login&#x60; when 2FA is off, or &#x60;session_id&#x60; + flags for &#x60;POST /api/auth/verify&#x60; when 2FA is enabled. Authenticates via Django **session cookie** (&#x60;sessionid&#x60;), not Bearer JWT. Requires **POST** with CSRF protection (&#x60;X-CSRFToken&#x60; header or &#x60;csrfmiddlewaretoken&#x60; body field). Same-origin SPAs can proxy &#x60;/accounts/_*&#x60; and &#x60;/api/_*&#x60; through Vite (e.g. &#x60;http://localhost:5173&#x60;) so the cookie is set on one host. Cross-origin SPAs need &#x60;fetch(..., { credentials: &#39;include&#39; })&#x60; plus &#x60;CSRF_TRUSTED_ORIGINS&#x60; / &#x60;CORS_ALLOW_CREDENTIALS&#x60;.
      * @return OAuthSessionBridgeResponse
      * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
      * @http.response.details
@@ -153,7 +153,7 @@ public class OAuthApi {
         <tr><td> 401 </td><td> Not authenticated (no OAuth session cookie) </td><td>  -  </td></tr>
         <tr><td> 403 </td><td> CSRF verification failed </td><td>  -  </td></tr>
         <tr><td> 503 </td><td> allauth not installed </td><td>  -  </td></tr>
-        <tr><td> 500 </td><td> Failed to issue lokdown tokens </td><td>  -  </td></tr>
+        <tr><td> 500 </td><td> Failed to create lokdown login session </td><td>  -  </td></tr>
      </table>
      */
     public OAuthSessionBridgeResponse authOauthCallbackCreate() throws ApiException {
@@ -163,7 +163,7 @@ public class OAuthApi {
 
     /**
      * Complete OAuth login (session to JWT)
-     * Primary SPA callback endpoint. Call after OAuth when the browser has a Django session cookie (&#x60;sessionid&#x60; on the API origin). Returns JSON only — JWT pair with &#x60;requires_2fa: false&#x60;. Social login does **not** require TOTP, backup codes, or passkey, including for staff when &#x60;ADMIN_2FA_REQUIRED&#x60; is True. Authenticates via Django **session cookie** (&#x60;sessionid&#x60;), not Bearer JWT. Requires **POST** with CSRF protection (&#x60;X-CSRFToken&#x60; header or &#x60;csrfmiddlewaretoken&#x60; body field). Same-origin SPAs can proxy &#x60;/accounts/_*&#x60; and &#x60;/api/_*&#x60; through Vite (e.g. &#x60;http://localhost:5173&#x60;) so the cookie is set on one host. Cross-origin SPAs need &#x60;fetch(..., { credentials: &#39;include&#39; })&#x60; plus &#x60;CSRF_TRUSTED_ORIGINS&#x60; / &#x60;CORS_ALLOW_CREDENTIALS&#x60;.
+     * Primary SPA callback endpoint. Call after OAuth when the browser has a Django session cookie (&#x60;sessionid&#x60; on the API origin). Returns JSON only — same shape as &#x60;POST /api/auth/login&#x60; when 2FA is off, or &#x60;session_id&#x60; + flags for &#x60;POST /api/auth/verify&#x60; when 2FA is enabled. Authenticates via Django **session cookie** (&#x60;sessionid&#x60;), not Bearer JWT. Requires **POST** with CSRF protection (&#x60;X-CSRFToken&#x60; header or &#x60;csrfmiddlewaretoken&#x60; body field). Same-origin SPAs can proxy &#x60;/accounts/_*&#x60; and &#x60;/api/_*&#x60; through Vite (e.g. &#x60;http://localhost:5173&#x60;) so the cookie is set on one host. Cross-origin SPAs need &#x60;fetch(..., { credentials: &#39;include&#39; })&#x60; plus &#x60;CSRF_TRUSTED_ORIGINS&#x60; / &#x60;CORS_ALLOW_CREDENTIALS&#x60;.
      * @return ApiResponse&lt;OAuthSessionBridgeResponse&gt;
      * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
      * @http.response.details
@@ -174,7 +174,7 @@ public class OAuthApi {
         <tr><td> 401 </td><td> Not authenticated (no OAuth session cookie) </td><td>  -  </td></tr>
         <tr><td> 403 </td><td> CSRF verification failed </td><td>  -  </td></tr>
         <tr><td> 503 </td><td> allauth not installed </td><td>  -  </td></tr>
-        <tr><td> 500 </td><td> Failed to issue lokdown tokens </td><td>  -  </td></tr>
+        <tr><td> 500 </td><td> Failed to create lokdown login session </td><td>  -  </td></tr>
      </table>
      */
     public ApiResponse<OAuthSessionBridgeResponse> authOauthCallbackCreateWithHttpInfo() throws ApiException {
@@ -185,7 +185,7 @@ public class OAuthApi {
 
     /**
      * Complete OAuth login (session to JWT) (asynchronously)
-     * Primary SPA callback endpoint. Call after OAuth when the browser has a Django session cookie (&#x60;sessionid&#x60; on the API origin). Returns JSON only — JWT pair with &#x60;requires_2fa: false&#x60;. Social login does **not** require TOTP, backup codes, or passkey, including for staff when &#x60;ADMIN_2FA_REQUIRED&#x60; is True. Authenticates via Django **session cookie** (&#x60;sessionid&#x60;), not Bearer JWT. Requires **POST** with CSRF protection (&#x60;X-CSRFToken&#x60; header or &#x60;csrfmiddlewaretoken&#x60; body field). Same-origin SPAs can proxy &#x60;/accounts/_*&#x60; and &#x60;/api/_*&#x60; through Vite (e.g. &#x60;http://localhost:5173&#x60;) so the cookie is set on one host. Cross-origin SPAs need &#x60;fetch(..., { credentials: &#39;include&#39; })&#x60; plus &#x60;CSRF_TRUSTED_ORIGINS&#x60; / &#x60;CORS_ALLOW_CREDENTIALS&#x60;.
+     * Primary SPA callback endpoint. Call after OAuth when the browser has a Django session cookie (&#x60;sessionid&#x60; on the API origin). Returns JSON only — same shape as &#x60;POST /api/auth/login&#x60; when 2FA is off, or &#x60;session_id&#x60; + flags for &#x60;POST /api/auth/verify&#x60; when 2FA is enabled. Authenticates via Django **session cookie** (&#x60;sessionid&#x60;), not Bearer JWT. Requires **POST** with CSRF protection (&#x60;X-CSRFToken&#x60; header or &#x60;csrfmiddlewaretoken&#x60; body field). Same-origin SPAs can proxy &#x60;/accounts/_*&#x60; and &#x60;/api/_*&#x60; through Vite (e.g. &#x60;http://localhost:5173&#x60;) so the cookie is set on one host. Cross-origin SPAs need &#x60;fetch(..., { credentials: &#39;include&#39; })&#x60; plus &#x60;CSRF_TRUSTED_ORIGINS&#x60; / &#x60;CORS_ALLOW_CREDENTIALS&#x60;.
      * @param _callback The callback to be executed when the API call finishes
      * @return The request call
      * @throws ApiException If fail to process the API call, e.g. serializing the request body object
@@ -197,7 +197,7 @@ public class OAuthApi {
         <tr><td> 401 </td><td> Not authenticated (no OAuth session cookie) </td><td>  -  </td></tr>
         <tr><td> 403 </td><td> CSRF verification failed </td><td>  -  </td></tr>
         <tr><td> 503 </td><td> allauth not installed </td><td>  -  </td></tr>
-        <tr><td> 500 </td><td> Failed to issue lokdown tokens </td><td>  -  </td></tr>
+        <tr><td> 500 </td><td> Failed to create lokdown login session </td><td>  -  </td></tr>
      </table>
      */
     public okhttp3.Call authOauthCallbackCreateAsync(final ApiCallback<OAuthSessionBridgeResponse> _callback) throws ApiException {
@@ -291,7 +291,7 @@ public class OAuthApi {
 
     /**
      * OAuth redirect metadata for one provider
-     * Returns headless redirect metadata to start browser OAuth for Google/GitHub/etc. POST a form to &#x60;redirect_url&#x60; with &#x60;provider&#x60;, &#x60;callback_url&#x60;, &#x60;process&#x3D;login&#x60;, and &#x60;csrfmiddlewaretoken&#x60; (synchronous form submit, not XHR). &#x60;callback_url&#x60; must pass allauth &#x60;is_safe_url&#x60; and, when set, &#x60;LOKDOWN_SOCIALAUTH_ALLOWED_CALLBACK_ORIGINS&#x60;. After OAuth completes, call &#x60;POST /api/auth/oauth/callback&#x60; from your SPA with session cookie and &#x60;X-CSRFToken&#x60; to receive JWTs. Social login does not require TOTP, backup codes, or passkey (including for staff).
+     * Returns headless redirect metadata to start browser OAuth for Google/GitHub/etc. POST a form to &#x60;redirect_url&#x60; with &#x60;provider&#x60;, &#x60;callback_url&#x60;, &#x60;process&#x3D;login&#x60;, and &#x60;csrfmiddlewaretoken&#x60; (synchronous form submit, not XHR). &#x60;callback_url&#x60; must pass allauth &#x60;is_safe_url&#x60; and, when set, &#x60;LOKDOWN_SOCIALAUTH_ALLOWED_CALLBACK_ORIGINS&#x60;. After OAuth completes, call &#x60;POST /api/auth/oauth/callback&#x60; from your SPA with session cookie and &#x60;X-CSRFToken&#x60; to receive JWTs or a pre-2FA &#x60;session_id&#x60;.
      * @param provider Provider id (google, github, …) (required)
      * @param callbackUrl Post-OAuth redirect URL passed to allauth headless. Prefer your SPA callback (absolute URL). Defaults to project &#x60;auth_callback&#x60; when omitted. (optional)
      * @param next Alias for &#x60;callback_url&#x60; (legacy query param). (optional)
@@ -314,7 +314,7 @@ public class OAuthApi {
 
     /**
      * OAuth redirect metadata for one provider
-     * Returns headless redirect metadata to start browser OAuth for Google/GitHub/etc. POST a form to &#x60;redirect_url&#x60; with &#x60;provider&#x60;, &#x60;callback_url&#x60;, &#x60;process&#x3D;login&#x60;, and &#x60;csrfmiddlewaretoken&#x60; (synchronous form submit, not XHR). &#x60;callback_url&#x60; must pass allauth &#x60;is_safe_url&#x60; and, when set, &#x60;LOKDOWN_SOCIALAUTH_ALLOWED_CALLBACK_ORIGINS&#x60;. After OAuth completes, call &#x60;POST /api/auth/oauth/callback&#x60; from your SPA with session cookie and &#x60;X-CSRFToken&#x60; to receive JWTs. Social login does not require TOTP, backup codes, or passkey (including for staff).
+     * Returns headless redirect metadata to start browser OAuth for Google/GitHub/etc. POST a form to &#x60;redirect_url&#x60; with &#x60;provider&#x60;, &#x60;callback_url&#x60;, &#x60;process&#x3D;login&#x60;, and &#x60;csrfmiddlewaretoken&#x60; (synchronous form submit, not XHR). &#x60;callback_url&#x60; must pass allauth &#x60;is_safe_url&#x60; and, when set, &#x60;LOKDOWN_SOCIALAUTH_ALLOWED_CALLBACK_ORIGINS&#x60;. After OAuth completes, call &#x60;POST /api/auth/oauth/callback&#x60; from your SPA with session cookie and &#x60;X-CSRFToken&#x60; to receive JWTs or a pre-2FA &#x60;session_id&#x60;.
      * @param provider Provider id (google, github, …) (required)
      * @param callbackUrl Post-OAuth redirect URL passed to allauth headless. Prefer your SPA callback (absolute URL). Defaults to project &#x60;auth_callback&#x60; when omitted. (optional)
      * @param next Alias for &#x60;callback_url&#x60; (legacy query param). (optional)
@@ -338,7 +338,7 @@ public class OAuthApi {
 
     /**
      * OAuth redirect metadata for one provider (asynchronously)
-     * Returns headless redirect metadata to start browser OAuth for Google/GitHub/etc. POST a form to &#x60;redirect_url&#x60; with &#x60;provider&#x60;, &#x60;callback_url&#x60;, &#x60;process&#x3D;login&#x60;, and &#x60;csrfmiddlewaretoken&#x60; (synchronous form submit, not XHR). &#x60;callback_url&#x60; must pass allauth &#x60;is_safe_url&#x60; and, when set, &#x60;LOKDOWN_SOCIALAUTH_ALLOWED_CALLBACK_ORIGINS&#x60;. After OAuth completes, call &#x60;POST /api/auth/oauth/callback&#x60; from your SPA with session cookie and &#x60;X-CSRFToken&#x60; to receive JWTs. Social login does not require TOTP, backup codes, or passkey (including for staff).
+     * Returns headless redirect metadata to start browser OAuth for Google/GitHub/etc. POST a form to &#x60;redirect_url&#x60; with &#x60;provider&#x60;, &#x60;callback_url&#x60;, &#x60;process&#x3D;login&#x60;, and &#x60;csrfmiddlewaretoken&#x60; (synchronous form submit, not XHR). &#x60;callback_url&#x60; must pass allauth &#x60;is_safe_url&#x60; and, when set, &#x60;LOKDOWN_SOCIALAUTH_ALLOWED_CALLBACK_ORIGINS&#x60;. After OAuth completes, call &#x60;POST /api/auth/oauth/callback&#x60; from your SPA with session cookie and &#x60;X-CSRFToken&#x60; to receive JWTs or a pre-2FA &#x60;session_id&#x60;.
      * @param provider Provider id (google, github, …) (required)
      * @param callbackUrl Post-OAuth redirect URL passed to allauth headless. Prefer your SPA callback (absolute URL). Defaults to project &#x60;auth_callback&#x60; when omitted. (optional)
      * @param next Alias for &#x60;callback_url&#x60; (legacy query param). (optional)

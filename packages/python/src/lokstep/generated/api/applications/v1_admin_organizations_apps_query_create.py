@@ -98,10 +98,10 @@ def sync_detailed(
     `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than,
     greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are
     ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint:
-    `created_at` (datetime), `description` (string), `is_active` (boolean), `is_public` (boolean),
-    `name` (string), `slug` (string), `tagline` (string), `updated_at` (datetime). Optional `ordering`
-    is one of `name`, `slug`, `description`, `tagline`, `is_active`, `is_public`, `created_at`,
-    `updated_at`, with an optional leading `-`.
+    `category` (string), `created_at` (datetime), `description` (string), `is_active` (boolean),
+    `is_public` (boolean), `name` (string), `slug` (string), `tagline` (string), `updated_at`
+    (datetime). Optional `ordering` is one of `name`, `slug`, `description`, `tagline`, `category`,
+    `is_active`, `is_public`, `created_at`, `updated_at`, with an optional leading `-`.
 
     Args:
         organization_id (UUID):
@@ -147,10 +147,10 @@ def sync(
     `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than,
     greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are
     ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint:
-    `created_at` (datetime), `description` (string), `is_active` (boolean), `is_public` (boolean),
-    `name` (string), `slug` (string), `tagline` (string), `updated_at` (datetime). Optional `ordering`
-    is one of `name`, `slug`, `description`, `tagline`, `is_active`, `is_public`, `created_at`,
-    `updated_at`, with an optional leading `-`.
+    `category` (string), `created_at` (datetime), `description` (string), `is_active` (boolean),
+    `is_public` (boolean), `name` (string), `slug` (string), `tagline` (string), `updated_at`
+    (datetime). Optional `ordering` is one of `name`, `slug`, `description`, `tagline`, `category`,
+    `is_active`, `is_public`, `created_at`, `updated_at`, with an optional leading `-`.
 
     Args:
         organization_id (UUID):
@@ -191,10 +191,10 @@ async def asyncio_detailed(
     `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than,
     greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are
     ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint:
-    `created_at` (datetime), `description` (string), `is_active` (boolean), `is_public` (boolean),
-    `name` (string), `slug` (string), `tagline` (string), `updated_at` (datetime). Optional `ordering`
-    is one of `name`, `slug`, `description`, `tagline`, `is_active`, `is_public`, `created_at`,
-    `updated_at`, with an optional leading `-`.
+    `category` (string), `created_at` (datetime), `description` (string), `is_active` (boolean),
+    `is_public` (boolean), `name` (string), `slug` (string), `tagline` (string), `updated_at`
+    (datetime). Optional `ordering` is one of `name`, `slug`, `description`, `tagline`, `category`,
+    `is_active`, `is_public`, `created_at`, `updated_at`, with an optional leading `-`.
 
     Args:
         organization_id (UUID):
@@ -238,10 +238,10 @@ async def asyncio(
     `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than,
     greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are
     ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint:
-    `created_at` (datetime), `description` (string), `is_active` (boolean), `is_public` (boolean),
-    `name` (string), `slug` (string), `tagline` (string), `updated_at` (datetime). Optional `ordering`
-    is one of `name`, `slug`, `description`, `tagline`, `is_active`, `is_public`, `created_at`,
-    `updated_at`, with an optional leading `-`.
+    `category` (string), `created_at` (datetime), `description` (string), `is_active` (boolean),
+    `is_public` (boolean), `name` (string), `slug` (string), `tagline` (string), `updated_at`
+    (datetime). Optional `ordering` is one of `name`, `slug`, `description`, `tagline`, `category`,
+    `is_active`, `is_public`, `created_at`, `updated_at`, with an optional leading `-`.
 
     Args:
         organization_id (UUID):

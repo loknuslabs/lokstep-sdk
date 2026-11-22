@@ -19,10 +19,14 @@ import com.google.gson.annotations.JsonAdapter;
 import com.google.gson.annotations.SerializedName;
 import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonWriter;
+import io.loknus.lokstep.generated.model.AppLink;
+import io.loknus.lokstep.generated.model.PublicBuildDownload;
 import io.loknus.lokstep.generated.model.PublicOrganization;
 import java.io.IOException;
 import java.net.URI;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 import java.util.UUID;
 
 import com.google.gson.Gson;
@@ -89,6 +93,93 @@ public class PublicApp {
   @javax.annotation.Nonnull
   private URI websiteUrl;
 
+  /**
+   * Gets or Sets category
+   */
+  @JsonAdapter(CategoryEnum.Adapter.class)
+  public enum CategoryEnum {
+    FINANCE("finance"),
+    
+    HEALTH("health"),
+    
+    PRODUCTIVITY("productivity"),
+    
+    DEVELOPER_TOOLS("developer_tools"),
+    
+    EDUCATION("education"),
+    
+    COMMUNICATION("communication"),
+    
+    ENTERTAINMENT("entertainment"),
+    
+    COMMERCE("commerce"),
+    
+    SECURITY("security"),
+    
+    BUSINESS("business"),
+    
+    OTHER("other"),
+    
+    EMPTY("");
+
+    private String value;
+
+    CategoryEnum(String value) {
+      this.value = value;
+    }
+
+    public String getValue() {
+      return value;
+    }
+
+    @Override
+    public String toString() {
+      return String.valueOf(value);
+    }
+
+    public static CategoryEnum fromValue(String value) {
+      for (CategoryEnum b : CategoryEnum.values()) {
+        if (b.value.equals(value)) {
+          return b;
+        }
+      }
+      throw new IllegalArgumentException("Unexpected value '" + value + "'");
+    }
+
+    public static class Adapter extends TypeAdapter<CategoryEnum> {
+      @Override
+      public void write(final JsonWriter jsonWriter, final CategoryEnum enumeration) throws IOException {
+        jsonWriter.value(enumeration.getValue());
+      }
+
+      @Override
+      public CategoryEnum read(final JsonReader jsonReader) throws IOException {
+        String value =  jsonReader.nextString();
+        return CategoryEnum.fromValue(value);
+      }
+    }
+
+    public static void validateJsonElement(JsonElement jsonElement) throws IOException {
+      String value = jsonElement.getAsString();
+      CategoryEnum.fromValue(value);
+    }
+  }
+
+  public static final String SERIALIZED_NAME_CATEGORY = "category";
+  @SerializedName(SERIALIZED_NAME_CATEGORY)
+  @javax.annotation.Nonnull
+  private CategoryEnum category;
+
+  public static final String SERIALIZED_NAME_LINKS = "links";
+  @SerializedName(SERIALIZED_NAME_LINKS)
+  @javax.annotation.Nonnull
+  private List<AppLink> links = new ArrayList<>();
+
+  public static final String SERIALIZED_NAME_DOWNLOADS = "downloads";
+  @SerializedName(SERIALIZED_NAME_DOWNLOADS)
+  @javax.annotation.Nonnull
+  private List<PublicBuildDownload> downloads = new ArrayList<>();
+
   public static final String SERIALIZED_NAME_ORGANIZATION = "organization";
   @SerializedName(SERIALIZED_NAME_ORGANIZATION)
   @javax.annotation.Nonnull
@@ -105,6 +196,9 @@ public class PublicApp {
      String description, 
      URI logoUrl, 
      URI websiteUrl, 
+     CategoryEnum category, 
+     List<AppLink> links, 
+     List<PublicBuildDownload> downloads, 
      PublicOrganization organization
   ) {
     this();
@@ -115,6 +209,9 @@ public class PublicApp {
     this.description = description;
     this.logoUrl = logoUrl;
     this.websiteUrl = websiteUrl;
+    this.category = category;
+    this.links = links;
+    this.downloads = downloads;
     this.organization = organization;
   }
 
@@ -196,6 +293,39 @@ public class PublicApp {
 
 
   /**
+   * Get category
+   * @return category
+   */
+  @javax.annotation.Nonnull
+  public CategoryEnum getCategory() {
+    return category;
+  }
+
+
+
+  /**
+   * Get links
+   * @return links
+   */
+  @javax.annotation.Nonnull
+  public List<AppLink> getLinks() {
+    return links;
+  }
+
+
+
+  /**
+   * Get downloads
+   * @return downloads
+   */
+  @javax.annotation.Nonnull
+  public List<PublicBuildDownload> getDownloads() {
+    return downloads;
+  }
+
+
+
+  /**
    * Get organization
    * @return organization
    */
@@ -223,12 +353,15 @@ public class PublicApp {
         Objects.equals(this.description, publicApp.description) &&
         Objects.equals(this.logoUrl, publicApp.logoUrl) &&
         Objects.equals(this.websiteUrl, publicApp.websiteUrl) &&
+        Objects.equals(this.category, publicApp.category) &&
+        Objects.equals(this.links, publicApp.links) &&
+        Objects.equals(this.downloads, publicApp.downloads) &&
         Objects.equals(this.organization, publicApp.organization);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(id, name, slug, tagline, description, logoUrl, websiteUrl, organization);
+    return Objects.hash(id, name, slug, tagline, description, logoUrl, websiteUrl, category, links, downloads, organization);
   }
 
   @Override
@@ -242,6 +375,9 @@ public class PublicApp {
     sb.append("    description: ").append(toIndentedString(description)).append("\n");
     sb.append("    logoUrl: ").append(toIndentedString(logoUrl)).append("\n");
     sb.append("    websiteUrl: ").append(toIndentedString(websiteUrl)).append("\n");
+    sb.append("    category: ").append(toIndentedString(category)).append("\n");
+    sb.append("    links: ").append(toIndentedString(links)).append("\n");
+    sb.append("    downloads: ").append(toIndentedString(downloads)).append("\n");
     sb.append("    organization: ").append(toIndentedString(organization)).append("\n");
     sb.append("}");
     return sb.toString();
@@ -261,10 +397,10 @@ public class PublicApp {
 
   static {
     // a set of all properties/fields (JSON key names)
-    openapiFields = new HashSet<String>(Arrays.asList("id", "name", "slug", "tagline", "description", "logo_url", "website_url", "organization"));
+    openapiFields = new HashSet<String>(Arrays.asList("id", "name", "slug", "tagline", "description", "logo_url", "website_url", "category", "links", "downloads", "organization"));
 
     // a set of required properties/fields (JSON key names)
-    openapiRequiredFields = new HashSet<String>(Arrays.asList("id", "name", "slug", "tagline", "description", "logo_url", "website_url", "organization"));
+    openapiRequiredFields = new HashSet<String>(Arrays.asList("id", "name", "slug", "tagline", "description", "logo_url", "website_url", "category", "links", "downloads", "organization"));
   }
 
   /**
@@ -315,6 +451,31 @@ public class PublicApp {
       }
       if (!jsonObj.get("website_url").isJsonPrimitive()) {
         throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `website_url` to be a primitive type in the JSON string but got `%s`", jsonObj.get("website_url").toString()));
+      }
+      if (!jsonObj.get("category").isJsonPrimitive()) {
+        throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `category` to be a primitive type in the JSON string but got `%s`", jsonObj.get("category").toString()));
+      }
+      // validate the required field `category`
+      CategoryEnum.validateJsonElement(jsonObj.get("category"));
+      if (jsonObj.get("links") != null) {
+        if (!jsonObj.get("links").isJsonArray()) {
+          throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `links` to be an array in the JSON string but got `%s`", jsonObj.get("links").toString()));
+        }
+        JsonArray jsonArraylinks = jsonObj.getAsJsonArray("links");
+        // validate the required field `links` (array)
+        for (int i = 0; i < jsonArraylinks.size(); i++) {
+          AppLink.validateJsonElement(jsonArraylinks.get(i));
+        }
+      }
+      if (jsonObj.get("downloads") != null) {
+        if (!jsonObj.get("downloads").isJsonArray()) {
+          throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `downloads` to be an array in the JSON string but got `%s`", jsonObj.get("downloads").toString()));
+        }
+        JsonArray jsonArraydownloads = jsonObj.getAsJsonArray("downloads");
+        // validate the required field `downloads` (array)
+        for (int i = 0; i < jsonArraydownloads.size(); i++) {
+          PublicBuildDownload.validateJsonElement(jsonArraydownloads.get(i));
+        }
       }
       // validate the required field `organization`
       PublicOrganization.validateJsonElement(jsonObj.get("organization"));

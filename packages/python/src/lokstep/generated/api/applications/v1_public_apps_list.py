@@ -9,17 +9,26 @@ from ...types import Response, UNSET
 from ... import errors
 
 from ...models.paginated_public_app_list import PaginatedPublicAppList
+from ...models.v1_public_apps_list_category import check_v1_public_apps_list_category
+from ...models.v1_public_apps_list_category import V1PublicAppsListCategory
 from ...types import UNSET, Unset
 from typing import cast
 
 
 def _get_kwargs(
     *,
+    category: V1PublicAppsListCategory | Unset = UNSET,
     page: int | Unset = UNSET,
     search: str | Unset = UNSET,
 ) -> dict[str, Any]:
 
     params: dict[str, Any] = {}
+
+    json_category: str | Unset = UNSET
+    if not isinstance(category, Unset):
+        json_category = category
+
+    params["category"] = json_category
 
     params["page"] = page
 
@@ -64,6 +73,7 @@ def _build_response(
 def sync_detailed(
     *,
     client: AuthenticatedClient,
+    category: V1PublicAppsListCategory | Unset = UNSET,
     page: int | Unset = UNSET,
     search: str | Unset = UNSET,
 ) -> Response[PaginatedPublicAppList]:
@@ -73,6 +83,7 @@ def sync_detailed(
     public, active, and its organization is active.
 
     Args:
+        category (V1PublicAppsListCategory | Unset):
         page (int | Unset):
         search (str | Unset):
 
@@ -85,6 +96,7 @@ def sync_detailed(
     """
 
     kwargs = _get_kwargs(
+        category=category,
         page=page,
         search=search,
     )
@@ -99,6 +111,7 @@ def sync_detailed(
 def sync(
     *,
     client: AuthenticatedClient,
+    category: V1PublicAppsListCategory | Unset = UNSET,
     page: int | Unset = UNSET,
     search: str | Unset = UNSET,
 ) -> PaginatedPublicAppList | None:
@@ -108,6 +121,7 @@ def sync(
     public, active, and its organization is active.
 
     Args:
+        category (V1PublicAppsListCategory | Unset):
         page (int | Unset):
         search (str | Unset):
 
@@ -121,6 +135,7 @@ def sync(
 
     return sync_detailed(
         client=client,
+        category=category,
         page=page,
         search=search,
     ).parsed
@@ -129,6 +144,7 @@ def sync(
 async def asyncio_detailed(
     *,
     client: AuthenticatedClient,
+    category: V1PublicAppsListCategory | Unset = UNSET,
     page: int | Unset = UNSET,
     search: str | Unset = UNSET,
 ) -> Response[PaginatedPublicAppList]:
@@ -138,6 +154,7 @@ async def asyncio_detailed(
     public, active, and its organization is active.
 
     Args:
+        category (V1PublicAppsListCategory | Unset):
         page (int | Unset):
         search (str | Unset):
 
@@ -150,6 +167,7 @@ async def asyncio_detailed(
     """
 
     kwargs = _get_kwargs(
+        category=category,
         page=page,
         search=search,
     )
@@ -162,6 +180,7 @@ async def asyncio_detailed(
 async def asyncio(
     *,
     client: AuthenticatedClient,
+    category: V1PublicAppsListCategory | Unset = UNSET,
     page: int | Unset = UNSET,
     search: str | Unset = UNSET,
 ) -> PaginatedPublicAppList | None:
@@ -171,6 +190,7 @@ async def asyncio(
     public, active, and its organization is active.
 
     Args:
+        category (V1PublicAppsListCategory | Unset):
         page (int | Unset):
         search (str | Unset):
 
@@ -185,6 +205,7 @@ async def asyncio(
     return (
         await asyncio_detailed(
             client=client,
+            category=category,
             page=page,
             search=search,
         )

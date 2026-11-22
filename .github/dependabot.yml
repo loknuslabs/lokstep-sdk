@@ -7,6 +7,10 @@ updates:
     open-pull-requests-limit: 5
     labels:
       - dependencies
+    groups:
+      dependencies:
+        patterns:
+          - "*"
 
   - package-ecosystem: npm
     directory: /packages/javascript
@@ -16,6 +20,10 @@ updates:
     labels:
       - dependencies
       - javascript
+    groups:
+      dependencies:
+        patterns:
+          - "*"
 
   - package-ecosystem: pip
     directory: /packages/python
@@ -25,6 +33,10 @@ updates:
     labels:
       - dependencies
       - python
+    groups:
+      dependencies:
+        patterns:
+          - "*"
 
   # Handwritten module only. lokstep-api versions come from the generator.
   - package-ecosystem: maven
@@ -35,3 +47,7 @@ updates:
     labels:
       - dependencies
       - java
+    groups:
+      dependencies:
+        patterns:
+          - "*"

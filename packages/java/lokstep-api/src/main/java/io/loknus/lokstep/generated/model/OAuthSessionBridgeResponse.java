@@ -47,7 +47,7 @@ import java.util.Set;
 import io.loknus.lokstep.generated.client.JSON;
 
 /**
- * JWT pair after OAuth. Social login never requires a lokdown 2FA step.
+ * JWT pair or pre-2FA session after OAuth (same shape as password login).
  */
 @javax.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.27.0")
 public class OAuthSessionBridgeResponse {
@@ -58,13 +58,33 @@ public class OAuthSessionBridgeResponse {
 
   public static final String SERIALIZED_NAME_ACCESS_TOKEN = "access_token";
   @SerializedName(SERIALIZED_NAME_ACCESS_TOKEN)
-  @javax.annotation.Nonnull
+  @javax.annotation.Nullable
   private String accessToken;
 
   public static final String SERIALIZED_NAME_REFRESH_TOKEN = "refresh_token";
   @SerializedName(SERIALIZED_NAME_REFRESH_TOKEN)
-  @javax.annotation.Nonnull
+  @javax.annotation.Nullable
   private String refreshToken;
+
+  public static final String SERIALIZED_NAME_SESSION_ID = "session_id";
+  @SerializedName(SERIALIZED_NAME_SESSION_ID)
+  @javax.annotation.Nullable
+  private String sessionId;
+
+  public static final String SERIALIZED_NAME_TOTP_ENABLED = "totp_enabled";
+  @SerializedName(SERIALIZED_NAME_TOTP_ENABLED)
+  @javax.annotation.Nullable
+  private Boolean totpEnabled;
+
+  public static final String SERIALIZED_NAME_PASSKEY_ENABLED = "passkey_enabled";
+  @SerializedName(SERIALIZED_NAME_PASSKEY_ENABLED)
+  @javax.annotation.Nullable
+  private Boolean passkeyEnabled;
+
+  public static final String SERIALIZED_NAME_BACKUP_CODES_AVAILABLE = "backup_codes_available";
+  @SerializedName(SERIALIZED_NAME_BACKUP_CODES_AVAILABLE)
+  @javax.annotation.Nullable
+  private Boolean backupCodesAvailable;
 
   public OAuthSessionBridgeResponse() {
   }
@@ -88,7 +108,7 @@ public class OAuthSessionBridgeResponse {
   }
 
 
-  public OAuthSessionBridgeResponse accessToken(@javax.annotation.Nonnull String accessToken) {
+  public OAuthSessionBridgeResponse accessToken(@javax.annotation.Nullable String accessToken) {
     this.accessToken = accessToken;
     return this;
   }
@@ -97,17 +117,17 @@ public class OAuthSessionBridgeResponse {
    * Get accessToken
    * @return accessToken
    */
-  @javax.annotation.Nonnull
+  @javax.annotation.Nullable
   public String getAccessToken() {
     return accessToken;
   }
 
-  public void setAccessToken(@javax.annotation.Nonnull String accessToken) {
+  public void setAccessToken(@javax.annotation.Nullable String accessToken) {
     this.accessToken = accessToken;
   }
 
 
-  public OAuthSessionBridgeResponse refreshToken(@javax.annotation.Nonnull String refreshToken) {
+  public OAuthSessionBridgeResponse refreshToken(@javax.annotation.Nullable String refreshToken) {
     this.refreshToken = refreshToken;
     return this;
   }
@@ -116,13 +136,89 @@ public class OAuthSessionBridgeResponse {
    * Get refreshToken
    * @return refreshToken
    */
-  @javax.annotation.Nonnull
+  @javax.annotation.Nullable
   public String getRefreshToken() {
     return refreshToken;
   }
 
-  public void setRefreshToken(@javax.annotation.Nonnull String refreshToken) {
+  public void setRefreshToken(@javax.annotation.Nullable String refreshToken) {
     this.refreshToken = refreshToken;
+  }
+
+
+  public OAuthSessionBridgeResponse sessionId(@javax.annotation.Nullable String sessionId) {
+    this.sessionId = sessionId;
+    return this;
+  }
+
+  /**
+   * Get sessionId
+   * @return sessionId
+   */
+  @javax.annotation.Nullable
+  public String getSessionId() {
+    return sessionId;
+  }
+
+  public void setSessionId(@javax.annotation.Nullable String sessionId) {
+    this.sessionId = sessionId;
+  }
+
+
+  public OAuthSessionBridgeResponse totpEnabled(@javax.annotation.Nullable Boolean totpEnabled) {
+    this.totpEnabled = totpEnabled;
+    return this;
+  }
+
+  /**
+   * Get totpEnabled
+   * @return totpEnabled
+   */
+  @javax.annotation.Nullable
+  public Boolean getTotpEnabled() {
+    return totpEnabled;
+  }
+
+  public void setTotpEnabled(@javax.annotation.Nullable Boolean totpEnabled) {
+    this.totpEnabled = totpEnabled;
+  }
+
+
+  public OAuthSessionBridgeResponse passkeyEnabled(@javax.annotation.Nullable Boolean passkeyEnabled) {
+    this.passkeyEnabled = passkeyEnabled;
+    return this;
+  }
+
+  /**
+   * Get passkeyEnabled
+   * @return passkeyEnabled
+   */
+  @javax.annotation.Nullable
+  public Boolean getPasskeyEnabled() {
+    return passkeyEnabled;
+  }
+
+  public void setPasskeyEnabled(@javax.annotation.Nullable Boolean passkeyEnabled) {
+    this.passkeyEnabled = passkeyEnabled;
+  }
+
+
+  public OAuthSessionBridgeResponse backupCodesAvailable(@javax.annotation.Nullable Boolean backupCodesAvailable) {
+    this.backupCodesAvailable = backupCodesAvailable;
+    return this;
+  }
+
+  /**
+   * Get backupCodesAvailable
+   * @return backupCodesAvailable
+   */
+  @javax.annotation.Nullable
+  public Boolean getBackupCodesAvailable() {
+    return backupCodesAvailable;
+  }
+
+  public void setBackupCodesAvailable(@javax.annotation.Nullable Boolean backupCodesAvailable) {
+    this.backupCodesAvailable = backupCodesAvailable;
   }
 
 
@@ -138,12 +234,16 @@ public class OAuthSessionBridgeResponse {
     OAuthSessionBridgeResponse oauthSessionBridgeResponse = (OAuthSessionBridgeResponse) o;
     return Objects.equals(this.requires2fa, oauthSessionBridgeResponse.requires2fa) &&
         Objects.equals(this.accessToken, oauthSessionBridgeResponse.accessToken) &&
-        Objects.equals(this.refreshToken, oauthSessionBridgeResponse.refreshToken);
+        Objects.equals(this.refreshToken, oauthSessionBridgeResponse.refreshToken) &&
+        Objects.equals(this.sessionId, oauthSessionBridgeResponse.sessionId) &&
+        Objects.equals(this.totpEnabled, oauthSessionBridgeResponse.totpEnabled) &&
+        Objects.equals(this.passkeyEnabled, oauthSessionBridgeResponse.passkeyEnabled) &&
+        Objects.equals(this.backupCodesAvailable, oauthSessionBridgeResponse.backupCodesAvailable);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(requires2fa, accessToken, refreshToken);
+    return Objects.hash(requires2fa, accessToken, refreshToken, sessionId, totpEnabled, passkeyEnabled, backupCodesAvailable);
   }
 
   @Override
@@ -153,6 +253,10 @@ public class OAuthSessionBridgeResponse {
     sb.append("    requires2fa: ").append(toIndentedString(requires2fa)).append("\n");
     sb.append("    accessToken: ").append(toIndentedString(accessToken)).append("\n");
     sb.append("    refreshToken: ").append(toIndentedString(refreshToken)).append("\n");
+    sb.append("    sessionId: ").append(toIndentedString(sessionId)).append("\n");
+    sb.append("    totpEnabled: ").append(toIndentedString(totpEnabled)).append("\n");
+    sb.append("    passkeyEnabled: ").append(toIndentedString(passkeyEnabled)).append("\n");
+    sb.append("    backupCodesAvailable: ").append(toIndentedString(backupCodesAvailable)).append("\n");
     sb.append("}");
     return sb.toString();
   }
@@ -171,10 +275,10 @@ public class OAuthSessionBridgeResponse {
 
   static {
     // a set of all properties/fields (JSON key names)
-    openapiFields = new HashSet<String>(Arrays.asList("requires_2fa", "access_token", "refresh_token"));
+    openapiFields = new HashSet<String>(Arrays.asList("requires_2fa", "access_token", "refresh_token", "session_id", "totp_enabled", "passkey_enabled", "backup_codes_available"));
 
     // a set of required properties/fields (JSON key names)
-    openapiRequiredFields = new HashSet<String>(Arrays.asList("requires_2fa", "access_token", "refresh_token"));
+    openapiRequiredFields = new HashSet<String>(Arrays.asList("requires_2fa"));
   }
 
   /**
@@ -205,11 +309,14 @@ public class OAuthSessionBridgeResponse {
         }
       }
         JsonObject jsonObj = jsonElement.getAsJsonObject();
-      if (!jsonObj.get("access_token").isJsonPrimitive()) {
+      if ((jsonObj.get("access_token") != null && !jsonObj.get("access_token").isJsonNull()) && !jsonObj.get("access_token").isJsonPrimitive()) {
         throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `access_token` to be a primitive type in the JSON string but got `%s`", jsonObj.get("access_token").toString()));
       }
-      if (!jsonObj.get("refresh_token").isJsonPrimitive()) {
+      if ((jsonObj.get("refresh_token") != null && !jsonObj.get("refresh_token").isJsonNull()) && !jsonObj.get("refresh_token").isJsonPrimitive()) {
         throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `refresh_token` to be a primitive type in the JSON string but got `%s`", jsonObj.get("refresh_token").toString()));
+      }
+      if ((jsonObj.get("session_id") != null && !jsonObj.get("session_id").isJsonNull()) && !jsonObj.get("session_id").isJsonPrimitive()) {
+        throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `session_id` to be a primitive type in the JSON string but got `%s`", jsonObj.get("session_id").toString()));
       }
   }
 

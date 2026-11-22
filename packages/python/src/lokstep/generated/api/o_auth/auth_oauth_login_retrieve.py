@@ -89,8 +89,8 @@ def sync_detailed(
     `redirect_url` with `provider`, `callback_url`, `process=login`, and `csrfmiddlewaretoken`
     (synchronous form submit, not XHR). `callback_url` must pass allauth `is_safe_url` and, when set,
     `LOKDOWN_SOCIALAUTH_ALLOWED_CALLBACK_ORIGINS`. After OAuth completes, call `POST
-    /api/auth/oauth/callback` from your SPA with session cookie and `X-CSRFToken` to receive JWTs.
-    Social login does not require TOTP, backup codes, or passkey (including for staff).
+    /api/auth/oauth/callback` from your SPA with session cookie and `X-CSRFToken` to receive JWTs or a
+    pre-2FA `session_id`.
 
     Args:
         provider (str):
@@ -131,8 +131,8 @@ def sync(
     `redirect_url` with `provider`, `callback_url`, `process=login`, and `csrfmiddlewaretoken`
     (synchronous form submit, not XHR). `callback_url` must pass allauth `is_safe_url` and, when set,
     `LOKDOWN_SOCIALAUTH_ALLOWED_CALLBACK_ORIGINS`. After OAuth completes, call `POST
-    /api/auth/oauth/callback` from your SPA with session cookie and `X-CSRFToken` to receive JWTs.
-    Social login does not require TOTP, backup codes, or passkey (including for staff).
+    /api/auth/oauth/callback` from your SPA with session cookie and `X-CSRFToken` to receive JWTs or a
+    pre-2FA `session_id`.
 
     Args:
         provider (str):
@@ -168,8 +168,8 @@ async def asyncio_detailed(
     `redirect_url` with `provider`, `callback_url`, `process=login`, and `csrfmiddlewaretoken`
     (synchronous form submit, not XHR). `callback_url` must pass allauth `is_safe_url` and, when set,
     `LOKDOWN_SOCIALAUTH_ALLOWED_CALLBACK_ORIGINS`. After OAuth completes, call `POST
-    /api/auth/oauth/callback` from your SPA with session cookie and `X-CSRFToken` to receive JWTs.
-    Social login does not require TOTP, backup codes, or passkey (including for staff).
+    /api/auth/oauth/callback` from your SPA with session cookie and `X-CSRFToken` to receive JWTs or a
+    pre-2FA `session_id`.
 
     Args:
         provider (str):
@@ -208,8 +208,8 @@ async def asyncio(
     `redirect_url` with `provider`, `callback_url`, `process=login`, and `csrfmiddlewaretoken`
     (synchronous form submit, not XHR). `callback_url` must pass allauth `is_safe_url` and, when set,
     `LOKDOWN_SOCIALAUTH_ALLOWED_CALLBACK_ORIGINS`. After OAuth completes, call `POST
-    /api/auth/oauth/callback` from your SPA with session cookie and `X-CSRFToken` to receive JWTs.
-    Social login does not require TOTP, backup codes, or passkey (including for staff).
+    /api/auth/oauth/callback` from your SPA with session cookie and `X-CSRFToken` to receive JWTs or a
+    pre-2FA `session_id`.
 
     Args:
         provider (str):
