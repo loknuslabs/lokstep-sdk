@@ -114,7 +114,8 @@ export function createSdkFetch(config: ResolvedConfig): typeof fetch {
         ? AbortSignal.any([timeout.signal, original.signal])
         : timeout.signal;
       try {
-        const response = await baseFetch(new Request(original, { signal }));
+        const request = new Request(original, { signal });
+        const response = await baseFetch(request, { signal });
         const durationMs = Math.round(performance.now() - start);
         const retryableStatus = response.status === 429 || response.status >= 500;
         logger.debug("lokstep request", {

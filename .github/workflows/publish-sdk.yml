@@ -95,8 +95,8 @@ jobs:
         if: inputs.sdk == 'java'
         working-directory: packages/java
         run: |
-          ./mvnw -B -pl lokstep spotless:check
-          ./mvnw -B -pl lokstep -am test
+          bash ./mvnw -B -pl lokstep spotless:check
+          bash ./mvnw -B -pl lokstep -am test
 
       - name: Publish the Java SDK to GitHub Packages
         if: inputs.sdk == 'java'
@@ -107,7 +107,7 @@ jobs:
         run: |
           mkdir -p "$HOME/.m2"
           python -c 'from pathlib import Path; import os; Path.home().joinpath(".m2", "settings.xml").write_text("<settings><servers><server><id>github</id><username>" + os.environ["GITHUB_ACTOR"] + "</username><password>${env.GITHUB_TOKEN}</password></server></servers></settings>\n")'
-          ./mvnw -B deploy -DskipTests
+          bash ./mvnw -B deploy -DskipTests
 
       - name: Tag the release
         env:

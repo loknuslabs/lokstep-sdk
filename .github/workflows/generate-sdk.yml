@@ -76,7 +76,7 @@ jobs:
       - name: Test Java
         if: inputs.sdk == 'all' || inputs.sdk == 'java'
         working-directory: packages/java
-        run: ./mvnw -B test
+        run: bash ./mvnw -B test
 
       - name: Open pull request
         if: inputs.create_pr

@@ -10,7 +10,7 @@ readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
 authors = [{ name = "Loknus Labs" }]
-dependencies = ["httpx2>=2.16.2,<3"]
+dependencies = ["attrs>=22.2.0", "httpx2>=2.16.2,<3"]
 
 [project.optional-dependencies]
 dev = ["pytest==9.2.0", "ruff==0.17.6"]

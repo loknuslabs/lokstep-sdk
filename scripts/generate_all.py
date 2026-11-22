@@ -588,9 +588,12 @@ def validate_outputs(python: Path, sdk: str) -> None:
         api_client = list(JAVA_GENERATED.rglob("ApiClient.java"))
         if not api_client:
             raise GenerationError("Java generation did not produce ApiClient.java.")
-        mvnw = JAVA_DIR / ("mvnw.cmd" if os.name == "nt" else "mvnw")
-        if mvnw.exists():
-            run([str(mvnw), "-B", "-pl", "lokstep-api", "-am", "compile", "-DskipTests"], cwd=JAVA_DIR)
+        if os.name == "nt":
+            mvnw_command = [str(JAVA_DIR / "mvnw.cmd")]
+        else:
+            mvnw_command = ["bash", str(JAVA_DIR / "mvnw")]
+        if Path(mvnw_command[-1]).exists():
+            run([*mvnw_command, "-B", "-pl", "lokstep-api", "-am", "compile", "-DskipTests"], cwd=JAVA_DIR)
 
 
 def generate(args: argparse.Namespace, python: Path, jar: Path, spec: Path) -> None:

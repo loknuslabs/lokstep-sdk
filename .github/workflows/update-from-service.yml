@@ -76,7 +76,7 @@ jobs:
       - name: Format Java
         if: steps.changes.outputs.changed == 'true'
         working-directory: packages/java
-        run: ./mvnw -B -pl lokstep spotless:apply
+        run: bash ./mvnw -B -pl lokstep spotless:apply
 
       - name: Test TypeScript
         if: steps.changes.outputs.changed == 'true'
@@ -94,7 +94,7 @@ jobs:
       - name: Test Java
         if: steps.changes.outputs.changed == 'true'
         working-directory: packages/java
-        run: ./mvnw -B -pl lokstep -am test
+        run: bash ./mvnw -B -pl lokstep -am test
 
       - name: Open a pull request
         if: steps.changes.outputs.changed == 'true'

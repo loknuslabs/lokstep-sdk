@@ -187,9 +187,15 @@ describe("authentication and errors", () => {
     const fetchImpl: typeof fetch = (input, init) =>
       new Promise((_resolve, reject) => {
         const request = input instanceof Request ? input : new Request(input, init);
-        request.signal.addEventListener("abort", () => {
-          reject(new DOMException("The operation was aborted", "AbortError"));
-        });
+        const signals = [init?.signal, request.signal].filter((value): value is AbortSignal => value instanceof AbortSignal);
+        const abort = () => reject(new DOMException("The operation was aborted", "AbortError"));
+        if (signals.some((item) => item.aborted)) {
+          abort();
+          return;
+        }
+        for (const item of signals) {
+          item.addEventListener("abort", abort, { once: true });
+        }
       });
     const lokstep = new LokSTEP({
       applicationId: APP_ID,
