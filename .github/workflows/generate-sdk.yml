@@ -1,0 +1,102 @@
+name: Generate SDKs
+
+on:
+  workflow_dispatch:
+    inputs:
+      sdk:
+        description: SDK to regenerate
+        type: choice
+        options:
+          - all
+          - typescript
+          - python
+          - java
+        default: all
+      source:
+        description: OpenAPI source
+        type: choice
+        options:
+          - repository
+          - remote
+        default: repository
+      schema_url:
+        description: Optional OpenAPI URL when source is remote
+        type: string
+        required: false
+        default: ""
+      create_pr:
+        description: Open a pull request with generated changes
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: yarn
+          cache-dependency-path: packages/javascript/yarn.lock
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Generate
+        run: python scripts/generate_all.py --sdk "${{ inputs.sdk }}" --source "${{ inputs.source }}" --schema-url "${{ inputs.schema_url }}"
+
+      - name: Test TypeScript
+        if: inputs.sdk == 'all' || inputs.sdk == 'typescript'
+        working-directory: packages/javascript
+        run: |
+          yarn typecheck
+          yarn test
+          yarn build
+
+      - name: Test Python
+        if: inputs.sdk == 'all' || inputs.sdk == 'python'
+        working-directory: packages/python
+        run: |
+          .venv/bin/python -m pip install -e ".[dev]"
+          .venv/bin/ruff check src/lokstep tests
+          .venv/bin/pytest
+
+      - name: Test Java
+        if: inputs.sdk == 'all' || inputs.sdk == 'java'
+        working-directory: packages/java
+        run: bash ./mvnw -B test
+
+      - name: Open pull request
+        if: inputs.create_pr
+        uses: peter-evans/create-pull-request@v7
+        with:
+          commit-message: "Regenerate LokSTEP SDKs"
+          title: "Regenerate LokSTEP SDKs"
+          body: |
+            Generated from the canonical OpenAPI document.
+            This workflow does not publish packages.
+          branch: generate-sdk
+          base: main
+
+      - name: Upload generated diff
+        if: ${{ !inputs.create_pr }}
+        run: git diff --stat > generated.diff
+
+      - uses: actions/upload-artifact@v4
+        if: ${{ !inputs.create_pr }}
+        with:
+          name: generated-diff
+          path: generated.diff
+          if-no-files-found: warn

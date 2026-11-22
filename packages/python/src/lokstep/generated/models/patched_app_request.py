@@ -1,0 +1,169 @@
+from __future__ import annotations
+
+from collections.abc import Mapping
+from typing import Any, TypeVar, BinaryIO, TextIO, TYPE_CHECKING, Generator
+
+from attrs import define as _attrs_define
+from attrs import field as _attrs_field
+import json
+from .. import types
+
+from ..types import UNSET, Unset
+
+from ..types import UNSET, Unset
+from uuid import UUID
+
+
+T = TypeVar("T", bound="PatchedAppRequest")
+
+
+@_attrs_define
+class PatchedAppRequest:
+    """
+    Attributes:
+        organization (UUID | Unset):
+        name (str | Unset):
+        description (str | Unset):
+        tagline (str | Unset):
+        logo_url (str | Unset):
+        website_url (str | Unset):
+        is_active (bool | Unset):
+        is_public (bool | Unset):
+    """
+
+    organization: UUID | Unset = UNSET
+    name: str | Unset = UNSET
+    description: str | Unset = UNSET
+    tagline: str | Unset = UNSET
+    logo_url: str | Unset = UNSET
+    website_url: str | Unset = UNSET
+    is_active: bool | Unset = UNSET
+    is_public: bool | Unset = UNSET
+    additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
+
+    def to_dict(self) -> dict[str, Any]:
+        organization: str | Unset = UNSET
+        if not isinstance(self.organization, Unset):
+            organization = str(self.organization)
+
+        name = self.name
+
+        description = self.description
+
+        tagline = self.tagline
+
+        logo_url = self.logo_url
+
+        website_url = self.website_url
+
+        is_active = self.is_active
+
+        is_public = self.is_public
+
+        field_dict: dict[str, Any] = {}
+        field_dict.update(self.additional_properties)
+        field_dict.update({})
+        if organization is not UNSET:
+            field_dict["organization"] = organization
+        if name is not UNSET:
+            field_dict["name"] = name
+        if description is not UNSET:
+            field_dict["description"] = description
+        if tagline is not UNSET:
+            field_dict["tagline"] = tagline
+        if logo_url is not UNSET:
+            field_dict["logo_url"] = logo_url
+        if website_url is not UNSET:
+            field_dict["website_url"] = website_url
+        if is_active is not UNSET:
+            field_dict["is_active"] = is_active
+        if is_public is not UNSET:
+            field_dict["is_public"] = is_public
+
+        return field_dict
+
+    def to_multipart(self) -> types.RequestFiles:
+        files: types.RequestFiles = []
+
+        if not isinstance(self.organization, Unset):
+            files.append(("organization", (None, str(self.organization), "text/plain")))
+
+        if not isinstance(self.name, Unset):
+            files.append(("name", (None, str(self.name).encode(), "text/plain")))
+
+        if not isinstance(self.description, Unset):
+            files.append(("description", (None, str(self.description).encode(), "text/plain")))
+
+        if not isinstance(self.tagline, Unset):
+            files.append(("tagline", (None, str(self.tagline).encode(), "text/plain")))
+
+        if not isinstance(self.logo_url, Unset):
+            files.append(("logo_url", (None, str(self.logo_url).encode(), "text/plain")))
+
+        if not isinstance(self.website_url, Unset):
+            files.append(("website_url", (None, str(self.website_url).encode(), "text/plain")))
+
+        if not isinstance(self.is_active, Unset):
+            files.append(("is_active", (None, str(self.is_active).encode(), "text/plain")))
+
+        if not isinstance(self.is_public, Unset):
+            files.append(("is_public", (None, str(self.is_public).encode(), "text/plain")))
+
+        for prop_name, prop in self.additional_properties.items():
+            files.append((prop_name, (None, str(prop).encode(), "text/plain")))
+
+        return files
+
+    @classmethod
+    def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
+        d = dict(src_dict)
+        _organization = d.pop("organization", UNSET)
+        organization: UUID | Unset
+        if isinstance(_organization, Unset):
+            organization = UNSET
+        else:
+            organization = UUID(_organization)
+
+        name = d.pop("name", UNSET)
+
+        description = d.pop("description", UNSET)
+
+        tagline = d.pop("tagline", UNSET)
+
+        logo_url = d.pop("logo_url", UNSET)
+
+        website_url = d.pop("website_url", UNSET)
+
+        is_active = d.pop("is_active", UNSET)
+
+        is_public = d.pop("is_public", UNSET)
+
+        patched_app_request = cls(
+            organization=organization,
+            name=name,
+            description=description,
+            tagline=tagline,
+            logo_url=logo_url,
+            website_url=website_url,
+            is_active=is_active,
+            is_public=is_public,
+        )
+
+        patched_app_request.additional_properties = d
+        return patched_app_request
+
+    @property
+    def additional_keys(self) -> list[str]:
+        return list(self.additional_properties.keys())
+
+    def __getitem__(self, key: str) -> Any:
+        return self.additional_properties[key]
+
+    def __setitem__(self, key: str, value: Any) -> None:
+        self.additional_properties[key] = value
+
+    def __delitem__(self, key: str) -> None:
+        del self.additional_properties[key]
+
+    def __contains__(self, key: str) -> bool:
+        return key in self.additional_properties

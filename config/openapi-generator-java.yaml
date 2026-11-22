@@ -1,0 +1,22 @@
+generatorName: java
+inputSpec: openapi/openapi.json
+outputDir: packages/java/lokstep-api
+additionalProperties:
+  library: okhttp-gson
+  hideGenerationTimestamp: "true"
+  invokerPackage: io.loknus.lokstep.generated.client
+  apiPackage: io.loknus.lokstep.generated.api
+  modelPackage: io.loknus.lokstep.generated.model
+  groupId: io.loknus
+  artifactId: lokstep-api
+  artifactVersion: "0.1.0"
+  artifactDescription: "Generated LokSTEP API client. Do not edit."
+  dateLibrary: java8
+  openApiNullable: "false"
+  annotationLibrary: none
+  serializationLibrary: gson
+globalProperties:
+  apiTests: "false"
+  modelTests: "false"
+  apiDocs: "false"
+  modelDocs: "false"

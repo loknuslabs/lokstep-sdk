@@ -1,0 +1,253 @@
+from __future__ import annotations
+
+import httpx2
+import pytest
+
+from lokstep import LokSTEP, LokSTEPError
+from lokstep.logging import redact
+
+APP_ID = "11111111-1111-1111-1111-111111111111"
+
+
+def _json(body: dict, status: int = 200, headers: dict | None = None) -> httpx2.Response:
+    return httpx2.Response(
+        status, json=body, headers=headers or {"content-type": "application/json"}
+    )
+
+
+def test_configuration_validation() -> None:
+    with pytest.raises(ValueError, match="application_id"):
+        LokSTEP("  ")
+    with pytest.raises(ValueError, match="base_url"):
+        LokSTEP(APP_ID, base_url="ftp://example.com")
+    with pytest.raises(ValueError, match="timeout"):
+        LokSTEP(APP_ID, timeout=0)
+
+
+def test_public_testimonials_omit_credentials() -> None:
+    calls: list[httpx2.Request] = []
+
+    def handler(request: httpx2.Request) -> httpx2.Response:
+        calls.append(request)
+        return _json({"count": 0, "results": []})
+
+    with LokSTEP(
+        APP_ID,
+        base_url="https://api.example.com",
+        api_key="lk_prefix.secret",
+        retries=0,
+        transport=httpx2.MockTransport(handler),
+    ) as lokstep:
+        page = lokstep.public.testimonials.list()
+    assert page.count == 0
+    assert calls[0].url.path == "/api/v1/public/discover/testimonials/"
+    assert calls[0].url.params["app"] == APP_ID
+    assert "authorization" not in calls[0].headers
+    assert calls[0].headers["user-agent"] == "lokstep-sdk-python/0.1.0"
+
+
+def test_public_apps_search() -> None:
+    calls: list[httpx2.Request] = []
+
+    def handler(request: httpx2.Request) -> httpx2.Response:
+        calls.append(request)
+        return _json({"count": 1, "results": []})
+
+    with LokSTEP(
+        APP_ID,
+        base_url="https://api.example.com",
+        retries=0,
+        transport=httpx2.MockTransport(handler),
+    ) as lokstep:
+        page = lokstep.public.products.list(search="demo")
+    assert page.count == 1
+    assert calls[0].url.params["search"] == "demo"
+    assert "authorization" not in calls[0].headers
+
+
+def test_unsupported_public_modules() -> None:
+    lokstep = LokSTEP(APP_ID, retries=0, transport=httpx2.MockTransport(lambda request: _json({})))
+    with pytest.raises(LokSTEPError, match="OpenAPI contract") as caught:
+        lokstep.public.pricing.list()
+    assert caught.value.code == "unsupported"
+    for resource in (
+        lokstep.public.features,
+        lokstep.public.changelog,
+        lokstep.public.announcements,
+        lokstep.public.downloads,
+    ):
+        with pytest.raises(LokSTEPError) as error:
+            resource.list()
+        assert error.value.code == "unsupported"
+    lokstep.close()
+
+
+def test_api_key_is_preferred_over_bearer_token() -> None:
+    calls: list[httpx2.Request] = []
+
+    def handler(request: httpx2.Request) -> httpx2.Response:
+        calls.append(request)
+        return _json({"count": 0, "results": []})
+
+    with LokSTEP(
+        APP_ID,
+        base_url="https://api.example.com",
+        api_key="lk_prefix.secret",
+        access_token="jwt-token",
+        retries=0,
+        transport=httpx2.MockTransport(handler),
+    ) as lokstep:
+        lokstep.builds.list()
+    assert calls[0].headers["authorization"] == "Api-Key lk_prefix.secret"
+
+
+def test_bearer_token_and_error_normalization() -> None:
+    def handler(request: httpx2.Request) -> httpx2.Response:
+        return _json(
+            {
+                "detail": "License not found",
+                "traceback": 'Traceback (most recent call last):\n  File "app.py"',
+            },
+            status=404,
+            headers={"content-type": "application/json", "x-request-id": "req-1"},
+        )
+
+    with LokSTEP(
+        APP_ID,
+        base_url="https://api.example.com",
+        access_token="jwt-token",
+        retries=0,
+        transport=httpx2.MockTransport(handler),
+    ) as lokstep:
+        with pytest.raises(LokSTEPError) as caught:
+            lokstep.licensing.list()
+    error = caught.value
+    assert error.status == 404
+    assert str(error) == "License not found"
+    assert "Traceback" not in str(error)
+    assert error.request_id == "req-1"
+    assert error.retryable is False
+
+
+def test_authenticated_call_requires_credentials() -> None:
+    lokstep = LokSTEP(
+        APP_ID,
+        base_url="https://api.example.com",
+        retries=0,
+        transport=httpx2.MockTransport(lambda request: _json({})),
+    )
+    with pytest.raises(LokSTEPError) as caught:
+        lokstep.feedback.list()
+    assert caught.value.code == "authentication_required"
+    lokstep.close()
+
+
+def test_retries_rate_limit_for_get_only() -> None:
+    calls: list[httpx2.Request] = []
+
+    def handler(request: httpx2.Request) -> httpx2.Response:
+        calls.append(request)
+        if len(calls) == 1:
+            return _json(
+                {"detail": "slow down"},
+                status=429,
+                headers={"content-type": "application/json", "retry-after": "0"},
+            )
+        return _json({"count": 0, "results": []})
+
+    with LokSTEP(
+        APP_ID,
+        base_url="https://api.example.com",
+        api_key="lk_prefix.secret",
+        retries=1,
+        retry_base_delay_ms=0,
+        transport=httpx2.MockTransport(handler),
+    ) as lokstep:
+        lokstep.builds.list()
+    assert len(calls) == 2
+
+    validate_calls: list[httpx2.Request] = []
+
+    def validate_handler(request: httpx2.Request) -> httpx2.Response:
+        validate_calls.append(request)
+        return _json({"detail": "unavailable"}, status=503)
+
+    with LokSTEP(
+        APP_ID,
+        base_url="https://api.example.com",
+        retries=2,
+        retry_base_delay_ms=0,
+        transport=httpx2.MockTransport(validate_handler),
+    ) as lokstep:
+        with pytest.raises(LokSTEPError) as caught:
+            lokstep.licensing.validate(license_key="00000000-0000-4000-8000-000000000000")
+    assert caught.value.status == 503
+    assert len(validate_calls) == 1
+    assert "authorization" not in validate_calls[0].headers
+
+
+def test_timeout() -> None:
+    class TimeoutTransport(httpx2.BaseTransport):
+        def handle_request(self, request: httpx2.Request) -> httpx2.Response:
+            raise httpx2.TimeoutException("timed out")
+
+    with LokSTEP(
+        APP_ID,
+        base_url="https://api.example.com",
+        retries=0,
+        transport=TimeoutTransport(),
+    ) as lokstep:
+        with pytest.raises(LokSTEPError) as caught:
+            lokstep.public.products.list()
+    assert caught.value.code == "timeout"
+    assert caught.value.retryable is True
+
+
+def test_log_redaction_and_cache() -> None:
+    assert redact(
+        {"authorization": "Api-Key lk_prefix.secret", "endpoint": "/api/v1/builds/"},
+        ["lk_prefix.secret"],
+    ) == {
+        "authorization": "[redacted]",
+        "endpoint": "/api/v1/builds/",
+    }
+    lines: list[str] = []
+
+    class Capture:
+        def debug(self, message: str, fields: dict | None = None) -> None:
+            lines.append(str(fields))
+
+    def handler(request: httpx2.Request) -> httpx2.Response:
+        return _json({"count": 0, "results": []})
+
+    with LokSTEP(
+        APP_ID,
+        base_url="https://api.example.com",
+        api_key="lk_prefix.secret",
+        retries=0,
+        logger=Capture(),
+        transport=httpx2.MockTransport(handler),
+    ) as lokstep:
+        lokstep.builds.list()
+    assert "lk_prefix.secret" not in "\n".join(lines)
+    assert "/api/v1/builds/" in "\n".join(lines)
+
+    calls: list[httpx2.Request] = []
+
+    def cached(request: httpx2.Request) -> httpx2.Response:
+        calls.append(request)
+        return _json(
+            {"count": 0, "results": []},
+            headers={"content-type": "application/json", "cache-control": "max-age=60"},
+        )
+
+    with LokSTEP(
+        APP_ID,
+        base_url="https://api.example.com",
+        retries=0,
+        cache=True,
+        transport=httpx2.MockTransport(cached),
+    ) as lokstep:
+        lokstep.public.testimonials.list()
+        lokstep.public.testimonials.list()
+    assert len(calls) == 1

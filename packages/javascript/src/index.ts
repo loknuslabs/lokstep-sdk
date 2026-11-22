@@ -1,0 +1,40 @@
+import { createApiClient, type ApiClient } from "./client/create-api";
+import { resolveConfig, type LokSTEPOptions } from "./core/config";
+import { LokSTEPError } from "./core/errors";
+import {
+  AnalyticsModule,
+  BetaModule,
+  BuildsModule,
+  FeedbackModule,
+  LicensingModule,
+  PaymentsModule,
+  PublicNamespace,
+} from "./modules/resources";
+
+export { LokSTEPError };
+export type { LokSTEPOptions };
+
+export class LokSTEP {
+  readonly public: PublicNamespace;
+  readonly licensing: LicensingModule;
+  readonly builds: BuildsModule;
+  readonly payments: PaymentsModule;
+  readonly beta: BetaModule;
+  readonly feedback: FeedbackModule;
+  readonly analytics: AnalyticsModule;
+  readonly raw: ApiClient;
+
+  constructor(options: LokSTEPOptions) {
+    const config = resolveConfig(options);
+    const client = createApiClient(config);
+    const ctx = { config, client };
+    this.public = new PublicNamespace(ctx);
+    this.licensing = new LicensingModule(ctx);
+    this.builds = new BuildsModule(ctx);
+    this.payments = new PaymentsModule(ctx);
+    this.beta = new BetaModule(ctx);
+    this.feedback = new FeedbackModule(ctx);
+    this.analytics = new AnalyticsModule(ctx);
+    this.raw = client;
+  }
+}

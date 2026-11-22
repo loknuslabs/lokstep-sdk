@@ -1,2 +1,53 @@
-# lokstep-sdk
-Various SDKs that can be used with multiple infrastructures
+# LokSTEP SDKs
+
+Official Java, Python, and TypeScript/JavaScript SDKs for the LokSTEP API.
+
+The backend OpenAPI document is the only source of endpoint, model, and enum definitions. A copy is committed at [openapi/openapi.json](openapi/openapi.json) so applications can install an SDK without generating code or calling the API schema endpoint. Handwritten packages in `packages/` add configuration, authentication, retries, logging, and module access on top of the generated clients.
+
+| SDK | Package | Registry |
+| --- | --- | --- |
+| TypeScript / JavaScript | `@loknuslabs/sdk` | GitHub Packages |
+| Python | `lokstep` | GitHub Packages |
+| Java | `io.loknus:lokstep` | GitHub Packages |
+
+Java 17, Python 3.11, and Node.js 20 are the minimum supported runtimes. The Java SDK does not depend on Spring. The Python SDK does not depend on Django. The TypeScript SDK does not depend on React.
+
+```ts
+const lokstep = new LokSTEP({
+  baseUrl: "https://api.lokstep.com",
+  applicationId: "your-application-id",
+  apiKey: "your-api-key",
+  timeout: 10000,
+});
+
+const testimonials = await lokstep.public.testimonials.list();
+```
+
+Python and Java expose the same options and the same modules: `public`, `licensing`, `builds`, `payments`, `beta`, `feedback`, and `analytics`. Java uses `publicApi()` because `public` is a keyword.
+
+## Generate
+
+From this directory, with Python 3.11+ on `PATH` (Windows: `py`):
+
+```bash
+./scripts/generate-all.sh
+./scripts/generate-typescript.sh
+./scripts/generate-python.sh
+./scripts/generate-java.sh
+./scripts/validate-openapi.sh
+./scripts/check-generated.sh
+```
+
+PowerShell:
+
+```powershell
+py scripts/generate_all.py --sdk all
+py scripts/generate_all.py --sdk typescript
+py scripts/generate_all.py --sync-from ..\lokstep-service\documentation\openapi.json
+py scripts/generate_all.py --source remote --schema-url https://api.lokstep.com/api/schema/
+py scripts/generate_all.py --check
+```
+
+Generator versions are pinned in [config/tool-versions.json](config/tool-versions.json). The scripts install those tools into the repository. Generation does not publish packages.
+
+See [docs/generation.md](docs/generation.md), [docs/development.md](docs/development.md), and [docs/release.md](docs/release.md).
