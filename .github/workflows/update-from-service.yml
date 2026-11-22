@@ -15,10 +15,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check out the SDK
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Check out lokstep-services
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: loknuslabs/lokstep-services
           ref: main
