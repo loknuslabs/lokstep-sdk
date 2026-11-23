@@ -169,7 +169,7 @@
     "/api/v1/user/register/": {
       "post": {
         "operationId": "v1_user_register_create",
-        "description": "Register a user with the database",
+        "description": "Register a user. Anonymous callers always receive 202 with the same message, whether or not the address already has an account; a confirmation (or notice) is sent by email. Staff creating an account on someone's behalf receive 201 with the created user.",
         "summary": "Register user",
         "tags": [
           "User"
@@ -200,6 +200,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/User"
+                }
+              }
+            },
+            "description": ""
+          },
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegistrationAccepted"
                 }
               }
             },
@@ -40989,6 +40999,19 @@
         ],
         "type": "string",
         "description": "* `pending` - Pending\n* `succeeded` - Succeeded\n* `failed` - Failed\n* `cancelled` - Cancelled"
+      },
+      "RegistrationAccepted": {
+        "type": "object",
+        "description": "Uniform answer to an anonymous registration, identical whether or not the address already has an account.",
+        "properties": {
+          "message": {
+            "type": "string",
+            "readOnly": true
+          }
+        },
+        "required": [
+          "message"
+        ]
       },
       "RequestStatusEnum": {
         "enum": [
