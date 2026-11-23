@@ -47,13 +47,6 @@ def _get_kwargs(
             _kwargs["json"] = body.to_dict()
 
         headers["Content-Type"] = "application/json"
-    if isinstance(body, ListQueryRequestRequest):
-        if not isinstance(body, Unset):
-            _kwargs["data"] = body.to_dict()
-        headers["Content-Type"] = "application/x-www-form-urlencoded"
-    if isinstance(body, ListQueryRequestRequest):
-        if not isinstance(body, Unset):
-            _kwargs["files"] = body.to_multipart()
 
     _kwargs["headers"] = headers
     return _kwargs
@@ -102,9 +95,11 @@ def sync_detailed(
     greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are
     ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint:
     `checksum_policy` (string), `created_at` (datetime), `expires_at` (datetime), `is_active` (boolean),
-    `key` (string), `last_validated` (datetime), `max_activations` (int), `user__email` (string).
-    Optional `ordering` is one of `key`, `user__email`, `max_activations`, `checksum_policy`,
-    `is_active`, `created_at`, `expires_at`, `last_validated`, with an optional leading `-`.
+    `key` (string), `last_validated` (datetime), `license_type` (string), `max_activations` (int),
+    `note` (string), `recipient_email` (string), `user__email` (string). Optional `ordering` is one of
+    `key`, `user__email`, `recipient_email`, `license_type`, `note`, `max_activations`,
+    `checksum_policy`, `is_active`, `created_at`, `expires_at`, `last_validated`, with an optional
+    leading `-`.
 
     Args:
         organization_id (UUID):
@@ -154,9 +149,11 @@ def sync(
     greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are
     ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint:
     `checksum_policy` (string), `created_at` (datetime), `expires_at` (datetime), `is_active` (boolean),
-    `key` (string), `last_validated` (datetime), `max_activations` (int), `user__email` (string).
-    Optional `ordering` is one of `key`, `user__email`, `max_activations`, `checksum_policy`,
-    `is_active`, `created_at`, `expires_at`, `last_validated`, with an optional leading `-`.
+    `key` (string), `last_validated` (datetime), `license_type` (string), `max_activations` (int),
+    `note` (string), `recipient_email` (string), `user__email` (string). Optional `ordering` is one of
+    `key`, `user__email`, `recipient_email`, `license_type`, `note`, `max_activations`,
+    `checksum_policy`, `is_active`, `created_at`, `expires_at`, `last_validated`, with an optional
+    leading `-`.
 
     Args:
         organization_id (UUID):
@@ -201,9 +198,11 @@ async def asyncio_detailed(
     greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are
     ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint:
     `checksum_policy` (string), `created_at` (datetime), `expires_at` (datetime), `is_active` (boolean),
-    `key` (string), `last_validated` (datetime), `max_activations` (int), `user__email` (string).
-    Optional `ordering` is one of `key`, `user__email`, `max_activations`, `checksum_policy`,
-    `is_active`, `created_at`, `expires_at`, `last_validated`, with an optional leading `-`.
+    `key` (string), `last_validated` (datetime), `license_type` (string), `max_activations` (int),
+    `note` (string), `recipient_email` (string), `user__email` (string). Optional `ordering` is one of
+    `key`, `user__email`, `recipient_email`, `license_type`, `note`, `max_activations`,
+    `checksum_policy`, `is_active`, `created_at`, `expires_at`, `last_validated`, with an optional
+    leading `-`.
 
     Args:
         organization_id (UUID):
@@ -251,9 +250,11 @@ async def asyncio(
     greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are
     ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint:
     `checksum_policy` (string), `created_at` (datetime), `expires_at` (datetime), `is_active` (boolean),
-    `key` (string), `last_validated` (datetime), `max_activations` (int), `user__email` (string).
-    Optional `ordering` is one of `key`, `user__email`, `max_activations`, `checksum_policy`,
-    `is_active`, `created_at`, `expires_at`, `last_validated`, with an optional leading `-`.
+    `key` (string), `last_validated` (datetime), `license_type` (string), `max_activations` (int),
+    `note` (string), `recipient_email` (string), `user__email` (string). Optional `ordering` is one of
+    `key`, `user__email`, `recipient_email`, `license_type`, `note`, `max_activations`,
+    `checksum_policy`, `is_active`, `created_at`, `expires_at`, `last_validated`, with an optional
+    leading `-`.
 
     Args:
         organization_id (UUID):

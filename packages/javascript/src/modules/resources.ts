@@ -72,6 +72,52 @@ export class Products {
   }
 }
 
+export type PublicBuildParams = {
+  app?: string;
+  component?: string;
+  platform?: string;
+  page?: number;
+  pageSize?: number;
+};
+
+/**
+ * Stable builds of a public app. `latest` keeps one build per component and platform (the download list). Without it
+ * the whole release history is returned, newest first, with release notes.
+ */
+export class PublicBuilds {
+  constructor(
+    private readonly ctx: SdkContext,
+    private readonly latest: boolean,
+  ) {}
+
+  async list(params?: PublicBuildParams) {
+    return dataOf(
+      await this.ctx.client.GET("/api/v1/public/builds/", {
+        params: {
+          query: {
+            app: params?.app ?? this.ctx.config.applicationId,
+            ...definedQuery({
+              component: params?.component,
+              platform: params?.platform,
+              page: params?.page,
+              page_size: params?.pageSize,
+            }),
+            ...(this.latest ? { latest: true } : {}),
+          },
+        },
+      }),
+    );
+  }
+
+  async get(id: string, params?: { app?: string }) {
+    return dataOf(
+      await this.ctx.client.GET("/api/v1/public/builds/{id}/", {
+        params: { path: { id }, query: { app: params?.app ?? this.ctx.config.applicationId } },
+      }),
+    );
+  }
+}
+
 export class UnsupportedResource {
   constructor(private readonly name: string) {}
 
@@ -91,9 +137,9 @@ export class PublicNamespace {
   readonly features: UnsupportedResource;
   readonly blog: ResourceList;
   readonly faq: ResourceList;
-  readonly changelog: UnsupportedResource;
+  readonly changelog: PublicBuilds;
   readonly announcements: UnsupportedResource;
-  readonly downloads: UnsupportedResource;
+  readonly downloads: PublicBuilds;
   readonly newsletters: ResourceList;
 
   constructor(ctx: SdkContext) {
@@ -116,11 +162,19 @@ export class PublicNamespace {
     this.products = new Products(ctx);
     this.pricing = new UnsupportedResource("pricing");
     this.features = new UnsupportedResource("features");
-    this.changelog = new UnsupportedResource("changelog");
+    this.changelog = new PublicBuilds(ctx, false);
     this.announcements = new UnsupportedResource("announcements");
-    this.downloads = new UnsupportedResource("downloads");
+    this.downloads = new PublicBuilds(ctx, true);
   }
 }
+
+export type LicenseBulkIssueBody = Omit<
+  components["schemas"]["LicenseBulkIssueRequest"],
+  "license_type" | "send_email"
+> & {
+  license_type?: components["schemas"]["LicenseBulkIssueRequest"]["license_type"];
+  send_email?: boolean;
+};
 
 export class LicensingModule {
   constructor(private readonly ctx: SdkContext) {}
@@ -137,6 +191,55 @@ export class LicensingModule {
     );
   }
 
+  /** Create one license without a payment. Needs `user` or `recipient_email`. Org owners and admins only. */
+  async issue(body: components["schemas"]["LicenseKeyRequest"]) {
+    return dataOf(await this.ctx.client.POST("/api/v1/licenses/", { body }));
+  }
+
+  /**
+   * Issue many licenses without a payment, to `recipients` (emails) or as `count` unassigned keys.
+   * Defaults to `beta` keys and sends email to recipients. Org owners and admins only.
+   */
+  async issueBulk(body: LicenseBulkIssueBody) {
+    return dataOf(
+      await this.ctx.client.POST("/api/v1/licenses/bulk/", {
+        body: { license_type: "beta", send_email: true, ...body },
+      }),
+    );
+  }
+
+  /** Attach a key that was issued to your email address before you had an account. */
+  async claim(key: string) {
+    return dataOf(await this.ctx.client.POST("/api/v1/licenses/claim/", { body: { key } }));
+  }
+
+  /** Start the self-service free trial of an app. Rejects when the app offers none or you already hold a license. */
+  async startTrial(params?: { app?: string }) {
+    return dataOf(
+      await this.ctx.client.POST("/api/v1/licenses/trial/", {
+        body: { app: params?.app ?? this.ctx.config.applicationId },
+      }),
+    );
+  }
+
+  /** Read the license rules, including free-trial settings, of an app. Org owners and admins only. */
+  async getRules(app?: string) {
+    return dataOf(
+      await this.ctx.client.GET("/api/v1/apps/{app_id}/license-rules/", {
+        params: { path: { app_id: app ?? this.ctx.config.applicationId } },
+      }),
+    );
+  }
+
+  async updateRules(body: components["schemas"]["PatchedLicenseRulesRequest"], app?: string) {
+    return dataOf(
+      await this.ctx.client.PATCH("/api/v1/apps/{app_id}/license-rules/", {
+        params: { path: { app_id: app ?? this.ctx.config.applicationId } },
+        body,
+      }),
+    );
+  }
+
   async validate(body: components["schemas"]["PatchedLicenseKeyAndChecksumValidateRequest"]) {
     const result = await this.ctx.client.PATCH("/api/v1/license/validate/", { body });
     return result.data ?? null;
@@ -148,6 +251,30 @@ export class BuildsModule {
 
   get raw(): ApiClient {
     return this.ctx.client;
+  }
+
+  /**
+   * Replace the release notes of every platform build of one version and component. Pass `track` to touch a single
+   * track. Org owners and admins only. Returns the updated builds.
+   */
+  async updateReleaseNotes(params: {
+    app?: string;
+    versionNumber: string;
+    component: components["schemas"]["ComponentEnum"];
+    releaseNotes: string;
+    track?: components["schemas"]["TrackEnum"];
+  }) {
+    return dataOf(
+      await this.ctx.client.PATCH("/api/v1/builds/release-notes/", {
+        body: {
+          app: params.app ?? this.ctx.config.applicationId,
+          version_number: params.versionNumber,
+          component: params.component,
+          release_notes: params.releaseNotes,
+          ...(params.track ? { track: params.track } : {}),
+        },
+      }),
+    );
   }
 
   async list(params?: { app?: string; organization?: string; page?: number }) {

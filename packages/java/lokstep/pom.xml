@@ -5,30 +5,30 @@
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
-        <groupId>io.loknus</groupId>
-        <artifactId>lokstep-sdk</artifactId>
-        <version>0.1.0</version>
+        <groupId>io.loknuslabs</groupId>
+        <artifactId>lokstep-sdk-java-parent</artifactId>
+        <version>0.2.0</version>
     </parent>
 
-    <artifactId>lokstep</artifactId>
+    <artifactId>lokstep-sdk-java</artifactId>
     <name>LokSTEP Java SDK</name>
     <description>Handwritten LokSTEP SDK for Java 17+ and Quarkus applications.</description>
 
     <dependencies>
         <dependency>
-            <groupId>io.loknus</groupId>
-            <artifactId>lokstep-api</artifactId>
-            <version>0.1.0</version>
+            <groupId>io.loknuslabs</groupId>
+            <artifactId>lokstep-sdk-java-api</artifactId>
+            <version>0.2.0</version>
         </dependency>
         <dependency>
             <groupId>com.squareup.okhttp3</groupId>
             <artifactId>okhttp</artifactId>
-            <version>5.5.1</version>
+            <version>4.12.0</version>
         </dependency>
         <dependency>
             <groupId>com.squareup.okhttp3</groupId>
             <artifactId>mockwebserver</artifactId>
-            <version>5.5.1</version>
+            <version>4.12.0</version>
             <scope>test</scope>
         </dependency>
         <dependency>

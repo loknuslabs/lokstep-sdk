@@ -1,0 +1,286 @@
+package io.loknuslabs.lokstep;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import io.loknuslabs.lokstep.core.LokSTEPConfig;
+import io.loknuslabs.lokstep.core.LokSTEPException;
+import io.loknuslabs.lokstep.core.LokSTEPLogger;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.TimeUnit;
+import okhttp3.mockwebserver.MockResponse;
+import okhttp3.mockwebserver.MockWebServer;
+import okhttp3.mockwebserver.RecordedRequest;
+import okhttp3.mockwebserver.SocketPolicy;
+import org.junit.jupiter.api.Test;
+
+class LokSTEPTest {
+  private static final String APP_ID = "11111111-1111-1111-1111-111111111111";
+
+  @Test
+  void rejectsInvalidConfiguration() {
+    assertThrows(IllegalArgumentException.class, () -> LokSTEPConfig.builder("  ").build());
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> LokSTEPConfig.builder(APP_ID).baseUrl("ftp://example.com").build());
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> LokSTEPConfig.builder(APP_ID).timeoutMillis(0).build());
+  }
+
+  @Test
+  void listsTestimonialsWithoutCredentials() throws Exception {
+    try (MockWebServer server = new MockWebServer()) {
+      server.enqueue(json("{\"count\":0,\"results\":[]}"));
+      server.start();
+      try (LokSTEP lokstep =
+          client(server, LokSTEPConfig.builder(APP_ID).apiKey("lk_prefix.secret"))) {
+        assertEquals(0, lokstep.publicApi().testimonials().list(null).getCount());
+      }
+      RecordedRequest request = server.takeRequest();
+      assertNull(request.getHeader("Authorization"));
+      assertTrue(request.getPath().contains("app=" + APP_ID));
+      assertEquals("lokstep-sdk-java/0.2.0", request.getHeader("User-Agent"));
+    }
+  }
+
+  @Test
+  void prefersApiKeyAndNormalizesErrors() throws Exception {
+    try (MockWebServer server = new MockWebServer()) {
+      server.enqueue(
+          json("{\"detail\":\"License not found\",\"traceback\":\"Traceback (most recent call last):\\n  File \\\"app.py\\\"\"}")
+              .setResponseCode(404)
+              .setHeader("X-Request-Id", "req-1"));
+      server.start();
+      try (LokSTEP lokstep =
+          client(
+              server,
+              LokSTEPConfig.builder(APP_ID).apiKey("lk_prefix.secret").accessToken("jwt-token"))) {
+        LokSTEPException error =
+            assertThrows(LokSTEPException.class, () -> lokstep.builds().list(null, null, null));
+        assertEquals(404, error.getStatus());
+        assertEquals("License not found", error.getMessage());
+        assertEquals("req-1", error.getRequestId());
+        assertTrue(!error.getMessage().contains("Traceback"));
+      }
+      assertEquals("Api-Key lk_prefix.secret", server.takeRequest().getHeader("Authorization"));
+    }
+  }
+
+  @Test
+  void requiresCredentialsForAuthenticatedModules() throws Exception {
+    try (MockWebServer server = new MockWebServer()) {
+      server.start();
+      try (LokSTEP lokstep = client(server, LokSTEPConfig.builder(APP_ID))) {
+        LokSTEPException error =
+            assertThrows(LokSTEPException.class, () -> lokstep.feedback().list(null));
+        assertEquals("authentication_required", error.getCode());
+      }
+      assertEquals(0, server.getRequestCount());
+    }
+  }
+
+  @Test
+  void retriesRateLimitsForGetRequestsOnly() throws Exception {
+    try (MockWebServer server = new MockWebServer()) {
+      server.enqueue(
+          json("{\"detail\":\"slow down\"}").setResponseCode(429).setHeader("Retry-After", "0"));
+      server.enqueue(json("{\"count\":0,\"results\":[]}"));
+      server.start();
+      try (LokSTEP lokstep =
+          client(
+              server,
+              LokSTEPConfig.builder(APP_ID)
+                  .apiKey("lk_prefix.secret")
+                  .retries(1)
+                  .retryBaseDelayMillis(0))) {
+        lokstep.builds().list(null, null, null);
+      }
+      assertEquals(2, server.getRequestCount());
+    }
+    try (MockWebServer server = new MockWebServer()) {
+      server.enqueue(json("{\"detail\":\"unavailable\"}").setResponseCode(503));
+      server.start();
+      try (LokSTEP lokstep =
+          client(server, LokSTEPConfig.builder(APP_ID).retries(2).retryBaseDelayMillis(0))) {
+        LokSTEPException error =
+            assertThrows(
+                LokSTEPException.class,
+                () ->
+                    lokstep
+                        .licensing()
+                        .validate(
+                            new io.loknuslabs.lokstep.generated.model
+                                    .PatchedLicenseKeyAndChecksumValidateRequest()
+                                .licenseKey("00000000-0000-4000-8000-000000000000")));
+        assertEquals(503, error.getStatus());
+      }
+      assertEquals(1, server.getRequestCount());
+      assertNull(server.takeRequest().getHeader("Authorization"));
+    }
+  }
+
+  @Test
+  void unsupportedPublicModulesAndLoggingAndCache() throws Exception {
+    LokSTEP offline =
+        new LokSTEP(
+            LokSTEPConfig.builder(APP_ID).baseUrl("https://api.example.com").retries(0).build());
+    LokSTEPException unsupported =
+        assertThrows(LokSTEPException.class, () -> offline.publicApi().pricing().list());
+    assertEquals("unsupported", unsupported.getCode());
+    assertTrue(unsupported.getMessage().contains("OpenAPI contract"));
+    assertThrows(LokSTEPException.class, () -> offline.publicApi().features().get());
+    assertThrows(LokSTEPException.class, () -> offline.publicApi().announcements().list());
+    offline.close();
+
+    List<String> lines = new ArrayList<>();
+    LokSTEPLogger logger = lines::add;
+    try (MockWebServer server = new MockWebServer()) {
+      server.enqueue(json("{\"count\":0,\"results\":[]}"));
+      server.start();
+      try (LokSTEP lokstep =
+          client(server, LokSTEPConfig.builder(APP_ID).apiKey("lk_prefix.secret").logger(logger))) {
+        lokstep.builds().list(null, null, null);
+      }
+    }
+    String logged = String.join("\n", lines);
+    assertTrue(!logged.contains("lk_prefix.secret"));
+    assertTrue(logged.contains("/api/v1/builds/"));
+
+    try (MockWebServer server = new MockWebServer()) {
+      server.enqueue(json("{\"count\":0,\"results\":[]}").setHeader("Cache-Control", "max-age=60"));
+      server.start();
+      try (LokSTEP lokstep = client(server, LokSTEPConfig.builder(APP_ID).cache(true))) {
+        lokstep.publicApi().testimonials().list(null);
+        lokstep.publicApi().testimonials().list(null);
+      }
+      assertEquals(1, server.getRequestCount());
+    }
+  }
+
+  @Test
+  void reportsTimeouts() throws Exception {
+    try (MockWebServer server = new MockWebServer()) {
+      server.enqueue(new MockResponse().setSocketPolicy(SocketPolicy.NO_RESPONSE));
+      server.start();
+      try (LokSTEP lokstep =
+          client(server, LokSTEPConfig.builder(APP_ID).timeoutMillis(200).retries(0))) {
+        LokSTEPException error =
+            assertThrows(
+                LokSTEPException.class, () -> lokstep.publicApi().products().list(null, null));
+        assertEquals("timeout", error.getCode());
+        assertTrue(error.isRetryable());
+      }
+    }
+  }
+
+  private static final String LICENSE_JSON =
+      "{\"key\":\"k\",\"app\":\""
+          + APP_ID
+          + "\",\"is_unclaimed\":false,"
+          + "\"effective_max_activations\":1,\"effective_checksum_policy\":\"strict\","
+          + "\"created_at\":\"2026-01-01T00:00:00Z\",\"activations\":[]}";
+
+  @Test
+  void publicDownloadsRequestLatestBuildsWithoutCredentials() throws Exception {
+    try (MockWebServer server = new MockWebServer()) {
+      server.enqueue(json("{\"count\":0,\"results\":[]}"));
+      server.enqueue(json("{\"count\":0,\"results\":[]}"));
+      server.start();
+      try (LokSTEP lokstep = client(server, LokSTEPConfig.builder(APP_ID).accessToken("jwt"))) {
+        lokstep.publicApi().downloads().list(null, "windows", null, null);
+        lokstep.publicApi().changelog().list("client", null, null, 5);
+      }
+      okhttp3.mockwebserver.RecordedRequest downloads = server.takeRequest();
+      assertTrue(downloads.getPath().startsWith("/api/v1/public/builds/?"));
+      assertTrue(downloads.getPath().contains("app=" + APP_ID));
+      assertTrue(downloads.getPath().contains("latest=true"));
+      assertTrue(downloads.getPath().contains("platform=windows"));
+      assertNull(downloads.getHeader("Authorization"));
+      okhttp3.mockwebserver.RecordedRequest changelog = server.takeRequest();
+      assertTrue(!changelog.getPath().contains("latest"));
+      assertTrue(changelog.getPath().contains("component=client"));
+      assertTrue(changelog.getPath().contains("page_size=5"));
+    }
+  }
+
+  @Test
+  void startTrialPostsTheConfiguredApp() throws Exception {
+    try (MockWebServer server = new MockWebServer()) {
+      server.enqueue(json(LICENSE_JSON).setResponseCode(201));
+      server.start();
+      try (LokSTEP lokstep = client(server, LokSTEPConfig.builder(APP_ID).accessToken("jwt"))) {
+        lokstep.licensing().startTrial(null);
+      }
+      okhttp3.mockwebserver.RecordedRequest request = server.takeRequest();
+      assertEquals("POST", request.getMethod());
+      assertEquals("/api/v1/licenses/trial/", request.getPath());
+      assertTrue(request.getBody().readUtf8().contains(APP_ID));
+      assertEquals("Bearer jwt", request.getHeader("Authorization"));
+    }
+  }
+
+  @Test
+  void bulkIssueDefaultsToTheConfiguredApp() throws Exception {
+    try (MockWebServer server = new MockWebServer()) {
+      server.enqueue(json("{\"count\":0,\"results\":[]}").setResponseCode(201));
+      server.start();
+      try (LokSTEP lokstep = client(server, LokSTEPConfig.builder(APP_ID).accessToken("jwt"))) {
+        lokstep
+            .licensing()
+            .issueBulk(
+                new io.loknuslabs.lokstep.generated.model.LicenseBulkIssueRequest()
+                    .licenseType(io.loknuslabs.lokstep.generated.model.LicenseTypeEnum.BETA)
+                    .addRecipientsItem("a@example.com"));
+      }
+      okhttp3.mockwebserver.RecordedRequest request = server.takeRequest();
+      assertEquals("/api/v1/licenses/bulk/", request.getPath());
+      String body = request.getBody().readUtf8();
+      assertTrue(body.contains(APP_ID));
+      assertTrue(body.contains("a@example.com"));
+      assertTrue(body.contains("\"beta\""));
+    }
+  }
+
+  @Test
+  void updateReleaseNotesPatchesByVersion() throws Exception {
+    try (MockWebServer server = new MockWebServer()) {
+      server.enqueue(json("[]"));
+      server.start();
+      try (LokSTEP lokstep = client(server, LokSTEPConfig.builder(APP_ID).accessToken("jwt"))) {
+        lokstep
+            .builds()
+            .updateReleaseNotes(
+                null,
+                "2.0.0",
+                io.loknuslabs.lokstep.generated.model.ComponentEnum.CLIENT,
+                "Fixes",
+                null);
+      }
+      okhttp3.mockwebserver.RecordedRequest request = server.takeRequest();
+      assertEquals("PATCH", request.getMethod());
+      assertEquals("/api/v1/builds/release-notes/", request.getPath());
+      String body = request.getBody().readUtf8();
+      assertTrue(body.contains("\"version_number\":\"2.0.0\""));
+      assertTrue(body.contains("\"release_notes\":\"Fixes\""));
+    }
+  }
+
+  private static LokSTEP client(MockWebServer server, LokSTEPConfig.Builder builder) {
+    String baseUrl = server.url("/").toString();
+    if (baseUrl.endsWith("/")) {
+      baseUrl = baseUrl.substring(0, baseUrl.length() - 1);
+    }
+    return new LokSTEP(builder.baseUrl(baseUrl).build());
+  }
+
+  private static MockResponse json(String body) {
+    return new MockResponse()
+        .setHeader("Content-Type", "application/json")
+        .setBody(body)
+        .setBodyDelay(0, TimeUnit.MILLISECONDS);
+  }
+}

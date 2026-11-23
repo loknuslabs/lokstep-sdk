@@ -2,15 +2,15 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <parent>
-        <groupId>io.loknus</groupId>
-        <artifactId>lokstep-sdk</artifactId>
-        <version>0.1.0</version>
+        <groupId>io.loknuslabs</groupId>
+        <artifactId>lokstep-sdk-java-parent</artifactId>
+        <version>0.2.0</version>
     </parent>
-    <groupId>io.loknus</groupId>
-    <artifactId>lokstep-api</artifactId>
+    <groupId>io.loknuslabs</groupId>
+    <artifactId>lokstep-sdk-java-api</artifactId>
     <packaging>jar</packaging>
-    <name>lokstep-api</name>
-    <version>0.1.0</version>
+    <name>lokstep-sdk-java-api</name>
+    <version>0.2.0</version>
     <url>https://github.com/openapitools/openapi-generator</url>
     <description>Generated LokSTEP API client. Do not edit.</description>
     <scm>

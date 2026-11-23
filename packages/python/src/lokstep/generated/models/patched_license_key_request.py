@@ -14,6 +14,8 @@ from ..models.blank_enum import BlankEnum
 from ..models.blank_enum import check_blank_enum
 from ..models.checksum_policy_enum import check_checksum_policy_enum
 from ..models.checksum_policy_enum import ChecksumPolicyEnum
+from ..models.license_type_enum import check_license_type_enum
+from ..models.license_type_enum import LicenseTypeEnum
 from ..types import UNSET, Unset
 from typing import cast
 from uuid import UUID
@@ -28,7 +30,14 @@ class PatchedLicenseKeyRequest:
     """
     Attributes:
         app (UUID | Unset):
-        user (int | Unset):
+        user (int | None | Unset):
+        recipient_email (str | Unset):
+        license_type (LicenseTypeEnum | Unset): * `paid` - Paid
+            * `trial` - Free trial
+            * `complimentary` - Complimentary
+            * `beta` - Beta tester
+            * `development` - Development
+        note (str | Unset):
         max_activations (int | None | Unset):
         checksum_policy (BlankEnum | ChecksumPolicyEnum | None | Unset):
         is_active (bool | Unset):
@@ -37,7 +46,10 @@ class PatchedLicenseKeyRequest:
     """
 
     app: UUID | Unset = UNSET
-    user: int | Unset = UNSET
+    user: int | None | Unset = UNSET
+    recipient_email: str | Unset = UNSET
+    license_type: LicenseTypeEnum | Unset = UNSET
+    note: str | Unset = UNSET
     max_activations: int | None | Unset = UNSET
     checksum_policy: BlankEnum | ChecksumPolicyEnum | None | Unset = UNSET
     is_active: bool | Unset = UNSET
@@ -50,7 +62,19 @@ class PatchedLicenseKeyRequest:
         if not isinstance(self.app, Unset):
             app = str(self.app)
 
-        user = self.user
+        user: int | None | Unset
+        if isinstance(self.user, Unset):
+            user = UNSET
+        else:
+            user = self.user
+
+        recipient_email = self.recipient_email
+
+        license_type: str | Unset = UNSET
+        if not isinstance(self.license_type, Unset):
+            license_type = self.license_type
+
+        note = self.note
 
         max_activations: int | None | Unset
         if isinstance(self.max_activations, Unset):
@@ -93,6 +117,12 @@ class PatchedLicenseKeyRequest:
             field_dict["app"] = app
         if user is not UNSET:
             field_dict["user"] = user
+        if recipient_email is not UNSET:
+            field_dict["recipient_email"] = recipient_email
+        if license_type is not UNSET:
+            field_dict["license_type"] = license_type
+        if note is not UNSET:
+            field_dict["note"] = note
         if max_activations is not UNSET:
             field_dict["max_activations"] = max_activations
         if checksum_policy is not UNSET:
@@ -113,7 +143,21 @@ class PatchedLicenseKeyRequest:
             files.append(("app", (None, str(self.app), "text/plain")))
 
         if not isinstance(self.user, Unset):
-            files.append(("user", (None, str(self.user).encode(), "text/plain")))
+            if isinstance(self.user, int):
+                files.append(("user", (None, str(self.user).encode(), "text/plain")))
+            else:
+                files.append(("user", (None, str(self.user).encode(), "text/plain")))
+
+        if not isinstance(self.recipient_email, Unset):
+            files.append(
+                ("recipient_email", (None, str(self.recipient_email).encode(), "text/plain"))
+            )
+
+        if not isinstance(self.license_type, Unset):
+            files.append(("license_type", (None, str(self.license_type).encode(), "text/plain")))
+
+        if not isinstance(self.note, Unset):
+            files.append(("note", (None, str(self.note).encode(), "text/plain")))
 
         if not isinstance(self.max_activations, Unset):
             if isinstance(self.max_activations, int):
@@ -178,7 +222,25 @@ class PatchedLicenseKeyRequest:
         else:
             app = UUID(_app)
 
-        user = d.pop("user", UNSET)
+        def _parse_user(data: object) -> int | None | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(int | None | Unset, data)
+
+        user = _parse_user(d.pop("user", UNSET))
+
+        recipient_email = d.pop("recipient_email", UNSET)
+
+        _license_type = d.pop("license_type", UNSET)
+        license_type: LicenseTypeEnum | Unset
+        if isinstance(_license_type, Unset):
+            license_type = UNSET
+        else:
+            license_type = check_license_type_enum(_license_type)
+
+        note = d.pop("note", UNSET)
 
         def _parse_max_activations(data: object) -> int | None | Unset:
             if data is None:
@@ -253,6 +315,9 @@ class PatchedLicenseKeyRequest:
         patched_license_key_request = cls(
             app=app,
             user=user,
+            recipient_email=recipient_email,
+            license_type=license_type,
+            note=note,
             max_activations=max_activations,
             checksum_policy=checksum_policy,
             is_active=is_active,

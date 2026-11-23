@@ -6,9 +6,9 @@ The backend OpenAPI document is the only source of endpoint, model, and enum def
 
 | SDK | Package | Registry |
 | --- | --- | --- |
-| TypeScript / JavaScript | `@loknuslabs/sdk` | GitHub Packages |
-| Python | `lokstep` | GitHub Packages |
-| Java | `io.loknus:lokstep` | GitHub Packages |
+| TypeScript / JavaScript | `@loknuslabs/lokstep-sdk` | GitHub Packages |
+| Python | `loknuslabs-lokstep-sdk` | GitHub Packages |
+| Java | `io.loknuslabs:lokstep-sdk-java` | GitHub Packages |
 
 Java 17, Python 3.11, and Node.js 20 are the minimum supported runtimes. The Java SDK does not depend on Spring. The Python SDK does not depend on Django. The TypeScript SDK does not depend on React.
 
@@ -51,3 +51,7 @@ py scripts/generate_all.py --check
 Generator versions are pinned in [config/tool-versions.json](config/tool-versions.json). The scripts install those tools into the repository. Generation does not publish packages.
 
 See [docs/generation.md](docs/generation.md), [docs/development.md](docs/development.md), and [docs/release.md](docs/release.md).
+
+## Publish builds from CI
+
+Reusable GitHub Actions workflows register your application's builds with LokSTEP and work out the version, checksum, and links for JavaScript, Python, and Java projects. See [docs/build-publishing.md](docs/build-publishing.md).

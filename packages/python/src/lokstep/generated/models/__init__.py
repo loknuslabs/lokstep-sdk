@@ -102,6 +102,7 @@ from .enabled_sources_enum import EnabledSourcesEnum
 from .entitlement_access import EntitlementAccess
 from .error_response import ErrorResponse
 from .event_type_enum import EventTypeEnum
+from .expiration_policy_enum import ExpirationPolicyEnum
 from .external_system_link import ExternalSystemLink
 from .external_system_link_request import ExternalSystemLinkRequest
 from .faq import FAQ
@@ -137,8 +138,15 @@ from .key_enum import KeyEnum
 from .kind_enum import KindEnum
 from .license_activation import LicenseActivation
 from .license_activation_request import LicenseActivationRequest
+from .license_bulk_issue_request import LicenseBulkIssueRequest
+from .license_bulk_issue_response import LicenseBulkIssueResponse
+from .license_claim_request import LicenseClaimRequest
 from .license_key import LicenseKey
 from .license_key_request import LicenseKeyRequest
+from .license_rules import LicenseRules
+from .license_rules_request import LicenseRulesRequest
+from .license_trial_request import LicenseTrialRequest
+from .license_type_enum import LicenseTypeEnum
 from .list_filter_item_request import ListFilterItemRequest
 from .list_query_request_request import ListQueryRequestRequest
 from .login_init_request_request import LoginInitRequestRequest
@@ -248,6 +256,7 @@ from .paginated_payment_price_list import PaginatedPaymentPriceList
 from .paginated_payment_product_list import PaginatedPaymentProductList
 from .paginated_payment_subscription_list import PaginatedPaymentSubscriptionList
 from .paginated_public_app_list import PaginatedPublicAppList
+from .paginated_public_build_download_list import PaginatedPublicBuildDownloadList
 from .paginated_refund_list import PaginatedRefundList
 from .paginated_stripe_account_list import PaginatedStripeAccountList
 from .paginated_subscription_plan_list import PaginatedSubscriptionPlanList
@@ -275,6 +284,7 @@ from .patched_beta_task_assignment_request import PatchedBetaTaskAssignmentReque
 from .patched_beta_task_request import PatchedBetaTaskRequest
 from .patched_beta_tester_request import PatchedBetaTesterRequest
 from .patched_blog_post_request import PatchedBlogPostRequest
+from .patched_build_release_notes_update_request import PatchedBuildReleaseNotesUpdateRequest
 from .patched_build_request import PatchedBuildRequest
 from .patched_build_version_compatibility_request import PatchedBuildVersionCompatibilityRequest
 from .patched_faq_request import PatchedFAQRequest
@@ -287,6 +297,7 @@ from .patched_license_key_and_checksum_validate_request import (
     PatchedLicenseKeyAndChecksumValidateRequest,
 )
 from .patched_license_key_request import PatchedLicenseKeyRequest
+from .patched_license_rules_request import PatchedLicenseRulesRequest
 from .patched_module_request import PatchedModuleRequest
 from .patched_newsletter_request import PatchedNewsletterRequest
 from .patched_newsletter_subscriber_request import PatchedNewsletterSubscriberRequest
@@ -511,6 +522,7 @@ __all__ = (
     "EntitlementAccess",
     "ErrorResponse",
     "EventTypeEnum",
+    "ExpirationPolicyEnum",
     "ExternalSystemLink",
     "ExternalSystemLinkRequest",
     "FAQ",
@@ -546,8 +558,15 @@ __all__ = (
     "KindEnum",
     "LicenseActivation",
     "LicenseActivationRequest",
+    "LicenseBulkIssueRequest",
+    "LicenseBulkIssueResponse",
+    "LicenseClaimRequest",
     "LicenseKey",
     "LicenseKeyRequest",
+    "LicenseRules",
+    "LicenseRulesRequest",
+    "LicenseTrialRequest",
+    "LicenseTypeEnum",
     "ListFilterItemRequest",
     "ListQueryRequestRequest",
     "LoginInitRequestRequest",
@@ -655,6 +674,7 @@ __all__ = (
     "PaginatedPaymentProductList",
     "PaginatedPaymentSubscriptionList",
     "PaginatedPublicAppList",
+    "PaginatedPublicBuildDownloadList",
     "PaginatedRefundList",
     "PaginatedStripeAccountList",
     "PaginatedSubscriptionPlanList",
@@ -682,6 +702,7 @@ __all__ = (
     "PatchedBetaTaskRequest",
     "PatchedBetaTesterRequest",
     "PatchedBlogPostRequest",
+    "PatchedBuildReleaseNotesUpdateRequest",
     "PatchedBuildRequest",
     "PatchedBuildVersionCompatibilityRequest",
     "PatchedFAQRequest",
@@ -692,6 +713,7 @@ __all__ = (
     "PatchedGitHubRepositoryUpdateRequest",
     "PatchedLicenseKeyAndChecksumValidateRequest",
     "PatchedLicenseKeyRequest",
+    "PatchedLicenseRulesRequest",
     "PatchedModuleRequest",
     "PatchedNewsletterRequest",
     "PatchedNewsletterSubscriberRequest",

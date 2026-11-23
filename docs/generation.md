@@ -66,7 +66,18 @@ Use the image tag recorded as `openapiGeneratorImage`. JDK 17 or newer is requir
 
 The backend currently publishes the schema with `SPECTACULAR_SETTINGS['AUTHENTICATION_CLASSES']` empty, so `components.securitySchemes` is absent. The handwritten SDKs still send `Authorization: Api-Key <key>` or `Authorization: Bearer <jwt>`, which is the contract documented by the service. Public operations are those whose path contains `/api/v1/public/` and `PATCH /api/v1/license/validate/`, which the schema marks with an empty security requirement. The backend should add the real security schemes to OpenAPI so the generators can describe them.
 
-The public content operations that exist today are apps, testimonials, blog posts, FAQs, and newsletters. Pricing, features, changelog, announcements, and downloads are not in the schema. Those SDK accessors raise an unsupported error instead of inventing types.
+The public content operations that exist today are apps, testimonials, blog posts, FAQs, newsletters, and builds. `public.downloads` (newest stable build per component and platform) and `public.changelog` (full stable release history) both call `GET /api/v1/public/builds/`. Pricing, features, and announcements are not in the schema. Those SDK accessors raise an unsupported error instead of inventing types.
+
+## Generator post-processing
+
+`openapi-python-client` has two defects that `scripts/generate_all.py` corrects after generation, so `check-generated` applies them too:
+
+- Operations with a required request body annotate it with `Unset` but only import `UNSET`, so the module raises `NameError` on import. The missing import is added.
+- The schema lists JSON, form, and multipart bodies for one model. The generator emits three `isinstance` branches that all match, so a multipart body replaced the JSON one and list fields such as `recipients` were mangled. Only the JSON branch is kept.
+
+## Known schema mismatch
+
+License responses embed the full `app` and `user` objects, while the schema describes `app` as a UUID and `user` as an integer. The generated Python `LicenseKey` model cannot parse a real response until the backend schema describes the embedded objects.
 
 ## Review
 

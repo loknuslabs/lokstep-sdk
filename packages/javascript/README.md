@@ -1,4 +1,4 @@
-# @loknuslabs/sdk
+# @loknuslabs/lokstep-sdk
 
 Official LokSTEP SDK for TypeScript, JavaScript, browsers, and Node.js 20+. React is not a dependency. The package is published to GitHub Packages, so the scope is the `loknuslabs` organization.
 
@@ -6,13 +6,13 @@ Official LokSTEP SDK for TypeScript, JavaScript, browsers, and Node.js 20+. Reac
 
 ```bash
 npm config set @loknuslabs:registry https://npm.pkg.github.com
-yarn add @loknuslabs/sdk
+yarn add @loknuslabs/lokstep-sdk
 ```
 
 ## Start
 
 ```ts
-import { LokSTEP } from "@loknuslabs/sdk";
+import { LokSTEP } from "@loknuslabs/lokstep-sdk";
 
 const lokstep = new LokSTEP({
   baseUrl: "https://api.lokstep.com",
@@ -25,7 +25,9 @@ const testimonials = await lokstep.public.testimonials.list();
 const pricing = await lokstep.public.pricing.list();
 ```
 
-`pricing`, `features`, `changelog`, `announcements`, and `downloads` raise `LokSTEPError` with code `unsupported` because those operations are not in the OpenAPI contract. `products`, `testimonials`, `blog`, `faq`, and `newsletters` call the generated public endpoints.
+`pricing`, `features`, and `announcements` raise `LokSTEPError` with code `unsupported` because those operations are not in the OpenAPI contract. `products`, `testimonials`, `blog`, `faq`, `newsletters`, `downloads`, and `changelog` call the generated public endpoints. `downloads.list()` returns the newest stable build per component and platform, `changelog.list()` the whole stable release history with release notes; both accept `component`, `platform`, `page`, and `pageSize`.
+
+Licensing without a payment (org owners and admins): `licensing.issue(body)`, `licensing.issueBulk({ recipients | count, license_type })`. A signed-in user can `licensing.startTrial()` when the app offers a free trial and `licensing.claim(key)` for a key issued to their email. Owners manage trial settings with `licensing.getRules()` and `licensing.updateRules({ allow_free_trial, trial_days })`. `builds.updateReleaseNotes({ versionNumber, component, releaseNotes })` rewrites the notes of every platform build of a version.
 
 Public requests do not send `Authorization`. `apiKey` is sent as `Authorization: Api-Key ...` and is preferred over `accessToken` (`Authorization: Bearer ...`). Authenticated modules are `licensing`, `builds`, `payments`, `beta`, `feedback`, and `analytics`. `lokstep.raw` is the `openapi-fetch` client typed by the generated schema.
 

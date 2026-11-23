@@ -1,4 +1,4 @@
-# lokstep-api
+# lokstep-sdk-java-api
 
 LokStep API
 - API version: 1.0.1
@@ -39,9 +39,9 @@ Add this dependency to your project's POM:
 
 ```xml
 <dependency>
-  <groupId>io.loknus</groupId>
-  <artifactId>lokstep-api</artifactId>
-  <version>0.1.0</version>
+  <groupId>io.loknuslabs</groupId>
+  <artifactId>lokstep-sdk-java-api</artifactId>
+  <version>0.2.0</version>
   <scope>compile</scope>
 </dependency>
 ```
@@ -52,12 +52,12 @@ Add this dependency to your project's build file:
 
 ```groovy
   repositories {
-    mavenCentral()     // Needed if the 'lokstep-api' jar has been published to maven central.
-    mavenLocal()       // Needed if the 'lokstep-api' jar has been published to the local maven repo.
+    mavenCentral()     // Needed if the 'lokstep-sdk-java-api' jar has been published to maven central.
+    mavenLocal()       // Needed if the 'lokstep-sdk-java-api' jar has been published to the local maven repo.
   }
 
   dependencies {
-     implementation "io.loknus:lokstep-api:0.1.0"
+     implementation "io.loknuslabs:lokstep-sdk-java-api:0.2.0"
   }
 ```
 
@@ -71,7 +71,7 @@ mvn clean package
 
 Then manually install the following JARs:
 
-* `target/lokstep-api-0.1.0.jar`
+* `target/lokstep-sdk-java-api-0.2.0.jar`
 * `target/lib/*.jar`
 
 ## Getting Started
@@ -81,11 +81,11 @@ Please follow the [installation](#installation) instruction and execute the foll
 ```java
 
 // Import classes:
-import io.loknus.lokstep.generated.client.ApiClient;
-import io.loknus.lokstep.generated.client.ApiException;
-import io.loknus.lokstep.generated.client.Configuration;
-import io.loknus.lokstep.generated.model.*;
-import io.loknus.lokstep.generated.api.ApiKeysApi;
+import io.loknuslabs.lokstep.generated.client.ApiClient;
+import io.loknuslabs.lokstep.generated.client.ApiException;
+import io.loknuslabs.lokstep.generated.client.Configuration;
+import io.loknuslabs.lokstep.generated.model.*;
+import io.loknuslabs.lokstep.generated.api.ApiKeysApi;
 
 public class Example {
   public static void main(String[] args) {
@@ -346,6 +346,7 @@ Class | Method | HTTP request | Description
 *BuildsApi* | [**v1AdminOrganizationsAppsBuildsPromoteCreate**](docs/BuildsApi.md#v1AdminOrganizationsAppsBuildsPromoteCreate) | **POST** /api/v1/admin/organizations/{organization_id}/apps/{app_id}/builds/promote/ | Promote Local Build
 *BuildsApi* | [**v1AdminOrganizationsAppsBuildsPromoteVersionCreate**](docs/BuildsApi.md#v1AdminOrganizationsAppsBuildsPromoteVersionCreate) | **POST** /api/v1/admin/organizations/{organization_id}/apps/{app_id}/builds/promote/version/ | Promote Local Builds By Version Number
 *BuildsApi* | [**v1AdminOrganizationsAppsBuildsQueryCreate**](docs/BuildsApi.md#v1AdminOrganizationsAppsBuildsQueryCreate) | **POST** /api/v1/admin/organizations/{organization_id}/apps/{app_id}/builds/query/ | Query builds (admin only)
+*BuildsApi* | [**v1AdminOrganizationsAppsBuildsReleaseNotesPartialUpdate**](docs/BuildsApi.md#v1AdminOrganizationsAppsBuildsReleaseNotesPartialUpdate) | **PATCH** /api/v1/admin/organizations/{organization_id}/apps/{app_id}/builds/release-notes/ | Update release notes by version (admin only)
 *BuildsApi* | [**v1AdminOrganizationsAppsBuildsRetrieve**](docs/BuildsApi.md#v1AdminOrganizationsAppsBuildsRetrieve) | **GET** /api/v1/admin/organizations/{organization_id}/apps/{app_id}/builds/{id}/ | Retrieve, update, or delete a build (admin only)
 *BuildsApi* | [**v1AdminOrganizationsAppsBuildsUpdate**](docs/BuildsApi.md#v1AdminOrganizationsAppsBuildsUpdate) | **PUT** /api/v1/admin/organizations/{organization_id}/apps/{app_id}/builds/{id}/ | Retrieve, update, or delete a build (admin only)
 *BuildsApi* | [**v1BuildsCreate**](docs/BuildsApi.md#v1BuildsCreate) | **POST** /api/v1/builds/ | List or create builds (non-admin)
@@ -353,9 +354,12 @@ Class | Method | HTTP request | Description
 *BuildsApi* | [**v1BuildsList**](docs/BuildsApi.md#v1BuildsList) | **GET** /api/v1/builds/ | List or create builds (non-admin)
 *BuildsApi* | [**v1BuildsPartialUpdate**](docs/BuildsApi.md#v1BuildsPartialUpdate) | **PATCH** /api/v1/builds/{id}/ | Retrieve, update, or delete a build (non-admin)
 *BuildsApi* | [**v1BuildsQueryCreate**](docs/BuildsApi.md#v1BuildsQueryCreate) | **POST** /api/v1/builds/query/ | Query builds (non-admin)
+*BuildsApi* | [**v1BuildsReleaseNotesPartialUpdate**](docs/BuildsApi.md#v1BuildsReleaseNotesPartialUpdate) | **PATCH** /api/v1/builds/release-notes/ | Update release notes by version (non-admin)
 *BuildsApi* | [**v1BuildsRetrieve**](docs/BuildsApi.md#v1BuildsRetrieve) | **GET** /api/v1/builds/{id}/ | Retrieve, update, or delete a build (non-admin)
 *BuildsApi* | [**v1BuildsUpdate**](docs/BuildsApi.md#v1BuildsUpdate) | **PUT** /api/v1/builds/{id}/ | Retrieve, update, or delete a build (non-admin)
 *BuildsApi* | [**v1GithubBuildsCreate**](docs/BuildsApi.md#v1GithubBuildsCreate) | **POST** /api/v1/github/builds/ | New release build (GitHub-dedicated)
+*BuildsApi* | [**v1PublicBuildsList**](docs/BuildsApi.md#v1PublicBuildsList) | **GET** /api/v1/public/builds/ | List public release history
+*BuildsApi* | [**v1PublicBuildsRetrieve**](docs/BuildsApi.md#v1PublicBuildsRetrieve) | **GET** /api/v1/public/builds/{id}/ | Retrieve a public build
 *Class2FaApi* | [**auth2faDisableCreate**](docs/Class2FaApi.md#auth2faDisableCreate) | **POST** /api/auth/2fa/disable | Disable 2FA
 *Class2FaApi* | [**auth2faStatusRetrieve**](docs/Class2FaApi.md#auth2faStatusRetrieve) | **GET** /api/auth/2fa/status | Get 2FA status
 *Class2FaBackupCodeApi* | [**auth2faVerifyBackupCreate**](docs/Class2FaBackupCodeApi.md#auth2faVerifyBackupCreate) | **POST** /api/auth/2fa/verify/backup | Verify backup code and complete login
@@ -502,6 +506,10 @@ Class | Method | HTTP request | Description
 *GitHubApi* | [**v1FeedbackItemsGithubIssueList**](docs/GitHubApi.md#v1FeedbackItemsGithubIssueList) | **GET** /api/v1/feedback-items/{id}/github-issue/ | List GitHub issues created from a feedback item
 *GitHubApi* | [**v1IntegrationsGithubAppInstallationsCreate**](docs/GitHubApi.md#v1IntegrationsGithubAppInstallationsCreate) | **POST** /api/v1/integrations/github/app/installations/ | Connect a GitHub App installation
 *LicenseApi* | [**v1LicenseValidatePartialUpdate**](docs/LicenseApi.md#v1LicenseValidatePartialUpdate) | **PATCH** /api/v1/license/validate/ | Validate License Key And Checksum
+*LicenseKeyApi* | [**v1AdminOrganizationsAppsLicenseRulesPartialUpdate**](docs/LicenseKeyApi.md#v1AdminOrganizationsAppsLicenseRulesPartialUpdate) | **PATCH** /api/v1/admin/organizations/{organization_id}/apps/{app_id}/license-rules/ | Retrieve or update application license rules (admin only)
+*LicenseKeyApi* | [**v1AdminOrganizationsAppsLicenseRulesRetrieve**](docs/LicenseKeyApi.md#v1AdminOrganizationsAppsLicenseRulesRetrieve) | **GET** /api/v1/admin/organizations/{organization_id}/apps/{app_id}/license-rules/ | Retrieve or update application license rules (admin only)
+*LicenseKeyApi* | [**v1AdminOrganizationsAppsLicenseRulesUpdate**](docs/LicenseKeyApi.md#v1AdminOrganizationsAppsLicenseRulesUpdate) | **PUT** /api/v1/admin/organizations/{organization_id}/apps/{app_id}/license-rules/ | Retrieve or update application license rules (admin only)
+*LicenseKeyApi* | [**v1AdminOrganizationsAppsLicensesBulkCreate**](docs/LicenseKeyApi.md#v1AdminOrganizationsAppsLicensesBulkCreate) | **POST** /api/v1/admin/organizations/{organization_id}/apps/{app_id}/licenses/bulk/ | Bulk issue license keys (admin only)
 *LicenseKeyApi* | [**v1AdminOrganizationsAppsLicensesCreate**](docs/LicenseKeyApi.md#v1AdminOrganizationsAppsLicensesCreate) | **POST** /api/v1/admin/organizations/{organization_id}/apps/{app_id}/licenses/ | List or create license keys (admin only)
 *LicenseKeyApi* | [**v1AdminOrganizationsAppsLicensesDestroy**](docs/LicenseKeyApi.md#v1AdminOrganizationsAppsLicensesDestroy) | **DELETE** /api/v1/admin/organizations/{organization_id}/apps/{app_id}/licenses/{key}/ | Retrieve, update, or delete a license key (admin only)
 *LicenseKeyApi* | [**v1AdminOrganizationsAppsLicensesList**](docs/LicenseKeyApi.md#v1AdminOrganizationsAppsLicensesList) | **GET** /api/v1/admin/organizations/{organization_id}/apps/{app_id}/licenses/ | List or create license keys (admin only)
@@ -509,12 +517,18 @@ Class | Method | HTTP request | Description
 *LicenseKeyApi* | [**v1AdminOrganizationsAppsLicensesQueryCreate**](docs/LicenseKeyApi.md#v1AdminOrganizationsAppsLicensesQueryCreate) | **POST** /api/v1/admin/organizations/{organization_id}/apps/{app_id}/licenses/query/ | Query license keys (admin only)
 *LicenseKeyApi* | [**v1AdminOrganizationsAppsLicensesRetrieve**](docs/LicenseKeyApi.md#v1AdminOrganizationsAppsLicensesRetrieve) | **GET** /api/v1/admin/organizations/{organization_id}/apps/{app_id}/licenses/{key}/ | Retrieve, update, or delete a license key (admin only)
 *LicenseKeyApi* | [**v1AdminOrganizationsAppsLicensesUpdate**](docs/LicenseKeyApi.md#v1AdminOrganizationsAppsLicensesUpdate) | **PUT** /api/v1/admin/organizations/{organization_id}/apps/{app_id}/licenses/{key}/ | Retrieve, update, or delete a license key (admin only)
+*LicenseKeyApi* | [**v1AppsLicenseRulesPartialUpdate**](docs/LicenseKeyApi.md#v1AppsLicenseRulesPartialUpdate) | **PATCH** /api/v1/apps/{app_id}/license-rules/ | Retrieve or update application license rules (non-admin)
+*LicenseKeyApi* | [**v1AppsLicenseRulesRetrieve**](docs/LicenseKeyApi.md#v1AppsLicenseRulesRetrieve) | **GET** /api/v1/apps/{app_id}/license-rules/ | Retrieve or update application license rules (non-admin)
+*LicenseKeyApi* | [**v1AppsLicenseRulesUpdate**](docs/LicenseKeyApi.md#v1AppsLicenseRulesUpdate) | **PUT** /api/v1/apps/{app_id}/license-rules/ | Retrieve or update application license rules (non-admin)
+*LicenseKeyApi* | [**v1LicensesBulkCreate**](docs/LicenseKeyApi.md#v1LicensesBulkCreate) | **POST** /api/v1/licenses/bulk/ | Bulk issue license keys (non-admin)
+*LicenseKeyApi* | [**v1LicensesClaimCreate**](docs/LicenseKeyApi.md#v1LicensesClaimCreate) | **POST** /api/v1/licenses/claim/ | Claim a license key
 *LicenseKeyApi* | [**v1LicensesCreate**](docs/LicenseKeyApi.md#v1LicensesCreate) | **POST** /api/v1/licenses/ | List or create license keys (non-admin)
 *LicenseKeyApi* | [**v1LicensesDestroy**](docs/LicenseKeyApi.md#v1LicensesDestroy) | **DELETE** /api/v1/licenses/{key}/ | Retrieve, update, or delete a license key (non-admin)
 *LicenseKeyApi* | [**v1LicensesList**](docs/LicenseKeyApi.md#v1LicensesList) | **GET** /api/v1/licenses/ | List or create license keys (non-admin)
 *LicenseKeyApi* | [**v1LicensesPartialUpdate**](docs/LicenseKeyApi.md#v1LicensesPartialUpdate) | **PATCH** /api/v1/licenses/{key}/ | Retrieve, update, or delete a license key (non-admin)
 *LicenseKeyApi* | [**v1LicensesQueryCreate**](docs/LicenseKeyApi.md#v1LicensesQueryCreate) | **POST** /api/v1/licenses/query/ | Query license keys (non-admin)
 *LicenseKeyApi* | [**v1LicensesRetrieve**](docs/LicenseKeyApi.md#v1LicensesRetrieve) | **GET** /api/v1/licenses/{key}/ | Retrieve, update, or delete a license key (non-admin)
+*LicenseKeyApi* | [**v1LicensesTrialCreate**](docs/LicenseKeyApi.md#v1LicensesTrialCreate) | **POST** /api/v1/licenses/trial/ | Start a free trial license
 *LicenseKeyApi* | [**v1LicensesUpdate**](docs/LicenseKeyApi.md#v1LicensesUpdate) | **PUT** /api/v1/licenses/{key}/ | Retrieve, update, or delete a license key (non-admin)
 *NotificationsApi* | [**v1AppsNotificationsChannelsCreate**](docs/NotificationsApi.md#v1AppsNotificationsChannelsCreate) | **POST** /api/v1/apps/{app_id}/notifications/channels/ | Create a notification channel
 *NotificationsApi* | [**v1AppsNotificationsChannelsDestroy**](docs/NotificationsApi.md#v1AppsNotificationsChannelsDestroy) | **DELETE** /api/v1/apps/{app_id}/notifications/channels/{id}/ | Delete a notification channel
@@ -809,6 +823,7 @@ Class | Method | HTTP request | Description
  - [EntitlementAccess](docs/EntitlementAccess.md)
  - [ErrorResponse](docs/ErrorResponse.md)
  - [EventTypeEnum](docs/EventTypeEnum.md)
+ - [ExpirationPolicyEnum](docs/ExpirationPolicyEnum.md)
  - [ExternalSystemLink](docs/ExternalSystemLink.md)
  - [ExternalSystemLinkRequest](docs/ExternalSystemLinkRequest.md)
  - [FAQ](docs/FAQ.md)
@@ -844,8 +859,15 @@ Class | Method | HTTP request | Description
  - [KindEnum](docs/KindEnum.md)
  - [LicenseActivation](docs/LicenseActivation.md)
  - [LicenseActivationRequest](docs/LicenseActivationRequest.md)
+ - [LicenseBulkIssueRequest](docs/LicenseBulkIssueRequest.md)
+ - [LicenseBulkIssueResponse](docs/LicenseBulkIssueResponse.md)
+ - [LicenseClaimRequest](docs/LicenseClaimRequest.md)
  - [LicenseKey](docs/LicenseKey.md)
  - [LicenseKeyRequest](docs/LicenseKeyRequest.md)
+ - [LicenseRules](docs/LicenseRules.md)
+ - [LicenseRulesRequest](docs/LicenseRulesRequest.md)
+ - [LicenseTrialRequest](docs/LicenseTrialRequest.md)
+ - [LicenseTypeEnum](docs/LicenseTypeEnum.md)
  - [ListFilterItemRequest](docs/ListFilterItemRequest.md)
  - [ListQueryRequestRequest](docs/ListQueryRequestRequest.md)
  - [LoginInitRequestRequest](docs/LoginInitRequestRequest.md)
@@ -935,6 +957,7 @@ Class | Method | HTTP request | Description
  - [PaginatedPaymentProductList](docs/PaginatedPaymentProductList.md)
  - [PaginatedPaymentSubscriptionList](docs/PaginatedPaymentSubscriptionList.md)
  - [PaginatedPublicAppList](docs/PaginatedPublicAppList.md)
+ - [PaginatedPublicBuildDownloadList](docs/PaginatedPublicBuildDownloadList.md)
  - [PaginatedRefundList](docs/PaginatedRefundList.md)
  - [PaginatedStripeAccountList](docs/PaginatedStripeAccountList.md)
  - [PaginatedSubscriptionPlanList](docs/PaginatedSubscriptionPlanList.md)
@@ -962,6 +985,7 @@ Class | Method | HTTP request | Description
  - [PatchedBetaTaskRequest](docs/PatchedBetaTaskRequest.md)
  - [PatchedBetaTesterRequest](docs/PatchedBetaTesterRequest.md)
  - [PatchedBlogPostRequest](docs/PatchedBlogPostRequest.md)
+ - [PatchedBuildReleaseNotesUpdateRequest](docs/PatchedBuildReleaseNotesUpdateRequest.md)
  - [PatchedBuildRequest](docs/PatchedBuildRequest.md)
  - [PatchedBuildVersionCompatibilityRequest](docs/PatchedBuildVersionCompatibilityRequest.md)
  - [PatchedFAQRequest](docs/PatchedFAQRequest.md)
@@ -972,6 +996,7 @@ Class | Method | HTTP request | Description
  - [PatchedGitHubRepositoryUpdateRequest](docs/PatchedGitHubRepositoryUpdateRequest.md)
  - [PatchedLicenseKeyAndChecksumValidateRequest](docs/PatchedLicenseKeyAndChecksumValidateRequest.md)
  - [PatchedLicenseKeyRequest](docs/PatchedLicenseKeyRequest.md)
+ - [PatchedLicenseRulesRequest](docs/PatchedLicenseRulesRequest.md)
  - [PatchedModuleRequest](docs/PatchedModuleRequest.md)
  - [PatchedNewsletterRequest](docs/PatchedNewsletterRequest.md)
  - [PatchedNewsletterSubscriberRequest](docs/PatchedNewsletterSubscriberRequest.md)

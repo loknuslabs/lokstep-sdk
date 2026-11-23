@@ -10,6 +10,7 @@ interface RecordedRequest {
   method: string;
   authorization: string | null;
   userAgent: string | null;
+  body: string;
 }
 
 function recordedFetch(handler: (request: RecordedRequest, attempt: number) => Response) {
@@ -21,6 +22,7 @@ function recordedFetch(handler: (request: RecordedRequest, attempt: number) => R
       method: request.method,
       authorization: request.headers.get("authorization"),
       userAgent: request.headers.get("user-agent"),
+      body: await request.clone().text(),
     };
     calls.push(recorded);
     return handler(recorded, calls.length);
@@ -65,7 +67,7 @@ describe("public API", () => {
       `https://api.example.com/api/v1/public/discover/testimonials/?app=${APP_ID}`,
     );
     expect(calls[0]?.authorization).toBeNull();
-    expect(calls[0]?.userAgent).toBe("lokstep-sdk-js/0.1.0");
+    expect(calls[0]?.userAgent).toBe("lokstep-sdk-js/0.2.0");
   });
 
   it("lists public apps", async () => {
@@ -85,9 +87,105 @@ describe("public API", () => {
       message: expect.stringContaining("OpenAPI contract"),
     });
     await expect(lokstep.public.features.get()).rejects.toBeInstanceOf(LokSTEPError);
-    await expect(lokstep.public.changelog.list()).rejects.toMatchObject({ code: "unsupported" });
     await expect(lokstep.public.announcements.list()).rejects.toMatchObject({ code: "unsupported" });
-    await expect(lokstep.public.downloads.list()).rejects.toMatchObject({ code: "unsupported" });
+  });
+
+  it("lists the latest downloads without authentication", async () => {
+    const { fetch, calls } = recordedFetch(() => jsonResponse({ count: 0, results: [] }));
+    const lokstep = new LokSTEP({ applicationId: APP_ID, baseUrl: "https://api.example.com", fetch, retries: 0 });
+    await lokstep.public.downloads.list({ platform: "windows" });
+    expect(calls[0]?.url).toContain("/api/v1/public/builds/?");
+    expect(calls[0]?.url).toContain(`app=${APP_ID}`);
+    expect(calls[0]?.url).toContain("latest=true");
+    expect(calls[0]?.url).toContain("platform=windows");
+    expect(calls[0]?.authorization).toBeNull();
+  });
+
+  it("lists the full release history as the changelog", async () => {
+    const { fetch, calls } = recordedFetch(() => jsonResponse({ count: 0, results: [] }));
+    const lokstep = new LokSTEP({ applicationId: APP_ID, baseUrl: "https://api.example.com", fetch, retries: 0 });
+    await lokstep.public.changelog.list({ component: "client", pageSize: 5 });
+    expect(calls[0]?.url).not.toContain("latest");
+    expect(calls[0]?.url).toContain("component=client");
+    expect(calls[0]?.url).toContain("page_size=5");
+  });
+
+  it("retrieves one public build", async () => {
+    const { fetch, calls } = recordedFetch(() => jsonResponse({ id: "b1" }));
+    const lokstep = new LokSTEP({ applicationId: APP_ID, baseUrl: "https://api.example.com", fetch, retries: 0 });
+    await lokstep.public.changelog.get("b1");
+    expect(calls[0]?.url).toBe(`https://api.example.com/api/v1/public/builds/b1/?app=${APP_ID}`);
+  });
+});
+
+describe("license issuing and trials", () => {
+  const options = (fetch: typeof globalThis.fetch) => ({
+    applicationId: APP_ID,
+    accessToken: "jwt-token",
+    baseUrl: "https://api.example.com",
+    fetch,
+    retries: 0,
+  });
+
+  it("starts a free trial for the configured app", async () => {
+    const { fetch, calls } = recordedFetch(() => jsonResponse({ key: "k" }, 201));
+    await new LokSTEP(options(fetch)).licensing.startTrial();
+    expect(calls[0]?.method).toBe("POST");
+    expect(calls[0]?.url).toBe("https://api.example.com/api/v1/licenses/trial/");
+    expect(JSON.parse(calls[0]?.body ?? "{}")).toEqual({ app: APP_ID });
+    expect(calls[0]?.authorization).toBe("Bearer jwt-token");
+  });
+
+  it("bulk issues beta keys by default", async () => {
+    const { fetch, calls } = recordedFetch(() => jsonResponse({ count: 2, results: [] }, 201));
+    await new LokSTEP(options(fetch)).licensing.issueBulk({ app: APP_ID, recipients: ["a@example.com", "b@example.com"] });
+    expect(calls[0]?.url).toBe("https://api.example.com/api/v1/licenses/bulk/");
+    expect(JSON.parse(calls[0]?.body ?? "{}")).toMatchObject({
+      app: APP_ID,
+      license_type: "beta",
+      send_email: true,
+      recipients: ["a@example.com", "b@example.com"],
+    });
+  });
+
+  it("lets the caller choose the license type for bulk issue", async () => {
+    const { fetch, calls } = recordedFetch(() => jsonResponse({ count: 1, results: [] }, 201));
+    await new LokSTEP(options(fetch)).licensing.issueBulk({ app: APP_ID, count: 1, license_type: "development" });
+    expect(JSON.parse(calls[0]?.body ?? "{}")).toMatchObject({ license_type: "development", count: 1 });
+  });
+
+  it("claims a key", async () => {
+    const { fetch, calls } = recordedFetch(() => jsonResponse({ key: "abc" }));
+    await new LokSTEP(options(fetch)).licensing.claim("abc");
+    expect(calls[0]?.url).toBe("https://api.example.com/api/v1/licenses/claim/");
+    expect(JSON.parse(calls[0]?.body ?? "{}")).toEqual({ key: "abc" });
+  });
+
+  it("reads and updates license rules", async () => {
+    const { fetch, calls } = recordedFetch(() => jsonResponse({ allow_free_trial: true }));
+    const lokstep = new LokSTEP(options(fetch));
+    await lokstep.licensing.getRules();
+    await lokstep.licensing.updateRules({ allow_free_trial: true, trial_days: 14 });
+    expect(calls[0]?.url).toBe(`https://api.example.com/api/v1/apps/${APP_ID}/license-rules/`);
+    expect(calls[1]?.method).toBe("PATCH");
+    expect(JSON.parse(calls[1]?.body ?? "{}")).toEqual({ allow_free_trial: true, trial_days: 14 });
+  });
+
+  it("updates release notes by version", async () => {
+    const { fetch, calls } = recordedFetch(() => jsonResponse([]));
+    await new LokSTEP(options(fetch)).builds.updateReleaseNotes({
+      versionNumber: "2.0.0",
+      component: "client",
+      releaseNotes: "Fixes",
+    });
+    expect(calls[0]?.method).toBe("PATCH");
+    expect(calls[0]?.url).toBe("https://api.example.com/api/v1/builds/release-notes/");
+    expect(JSON.parse(calls[0]?.body ?? "{}")).toEqual({
+      app: APP_ID,
+      version_number: "2.0.0",
+      component: "client",
+      release_notes: "Fixes",
+    });
   });
 });
 

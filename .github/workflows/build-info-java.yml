@@ -1,0 +1,177 @@
+# Reusable workflow: work out LokSTEP build information for a Java project.
+#
+# It reads the version from pom.xml, optionally runs your build, hashes the artifact,
+# and derives the release and download links of a GitHub release. Pass its outputs to
+# publish-build.yml. It uses scripts/build_info.py from this repository.
+#
+#   jobs:
+#     info:
+#       uses: loknuslabs/lokstep-sdk/.github/workflows/build-info-java.yml@main
+#       with:
+#         build_command: "mvn -B package"
+#         checksum: true
+#         release_tag: v1.2.3
+#     publish:
+#       needs: info
+#       uses: loknuslabs/lokstep-sdk/.github/workflows/publish-build.yml@main
+#       with:
+#         api_base_url: https://lokstep.example.com
+#         app_id: 00000000-0000-0000-0000-000000000000
+#         platform: web
+#         version_number: ${{ needs.info.outputs.version_number }}
+#         release_link: ${{ needs.info.outputs.release_link }}
+#         download_links: ${{ needs.info.outputs.download_links }}
+#         checksum: ${{ needs.info.outputs.checksum }}
+#       secrets:
+#         LOKSTEP_API_KEY: ${{ secrets.LOKSTEP_API_KEY }}
+#
+# See docs/build-publishing.md.
+
+name: Build Info (Java)
+
+on:
+  workflow_call:
+    inputs:
+      working_directory:
+        description: Directory of the project, relative to the repository root.
+        required: false
+        type: string
+        default: "."
+      java_version:
+        description: Java version to install.
+        required: false
+        type: string
+        default: "17"
+      java_distribution:
+        description: Java distribution for actions/setup-java.
+        required: false
+        type: string
+        default: "temurin"
+      build_command:
+        description: >
+          Shell command that builds the project and leaves the artifact on disk, for example
+          "mvn -B package". Skipped when empty.
+        required: false
+        type: string
+        default: ""
+      artifact_pattern:
+        description: >
+          Glob, relative to working_directory, for the artifact. Defaults to "target/*.jar" (sources, javadoc, and test jars are ignored).
+        required: false
+        type: string
+        default: ""
+      checksum:
+        description: Compute the SHA-256 of the artifact. The glob must match exactly one file.
+        required: false
+        type: boolean
+        default: false
+      version_override:
+        description: Use this version instead of reading pom.xml.
+        required: false
+        type: string
+        default: ""
+      strip_v_prefix:
+        description: Drop a leading "v" from the version.
+        required: false
+        type: boolean
+        default: true
+      changelog_file:
+        description: >
+          Changelog, relative to working_directory, whose "## <version>" section becomes the
+          release notes.
+        required: false
+        type: string
+        default: ""
+      release_tag:
+        description: >
+          Git tag of the GitHub release that hosts the artifact. With it, release_link and
+          download_links are derived from this repository's releases.
+        required: false
+        type: string
+        default: ""
+      release_link:
+        description: Release page URL. Overrides the link derived from release_tag.
+        required: false
+        type: string
+        default: ""
+      sdk_ref:
+        description: Ref of loknuslabs/lokstep-sdk that supplies scripts/build_info.py. Pin a tag or commit.
+        required: false
+        type: string
+        default: "main"
+    outputs:
+      version_number:
+        description: The project's version.
+        value: ${{ jobs.info.outputs.version_number }}
+      checksum:
+        description: SHA-256 of the artifact, or empty.
+        value: ${{ jobs.info.outputs.checksum }}
+      release_link:
+        description: Release page URL, or empty.
+        value: ${{ jobs.info.outputs.release_link }}
+      download_links:
+        description: JSON array of artifact download URLs.
+        value: ${{ jobs.info.outputs.download_links }}
+      release_notes:
+        description: Release notes taken from the changelog, or empty.
+        value: ${{ jobs.info.outputs.release_notes }}
+
+permissions:
+  contents: read
+
+jobs:
+  info:
+    name: Collect build info
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      version_number: ${{ steps.info.outputs.version_number }}
+      checksum: ${{ steps.info.outputs.checksum }}
+      release_link: ${{ steps.info.outputs.release_link }}
+      download_links: ${{ steps.info.outputs.download_links }}
+      release_notes: ${{ steps.info.outputs.release_notes }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Fetch the LokSTEP build-info script
+        uses: actions/checkout@v7
+        with:
+          repository: loknuslabs/lokstep-sdk
+          ref: ${{ inputs.sdk_ref }}
+          path: .lokstep-sdk
+          sparse-checkout: scripts/build_info.py
+          persist-credentials: false
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: ${{ inputs.java_distribution }}
+          java-version: ${{ inputs.java_version }}
+
+      - name: Build
+        if: inputs.build_command != ''
+        working-directory: ${{ inputs.working_directory }}
+        env:
+          BUILD_COMMAND: ${{ inputs.build_command }}
+        run: bash -euo pipefail -c "$BUILD_COMMAND"
+
+      - name: Collect build information
+        id: info
+        env:
+          WORKING_DIRECTORY: ${{ inputs.working_directory }}
+          ARTIFACT_PATTERN: ${{ inputs.artifact_pattern }}
+          CHECKSUM: ${{ inputs.checksum }}
+          VERSION_OVERRIDE: ${{ inputs.version_override }}
+          STRIP_V_PREFIX: ${{ inputs.strip_v_prefix }}
+          CHANGELOG_FILE: ${{ inputs.changelog_file }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+          RELEASE_LINK: ${{ inputs.release_link }}
+        run: |
+          args=(--language java --project-dir "$WORKING_DIRECTORY" --github-output)
+          [ -z "$ARTIFACT_PATTERN" ] || args+=(--artifact "$ARTIFACT_PATTERN")
+          [ "$CHECKSUM" != "true" ] || args+=(--checksum)
+          [ -z "$VERSION_OVERRIDE" ] || args+=(--version "$VERSION_OVERRIDE")
+          [ "$STRIP_V_PREFIX" != "true" ] || args+=(--strip-v-prefix)
+          [ -z "$CHANGELOG_FILE" ] || args+=(--changelog "$CHANGELOG_FILE")
+          [ -z "$RELEASE_TAG" ] || args+=(--release-tag "$RELEASE_TAG")
+          [ -z "$RELEASE_LINK" ] || args+=(--release-link "$RELEASE_LINK")
+          python3 .lokstep-sdk/scripts/build_info.py "${args[@]}"

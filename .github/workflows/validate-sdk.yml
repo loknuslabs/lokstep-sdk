@@ -29,6 +29,8 @@ jobs:
           else
             python scripts/check_versions.py --require-untagged
           fi
+      - name: Test the build publishing scripts
+        run: python -m unittest discover -s scripts/tests
 
   typescript:
     name: TypeScript
@@ -78,7 +80,7 @@ jobs:
           pytest
           python -m build
       - name: Validate package metadata
-        run: python -c "import pathlib,tomllib; data=tomllib.loads(pathlib.Path('pyproject.toml').read_text()); assert data['project']['name']=='lokstep'"
+        run: python -c "import pathlib,tomllib; data=tomllib.loads(pathlib.Path('pyproject.toml').read_text()); assert data['project']['name']=='loknuslabs-lokstep-sdk'"
 
   java:
     name: Java
@@ -97,7 +99,9 @@ jobs:
       - name: Test
         run: bash ./mvnw -B -pl lokstep -am test
       - name: Validate package metadata
-        run: bash ./mvnw -B -pl lokstep help:evaluate -Dexpression=project.groupId -q -DforceStdout | grep -q io.loknus
+        run: |
+          test "$(bash ./mvnw -B -pl lokstep help:evaluate -Dexpression=project.groupId -q -DforceStdout)" = "io.loknuslabs"
+          test "$(bash ./mvnw -B -pl lokstep help:evaluate -Dexpression=project.artifactId -q -DforceStdout)" = "lokstep-sdk-java"
 
   generated:
     runs-on: ubuntu-latest

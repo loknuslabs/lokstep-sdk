@@ -1,6 +1,12 @@
 # Changelog
 
-## Unreleased
+## 0.2.0
+
+- Renamed the distribution from `lokstep` to `loknuslabs-lokstep-sdk` (wheel `loknuslabs_lokstep_sdk-*.whl`, GitHub Packages path `ghcr.io/loknuslabs/lokstep-sdk/loknuslabs-lokstep-sdk`). The import name is still `lokstep`.
+- `public.downloads` and `public.changelog` are implemented (`GET /api/v1/public/builds/`) instead of raising `unsupported`.
+- New `licensing.issue`, `issue_bulk`, `start_trial`, `claim`, `get_rules`, and `update_rules`, and `builds.update_release_notes`.
+- Regenerated for license types, unclaimed license keys, free-trial rules, beta program license issuing, and `PublicApp.free_trial_days`.
+- Generation now keeps only the JSON request body and imports `Unset` where the generator forgot it, so operations with a required body import and send JSON.
 
 Regenerated from the hardened API schema. Breaking changes in the generated clients:
 
