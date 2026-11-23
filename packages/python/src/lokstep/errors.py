@@ -37,7 +37,7 @@ REGISTRATION_CLOSED_CODE = "registration_closed"
 
 
 class RegistrationClosedError(LokSTEPError):
-    """The application is private and is not accepting registrations (or trials) yet.
+    """The application is private and is not accepting registrations yet.
 
     Show the user a "not ready" message instead of a generic failure.
     """

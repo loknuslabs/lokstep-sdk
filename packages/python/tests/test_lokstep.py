@@ -437,9 +437,3 @@ def test_other_forbidden_responses_are_not_registration_closed() -> None:
     with client, pytest.raises(LokSTEPError) as caught:
         client.registration.register(email="a@example.com", password="x")
     assert not isinstance(caught.value, RegistrationClosedError)
-
-
-def test_start_trial_surfaces_a_closed_application() -> None:
-    client, _ = _recording_client(_CLOSED, 403, access_token="jwt-token")
-    with client, pytest.raises(RegistrationClosedError):
-        client.licensing.start_trial()

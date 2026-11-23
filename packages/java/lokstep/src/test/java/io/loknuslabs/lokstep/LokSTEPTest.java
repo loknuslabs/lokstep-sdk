@@ -384,17 +384,6 @@ class LokSTEPTest {
     }
   }
 
-  @Test
-  void startTrialSurfacesAClosedApplication() throws Exception {
-    try (MockWebServer server = new MockWebServer()) {
-      server.enqueue(json(CLOSED_JSON).setResponseCode(403));
-      server.start();
-      try (LokSTEP lokstep = client(server, LokSTEPConfig.builder(APP_ID).accessToken("jwt"))) {
-        assertThrows(RegistrationClosedException.class, () -> lokstep.licensing().startTrial(null));
-      }
-    }
-  }
-
   private static LokSTEP client(MockWebServer server, LokSTEPConfig.Builder builder) {
     String baseUrl = server.url("/").toString();
     if (baseUrl.endsWith("/")) {

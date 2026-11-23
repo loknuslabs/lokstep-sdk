@@ -26,8 +26,8 @@ export class LokSTEPError extends Error {
 export const REGISTRATION_CLOSED_CODE = "registration_closed";
 
 /**
- * The application is private and is not accepting registrations (or trials) yet. Show the user a "not ready"
- * message instead of a generic failure.
+ * The application is private and is not accepting registrations yet. Show the user a "not ready" message
+ * instead of a generic failure.
  */
 export class RegistrationClosedError extends LokSTEPError {
   readonly registrationMode: string;

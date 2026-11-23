@@ -7,7 +7,7 @@
 - New `licensing.issue`, `issue_bulk`, `start_trial`, `claim`, `get_rules`, and `update_rules`, and `builds.update_release_notes`.
 - Regenerated for license types, unclaimed license keys, free-trial rules, beta program license issuing, and `PublicApp.free_trial_days`.
 - Generation now keeps only the JSON request body and imports `Unset` where the generator forgot it, so operations with a required body import and send JSON.
-- New `registration` module: `registration.status()` and `registration.register(email=..., password=..., invitation_token=...)` for per-application registration (`private`, `beta`, `public`). Registration is sent without credentials. A private application raises the new `RegistrationClosedError` (also from `licensing.start_trial()`).
+- New `registration` module: `registration.status()` and `registration.register(email=..., password=..., invitation_token=...)` for per-application registration (`private`, `beta`, `public`). Registration is sent without credentials. A private application raises the new `RegistrationClosedError`.
 - Regenerated for `App.registration_mode`, `PublicApp.registration_mode`, `GET /api/v1/public/apps/{app_id}/registration/`, and the `app` and `invitation_token` fields of `POST /api/v1/user/register/` (model `RegisterUserRequest`, was `UserRequest`).
 
 Regenerated from the hardened API schema. Breaking changes in the generated clients:

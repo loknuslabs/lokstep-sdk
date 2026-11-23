@@ -461,15 +461,4 @@ describe("registration", () => {
     expect(error).toBeInstanceOf(LokSTEPError);
     expect(error).not.toBeInstanceOf(RegistrationClosedError);
   });
-
-  it("surfaces a closed application when starting a trial", async () => {
-    const { fetch } = recordedFetch(() =>
-      jsonResponse(
-        { detail: "Closed.", code: "registration_closed", registration_mode: "private" },
-        403,
-      ),
-    );
-    const lokstep = new LokSTEP({ ...options(fetch), accessToken: "jwt-token" });
-    await expect(lokstep.licensing.startTrial()).rejects.toBeInstanceOf(RegistrationClosedError);
-  });
 });
