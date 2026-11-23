@@ -20,6 +20,7 @@ import com.google.gson.annotations.SerializedName;
 import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonWriter;
 import io.loknuslabs.lokstep.generated.model.AppLinkRequest;
+import io.loknuslabs.lokstep.generated.model.RegistrationModeEnum;
 import java.io.IOException;
 import java.net.URI;
 import java.util.ArrayList;
@@ -177,6 +178,11 @@ public class AppRequest {
   @SerializedName(SERIALIZED_NAME_IS_PUBLIC)
   @javax.annotation.Nullable
   private Boolean isPublic;
+
+  public static final String SERIALIZED_NAME_REGISTRATION_MODE = "registration_mode";
+  @SerializedName(SERIALIZED_NAME_REGISTRATION_MODE)
+  @javax.annotation.Nullable
+  private RegistrationModeEnum registrationMode;
 
   public AppRequest() {
   }
@@ -379,6 +385,25 @@ public class AppRequest {
   }
 
 
+  public AppRequest registrationMode(@javax.annotation.Nullable RegistrationModeEnum registrationMode) {
+    this.registrationMode = registrationMode;
+    return this;
+  }
+
+  /**
+   * Who can register for this application: nobody (private), invited users (beta), or anyone (public).  * &#x60;private&#x60; - Private (registration closed) * &#x60;beta&#x60; - Beta (invitation required) * &#x60;public&#x60; - Public (open registration)
+   * @return registrationMode
+   */
+  @javax.annotation.Nullable
+  public RegistrationModeEnum getRegistrationMode() {
+    return registrationMode;
+  }
+
+  public void setRegistrationMode(@javax.annotation.Nullable RegistrationModeEnum registrationMode) {
+    this.registrationMode = registrationMode;
+  }
+
+
 
   @Override
   public boolean equals(Object o) {
@@ -398,12 +423,13 @@ public class AppRequest {
         Objects.equals(this.category, appRequest.category) &&
         Objects.equals(this.links, appRequest.links) &&
         Objects.equals(this.isActive, appRequest.isActive) &&
-        Objects.equals(this.isPublic, appRequest.isPublic);
+        Objects.equals(this.isPublic, appRequest.isPublic) &&
+        Objects.equals(this.registrationMode, appRequest.registrationMode);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(organization, name, description, tagline, logoUrl, websiteUrl, category, links, isActive, isPublic);
+    return Objects.hash(organization, name, description, tagline, logoUrl, websiteUrl, category, links, isActive, isPublic, registrationMode);
   }
 
   @Override
@@ -420,6 +446,7 @@ public class AppRequest {
     sb.append("    links: ").append(toIndentedString(links)).append("\n");
     sb.append("    isActive: ").append(toIndentedString(isActive)).append("\n");
     sb.append("    isPublic: ").append(toIndentedString(isPublic)).append("\n");
+    sb.append("    registrationMode: ").append(toIndentedString(registrationMode)).append("\n");
     sb.append("}");
     return sb.toString();
   }
@@ -438,7 +465,7 @@ public class AppRequest {
 
   static {
     // a set of all properties/fields (JSON key names)
-    openapiFields = new HashSet<String>(Arrays.asList("organization", "name", "description", "tagline", "logo_url", "website_url", "category", "links", "is_active", "is_public"));
+    openapiFields = new HashSet<String>(Arrays.asList("organization", "name", "description", "tagline", "logo_url", "website_url", "category", "links", "is_active", "is_public", "registration_mode"));
 
     // a set of required properties/fields (JSON key names)
     openapiRequiredFields = new HashSet<String>(Arrays.asList("organization", "name"));
@@ -510,6 +537,10 @@ public class AppRequest {
             AppLinkRequest.validateJsonElement(jsonArraylinks.get(i));
           };
         }
+      }
+      // validate the optional field `registration_mode`
+      if (jsonObj.get("registration_mode") != null && !jsonObj.get("registration_mode").isJsonNull()) {
+        RegistrationModeEnum.validateJsonElement(jsonObj.get("registration_mode"));
       }
   }
 

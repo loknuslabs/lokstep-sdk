@@ -1,19 +1,15 @@
 from __future__ import annotations
 
+import json
 from collections.abc import Mapping
-from typing import Any, TypeVar, BinaryIO, TextIO, TYPE_CHECKING, Generator
+from typing import TYPE_CHECKING, Any, TypeVar
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
-import json
+
 from .. import types
-
+from ..models.message_mode_enum import MessageModeEnum, check_message_mode_enum
 from ..types import UNSET, Unset
-
-from ..models.message_mode_enum import check_message_mode_enum
-from ..models.message_mode_enum import MessageModeEnum
-from ..types import UNSET, Unset
-from typing import cast
 
 if TYPE_CHECKING:
     from ..models.notification_rule_create_request_filters_item import (
@@ -61,16 +57,6 @@ class NotificationRuleCreateRequest:
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
-        from ..models.notification_rule_create_request_filters_item import (
-            NotificationRuleCreateRequestFiltersItem,
-        )  # noqa: PLC0415
-        from ..models.notification_rule_create_request_message import (
-            NotificationRuleCreateRequestMessage,
-        )  # noqa: PLC0415
-        from ..models.notification_rule_create_request_schedule import (
-            NotificationRuleCreateRequestSchedule,
-        )  # noqa: PLC0415
-
         channel = self.channel
 
         event_type = self.event_type
@@ -126,16 +112,6 @@ class NotificationRuleCreateRequest:
         return field_dict
 
     def to_multipart(self) -> types.RequestFiles:
-        from ..models.notification_rule_create_request_filters_item import (
-            NotificationRuleCreateRequestFiltersItem,
-        )  # noqa: PLC0415
-        from ..models.notification_rule_create_request_message import (
-            NotificationRuleCreateRequestMessage,
-        )  # noqa: PLC0415
-        from ..models.notification_rule_create_request_schedule import (
-            NotificationRuleCreateRequestSchedule,
-        )  # noqa: PLC0415
-
         files: types.RequestFiles = []
 
         files.append(("channel", (None, str(self.channel).encode(), "text/plain")))
@@ -190,14 +166,14 @@ class NotificationRuleCreateRequest:
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         from ..models.notification_rule_create_request_filters_item import (
-            NotificationRuleCreateRequestFiltersItem,
-        )  # noqa: PLC0415
+            NotificationRuleCreateRequestFiltersItem,  # noqa: PLC0415
+        )
         from ..models.notification_rule_create_request_message import (
-            NotificationRuleCreateRequestMessage,
-        )  # noqa: PLC0415
+            NotificationRuleCreateRequestMessage,  # noqa: PLC0415
+        )
         from ..models.notification_rule_create_request_schedule import (
-            NotificationRuleCreateRequestSchedule,
-        )  # noqa: PLC0415
+            NotificationRuleCreateRequestSchedule,  # noqa: PLC0415
+        )
 
         d = dict(src_dict)
         channel = d.pop("channel")

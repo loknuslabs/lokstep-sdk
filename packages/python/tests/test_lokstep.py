@@ -5,7 +5,7 @@ import json
 import httpx2
 import pytest
 
-from lokstep import LokSTEP, LokSTEPError
+from lokstep import LokSTEP, LokSTEPError, RegistrationClosedError
 from lokstep.logging import redact
 
 APP_ID = "11111111-1111-1111-1111-111111111111"
@@ -349,3 +349,91 @@ def test_log_redaction_and_cache() -> None:
         lokstep.public.testimonials.list()
         lokstep.public.testimonials.list()
     assert len(calls) == 1
+
+
+_CLOSED = {
+    "detail": "This application is not accepting registrations yet.",
+    "code": "registration_closed",
+    "registration_mode": "private",
+}
+
+
+def test_registration_status_reads_the_configured_app_without_credentials() -> None:
+    body = {
+        "app": APP_ID,
+        "mode": "beta",
+        "accepting_registration": False,
+        "requires_invitation": True,
+        "message": "Invite only.",
+    }
+    client, calls = _recording_client(body, 200, api_key="lk_prefix.secret")
+    with client:
+        status = client.registration.status()
+    assert calls[0].method == "GET"
+    assert calls[0].url.path == f"/api/v1/public/apps/{APP_ID}/registration/"
+    assert "authorization" not in calls[0].headers
+    assert status.requires_invitation is True
+    assert status.mode == "beta"
+
+
+def test_register_is_anonymous_and_scoped_to_the_configured_app() -> None:
+    client, calls = _recording_client({"message": "ok"}, 202, api_key="lk_prefix.secret")
+    with client:
+        result = client.registration.register(
+            email="a@example.com", password="ValidPass123!", first_name="Ada"
+        )
+    assert calls[0].method == "POST"
+    assert calls[0].url.path == "/api/v1/user/register/"
+    assert "authorization" not in calls[0].headers
+    assert json.loads(calls[0].content) == {
+        "email": "a@example.com",
+        "password": "ValidPass123!",
+        "first_name": "Ada",
+        "app": APP_ID,
+    }
+    assert result.message == "ok"
+
+
+def test_register_works_without_credentials() -> None:
+    client, _ = _recording_client({"message": "ok"}, 202)
+    with client:
+        assert client.registration.register(email="a@example.com", password="x").message == "ok"
+
+
+def test_register_sends_the_beta_invitation_token() -> None:
+    client, calls = _recording_client({"message": "ok"}, 202)
+    with client:
+        client.registration.register(
+            email="a@example.com", password="ValidPass123!", invitation_token="tok"
+        )
+    body = json.loads(calls[0].content)
+    assert body["invitation_token"] == "tok"
+    assert "invitationToken" not in body
+
+
+def test_register_can_target_another_app() -> None:
+    other = "22222222-2222-2222-2222-222222222222"
+    client, calls = _recording_client({"message": "ok"}, 202)
+    with client:
+        client.registration.register(email="a@example.com", password="x", app=other)
+    assert json.loads(calls[0].content)["app"] == other
+
+
+def test_private_application_raises_registration_closed_error() -> None:
+    client, _ = _recording_client(_CLOSED, 403)
+    with client, pytest.raises(RegistrationClosedError) as caught:
+        client.registration.register(email="a@example.com", password="ValidPass123!")
+    error = caught.value
+    assert isinstance(error, LokSTEPError)
+    assert error.status == 403
+    assert error.code == "registration_closed"
+    assert error.registration_mode == "private"
+    assert error.retryable is False
+    assert str(error) == "This application is not accepting registrations yet."
+
+
+def test_other_forbidden_responses_are_not_registration_closed() -> None:
+    client, _ = _recording_client({"detail": "Nope."}, 403)
+    with client, pytest.raises(LokSTEPError) as caught:
+        client.registration.register(email="a@example.com", password="x")
+    assert not isinstance(caught.value, RegistrationClosedError)

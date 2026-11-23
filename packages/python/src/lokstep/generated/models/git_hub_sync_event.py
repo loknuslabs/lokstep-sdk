@@ -1,21 +1,15 @@
 from __future__ import annotations
 
+import datetime
 from collections.abc import Mapping
-from typing import Any, TypeVar, BinaryIO, TextIO, TYPE_CHECKING, Generator
+from typing import Any, TypeVar, cast
+from uuid import UUID
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
-from ..types import UNSET, Unset
-
-from ..models.event_type_enum import check_event_type_enum
-from ..models.event_type_enum import EventTypeEnum
-from ..models.outcome_enum import check_outcome_enum
-from ..models.outcome_enum import OutcomeEnum
-from typing import cast
-from uuid import UUID
-import datetime
-
+from ..models.event_type_enum import EventTypeEnum, check_event_type_enum
+from ..models.outcome_enum import OutcomeEnum, check_outcome_enum
 
 T = TypeVar("T", bound="GitHubSyncEvent")
 

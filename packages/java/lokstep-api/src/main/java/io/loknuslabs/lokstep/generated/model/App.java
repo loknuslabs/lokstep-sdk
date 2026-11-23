@@ -20,6 +20,7 @@ import com.google.gson.annotations.SerializedName;
 import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonWriter;
 import io.loknuslabs.lokstep.generated.model.AppLink;
+import io.loknuslabs.lokstep.generated.model.RegistrationModeEnum;
 import java.io.IOException;
 import java.net.URI;
 import java.time.OffsetDateTime;
@@ -188,6 +189,11 @@ public class App {
   @SerializedName(SERIALIZED_NAME_IS_PUBLIC)
   @javax.annotation.Nullable
   private Boolean isPublic;
+
+  public static final String SERIALIZED_NAME_REGISTRATION_MODE = "registration_mode";
+  @SerializedName(SERIALIZED_NAME_REGISTRATION_MODE)
+  @javax.annotation.Nullable
+  private RegistrationModeEnum registrationMode;
 
   public static final String SERIALIZED_NAME_CREATED_AT = "created_at";
   @SerializedName(SERIALIZED_NAME_CREATED_AT)
@@ -435,6 +441,25 @@ public class App {
   }
 
 
+  public App registrationMode(@javax.annotation.Nullable RegistrationModeEnum registrationMode) {
+    this.registrationMode = registrationMode;
+    return this;
+  }
+
+  /**
+   * Who can register for this application: nobody (private), invited users (beta), or anyone (public).  * &#x60;private&#x60; - Private (registration closed) * &#x60;beta&#x60; - Beta (invitation required) * &#x60;public&#x60; - Public (open registration)
+   * @return registrationMode
+   */
+  @javax.annotation.Nullable
+  public RegistrationModeEnum getRegistrationMode() {
+    return registrationMode;
+  }
+
+  public void setRegistrationMode(@javax.annotation.Nullable RegistrationModeEnum registrationMode) {
+    this.registrationMode = registrationMode;
+  }
+
+
   /**
    * Get createdAt
    * @return createdAt
@@ -479,13 +504,14 @@ public class App {
         Objects.equals(this.links, app.links) &&
         Objects.equals(this.isActive, app.isActive) &&
         Objects.equals(this.isPublic, app.isPublic) &&
+        Objects.equals(this.registrationMode, app.registrationMode) &&
         Objects.equals(this.createdAt, app.createdAt) &&
         Objects.equals(this.updatedAt, app.updatedAt);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(id, organization, name, slug, description, tagline, logoUrl, websiteUrl, category, links, isActive, isPublic, createdAt, updatedAt);
+    return Objects.hash(id, organization, name, slug, description, tagline, logoUrl, websiteUrl, category, links, isActive, isPublic, registrationMode, createdAt, updatedAt);
   }
 
   @Override
@@ -504,6 +530,7 @@ public class App {
     sb.append("    links: ").append(toIndentedString(links)).append("\n");
     sb.append("    isActive: ").append(toIndentedString(isActive)).append("\n");
     sb.append("    isPublic: ").append(toIndentedString(isPublic)).append("\n");
+    sb.append("    registrationMode: ").append(toIndentedString(registrationMode)).append("\n");
     sb.append("    createdAt: ").append(toIndentedString(createdAt)).append("\n");
     sb.append("    updatedAt: ").append(toIndentedString(updatedAt)).append("\n");
     sb.append("}");
@@ -524,7 +551,7 @@ public class App {
 
   static {
     // a set of all properties/fields (JSON key names)
-    openapiFields = new HashSet<String>(Arrays.asList("id", "organization", "name", "slug", "description", "tagline", "logo_url", "website_url", "category", "links", "is_active", "is_public", "created_at", "updated_at"));
+    openapiFields = new HashSet<String>(Arrays.asList("id", "organization", "name", "slug", "description", "tagline", "logo_url", "website_url", "category", "links", "is_active", "is_public", "registration_mode", "created_at", "updated_at"));
 
     // a set of required properties/fields (JSON key names)
     openapiRequiredFields = new HashSet<String>(Arrays.asList("id", "organization", "name", "slug", "created_at", "updated_at"));
@@ -602,6 +629,10 @@ public class App {
             AppLink.validateJsonElement(jsonArraylinks.get(i));
           };
         }
+      }
+      // validate the optional field `registration_mode`
+      if (jsonObj.get("registration_mode") != null && !jsonObj.get("registration_mode").isJsonNull()) {
+        RegistrationModeEnum.validateJsonElement(jsonObj.get("registration_mode"));
       }
   }
 

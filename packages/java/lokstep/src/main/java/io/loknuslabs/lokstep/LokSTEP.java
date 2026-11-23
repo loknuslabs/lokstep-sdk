@@ -11,6 +11,7 @@ import io.loknuslabs.lokstep.modules.FeedbackModule;
 import io.loknuslabs.lokstep.modules.LicensingModule;
 import io.loknuslabs.lokstep.modules.PaymentsModule;
 import io.loknuslabs.lokstep.modules.PublicApi;
+import io.loknuslabs.lokstep.modules.RegistrationModule;
 import java.util.concurrent.TimeUnit;
 import okhttp3.OkHttpClient;
 
@@ -19,6 +20,7 @@ public final class LokSTEP implements AutoCloseable {
   private final LokSTEPConfig config;
   private final ApiClient apiClient;
   private final PublicApi publicApi;
+  private final RegistrationModule registration;
   private final LicensingModule licensing;
   private final BuildsModule builds;
   private final PaymentsModule payments;
@@ -42,6 +44,7 @@ public final class LokSTEP implements AutoCloseable {
     this.apiClient = new ApiClient(http.build());
     this.apiClient.setBasePath(config.getBaseUrl());
     this.publicApi = new PublicApi(apiClient, config);
+    this.registration = new RegistrationModule(apiClient, config);
     this.licensing = new LicensingModule(apiClient, config);
     this.builds = new BuildsModule(apiClient, config);
     this.payments = new PaymentsModule(apiClient);
@@ -61,6 +64,10 @@ public final class LokSTEP implements AutoCloseable {
 
   public PublicApi publicApi() {
     return publicApi;
+  }
+
+  public RegistrationModule registration() {
+    return registration;
   }
 
   public LicensingModule licensing() {

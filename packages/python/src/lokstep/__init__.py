@@ -1,8 +1,8 @@
 """Official LokSTEP Python SDK."""
 
-from lokstep.errors import LokSTEPError
+from lokstep.errors import LokSTEPError, RegistrationClosedError
 
-__all__ = ["LokSTEP", "LokSTEPConfig", "LokSTEPError"]
+__all__ = ["LokSTEP", "LokSTEPConfig", "LokSTEPError", "RegistrationClosedError"]
 __version__ = "0.2.0"
 
 

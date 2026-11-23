@@ -16,6 +16,7 @@ from lokstep.modules import (
     LicensingModule,
     PaymentsModule,
     PublicNamespace,
+    RegistrationModule,
 )
 from lokstep.transport import build_http_client
 
@@ -64,6 +65,7 @@ class LokSTEP:
         )
         self.raw.set_httpx_client(http)
         self.public = PublicNamespace(self.raw, self.config)
+        self.registration = RegistrationModule(self.raw, self.config)
         self.licensing = LicensingModule(self.raw, self.config)
         self.builds = BuildsModule(self.raw, self.config)
         self.payments = PaymentsModule(self.raw, self.config)

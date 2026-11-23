@@ -1,22 +1,16 @@
 from __future__ import annotations
 
+import datetime
 from collections.abc import Mapping
-from typing import Any, TypeVar, BinaryIO, TextIO, TYPE_CHECKING, Generator
+from typing import Any, TypeVar, cast
+from uuid import UUID
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
+from ..models.provider_enum import ProviderEnum, check_provider_enum
+from ..models.sync_direction_enum import SyncDirectionEnum, check_sync_direction_enum
 from ..types import UNSET, Unset
-
-from ..models.provider_enum import check_provider_enum
-from ..models.provider_enum import ProviderEnum
-from ..models.sync_direction_enum import check_sync_direction_enum
-from ..models.sync_direction_enum import SyncDirectionEnum
-from ..types import UNSET, Unset
-from typing import cast
-from uuid import UUID
-import datetime
-
 
 T = TypeVar("T", bound="ExternalSystemLink")
 

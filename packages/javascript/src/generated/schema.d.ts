@@ -96,7 +96,7 @@ export interface paths {
         put?: never;
         /**
          * Register user
-         * @description Register a user. Anonymous callers always receive 202 with the same message, whether or not the address already has an account; a confirmation (or notice) is sent by email. Staff creating an account on someone's behalf receive 201 with the created user.
+         * @description Register a user. Anonymous callers always receive 202 with the same message, whether or not the address already has an account; a confirmation (or notice) is sent by email. Staff creating an account on someone's behalf receive 201 with the created user. Pass `app` to register for a specific application. A private application returns 403 with code `registration_closed`. A beta application only registers callers who also send the `invitation_token` from their invitation email; everyone else receives the same 202 as a successful registration and nothing is created. Omitting `app` is the unchanged platform signup.
          */
         post: operations["v1_user_register_create"];
         delete?: never;
@@ -528,7 +528,7 @@ export interface paths {
         put?: never;
         /**
          * Query apps (admin only)
-         * @description Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `category` (string), `created_at` (datetime), `description` (string), `is_active` (boolean), `is_public` (boolean), `name` (string), `slug` (string), `tagline` (string), `updated_at` (datetime). Optional `ordering` is one of `name`, `slug`, `description`, `tagline`, `category`, `is_active`, `is_public`, `created_at`, `updated_at`, with an optional leading `-`.
+         * @description Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `category` (string), `created_at` (datetime), `description` (string), `is_active` (boolean), `is_public` (boolean), `name` (string), `registration_mode` (string), `slug` (string), `tagline` (string), `updated_at` (datetime). Optional `ordering` is one of `name`, `slug`, `description`, `tagline`, `category`, `is_active`, `is_public`, `registration_mode`, `created_at`, `updated_at`, with an optional leading `-`.
          */
         post: operations["v1_admin_organizations_apps_query_create"];
         delete?: never;
@@ -877,6 +877,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/public/apps/{app_id}/registration/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Retrieve an app's registration status
+         * @description Public, minimal answer to whether people can register for an application and how: `private` (closed), `beta` (invitation required) or `public` (open). Works for apps that are not in the public catalog. Returns 404 for unknown or inactive apps. The gate only protects registration flows that declare the app, so applications that need hard enforcement should also check access on their side.
+         */
+        get: operations["v1_public_apps_registration_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/public/apps/{org_slug}/{app_slug}/": {
         parameters: {
             query?: never;
@@ -932,7 +952,7 @@ export interface paths {
         put?: never;
         /**
          * Query apps (non-admin)
-         * @description Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `category` (string), `created_at` (datetime), `description` (string), `is_active` (boolean), `is_public` (boolean), `name` (string), `slug` (string), `tagline` (string), `updated_at` (datetime). Optional `ordering` is one of `name`, `slug`, `description`, `tagline`, `category`, `is_active`, `is_public`, `created_at`, `updated_at`, with an optional leading `-`.
+         * @description Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `category` (string), `created_at` (datetime), `description` (string), `is_active` (boolean), `is_public` (boolean), `name` (string), `registration_mode` (string), `slug` (string), `tagline` (string), `updated_at` (datetime). Optional `ordering` is one of `name`, `slug`, `description`, `tagline`, `category`, `is_active`, `is_public`, `registration_mode`, `created_at`, `updated_at`, with an optional leading `-`.
          */
         post: operations["v1_apps_query_create"];
         delete?: never;
@@ -7957,6 +7977,14 @@ export interface components {
             links?: components["schemas"]["AppLink"][];
             is_active?: boolean;
             is_public?: boolean;
+            /**
+             * @description Who can register for this application: nobody (private), invited users (beta), or anyone (public).
+             *
+             *     * `private` - Private (registration closed)
+             *     * `beta` - Beta (invitation required)
+             *     * `public` - Public (open registration)
+             */
+            registration_mode?: components["schemas"]["RegistrationModeEnum"];
             /** Format: date-time */
             readonly created_at: string;
             /** Format: date-time */
@@ -8021,6 +8049,14 @@ export interface components {
             links?: components["schemas"]["AppLinkRequest"][];
             is_active?: boolean;
             is_public?: boolean;
+            /**
+             * @description Who can register for this application: nobody (private), invited users (beta), or anyone (public).
+             *
+             *     * `private` - Private (registration closed)
+             *     * `beta` - Beta (invitation required)
+             *     * `public` - Public (open registration)
+             */
+            registration_mode?: components["schemas"]["RegistrationModeEnum"];
         };
         AppSubscription: {
             /** Format: uuid */
@@ -10721,6 +10757,14 @@ export interface components {
             links?: components["schemas"]["AppLinkRequest"][];
             is_active?: boolean;
             is_public?: boolean;
+            /**
+             * @description Who can register for this application: nobody (private), invited users (beta), or anyone (public).
+             *
+             *     * `private` - Private (registration closed)
+             *     * `beta` - Beta (invitation required)
+             *     * `public` - Public (open registration)
+             */
+            registration_mode?: components["schemas"]["RegistrationModeEnum"];
         };
         PatchedAppSubscriptionRequest: {
             /** Format: uuid */
@@ -11440,6 +11484,14 @@ export interface components {
             readonly links: components["schemas"]["AppLink"][];
             readonly downloads: components["schemas"]["PublicBuildDownload"][];
             readonly free_trial_days: number | null;
+            /**
+             * @description Who can register for this application: nobody (private), invited users (beta), or anyone (public).
+             *
+             *     * `private` - Private (registration closed)
+             *     * `beta` - Beta (invitation required)
+             *     * `public` - Public (open registration)
+             */
+            readonly registration_mode: components["schemas"]["RegistrationModeEnum"];
             readonly organization: components["schemas"]["PublicOrganization"];
         };
         PublicBuildDownload: {
@@ -11543,8 +11595,46 @@ export interface components {
          * @enum {string}
          */
         RefundStatusEnum: "pending" | "succeeded" | "failed" | "cancelled";
+        /** @description Registration payload. ``app`` and ``invitation_token`` only feed the registration gate and are never stored. */
+        RegisterUserRequest: {
+            password: string;
+            /** Format: email */
+            email: string;
+            first_name?: string;
+            last_name?: string;
+            /**
+             * Format: uuid
+             * @description Application the user is registering for. Its registration mode decides if registration is allowed.
+             */
+            app?: string | null;
+            /** @description Beta invitation token from the invitation email. Required when the application is in beta mode. */
+            invitation_token?: string;
+        };
         /** @description Uniform answer to an anonymous registration, identical whether or not the address already has an account. */
         RegistrationAccepted: {
+            readonly message: string;
+        };
+        /** @description 403 body returned when registering for a private application. */
+        RegistrationClosed: {
+            readonly detail: string;
+            readonly code: string;
+            readonly registration_mode: string;
+        };
+        /**
+         * @description * `private` - Private (registration closed)
+         *     * `beta` - Beta (invitation required)
+         *     * `public` - Public (open registration)
+         * @enum {string}
+         */
+        RegistrationModeEnum: "private" | "beta" | "public";
+        /** @description Whether and how people can register for an application. Deliberately carries no app or org details. */
+        RegistrationStatus: {
+            /** Format: uuid */
+            readonly app: string;
+            /** @description One of `private`, `beta` or `public`. */
+            readonly mode: string;
+            readonly accepting_registration: boolean;
+            readonly requires_invitation: boolean;
             readonly message: string;
         };
         /**
@@ -12005,13 +12095,6 @@ export interface components {
             /** @description Required. 150 characters or fewer. Letters, digits and @/./+/-/_ only. */
             username: string;
         };
-        UserRequest: {
-            password: string;
-            /** Format: email */
-            email: string;
-            first_name?: string;
-            last_name?: string;
-        };
         UserSerializerAdmin: {
             /** Format: uuid */
             readonly id: string;
@@ -12169,9 +12252,9 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["UserRequest"];
-                "application/x-www-form-urlencoded": components["schemas"]["UserRequest"];
-                "multipart/form-data": components["schemas"]["UserRequest"];
+                "application/json": components["schemas"]["RegisterUserRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["RegisterUserRequest"];
+                "multipart/form-data": components["schemas"]["RegisterUserRequest"];
             };
         };
         responses: {
@@ -12190,6 +12273,22 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["RegistrationAccepted"];
                 };
+            };
+            /** @description The application is private. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RegistrationClosed"];
+                };
+            };
+            /** @description Unknown application. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -13807,6 +13906,27 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PaginatedPublicAppList"];
+                };
+            };
+        };
+    };
+    v1_public_apps_registration_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                app_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RegistrationStatus"];
                 };
             };
         };

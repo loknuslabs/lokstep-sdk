@@ -136,19 +136,24 @@ paths:
       description: "Register a user. Anonymous callers always receive 202 with the\
         \ same message, whether or not the address already has an account; a confirmation\
         \ (or notice) is sent by email. Staff creating an account on someone's behalf\
-        \ receive 201 with the created user."
+        \ receive 201 with the created user. Pass `app` to register for a specific\
+        \ application. A private application returns 403 with code `registration_closed`.\
+        \ A beta application only registers callers who also send the `invitation_token`\
+        \ from their invitation email; everyone else receives the same 202 as a successful\
+        \ registration and nothing is created. Omitting `app` is the unchanged platform\
+        \ signup."
       operationId: v1_user_register_create
       requestBody:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/UserRequest"
+              $ref: "#/components/schemas/RegisterUserRequest"
           application/x-www-form-urlencoded:
             schema:
-              $ref: "#/components/schemas/UserRequest"
+              $ref: "#/components/schemas/RegisterUserRequest"
           multipart/form-data:
             schema:
-              $ref: "#/components/schemas/UserRequest"
+              $ref: "#/components/schemas/RegisterUserRequest"
         required: true
       responses:
         "201":
@@ -163,6 +168,14 @@ paths:
               schema:
                 $ref: "#/components/schemas/RegistrationAccepted"
           description: ""
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RegistrationClosed"
+          description: The application is private.
+        "404":
+          description: Unknown application.
       summary: Register user
       tags:
       - User
@@ -1230,10 +1243,11 @@ paths:
         \ less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple\
         \ properties within one filter are ORed. Allowed properties for this endpoint:\
         \ `category` (string), `created_at` (datetime), `description` (string), `is_active`\
-        \ (boolean), `is_public` (boolean), `name` (string), `slug` (string), `tagline`\
-        \ (string), `updated_at` (datetime). Optional `ordering` is one of `name`,\
-        \ `slug`, `description`, `tagline`, `category`, `is_active`, `is_public`,\
-        \ `created_at`, `updated_at`, with an optional leading `-`."
+        \ (boolean), `is_public` (boolean), `name` (string), `registration_mode` (string),\
+        \ `slug` (string), `tagline` (string), `updated_at` (datetime). Optional `ordering`\
+        \ is one of `name`, `slug`, `description`, `tagline`, `category`, `is_active`,\
+        \ `is_public`, `registration_mode`, `created_at`, `updated_at`, with an optional\
+        \ leading `-`."
       operationId: v1_admin_organizations_apps_query_create
       parameters:
       - explode: false
@@ -2443,6 +2457,38 @@ paths:
       - Applications
       x-accepts:
       - application/json
+  /api/v1/public/apps/{app_id}/registration/:
+    get:
+      description: "Public, minimal answer to whether people can register for an application\
+        \ and how: `private` (closed), `beta` (invitation required) or `public` (open).\
+        \ Works for apps that are not in the public catalog. Returns 404 for unknown\
+        \ or inactive apps. The gate only protects registration flows that declare\
+        \ the app, so applications that need hard enforcement should also check access\
+        \ on their side."
+      operationId: v1_public_apps_registration_retrieve
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RegistrationStatus"
+          description: ""
+      security:
+      - {}
+      summary: Retrieve an app's registration status
+      tags:
+      - Applications
+      x-accepts:
+      - application/json
   /api/v1/public/apps/{org_slug}/{app_slug}/:
     get:
       description: Public app profile addressed by organization slug and app slug.
@@ -2577,10 +2623,11 @@ paths:
         \ less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple\
         \ properties within one filter are ORed. Allowed properties for this endpoint:\
         \ `category` (string), `created_at` (datetime), `description` (string), `is_active`\
-        \ (boolean), `is_public` (boolean), `name` (string), `slug` (string), `tagline`\
-        \ (string), `updated_at` (datetime). Optional `ordering` is one of `name`,\
-        \ `slug`, `description`, `tagline`, `category`, `is_active`, `is_public`,\
-        \ `created_at`, `updated_at`, with an optional leading `-`."
+        \ (boolean), `is_public` (boolean), `name` (string), `registration_mode` (string),\
+        \ `slug` (string), `tagline` (string), `updated_at` (datetime). Optional `ordering`\
+        \ is one of `name`, `slug`, `description`, `tagline`, `category`, `is_active`,\
+        \ `is_public`, `registration_mode`, `created_at`, `updated_at`, with an optional\
+        \ leading `-`."
       operationId: v1_apps_query_create
       parameters:
       - description: A page number within the paginated result set.
@@ -25349,6 +25396,7 @@ components:
           repository: ""
         is_active: true
         is_public: true
+        registration_mode: ""
         created_at: 2000-01-23T04:56:07.000+00:00
         updated_at: 2000-01-23T04:56:07.000+00:00
       properties:
@@ -25402,6 +25450,15 @@ components:
           type: boolean
         is_public:
           type: boolean
+        registration_mode:
+          allOf:
+          - $ref: "#/components/schemas/RegistrationModeEnum"
+          description: |-
+            Who can register for this application: nobody (private), invited users (beta), or anyone (public).
+
+            * `private` - Private (registration closed)
+            * `beta` - Beta (invitation required)
+            * `public` - Public (open registration)
         created_at:
           format: date-time
           readOnly: true
@@ -25585,6 +25642,7 @@ components:
           sort_order: 738633633822310400
         is_active: true
         is_public: true
+        registration_mode: ""
       properties:
         organization:
           format: uuid
@@ -25629,6 +25687,15 @@ components:
           type: boolean
         is_public:
           type: boolean
+        registration_mode:
+          allOf:
+          - $ref: "#/components/schemas/RegistrationModeEnum"
+          description: |-
+            Who can register for this application: nobody (private), invited users (beta), or anyone (public).
+
+            * `private` - Private (registration closed)
+            * `beta` - Beta (invitation required)
+            * `public` - Public (open registration)
       required:
       - name
       - organization
@@ -31899,6 +31966,7 @@ components:
             repository: ""
           is_active: true
           is_public: true
+          registration_mode: ""
           created_at: 2000-01-23T04:56:07.000+00:00
           updated_at: 2000-01-23T04:56:07.000+00:00
         - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
@@ -31925,6 +31993,7 @@ components:
             repository: ""
           is_active: true
           is_public: true
+          registration_mode: ""
           created_at: 2000-01-23T04:56:07.000+00:00
           updated_at: 2000-01-23T04:56:07.000+00:00
       properties:
@@ -34126,6 +34195,7 @@ components:
             download_links: ""
             checksum: checksum
           free_trial_days: 0
+          registration_mode: ""
           organization: ""
         - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
           name: name
@@ -34170,6 +34240,7 @@ components:
             download_links: ""
             checksum: checksum
           free_trial_days: 0
+          registration_mode: ""
           organization: ""
       properties:
         count:
@@ -34860,6 +34931,7 @@ components:
           sort_order: 738633633822310400
         is_active: true
         is_public: true
+        registration_mode: ""
       properties:
         organization:
           format: uuid
@@ -34904,6 +34976,15 @@ components:
           type: boolean
         is_public:
           type: boolean
+        registration_mode:
+          allOf:
+          - $ref: "#/components/schemas/RegistrationModeEnum"
+          description: |-
+            Who can register for this application: nobody (private), invited users (beta), or anyone (public).
+
+            * `private` - Private (registration closed)
+            * `beta` - Beta (invitation required)
+            * `public` - Public (open registration)
       type: object
     PatchedAppSubscriptionRequest:
       example:
@@ -37047,6 +37128,7 @@ components:
           download_links: ""
           checksum: checksum
         free_trial_days: 0
+        registration_mode: ""
         organization: ""
       properties:
         id:
@@ -37104,6 +37186,16 @@ components:
           nullable: true
           readOnly: true
           type: integer
+        registration_mode:
+          allOf:
+          - $ref: "#/components/schemas/RegistrationModeEnum"
+          description: |-
+            Who can register for this application: nobody (private), invited users (beta), or anyone (public).
+
+            * `private` - Private (registration closed)
+            * `beta` - Beta (invitation required)
+            * `public` - Public (open registration)
+          readOnly: true
         organization:
           allOf:
           - $ref: "#/components/schemas/PublicOrganization"
@@ -37118,6 +37210,7 @@ components:
       - logo_url
       - name
       - organization
+      - registration_mode
       - slug
       - tagline
       - website_url
@@ -37419,6 +37512,49 @@ components:
       - failed
       - cancelled
       type: string
+    RegisterUserRequest:
+      description: Registration payload. ``app`` and ``invitation_token`` only feed
+        the registration gate and are never stored.
+      example:
+        password: password
+        email: email
+        first_name: first_name
+        last_name: last_name
+        app: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        invitation_token: invitation_token
+      properties:
+        password:
+          maxLength: 128
+          minLength: 1
+          type: string
+          writeOnly: true
+        email:
+          format: email
+          minLength: 1
+          type: string
+        first_name:
+          maxLength: 150
+          type: string
+        last_name:
+          maxLength: 150
+          type: string
+        app:
+          description: Application the user is registering for. Its registration mode
+            decides if registration is allowed.
+          format: uuid
+          nullable: true
+          type: string
+          writeOnly: true
+        invitation_token:
+          description: Beta invitation token from the invitation email. Required when
+            the application is in beta mode.
+          maxLength: 512
+          type: string
+          writeOnly: true
+      required:
+      - email
+      - password
+      type: object
     RegistrationAccepted:
       description: "Uniform answer to an anonymous registration, identical whether\
         \ or not the address already has an account."
@@ -37430,6 +37566,71 @@ components:
           type: string
       required:
       - message
+      type: object
+    RegistrationClosed:
+      description: 403 body returned when registering for a private application.
+      example:
+        detail: detail
+        code: code
+        registration_mode: registration_mode
+      properties:
+        detail:
+          readOnly: true
+          type: string
+        code:
+          readOnly: true
+          type: string
+        registration_mode:
+          readOnly: true
+          type: string
+      required:
+      - code
+      - detail
+      - registration_mode
+      type: object
+    RegistrationModeEnum:
+      description: |-
+        * `private` - Private (registration closed)
+        * `beta` - Beta (invitation required)
+        * `public` - Public (open registration)
+      enum:
+      - private
+      - beta
+      - public
+      type: string
+    RegistrationStatus:
+      description: Whether and how people can register for an application. Deliberately
+        carries no app or org details.
+      example:
+        app: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        mode: mode
+        accepting_registration: true
+        requires_invitation: true
+        message: message
+      properties:
+        app:
+          format: uuid
+          readOnly: true
+          type: string
+        mode:
+          description: "One of `private`, `beta` or `public`."
+          readOnly: true
+          type: string
+        accepting_registration:
+          readOnly: true
+          type: boolean
+        requires_invitation:
+          readOnly: true
+          type: boolean
+        message:
+          readOnly: true
+          type: string
+      required:
+      - accepting_registration
+      - app
+      - message
+      - mode
+      - requires_invitation
       type: object
     RequestStatusEnum:
       description: |-
@@ -38739,32 +38940,6 @@ components:
           type: string
       required:
       - username
-      type: object
-    UserRequest:
-      example:
-        password: password
-        email: email
-        first_name: first_name
-        last_name: last_name
-      properties:
-        password:
-          maxLength: 128
-          minLength: 1
-          type: string
-          writeOnly: true
-        email:
-          format: email
-          minLength: 1
-          type: string
-        first_name:
-          maxLength: 150
-          type: string
-        last_name:
-          maxLength: 150
-          type: string
-      required:
-      - email
-      - password
       type: object
     UserSerializerAdmin:
       example:

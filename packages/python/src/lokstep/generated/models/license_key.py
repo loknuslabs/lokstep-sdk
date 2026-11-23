@@ -1,23 +1,17 @@
 from __future__ import annotations
 
+import datetime
 from collections.abc import Mapping
-from typing import Any, TypeVar, BinaryIO, TextIO, TYPE_CHECKING, Generator
+from typing import TYPE_CHECKING, Any, TypeVar, cast
+from uuid import UUID
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
+from ..models.blank_enum import BlankEnum, check_blank_enum
+from ..models.checksum_policy_enum import ChecksumPolicyEnum, check_checksum_policy_enum
+from ..models.license_type_enum import LicenseTypeEnum, check_license_type_enum
 from ..types import UNSET, Unset
-
-from ..models.blank_enum import BlankEnum
-from ..models.blank_enum import check_blank_enum
-from ..models.checksum_policy_enum import check_checksum_policy_enum
-from ..models.checksum_policy_enum import ChecksumPolicyEnum
-from ..models.license_type_enum import check_license_type_enum
-from ..models.license_type_enum import LicenseTypeEnum
-from ..types import UNSET, Unset
-from typing import cast
-from uuid import UUID
-import datetime
 
 if TYPE_CHECKING:
     from ..models.license_activation import LicenseActivation
@@ -71,8 +65,6 @@ class LicenseKey:
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
-        from ..models.license_activation import LicenseActivation  # noqa: PLC0415
-
         key = self.key
 
         app = str(self.app)

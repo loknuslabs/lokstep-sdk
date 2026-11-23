@@ -21,6 +21,7 @@ import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonWriter;
 import java.io.IOException;
 import java.util.Arrays;
+import java.util.UUID;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -47,10 +48,10 @@ import java.util.Set;
 import io.loknuslabs.lokstep.generated.client.JSON;
 
 /**
- * UserRequest
+ * Registration payload. &#x60;&#x60;app&#x60;&#x60; and &#x60;&#x60;invitation_token&#x60;&#x60; only feed the registration gate and are never stored.
  */
 @javax.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.27.0")
-public class UserRequest {
+public class RegisterUserRequest {
   public static final String SERIALIZED_NAME_PASSWORD = "password";
   @SerializedName(SERIALIZED_NAME_PASSWORD)
   @javax.annotation.Nonnull
@@ -71,10 +72,20 @@ public class UserRequest {
   @javax.annotation.Nullable
   private String lastName;
 
-  public UserRequest() {
+  public static final String SERIALIZED_NAME_APP = "app";
+  @SerializedName(SERIALIZED_NAME_APP)
+  @javax.annotation.Nullable
+  private UUID app;
+
+  public static final String SERIALIZED_NAME_INVITATION_TOKEN = "invitation_token";
+  @SerializedName(SERIALIZED_NAME_INVITATION_TOKEN)
+  @javax.annotation.Nullable
+  private String invitationToken;
+
+  public RegisterUserRequest() {
   }
 
-  public UserRequest password(@javax.annotation.Nonnull String password) {
+  public RegisterUserRequest password(@javax.annotation.Nonnull String password) {
     this.password = password;
     return this;
   }
@@ -93,7 +104,7 @@ public class UserRequest {
   }
 
 
-  public UserRequest email(@javax.annotation.Nonnull String email) {
+  public RegisterUserRequest email(@javax.annotation.Nonnull String email) {
     this.email = email;
     return this;
   }
@@ -112,7 +123,7 @@ public class UserRequest {
   }
 
 
-  public UserRequest firstName(@javax.annotation.Nullable String firstName) {
+  public RegisterUserRequest firstName(@javax.annotation.Nullable String firstName) {
     this.firstName = firstName;
     return this;
   }
@@ -131,7 +142,7 @@ public class UserRequest {
   }
 
 
-  public UserRequest lastName(@javax.annotation.Nullable String lastName) {
+  public RegisterUserRequest lastName(@javax.annotation.Nullable String lastName) {
     this.lastName = lastName;
     return this;
   }
@@ -150,6 +161,44 @@ public class UserRequest {
   }
 
 
+  public RegisterUserRequest app(@javax.annotation.Nullable UUID app) {
+    this.app = app;
+    return this;
+  }
+
+  /**
+   * Application the user is registering for. Its registration mode decides if registration is allowed.
+   * @return app
+   */
+  @javax.annotation.Nullable
+  public UUID getApp() {
+    return app;
+  }
+
+  public void setApp(@javax.annotation.Nullable UUID app) {
+    this.app = app;
+  }
+
+
+  public RegisterUserRequest invitationToken(@javax.annotation.Nullable String invitationToken) {
+    this.invitationToken = invitationToken;
+    return this;
+  }
+
+  /**
+   * Beta invitation token from the invitation email. Required when the application is in beta mode.
+   * @return invitationToken
+   */
+  @javax.annotation.Nullable
+  public String getInvitationToken() {
+    return invitationToken;
+  }
+
+  public void setInvitationToken(@javax.annotation.Nullable String invitationToken) {
+    this.invitationToken = invitationToken;
+  }
+
+
 
   @Override
   public boolean equals(Object o) {
@@ -159,26 +208,30 @@ public class UserRequest {
     if (o == null || getClass() != o.getClass()) {
       return false;
     }
-    UserRequest userRequest = (UserRequest) o;
-    return Objects.equals(this.password, userRequest.password) &&
-        Objects.equals(this.email, userRequest.email) &&
-        Objects.equals(this.firstName, userRequest.firstName) &&
-        Objects.equals(this.lastName, userRequest.lastName);
+    RegisterUserRequest registerUserRequest = (RegisterUserRequest) o;
+    return Objects.equals(this.password, registerUserRequest.password) &&
+        Objects.equals(this.email, registerUserRequest.email) &&
+        Objects.equals(this.firstName, registerUserRequest.firstName) &&
+        Objects.equals(this.lastName, registerUserRequest.lastName) &&
+        Objects.equals(this.app, registerUserRequest.app) &&
+        Objects.equals(this.invitationToken, registerUserRequest.invitationToken);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(password, email, firstName, lastName);
+    return Objects.hash(password, email, firstName, lastName, app, invitationToken);
   }
 
   @Override
   public String toString() {
     StringBuilder sb = new StringBuilder();
-    sb.append("class UserRequest {\n");
+    sb.append("class RegisterUserRequest {\n");
     sb.append("    password: ").append(toIndentedString(password)).append("\n");
     sb.append("    email: ").append(toIndentedString(email)).append("\n");
     sb.append("    firstName: ").append(toIndentedString(firstName)).append("\n");
     sb.append("    lastName: ").append(toIndentedString(lastName)).append("\n");
+    sb.append("    app: ").append(toIndentedString(app)).append("\n");
+    sb.append("    invitationToken: ").append(toIndentedString(invitationToken)).append("\n");
     sb.append("}");
     return sb.toString();
   }
@@ -197,7 +250,7 @@ public class UserRequest {
 
   static {
     // a set of all properties/fields (JSON key names)
-    openapiFields = new HashSet<String>(Arrays.asList("password", "email", "first_name", "last_name"));
+    openapiFields = new HashSet<String>(Arrays.asList("password", "email", "first_name", "last_name", "app", "invitation_token"));
 
     // a set of required properties/fields (JSON key names)
     openapiRequiredFields = new HashSet<String>(Arrays.asList("password", "email"));
@@ -207,25 +260,25 @@ public class UserRequest {
    * Validates the JSON Element and throws an exception if issues found
    *
    * @param jsonElement JSON Element
-   * @throws IOException if the JSON Element is invalid with respect to UserRequest
+   * @throws IOException if the JSON Element is invalid with respect to RegisterUserRequest
    */
   public static void validateJsonElement(JsonElement jsonElement) throws IOException {
       if (jsonElement == null) {
-        if (!UserRequest.openapiRequiredFields.isEmpty()) { // has required fields but JSON element is null
-          throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "The required field(s) %s in UserRequest is not found in the empty JSON string", UserRequest.openapiRequiredFields.toString()));
+        if (!RegisterUserRequest.openapiRequiredFields.isEmpty()) { // has required fields but JSON element is null
+          throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "The required field(s) %s in RegisterUserRequest is not found in the empty JSON string", RegisterUserRequest.openapiRequiredFields.toString()));
         }
       }
 
       Set<Map.Entry<String, JsonElement>> entries = jsonElement.getAsJsonObject().entrySet();
       // check to see if the JSON string contains additional fields
       for (Map.Entry<String, JsonElement> entry : entries) {
-        if (!UserRequest.openapiFields.contains(entry.getKey())) {
-          throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "The field `%s` in the JSON string is not defined in the `UserRequest` properties. JSON: %s", entry.getKey(), jsonElement.toString()));
+        if (!RegisterUserRequest.openapiFields.contains(entry.getKey())) {
+          throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "The field `%s` in the JSON string is not defined in the `RegisterUserRequest` properties. JSON: %s", entry.getKey(), jsonElement.toString()));
         }
       }
 
       // check to make sure all required properties/fields are present in the JSON string
-      for (String requiredField : UserRequest.openapiRequiredFields) {
+      for (String requiredField : RegisterUserRequest.openapiRequiredFields) {
         if (jsonElement.getAsJsonObject().get(requiredField) == null) {
           throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "The required field `%s` is not found in the JSON string: %s", requiredField, jsonElement.toString()));
         }
@@ -243,28 +296,34 @@ public class UserRequest {
       if ((jsonObj.get("last_name") != null && !jsonObj.get("last_name").isJsonNull()) && !jsonObj.get("last_name").isJsonPrimitive()) {
         throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `last_name` to be a primitive type in the JSON string but got `%s`", jsonObj.get("last_name").toString()));
       }
+      if ((jsonObj.get("app") != null && !jsonObj.get("app").isJsonNull()) && !jsonObj.get("app").isJsonPrimitive()) {
+        throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `app` to be a primitive type in the JSON string but got `%s`", jsonObj.get("app").toString()));
+      }
+      if ((jsonObj.get("invitation_token") != null && !jsonObj.get("invitation_token").isJsonNull()) && !jsonObj.get("invitation_token").isJsonPrimitive()) {
+        throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `invitation_token` to be a primitive type in the JSON string but got `%s`", jsonObj.get("invitation_token").toString()));
+      }
   }
 
   public static class CustomTypeAdapterFactory implements TypeAdapterFactory {
     @SuppressWarnings("unchecked")
     @Override
     public <T> TypeAdapter<T> create(Gson gson, TypeToken<T> type) {
-       if (!UserRequest.class.isAssignableFrom(type.getRawType())) {
-         return null; // this class only serializes 'UserRequest' and its subtypes
+       if (!RegisterUserRequest.class.isAssignableFrom(type.getRawType())) {
+         return null; // this class only serializes 'RegisterUserRequest' and its subtypes
        }
        final TypeAdapter<JsonElement> elementAdapter = gson.getAdapter(JsonElement.class);
-       final TypeAdapter<UserRequest> thisAdapter
-                        = gson.getDelegateAdapter(this, TypeToken.get(UserRequest.class));
+       final TypeAdapter<RegisterUserRequest> thisAdapter
+                        = gson.getDelegateAdapter(this, TypeToken.get(RegisterUserRequest.class));
 
-       return (TypeAdapter<T>) new TypeAdapter<UserRequest>() {
+       return (TypeAdapter<T>) new TypeAdapter<RegisterUserRequest>() {
            @Override
-           public void write(JsonWriter out, UserRequest value) throws IOException {
+           public void write(JsonWriter out, RegisterUserRequest value) throws IOException {
              JsonObject obj = thisAdapter.toJsonTree(value).getAsJsonObject();
              elementAdapter.write(out, obj);
            }
 
            @Override
-           public UserRequest read(JsonReader in) throws IOException {
+           public RegisterUserRequest read(JsonReader in) throws IOException {
              JsonElement jsonElement = elementAdapter.read(in);
              validateJsonElement(jsonElement);
              return thisAdapter.fromJsonTree(jsonElement);
@@ -275,18 +334,18 @@ public class UserRequest {
   }
 
   /**
-   * Create an instance of UserRequest given an JSON string
+   * Create an instance of RegisterUserRequest given an JSON string
    *
    * @param jsonString JSON string
-   * @return An instance of UserRequest
-   * @throws IOException if the JSON string is invalid with respect to UserRequest
+   * @return An instance of RegisterUserRequest
+   * @throws IOException if the JSON string is invalid with respect to RegisterUserRequest
    */
-  public static UserRequest fromJson(String jsonString) throws IOException {
-    return JSON.getGson().fromJson(jsonString, UserRequest.class);
+  public static RegisterUserRequest fromJson(String jsonString) throws IOException {
+    return JSON.getGson().fromJson(jsonString, RegisterUserRequest.class);
   }
 
   /**
-   * Convert an instance of UserRequest to an JSON string
+   * Convert an instance of RegisterUserRequest to an JSON string
    *
    * @return JSON string
    */

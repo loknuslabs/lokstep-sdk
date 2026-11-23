@@ -1,22 +1,16 @@
 from __future__ import annotations
 
+import datetime
 from collections.abc import Mapping
-from typing import Any, TypeVar, BinaryIO, TextIO, TYPE_CHECKING, Generator
+from typing import Any, TypeVar, cast
+from uuid import UUID
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
+from ..models.beta_program_status_enum import BetaProgramStatusEnum, check_beta_program_status_enum
+from ..models.visibility_enum import VisibilityEnum, check_visibility_enum
 from ..types import UNSET, Unset
-
-from ..models.beta_program_status_enum import BetaProgramStatusEnum
-from ..models.beta_program_status_enum import check_beta_program_status_enum
-from ..models.visibility_enum import check_visibility_enum
-from ..models.visibility_enum import VisibilityEnum
-from ..types import UNSET, Unset
-from typing import cast
-from uuid import UUID
-import datetime
-
 
 T = TypeVar("T", bound="BetaProgram")
 

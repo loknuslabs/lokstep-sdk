@@ -1,23 +1,16 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import Any, TypeVar, BinaryIO, TextIO, TYPE_CHECKING, Generator
+from typing import Any, TypeVar, cast
+from uuid import UUID
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
-import json
+
 from .. import types
-
+from ..models.priority_e88_enum import PriorityE88Enum, check_priority_e88_enum
+from ..models.ticket_status_enum import TicketStatusEnum, check_ticket_status_enum
 from ..types import UNSET, Unset
-
-from ..models.priority_e88_enum import check_priority_e88_enum
-from ..models.priority_e88_enum import PriorityE88Enum
-from ..models.ticket_status_enum import check_ticket_status_enum
-from ..models.ticket_status_enum import TicketStatusEnum
-from ..types import UNSET, Unset
-from typing import cast
-from uuid import UUID
-
 
 T = TypeVar("T", bound="SupportTicketRequest")
 

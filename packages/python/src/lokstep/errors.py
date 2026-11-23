@@ -33,6 +33,35 @@ class LokSTEPError(Exception):
         self.details = details
 
 
+REGISTRATION_CLOSED_CODE = "registration_closed"
+
+
+class RegistrationClosedError(LokSTEPError):
+    """The application is private and is not accepting registrations yet.
+
+    Show the user a "not ready" message instead of a generic failure.
+    """
+
+    def __init__(
+        self,
+        message: str,
+        *,
+        status: int | None = 403,
+        request_id: str | None = None,
+        registration_mode: str = "private",
+        details: Any = None,
+    ) -> None:
+        super().__init__(
+            message,
+            status=status,
+            code=REGISTRATION_CLOSED_CODE,
+            request_id=request_id,
+            retryable=False,
+            details=details,
+        )
+        self.registration_mode = registration_mode
+
+
 def unsupported(name: str) -> LokSTEPError:
     return LokSTEPError(
         f"lokstep.public.{name} is not in the OpenAPI contract.",
@@ -66,6 +95,14 @@ def error_from_response(status: int, headers: Any, body: bytes) -> LokSTEPError:
         parsed.pop(key, None)
     code = parsed.get("code") if isinstance(parsed.get("code"), str) else None
     detail = parsed.get("detail")
+    if status == 403 and code == REGISTRATION_CLOSED_CODE:
+        mode = parsed.get("registration_mode")
+        return RegistrationClosedError(
+            detail if isinstance(detail, str) and not _TRACE.search(detail) else fallback,
+            status=status,
+            request_id=request_id,
+            registration_mode=mode if isinstance(mode, str) else "private",
+        )
     if isinstance(detail, str) and not _TRACE.search(detail):
         return LokSTEPError(
             detail, status=status, code=code, request_id=request_id, retryable=retryable

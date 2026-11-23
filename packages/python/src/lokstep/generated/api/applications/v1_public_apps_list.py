@@ -1,18 +1,15 @@
 from http import HTTPStatus
-from typing import Any, cast
-from urllib.parse import quote
+from typing import Any
 
 import httpx2
 
-from ...client import AuthenticatedClient, Client
-from ...types import Response, UNSET
 from ... import errors
-
+from ...client import AuthenticatedClient, Client
 from ...models.paginated_public_app_list import PaginatedPublicAppList
-from ...models.v1_public_apps_list_category import check_v1_public_apps_list_category
-from ...models.v1_public_apps_list_category import V1PublicAppsListCategory
-from ...types import UNSET, Unset
-from typing import cast
+from ...models.v1_public_apps_list_category import (
+    V1PublicAppsListCategory,
+)
+from ...types import UNSET, Response, Unset
 
 
 def _get_kwargs(

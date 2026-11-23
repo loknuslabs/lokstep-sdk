@@ -1,19 +1,17 @@
 from __future__ import annotations
 
+import datetime
 from collections.abc import Mapping
-from typing import Any, TypeVar, BinaryIO, TextIO, TYPE_CHECKING, Generator
+from typing import Any, TypeVar, cast
+from uuid import UUID
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
-from ..types import UNSET, Unset
-
-from ..models.payment_checkout_session_status_enum import check_payment_checkout_session_status_enum
-from ..models.payment_checkout_session_status_enum import PaymentCheckoutSessionStatusEnum
-from typing import cast
-from uuid import UUID
-import datetime
-
+from ..models.payment_checkout_session_status_enum import (
+    PaymentCheckoutSessionStatusEnum,
+    check_payment_checkout_session_status_enum,
+)
 
 T = TypeVar("T", bound="PaymentCheckoutSession")
 

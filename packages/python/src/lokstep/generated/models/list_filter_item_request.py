@@ -1,17 +1,12 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import Any, TypeVar, BinaryIO, TextIO, TYPE_CHECKING, Generator
+from typing import Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
-from ..types import UNSET, Unset
-
-from ..models.filter_type_enum import check_filter_type_enum
-from ..models.filter_type_enum import FilterTypeEnum
-from typing import cast
-
+from ..models.filter_type_enum import FilterTypeEnum, check_filter_type_enum
 
 T = TypeVar("T", bound="ListFilterItemRequest")
 

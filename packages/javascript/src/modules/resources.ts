@@ -176,6 +176,59 @@ export type LicenseBulkIssueBody = Omit<
   send_email?: boolean;
 };
 
+export type RegisterBody = {
+  email: string;
+  password: string;
+  first_name?: string;
+  last_name?: string;
+  /** Beta invitation token from the invitation email. Required when the application is in beta mode. */
+  invitationToken?: string;
+};
+
+/**
+ * Per-application registration. The application administrator decides whether registration is closed (`private`),
+ * invite-only (`beta`) or open (`public`) from LokSTEP, so an application never needs a code change to open up.
+ *
+ * Registration is always sent anonymously, scoped to the configured `applicationId`. The mode only protects flows
+ * that declare the application, so applications that need hard enforcement should also check access on their side.
+ */
+export class RegistrationModule {
+  constructor(private readonly ctx: SdkContext) {}
+
+  get raw(): ApiClient {
+    return this.ctx.client;
+  }
+
+  /** Whether and how people can register. Call this first to hide or replace a signup form. */
+  async status(app?: string) {
+    return dataOf(
+      await this.ctx.client.GET("/api/v1/public/apps/{app_id}/registration/", {
+        params: { path: { app_id: app ?? this.ctx.config.applicationId } },
+      }),
+    );
+  }
+
+  /**
+   * Register a user for the configured application.
+   *
+   * A private application throws `RegistrationClosedError`. A beta application only registers callers who pass the
+   * `invitationToken` from their invitation email. Every other beta caller receives the same acknowledgement as a
+   * success, so check `status()` first to tell users the beta is invite-only.
+   */
+  async register(body: RegisterBody, params?: { app?: string }) {
+    const { invitationToken, ...rest } = body;
+    return dataOf(
+      await this.ctx.client.POST("/api/v1/user/register/", {
+        body: {
+          ...rest,
+          app: params?.app ?? this.ctx.config.applicationId,
+          ...(invitationToken ? { invitation_token: invitationToken } : {}),
+        },
+      }),
+    );
+  }
+}
+
 export class LicensingModule {
   constructor(private readonly ctx: SdkContext) {}
 

@@ -7,6 +7,8 @@
 - New `licensing().issue`, `issueBulk`, `startTrial`, `claim`, `getRules`, and `updateRules`, and `builds().updateReleaseNotes`.
 - Regenerated for license types, unclaimed license keys, free-trial rules, beta program license issuing, and `PublicApp.free_trial_days`.
 - `LicensingModule` and `BuildsModule` now take the SDK configuration so the application id can default.
+- New `registration()` module: `status` and `register` for per-application registration (`private`, `beta`, `public`). Registration is sent without credentials. A private application throws the new `RegistrationClosedException`.
+- Regenerated for `App.registrationMode`, `PublicApp.registrationMode`, `GET /api/v1/public/apps/{app_id}/registration/`, and the `app` and `invitation_token` fields of `POST /api/v1/user/register/` (model `RegisterUserRequest`, was `UserRequest`).
 
 Regenerated from the hardened API schema. Breaking changes in the generated clients:
 

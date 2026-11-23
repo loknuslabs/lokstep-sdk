@@ -1,17 +1,16 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import Any, TypeVar, BinaryIO, TextIO, TYPE_CHECKING, Generator
+from typing import TYPE_CHECKING, Any, TypeVar, cast
+from uuid import UUID
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
-from ..types import UNSET, Unset
-
-from ..models.organization_entitlement_role_enum import check_organization_entitlement_role_enum
-from ..models.organization_entitlement_role_enum import OrganizationEntitlementRoleEnum
-from typing import cast
-from uuid import UUID
+from ..models.organization_entitlement_role_enum import (
+    OrganizationEntitlementRoleEnum,
+    check_organization_entitlement_role_enum,
+)
 
 if TYPE_CHECKING:
     from ..models.app_entitlement import AppEntitlement
@@ -38,9 +37,6 @@ class OrganizationEntitlement:
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
-        from ..models.app_entitlement import AppEntitlement  # noqa: PLC0415
-        from ..models.entitlement_access import EntitlementAccess  # noqa: PLC0415
-
         id = str(self.id)
 
         role: None | str

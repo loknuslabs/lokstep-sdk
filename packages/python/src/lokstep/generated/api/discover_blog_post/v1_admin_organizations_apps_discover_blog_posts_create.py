@@ -1,19 +1,16 @@
 from http import HTTPStatus
-from typing import Any, cast
+from typing import Any
 from urllib.parse import quote
+from uuid import UUID
 
 import httpx2
 
-from ...client import AuthenticatedClient, Client
-from ...types import Response, UNSET
 from ... import errors
-
+from ...client import AuthenticatedClient, Client
 from ...models.blog_post import BlogPost
 from ...models.blog_post_request import BlogPostRequest
 from ...models.paginated_blog_post_list_list import PaginatedBlogPostListList
-from ...types import UNSET, Unset
-from typing import cast
-from uuid import UUID
+from ...types import UNSET, Response, Unset
 
 
 def _get_kwargs(

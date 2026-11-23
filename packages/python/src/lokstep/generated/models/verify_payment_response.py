@@ -1,15 +1,12 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import Any, TypeVar, BinaryIO, TextIO, TYPE_CHECKING, Generator
+from typing import TYPE_CHECKING, Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
 from ..types import UNSET, Unset
-
-from ..types import UNSET, Unset
-from typing import cast
 
 if TYPE_CHECKING:
     from ..models.verify_payment_response_license_type_0 import VerifyPaymentResponseLicenseType0
@@ -35,9 +32,8 @@ class VerifyPaymentResponse:
 
     def to_dict(self) -> dict[str, Any]:
         from ..models.verify_payment_response_license_type_0 import (
-            VerifyPaymentResponseLicenseType0,
-        )  # noqa: PLC0415
-        from ..models.verify_payment_response_payment import VerifyPaymentResponsePayment  # noqa: PLC0415
+            VerifyPaymentResponseLicenseType0,  # noqa: PLC0415
+        )
 
         payment = self.payment.to_dict()
 
@@ -67,8 +63,8 @@ class VerifyPaymentResponse:
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         from ..models.verify_payment_response_license_type_0 import (
-            VerifyPaymentResponseLicenseType0,
-        )  # noqa: PLC0415
+            VerifyPaymentResponseLicenseType0,  # noqa: PLC0415
+        )
         from ..models.verify_payment_response_payment import VerifyPaymentResponsePayment  # noqa: PLC0415
 
         d = dict(src_dict)

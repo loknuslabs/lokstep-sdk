@@ -7,7 +7,11 @@ from uuid import UUID
 
 from lokstep.config import LokSTEPConfig
 from lokstep.errors import LokSTEPError, unsupported
-from lokstep.generated.api.applications import v1_public_apps_list, v1_public_apps_retrieve
+from lokstep.generated.api.applications import (
+    v1_public_apps_list,
+    v1_public_apps_registration_retrieve,
+    v1_public_apps_retrieve,
+)
 from lokstep.generated.api.beta_program import v1_beta_programs_list
 from lokstep.generated.api.builds import (
     v1_builds_list,
@@ -44,6 +48,7 @@ from lokstep.generated.api.license_key import (
 )
 from lokstep.generated.api.payments import v1_payments_list
 from lokstep.generated.api.statistics import v1_admin_organizations_statistics_retrieve
+from lokstep.generated.api.user import v1_user_register_create
 from lokstep.generated.client import AuthenticatedClient
 from lokstep.generated.models.license_bulk_issue_request import LicenseBulkIssueRequest
 from lokstep.generated.models.license_claim_request import LicenseClaimRequest
@@ -56,6 +61,7 @@ from lokstep.generated.models.patched_license_key_and_checksum_validate_request 
     PatchedLicenseKeyAndChecksumValidateRequest,
 )
 from lokstep.generated.models.patched_license_rules_request import PatchedLicenseRulesRequest
+from lokstep.generated.models.register_user_request import RegisterUserRequest
 from lokstep.generated.types import UNSET, Unset
 
 
@@ -205,6 +211,56 @@ class Products:
         return _parsed(
             v1_public_apps_retrieve.sync_detailed(org_slug, app_slug, client=self._client)
         )
+
+
+class RegistrationModule:
+    """Per-application registration.
+
+    The application administrator decides whether registration is closed (``private``),
+    invite-only (``beta``) or open (``public``) from LokSTEP, so an application never needs a
+    code change to open up. Registration is always sent anonymously, scoped to the configured
+    ``application_id``. The mode only protects flows that declare the application, so
+    applications that need hard enforcement should also check access on their side.
+    """
+
+    def __init__(self, client: AuthenticatedClient, config: LokSTEPConfig) -> None:
+        self.raw = client
+        self._config = config
+
+    def status(self, *, app: str | None = None):
+        """Whether and how people can register. Call this first to hide or replace a signup form."""
+        return _parsed(
+            v1_public_apps_registration_retrieve.sync_detailed(
+                UUID(app or self._config.application_id), client=self.raw
+            )
+        )
+
+    def register(
+        self,
+        *,
+        email: str,
+        password: str,
+        first_name: str | None = None,
+        last_name: str | None = None,
+        invitation_token: str | None = None,
+        app: str | None = None,
+    ):
+        """Register a user for the configured application.
+
+        A private application raises ``RegistrationClosedError``. A beta application only registers
+        callers who pass the ``invitation_token`` from their invitation email. Every other beta
+        caller receives the same acknowledgement as a success, so check ``status()`` first to tell
+        users the beta is invite-only.
+        """
+        body = RegisterUserRequest(
+            email=email,
+            password=password,
+            first_name=_optional_str(first_name),
+            last_name=_optional_str(last_name),
+            app=UUID(app or self._config.application_id),
+            invitation_token=_optional_str(invitation_token or None),
+        )
+        return _parsed(v1_user_register_create.sync_detailed(client=self.raw, body=body))
 
 
 class LicensingModule:

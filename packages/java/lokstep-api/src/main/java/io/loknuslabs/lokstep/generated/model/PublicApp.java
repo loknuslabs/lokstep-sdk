@@ -22,6 +22,7 @@ import com.google.gson.stream.JsonWriter;
 import io.loknuslabs.lokstep.generated.model.AppLink;
 import io.loknuslabs.lokstep.generated.model.PublicBuildDownload;
 import io.loknuslabs.lokstep.generated.model.PublicOrganization;
+import io.loknuslabs.lokstep.generated.model.RegistrationModeEnum;
 import java.io.IOException;
 import java.net.URI;
 import java.util.ArrayList;
@@ -185,6 +186,11 @@ public class PublicApp {
   @javax.annotation.Nullable
   private Integer freeTrialDays;
 
+  public static final String SERIALIZED_NAME_REGISTRATION_MODE = "registration_mode";
+  @SerializedName(SERIALIZED_NAME_REGISTRATION_MODE)
+  @javax.annotation.Nonnull
+  private RegistrationModeEnum registrationMode;
+
   public static final String SERIALIZED_NAME_ORGANIZATION = "organization";
   @SerializedName(SERIALIZED_NAME_ORGANIZATION)
   @javax.annotation.Nonnull
@@ -205,6 +211,7 @@ public class PublicApp {
      List<AppLink> links, 
      List<PublicBuildDownload> downloads, 
      Integer freeTrialDays, 
+     RegistrationModeEnum registrationMode, 
      PublicOrganization organization
   ) {
     this();
@@ -219,6 +226,7 @@ public class PublicApp {
     this.links = links;
     this.downloads = downloads;
     this.freeTrialDays = freeTrialDays;
+    this.registrationMode = registrationMode;
     this.organization = organization;
   }
 
@@ -344,6 +352,17 @@ public class PublicApp {
 
 
   /**
+   * Who can register for this application: nobody (private), invited users (beta), or anyone (public).  * &#x60;private&#x60; - Private (registration closed) * &#x60;beta&#x60; - Beta (invitation required) * &#x60;public&#x60; - Public (open registration)
+   * @return registrationMode
+   */
+  @javax.annotation.Nonnull
+  public RegistrationModeEnum getRegistrationMode() {
+    return registrationMode;
+  }
+
+
+
+  /**
    * Get organization
    * @return organization
    */
@@ -375,12 +394,13 @@ public class PublicApp {
         Objects.equals(this.links, publicApp.links) &&
         Objects.equals(this.downloads, publicApp.downloads) &&
         Objects.equals(this.freeTrialDays, publicApp.freeTrialDays) &&
+        Objects.equals(this.registrationMode, publicApp.registrationMode) &&
         Objects.equals(this.organization, publicApp.organization);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(id, name, slug, tagline, description, logoUrl, websiteUrl, category, links, downloads, freeTrialDays, organization);
+    return Objects.hash(id, name, slug, tagline, description, logoUrl, websiteUrl, category, links, downloads, freeTrialDays, registrationMode, organization);
   }
 
   @Override
@@ -398,6 +418,7 @@ public class PublicApp {
     sb.append("    links: ").append(toIndentedString(links)).append("\n");
     sb.append("    downloads: ").append(toIndentedString(downloads)).append("\n");
     sb.append("    freeTrialDays: ").append(toIndentedString(freeTrialDays)).append("\n");
+    sb.append("    registrationMode: ").append(toIndentedString(registrationMode)).append("\n");
     sb.append("    organization: ").append(toIndentedString(organization)).append("\n");
     sb.append("}");
     return sb.toString();
@@ -417,10 +438,10 @@ public class PublicApp {
 
   static {
     // a set of all properties/fields (JSON key names)
-    openapiFields = new HashSet<String>(Arrays.asList("id", "name", "slug", "tagline", "description", "logo_url", "website_url", "category", "links", "downloads", "free_trial_days", "organization"));
+    openapiFields = new HashSet<String>(Arrays.asList("id", "name", "slug", "tagline", "description", "logo_url", "website_url", "category", "links", "downloads", "free_trial_days", "registration_mode", "organization"));
 
     // a set of required properties/fields (JSON key names)
-    openapiRequiredFields = new HashSet<String>(Arrays.asList("id", "name", "slug", "tagline", "description", "logo_url", "website_url", "category", "links", "downloads", "free_trial_days", "organization"));
+    openapiRequiredFields = new HashSet<String>(Arrays.asList("id", "name", "slug", "tagline", "description", "logo_url", "website_url", "category", "links", "downloads", "free_trial_days", "registration_mode", "organization"));
   }
 
   /**
@@ -497,6 +518,8 @@ public class PublicApp {
           PublicBuildDownload.validateJsonElement(jsonArraydownloads.get(i));
         }
       }
+      // validate the required field `registration_mode`
+      RegistrationModeEnum.validateJsonElement(jsonObj.get("registration_mode"));
       // validate the required field `organization`
       PublicOrganization.validateJsonElement(jsonObj.get("organization"));
   }

@@ -1,22 +1,15 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import Any, TypeVar, BinaryIO, TextIO, TYPE_CHECKING, Generator
+from typing import Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
-import json
+
 from .. import types
-
+from ..models.checksum_policy_enum import ChecksumPolicyEnum, check_checksum_policy_enum
+from ..models.expiration_policy_enum import ExpirationPolicyEnum, check_expiration_policy_enum
 from ..types import UNSET, Unset
-
-from ..models.checksum_policy_enum import check_checksum_policy_enum
-from ..models.checksum_policy_enum import ChecksumPolicyEnum
-from ..models.expiration_policy_enum import check_expiration_policy_enum
-from ..models.expiration_policy_enum import ExpirationPolicyEnum
-from ..types import UNSET, Unset
-from typing import cast
-
 
 T = TypeVar("T", bound="PatchedLicenseRulesRequest")
 

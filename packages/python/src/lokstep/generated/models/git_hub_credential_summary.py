@@ -1,23 +1,18 @@
 from __future__ import annotations
 
+import datetime
 from collections.abc import Mapping
-from typing import Any, TypeVar, BinaryIO, TextIO, TYPE_CHECKING, Generator
+from typing import Any, TypeVar, cast
+from uuid import UUID
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
-from ..types import UNSET, Unset
-
-from ..models.auth_type_enum import AuthTypeEnum
-from ..models.auth_type_enum import check_auth_type_enum
+from ..models.auth_type_enum import AuthTypeEnum, check_auth_type_enum
 from ..models.git_hub_credential_summary_status_enum import (
+    GitHubCredentialSummaryStatusEnum,
     check_git_hub_credential_summary_status_enum,
 )
-from ..models.git_hub_credential_summary_status_enum import GitHubCredentialSummaryStatusEnum
-from typing import cast
-from uuid import UUID
-import datetime
-
 
 T = TypeVar("T", bound="GitHubCredentialSummary")
 

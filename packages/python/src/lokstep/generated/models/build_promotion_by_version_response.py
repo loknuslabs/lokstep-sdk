@@ -1,14 +1,10 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import Any, TypeVar, BinaryIO, TextIO, TYPE_CHECKING, Generator
+from typing import TYPE_CHECKING, Any, TypeVar
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
-
-from ..types import UNSET, Unset
-
-from typing import cast
 
 if TYPE_CHECKING:
     from ..models.build_promotion_by_version_response_skipped_item import (
@@ -36,11 +32,6 @@ class BuildPromotionByVersionResponse:
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
-        from ..models.build_promotion_by_version_response_skipped_item import (
-            BuildPromotionByVersionResponseSkippedItem,
-        )  # noqa: PLC0415
-        from ..models.build_promotion_result import BuildPromotionResult  # noqa: PLC0415
-
         version_number = self.version_number
 
         promoted = []
@@ -68,8 +59,8 @@ class BuildPromotionByVersionResponse:
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         from ..models.build_promotion_by_version_response_skipped_item import (
-            BuildPromotionByVersionResponseSkippedItem,
-        )  # noqa: PLC0415
+            BuildPromotionByVersionResponseSkippedItem,  # noqa: PLC0415
+        )
         from ..models.build_promotion_result import BuildPromotionResult  # noqa: PLC0415
 
         d = dict(src_dict)

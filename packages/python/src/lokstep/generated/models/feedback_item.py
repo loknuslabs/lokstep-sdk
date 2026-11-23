@@ -1,23 +1,17 @@
 from __future__ import annotations
 
+import datetime
 from collections.abc import Mapping
-from typing import Any, TypeVar, BinaryIO, TextIO, TYPE_CHECKING, Generator
+from typing import TYPE_CHECKING, Any, TypeVar, cast
+from uuid import UUID
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
+from ..models.feedback_type_cb_4_enum import FeedbackTypeCb4Enum, check_feedback_type_cb_4_enum
+from ..models.priority_e88_enum import PriorityE88Enum, check_priority_e88_enum
+from ..models.status_4e4_enum import Status4E4Enum, check_status_4e4_enum
 from ..types import UNSET, Unset
-
-from ..models.feedback_type_cb_4_enum import check_feedback_type_cb_4_enum
-from ..models.feedback_type_cb_4_enum import FeedbackTypeCb4Enum
-from ..models.priority_e88_enum import check_priority_e88_enum
-from ..models.priority_e88_enum import PriorityE88Enum
-from ..models.status_4e4_enum import check_status_4e4_enum
-from ..models.status_4e4_enum import Status4E4Enum
-from ..types import UNSET, Unset
-from typing import cast
-from uuid import UUID
-import datetime
 
 if TYPE_CHECKING:
     from ..models.external_system_link import ExternalSystemLink
@@ -79,10 +73,6 @@ class FeedbackItem:
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
-        from ..models.external_system_link import ExternalSystemLink  # noqa: PLC0415
-        from ..models.feedback_attachment import FeedbackAttachment  # noqa: PLC0415
-        from ..models.notification_endpoint import NotificationEndpoint  # noqa: PLC0415
-
         id = str(self.id)
 
         title = self.title

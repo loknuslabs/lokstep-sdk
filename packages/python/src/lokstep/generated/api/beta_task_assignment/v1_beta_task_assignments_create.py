@@ -1,18 +1,14 @@
 from http import HTTPStatus
-from typing import Any, cast
-from urllib.parse import quote
+from typing import Any
 
 import httpx2
 
-from ...client import AuthenticatedClient, Client
-from ...types import Response, UNSET
 from ... import errors
-
+from ...client import AuthenticatedClient, Client
 from ...models.beta_task_assignment import BetaTaskAssignment
 from ...models.beta_task_assignment_request import BetaTaskAssignmentRequest
 from ...models.paginated_beta_task_assignment_list import PaginatedBetaTaskAssignmentList
-from ...types import UNSET, Unset
-from typing import cast
+from ...types import UNSET, Response, Unset
 
 
 def _get_kwargs(

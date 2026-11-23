@@ -34,11 +34,12 @@ import io.loknuslabs.lokstep.generated.model.PasswordResetRequestRequest;
 import io.loknuslabs.lokstep.generated.model.PasswordResetValidateRequest;
 import io.loknuslabs.lokstep.generated.model.PatchedUserRequest;
 import io.loknuslabs.lokstep.generated.model.PatchedUserSerializerAdminRequest;
+import io.loknuslabs.lokstep.generated.model.RegisterUserRequest;
 import io.loknuslabs.lokstep.generated.model.RegistrationAccepted;
+import io.loknuslabs.lokstep.generated.model.RegistrationClosed;
 import java.util.UUID;
 import io.loknuslabs.lokstep.generated.model.User;
 import io.loknuslabs.lokstep.generated.model.UserEntitlements;
-import io.loknuslabs.lokstep.generated.model.UserRequest;
 import io.loknuslabs.lokstep.generated.model.UserSerializerAdmin;
 
 import java.lang.reflect.Type;
@@ -1346,7 +1347,7 @@ public class UserApi {
     }
     /**
      * Build call for v1UserRegisterCreate
-     * @param userRequest  (required)
+     * @param registerUserRequest  (required)
      * @param _callback Callback for upload/download progress
      * @return Call to execute
      * @throws ApiException If fail to serialize the request body object
@@ -1356,9 +1357,11 @@ public class UserApi {
         <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
         <tr><td> 201 </td><td>  </td><td>  -  </td></tr>
         <tr><td> 202 </td><td>  </td><td>  -  </td></tr>
+        <tr><td> 403 </td><td> The application is private. </td><td>  -  </td></tr>
+        <tr><td> 404 </td><td> Unknown application. </td><td>  -  </td></tr>
      </table>
      */
-    public okhttp3.Call v1UserRegisterCreateCall(@javax.annotation.Nonnull UserRequest userRequest, final ApiCallback _callback) throws ApiException {
+    public okhttp3.Call v1UserRegisterCreateCall(@javax.annotation.Nonnull RegisterUserRequest registerUserRequest, final ApiCallback _callback) throws ApiException {
         String basePath = null;
         // Operation Servers
         String[] localBasePaths = new String[] {  };
@@ -1372,7 +1375,7 @@ public class UserApi {
             basePath = null;
         }
 
-        Object localVarPostBody = userRequest;
+        Object localVarPostBody = registerUserRequest;
 
         // create path and map variables
         String localVarPath = "/api/v1/user/register/";
@@ -1406,20 +1409,20 @@ public class UserApi {
     }
 
     @SuppressWarnings("rawtypes")
-    private okhttp3.Call v1UserRegisterCreateValidateBeforeCall(@javax.annotation.Nonnull UserRequest userRequest, final ApiCallback _callback) throws ApiException {
-        // verify the required parameter 'userRequest' is set
-        if (userRequest == null) {
-            throw new ApiException("Missing the required parameter 'userRequest' when calling v1UserRegisterCreate(Async)");
+    private okhttp3.Call v1UserRegisterCreateValidateBeforeCall(@javax.annotation.Nonnull RegisterUserRequest registerUserRequest, final ApiCallback _callback) throws ApiException {
+        // verify the required parameter 'registerUserRequest' is set
+        if (registerUserRequest == null) {
+            throw new ApiException("Missing the required parameter 'registerUserRequest' when calling v1UserRegisterCreate(Async)");
         }
 
-        return v1UserRegisterCreateCall(userRequest, _callback);
+        return v1UserRegisterCreateCall(registerUserRequest, _callback);
 
     }
 
     /**
      * Register user
-     * Register a user. Anonymous callers always receive 202 with the same message, whether or not the address already has an account; a confirmation (or notice) is sent by email. Staff creating an account on someone&#39;s behalf receive 201 with the created user.
-     * @param userRequest  (required)
+     * Register a user. Anonymous callers always receive 202 with the same message, whether or not the address already has an account; a confirmation (or notice) is sent by email. Staff creating an account on someone&#39;s behalf receive 201 with the created user. Pass &#x60;app&#x60; to register for a specific application. A private application returns 403 with code &#x60;registration_closed&#x60;. A beta application only registers callers who also send the &#x60;invitation_token&#x60; from their invitation email; everyone else receives the same 202 as a successful registration and nothing is created. Omitting &#x60;app&#x60; is the unchanged platform signup.
+     * @param registerUserRequest  (required)
      * @return User
      * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
      * @http.response.details
@@ -1428,17 +1431,19 @@ public class UserApi {
         <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
         <tr><td> 201 </td><td>  </td><td>  -  </td></tr>
         <tr><td> 202 </td><td>  </td><td>  -  </td></tr>
+        <tr><td> 403 </td><td> The application is private. </td><td>  -  </td></tr>
+        <tr><td> 404 </td><td> Unknown application. </td><td>  -  </td></tr>
      </table>
      */
-    public User v1UserRegisterCreate(@javax.annotation.Nonnull UserRequest userRequest) throws ApiException {
-        ApiResponse<User> localVarResp = v1UserRegisterCreateWithHttpInfo(userRequest);
+    public User v1UserRegisterCreate(@javax.annotation.Nonnull RegisterUserRequest registerUserRequest) throws ApiException {
+        ApiResponse<User> localVarResp = v1UserRegisterCreateWithHttpInfo(registerUserRequest);
         return localVarResp.getData();
     }
 
     /**
      * Register user
-     * Register a user. Anonymous callers always receive 202 with the same message, whether or not the address already has an account; a confirmation (or notice) is sent by email. Staff creating an account on someone&#39;s behalf receive 201 with the created user.
-     * @param userRequest  (required)
+     * Register a user. Anonymous callers always receive 202 with the same message, whether or not the address already has an account; a confirmation (or notice) is sent by email. Staff creating an account on someone&#39;s behalf receive 201 with the created user. Pass &#x60;app&#x60; to register for a specific application. A private application returns 403 with code &#x60;registration_closed&#x60;. A beta application only registers callers who also send the &#x60;invitation_token&#x60; from their invitation email; everyone else receives the same 202 as a successful registration and nothing is created. Omitting &#x60;app&#x60; is the unchanged platform signup.
+     * @param registerUserRequest  (required)
      * @return ApiResponse&lt;User&gt;
      * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
      * @http.response.details
@@ -1447,18 +1452,20 @@ public class UserApi {
         <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
         <tr><td> 201 </td><td>  </td><td>  -  </td></tr>
         <tr><td> 202 </td><td>  </td><td>  -  </td></tr>
+        <tr><td> 403 </td><td> The application is private. </td><td>  -  </td></tr>
+        <tr><td> 404 </td><td> Unknown application. </td><td>  -  </td></tr>
      </table>
      */
-    public ApiResponse<User> v1UserRegisterCreateWithHttpInfo(@javax.annotation.Nonnull UserRequest userRequest) throws ApiException {
-        okhttp3.Call localVarCall = v1UserRegisterCreateValidateBeforeCall(userRequest, null);
+    public ApiResponse<User> v1UserRegisterCreateWithHttpInfo(@javax.annotation.Nonnull RegisterUserRequest registerUserRequest) throws ApiException {
+        okhttp3.Call localVarCall = v1UserRegisterCreateValidateBeforeCall(registerUserRequest, null);
         Type localVarReturnType = new TypeToken<User>(){}.getType();
         return localVarApiClient.execute(localVarCall, localVarReturnType);
     }
 
     /**
      * Register user (asynchronously)
-     * Register a user. Anonymous callers always receive 202 with the same message, whether or not the address already has an account; a confirmation (or notice) is sent by email. Staff creating an account on someone&#39;s behalf receive 201 with the created user.
-     * @param userRequest  (required)
+     * Register a user. Anonymous callers always receive 202 with the same message, whether or not the address already has an account; a confirmation (or notice) is sent by email. Staff creating an account on someone&#39;s behalf receive 201 with the created user. Pass &#x60;app&#x60; to register for a specific application. A private application returns 403 with code &#x60;registration_closed&#x60;. A beta application only registers callers who also send the &#x60;invitation_token&#x60; from their invitation email; everyone else receives the same 202 as a successful registration and nothing is created. Omitting &#x60;app&#x60; is the unchanged platform signup.
+     * @param registerUserRequest  (required)
      * @param _callback The callback to be executed when the API call finishes
      * @return The request call
      * @throws ApiException If fail to process the API call, e.g. serializing the request body object
@@ -1468,11 +1475,13 @@ public class UserApi {
         <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
         <tr><td> 201 </td><td>  </td><td>  -  </td></tr>
         <tr><td> 202 </td><td>  </td><td>  -  </td></tr>
+        <tr><td> 403 </td><td> The application is private. </td><td>  -  </td></tr>
+        <tr><td> 404 </td><td> Unknown application. </td><td>  -  </td></tr>
      </table>
      */
-    public okhttp3.Call v1UserRegisterCreateAsync(@javax.annotation.Nonnull UserRequest userRequest, final ApiCallback<User> _callback) throws ApiException {
+    public okhttp3.Call v1UserRegisterCreateAsync(@javax.annotation.Nonnull RegisterUserRequest registerUserRequest, final ApiCallback<User> _callback) throws ApiException {
 
-        okhttp3.Call localVarCall = v1UserRegisterCreateValidateBeforeCall(userRequest, _callback);
+        okhttp3.Call localVarCall = v1UserRegisterCreateValidateBeforeCall(registerUserRequest, _callback);
         Type localVarReturnType = new TypeToken<User>(){}.getType();
         localVarApiClient.executeAsync(localVarCall, localVarReturnType, _callback);
         return localVarCall;

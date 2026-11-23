@@ -1,22 +1,20 @@
 from http import HTTPStatus
 from typing import Any, cast
-from urllib.parse import quote
 
 import httpx2
 
-from ...client import AuthenticatedClient, Client
-from ...types import Response, UNSET, Unset
 from ... import errors
-
+from ...client import AuthenticatedClient, Client
+from ...models.register_user_request import RegisterUserRequest
 from ...models.registration_accepted import RegistrationAccepted
+from ...models.registration_closed import RegistrationClosed
 from ...models.user import User
-from ...models.user_request import UserRequest
-from typing import cast
+from ...types import UNSET, Response, Unset
 
 
 def _get_kwargs(
     *,
-    body: UserRequest | UserRequest | UserRequest | Unset = UNSET,
+    body: RegisterUserRequest | RegisterUserRequest | RegisterUserRequest | Unset = UNSET,
 ) -> dict[str, Any]:
     headers: dict[str, Any] = {}
 
@@ -25,7 +23,7 @@ def _get_kwargs(
         "url": "/api/v1/user/register/",
     }
 
-    if isinstance(body, UserRequest):
+    if isinstance(body, RegisterUserRequest):
         _kwargs["json"] = body.to_dict()
 
         headers["Content-Type"] = "application/json"
@@ -36,7 +34,7 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx2.Response
-) -> RegistrationAccepted | User | None:
+) -> Any | RegistrationAccepted | RegistrationClosed | User | None:
     if response.status_code == 201:
         response_201 = User.from_dict(response.json())
 
@@ -47,6 +45,15 @@ def _parse_response(
 
         return response_202
 
+    if response.status_code == 403:
+        response_403 = RegistrationClosed.from_dict(response.json())
+
+        return response_403
+
+    if response.status_code == 404:
+        response_404 = cast(Any, None)
+        return response_404
+
     if client.raise_on_unexpected_status:
         raise errors.UnexpectedStatus(response.status_code, response.content)
     else:
@@ -55,7 +62,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx2.Response
-) -> Response[RegistrationAccepted | User]:
+) -> Response[Any | RegistrationAccepted | RegistrationClosed | User]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -67,25 +74,32 @@ def _build_response(
 def sync_detailed(
     *,
     client: AuthenticatedClient | Client,
-    body: UserRequest | UserRequest | UserRequest | Unset = UNSET,
-) -> Response[RegistrationAccepted | User]:
+    body: RegisterUserRequest | RegisterUserRequest | RegisterUserRequest | Unset = UNSET,
+) -> Response[Any | RegistrationAccepted | RegistrationClosed | User]:
     """Register user
 
      Register a user. Anonymous callers always receive 202 with the same message, whether or not the
     address already has an account; a confirmation (or notice) is sent by email. Staff creating an
-    account on someone's behalf receive 201 with the created user.
+    account on someone's behalf receive 201 with the created user. Pass `app` to register for a specific
+    application. A private application returns 403 with code `registration_closed`. A beta application
+    only registers callers who also send the `invitation_token` from their invitation email; everyone
+    else receives the same 202 as a successful registration and nothing is created. Omitting `app` is
+    the unchanged platform signup.
 
     Args:
-        body (UserRequest):
-        body (UserRequest):
-        body (UserRequest):
+        body (RegisterUserRequest): Registration payload. ``app`` and ``invitation_token`` only
+            feed the registration gate and are never stored.
+        body (RegisterUserRequest): Registration payload. ``app`` and ``invitation_token`` only
+            feed the registration gate and are never stored.
+        body (RegisterUserRequest): Registration payload. ``app`` and ``invitation_token`` only
+            feed the registration gate and are never stored.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[RegistrationAccepted | User]
+        Response[Any | RegistrationAccepted | RegistrationClosed | User]
     """
 
     kwargs = _get_kwargs(
@@ -102,25 +116,32 @@ def sync_detailed(
 def sync(
     *,
     client: AuthenticatedClient | Client,
-    body: UserRequest | UserRequest | UserRequest | Unset = UNSET,
-) -> RegistrationAccepted | User | None:
+    body: RegisterUserRequest | RegisterUserRequest | RegisterUserRequest | Unset = UNSET,
+) -> Any | RegistrationAccepted | RegistrationClosed | User | None:
     """Register user
 
      Register a user. Anonymous callers always receive 202 with the same message, whether or not the
     address already has an account; a confirmation (or notice) is sent by email. Staff creating an
-    account on someone's behalf receive 201 with the created user.
+    account on someone's behalf receive 201 with the created user. Pass `app` to register for a specific
+    application. A private application returns 403 with code `registration_closed`. A beta application
+    only registers callers who also send the `invitation_token` from their invitation email; everyone
+    else receives the same 202 as a successful registration and nothing is created. Omitting `app` is
+    the unchanged platform signup.
 
     Args:
-        body (UserRequest):
-        body (UserRequest):
-        body (UserRequest):
+        body (RegisterUserRequest): Registration payload. ``app`` and ``invitation_token`` only
+            feed the registration gate and are never stored.
+        body (RegisterUserRequest): Registration payload. ``app`` and ``invitation_token`` only
+            feed the registration gate and are never stored.
+        body (RegisterUserRequest): Registration payload. ``app`` and ``invitation_token`` only
+            feed the registration gate and are never stored.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        RegistrationAccepted | User
+        Any | RegistrationAccepted | RegistrationClosed | User
     """
 
     return sync_detailed(
@@ -132,25 +153,32 @@ def sync(
 async def asyncio_detailed(
     *,
     client: AuthenticatedClient | Client,
-    body: UserRequest | UserRequest | UserRequest | Unset = UNSET,
-) -> Response[RegistrationAccepted | User]:
+    body: RegisterUserRequest | RegisterUserRequest | RegisterUserRequest | Unset = UNSET,
+) -> Response[Any | RegistrationAccepted | RegistrationClosed | User]:
     """Register user
 
      Register a user. Anonymous callers always receive 202 with the same message, whether or not the
     address already has an account; a confirmation (or notice) is sent by email. Staff creating an
-    account on someone's behalf receive 201 with the created user.
+    account on someone's behalf receive 201 with the created user. Pass `app` to register for a specific
+    application. A private application returns 403 with code `registration_closed`. A beta application
+    only registers callers who also send the `invitation_token` from their invitation email; everyone
+    else receives the same 202 as a successful registration and nothing is created. Omitting `app` is
+    the unchanged platform signup.
 
     Args:
-        body (UserRequest):
-        body (UserRequest):
-        body (UserRequest):
+        body (RegisterUserRequest): Registration payload. ``app`` and ``invitation_token`` only
+            feed the registration gate and are never stored.
+        body (RegisterUserRequest): Registration payload. ``app`` and ``invitation_token`` only
+            feed the registration gate and are never stored.
+        body (RegisterUserRequest): Registration payload. ``app`` and ``invitation_token`` only
+            feed the registration gate and are never stored.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[RegistrationAccepted | User]
+        Response[Any | RegistrationAccepted | RegistrationClosed | User]
     """
 
     kwargs = _get_kwargs(
@@ -165,25 +193,32 @@ async def asyncio_detailed(
 async def asyncio(
     *,
     client: AuthenticatedClient | Client,
-    body: UserRequest | UserRequest | UserRequest | Unset = UNSET,
-) -> RegistrationAccepted | User | None:
+    body: RegisterUserRequest | RegisterUserRequest | RegisterUserRequest | Unset = UNSET,
+) -> Any | RegistrationAccepted | RegistrationClosed | User | None:
     """Register user
 
      Register a user. Anonymous callers always receive 202 with the same message, whether or not the
     address already has an account; a confirmation (or notice) is sent by email. Staff creating an
-    account on someone's behalf receive 201 with the created user.
+    account on someone's behalf receive 201 with the created user. Pass `app` to register for a specific
+    application. A private application returns 403 with code `registration_closed`. A beta application
+    only registers callers who also send the `invitation_token` from their invitation email; everyone
+    else receives the same 202 as a successful registration and nothing is created. Omitting `app` is
+    the unchanged platform signup.
 
     Args:
-        body (UserRequest):
-        body (UserRequest):
-        body (UserRequest):
+        body (RegisterUserRequest): Registration payload. ``app`` and ``invitation_token`` only
+            feed the registration gate and are never stored.
+        body (RegisterUserRequest): Registration payload. ``app`` and ``invitation_token`` only
+            feed the registration gate and are never stored.
+        body (RegisterUserRequest): Registration payload. ``app`` and ``invitation_token`` only
+            feed the registration gate and are never stored.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        RegistrationAccepted | User
+        Any | RegistrationAccepted | RegistrationClosed | User
     """
 
     return (

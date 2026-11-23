@@ -365,7 +365,11 @@ from .rating_enum import RatingEnum
 from .refund import Refund
 from .refund_request import RefundRequest
 from .refund_status_enum import RefundStatusEnum
+from .register_user_request import RegisterUserRequest
 from .registration_accepted import RegistrationAccepted
+from .registration_closed import RegistrationClosed
+from .registration_mode_enum import RegistrationModeEnum
+from .registration_status import RegistrationStatus
 from .request_status_enum import RequestStatusEnum
 from .rich_text_format_enum import RichTextFormatEnum
 from .scope_enum import ScopeEnum
@@ -411,7 +415,6 @@ from .user import User
 from .user_entitlements import UserEntitlements
 from .user_reference import UserReference
 from .user_reference_request import UserReferenceRequest
-from .user_request import UserRequest
 from .user_serializer_admin import UserSerializerAdmin
 from .v1_builds_version_upgrade_check_create_body import V1BuildsVersionUpgradeCheckCreateBody
 from .v1_public_apps_list_category import V1PublicAppsListCategory
@@ -769,7 +772,11 @@ __all__ = (
     "Refund",
     "RefundRequest",
     "RefundStatusEnum",
+    "RegisterUserRequest",
     "RegistrationAccepted",
+    "RegistrationClosed",
+    "RegistrationModeEnum",
+    "RegistrationStatus",
     "RequestStatusEnum",
     "RichTextFormatEnum",
     "ScopeEnum",
@@ -815,7 +822,6 @@ __all__ = (
     "UserEntitlements",
     "UserReference",
     "UserReferenceRequest",
-    "UserRequest",
     "UserSerializerAdmin",
     "V1BuildsVersionUpgradeCheckCreateBody",
     "V1PublicAppsListCategory",

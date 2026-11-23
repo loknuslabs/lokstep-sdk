@@ -1,17 +1,14 @@
 from __future__ import annotations
 
+import json
 from collections.abc import Mapping
-from typing import Any, TypeVar, BinaryIO, TextIO, TYPE_CHECKING, Generator
+from typing import TYPE_CHECKING, Any, TypeVar
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
-import json
+
 from .. import types
-
 from ..types import UNSET, Unset
-
-from ..types import UNSET, Unset
-from typing import cast
 
 if TYPE_CHECKING:
     from ..models.patched_notification_channel_update_request_config import (
@@ -42,13 +39,6 @@ class PatchedNotificationChannelUpdateRequest:
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
-        from ..models.patched_notification_channel_update_request_config import (
-            PatchedNotificationChannelUpdateRequestConfig,
-        )  # noqa: PLC0415
-        from ..models.patched_notification_channel_update_request_secrets import (
-            PatchedNotificationChannelUpdateRequestSecrets,
-        )  # noqa: PLC0415
-
         name = self.name
 
         config: dict[str, Any] | Unset = UNSET
@@ -76,13 +66,6 @@ class PatchedNotificationChannelUpdateRequest:
         return field_dict
 
     def to_multipart(self) -> types.RequestFiles:
-        from ..models.patched_notification_channel_update_request_config import (
-            PatchedNotificationChannelUpdateRequestConfig,
-        )  # noqa: PLC0415
-        from ..models.patched_notification_channel_update_request_secrets import (
-            PatchedNotificationChannelUpdateRequestSecrets,
-        )  # noqa: PLC0415
-
         files: types.RequestFiles = []
 
         if not isinstance(self.name, Unset):
@@ -109,11 +92,11 @@ class PatchedNotificationChannelUpdateRequest:
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         from ..models.patched_notification_channel_update_request_config import (
-            PatchedNotificationChannelUpdateRequestConfig,
-        )  # noqa: PLC0415
+            PatchedNotificationChannelUpdateRequestConfig,  # noqa: PLC0415
+        )
         from ..models.patched_notification_channel_update_request_secrets import (
-            PatchedNotificationChannelUpdateRequestSecrets,
-        )  # noqa: PLC0415
+            PatchedNotificationChannelUpdateRequestSecrets,  # noqa: PLC0415
+        )
 
         d = dict(src_dict)
         name = d.pop("name", UNSET)

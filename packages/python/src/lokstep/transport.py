@@ -14,7 +14,8 @@ from lokstep.config import LokSTEPConfig
 from lokstep.errors import LokSTEPError, error_from_response
 from lokstep.logging import USER_AGENT, create_logger
 
-_PUBLIC_MARKERS = ("/api/v1/public/", "/api/v1/license/validate/")
+# Registration is anonymous: a credential would turn it into a staff or forbidden request.
+_PUBLIC_MARKERS = ("/api/v1/public/", "/api/v1/license/validate/", "/api/v1/user/register/")
 
 
 class SdkTransport(httpx2.BaseTransport):
