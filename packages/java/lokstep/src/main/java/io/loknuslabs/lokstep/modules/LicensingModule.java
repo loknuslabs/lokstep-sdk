@@ -35,7 +35,12 @@ public final class LicensingModule {
 
   public PaginatedLicenseKeyList list(String app, String organization, Integer page)
       throws ApiException {
-    return licenseKeys.v1LicensesList(app, organization, page);
+    return licenseKeys
+        .getApiClient()
+        .<PaginatedLicenseKeyList>execute(
+            licenseKeys.v1LicensesListCall(app, organization, page, null),
+            PaginatedLicenseKeyList.class)
+        .getData();
   }
 
   /**

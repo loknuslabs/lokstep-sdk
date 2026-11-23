@@ -63,10 +63,13 @@ from lokstep.generated.api.payments import v1_payments_list
 from lokstep.generated.api.statistics import v1_admin_organizations_statistics_retrieve
 from lokstep.generated.api.user import v1_user_entitlements_retrieve, v1_user_register_create
 from lokstep.generated.client import AuthenticatedClient
+from lokstep.generated.models.app_member_bulk_create_request import AppMemberBulkCreateRequest
+from lokstep.generated.models.app_member_create_request import AppMemberCreateRequest
 from lokstep.generated.models.license_bulk_issue_request import LicenseBulkIssueRequest
 from lokstep.generated.models.license_claim_request import LicenseClaimRequest
 from lokstep.generated.models.license_key_request import LicenseKeyRequest
 from lokstep.generated.models.license_trial_request import LicenseTrialRequest
+from lokstep.generated.models.patched_app_member_update_request import PatchedAppMemberUpdateRequest
 from lokstep.generated.models.patched_build_release_notes_update_request import (
     PatchedBuildReleaseNotesUpdateRequest,
 )
@@ -74,9 +77,6 @@ from lokstep.generated.models.patched_license_key_and_checksum_validate_request 
     PatchedLicenseKeyAndChecksumValidateRequest,
 )
 from lokstep.generated.models.patched_license_rules_request import PatchedLicenseRulesRequest
-from lokstep.generated.models.app_member_bulk_create_request import AppMemberBulkCreateRequest
-from lokstep.generated.models.app_member_create_request import AppMemberCreateRequest
-from lokstep.generated.models.patched_app_member_update_request import PatchedAppMemberUpdateRequest
 from lokstep.generated.models.register_user_request import RegisterUserRequest
 from lokstep.generated.models.role_8_ea_enum import Role8EaEnum
 from lokstep.generated.models.status_e75_enum import StatusE75Enum

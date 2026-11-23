@@ -47,7 +47,7 @@ class LokSTEPTest {
       RecordedRequest request = server.takeRequest();
       assertNull(request.getHeader("Authorization"));
       assertTrue(request.getPath().contains("app=" + APP_ID));
-      assertEquals("lokstep-sdk-java/0.2.0", request.getHeader("User-Agent"));
+      assertEquals("lokstep-sdk-java/0.3.0", request.getHeader("User-Agent"));
     }
   }
 
@@ -402,7 +402,8 @@ class LokSTEPTest {
   @Test
   void grantsAnApplicationRoleByEmail() throws Exception {
     try (MockWebServer server = new MockWebServer()) {
-      server.enqueue(json("{\"message\":\"Access granted or invitation sent.\"}").setResponseCode(202));
+      server.enqueue(
+          json("{\"message\":\"Access granted or invitation sent.\"}").setResponseCode(202));
       server.start();
       try (LokSTEP lokstep =
           client(server, LokSTEPConfig.builder(APP_ID).accessToken("jwt-token"))) {

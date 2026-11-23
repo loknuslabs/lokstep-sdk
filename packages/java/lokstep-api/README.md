@@ -41,7 +41,7 @@ Add this dependency to your project's POM:
 <dependency>
   <groupId>io.loknuslabs</groupId>
   <artifactId>lokstep-sdk-java-api</artifactId>
-  <version>0.2.0</version>
+  <version>0.3.0</version>
   <scope>compile</scope>
 </dependency>
 ```
@@ -57,7 +57,7 @@ Add this dependency to your project's build file:
   }
 
   dependencies {
-     implementation "io.loknuslabs:lokstep-sdk-java-api:0.2.0"
+     implementation "io.loknuslabs:lokstep-sdk-java-api:0.3.0"
   }
 ```
 
@@ -71,7 +71,7 @@ mvn clean package
 
 Then manually install the following JARs:
 
-* `target/lokstep-sdk-java-api-0.2.0.jar`
+* `target/lokstep-sdk-java-api-0.3.0.jar`
 * `target/lib/*.jar`
 
 ## Getting Started
