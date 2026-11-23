@@ -1,24 +1,17 @@
 from __future__ import annotations
 
+import datetime
 from collections.abc import Mapping
-from typing import Any, TypeVar, BinaryIO, TextIO, TYPE_CHECKING, Generator
+from typing import Any, TypeVar, cast
+from uuid import UUID
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
-import json
+
 from .. import types
-
+from ..models.checksum_policy_enum import ChecksumPolicyEnum, check_checksum_policy_enum
+from ..models.license_type_enum import LicenseTypeEnum, check_license_type_enum
 from ..types import UNSET, Unset
-
-from ..models.checksum_policy_enum import check_checksum_policy_enum
-from ..models.checksum_policy_enum import ChecksumPolicyEnum
-from ..models.license_type_enum import check_license_type_enum
-from ..models.license_type_enum import LicenseTypeEnum
-from ..types import UNSET, Unset
-from typing import cast
-from uuid import UUID
-import datetime
-
 
 T = TypeVar("T", bound="LicenseBulkIssueRequest")
 

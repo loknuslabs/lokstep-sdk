@@ -1,19 +1,15 @@
 from __future__ import annotations
 
+import json
 from collections.abc import Mapping
-from typing import Any, TypeVar, BinaryIO, TextIO, TYPE_CHECKING, Generator
+from typing import TYPE_CHECKING, Any, TypeVar
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
-import json
+
 from .. import types
-
+from ..models.message_mode_enum import MessageModeEnum, check_message_mode_enum
 from ..types import UNSET, Unset
-
-from ..models.message_mode_enum import check_message_mode_enum
-from ..models.message_mode_enum import MessageModeEnum
-from ..types import UNSET, Unset
-from typing import cast
 
 if TYPE_CHECKING:
     from ..models.patched_notification_rule_write_request_filters_item import (
@@ -57,16 +53,6 @@ class PatchedNotificationRuleWriteRequest:
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
-        from ..models.patched_notification_rule_write_request_filters_item import (
-            PatchedNotificationRuleWriteRequestFiltersItem,
-        )  # noqa: PLC0415
-        from ..models.patched_notification_rule_write_request_message import (
-            PatchedNotificationRuleWriteRequestMessage,
-        )  # noqa: PLC0415
-        from ..models.patched_notification_rule_write_request_schedule import (
-            PatchedNotificationRuleWriteRequestSchedule,
-        )  # noqa: PLC0415
-
         enabled = self.enabled
 
         filters: list[dict[str, Any]] | Unset = UNSET
@@ -113,16 +99,6 @@ class PatchedNotificationRuleWriteRequest:
         return field_dict
 
     def to_multipart(self) -> types.RequestFiles:
-        from ..models.patched_notification_rule_write_request_filters_item import (
-            PatchedNotificationRuleWriteRequestFiltersItem,
-        )  # noqa: PLC0415
-        from ..models.patched_notification_rule_write_request_message import (
-            PatchedNotificationRuleWriteRequestMessage,
-        )  # noqa: PLC0415
-        from ..models.patched_notification_rule_write_request_schedule import (
-            PatchedNotificationRuleWriteRequestSchedule,
-        )  # noqa: PLC0415
-
         files: types.RequestFiles = []
 
         if not isinstance(self.enabled, Unset):
@@ -173,14 +149,14 @@ class PatchedNotificationRuleWriteRequest:
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         from ..models.patched_notification_rule_write_request_filters_item import (
-            PatchedNotificationRuleWriteRequestFiltersItem,
-        )  # noqa: PLC0415
+            PatchedNotificationRuleWriteRequestFiltersItem,  # noqa: PLC0415
+        )
         from ..models.patched_notification_rule_write_request_message import (
-            PatchedNotificationRuleWriteRequestMessage,
-        )  # noqa: PLC0415
+            PatchedNotificationRuleWriteRequestMessage,  # noqa: PLC0415
+        )
         from ..models.patched_notification_rule_write_request_schedule import (
-            PatchedNotificationRuleWriteRequestSchedule,
-        )  # noqa: PLC0415
+            PatchedNotificationRuleWriteRequestSchedule,  # noqa: PLC0415
+        )
 
         d = dict(src_dict)
         enabled = d.pop("enabled", UNSET)

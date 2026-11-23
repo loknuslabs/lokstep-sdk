@@ -1,19 +1,15 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import Any, TypeVar, BinaryIO, TextIO, TYPE_CHECKING, Generator
+from typing import TYPE_CHECKING, Any, TypeVar, cast
+from uuid import UUID
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
-from ..types import UNSET, Unset
-
-from ..models.blank_enum import BlankEnum
-from ..models.blank_enum import check_blank_enum
-from ..models.category_enum import CategoryEnum
-from ..models.category_enum import check_category_enum
-from typing import cast
-from uuid import UUID
+from ..models.blank_enum import BlankEnum, check_blank_enum
+from ..models.category_enum import CategoryEnum, check_category_enum
+from ..models.registration_mode_enum import RegistrationModeEnum, check_registration_mode_enum
 
 if TYPE_CHECKING:
     from ..models.app_link import AppLink
@@ -39,6 +35,9 @@ class PublicApp:
         links (list[AppLink]):
         downloads (list[PublicBuildDownload]):
         free_trial_days (int | None):
+        registration_mode (RegistrationModeEnum): * `private` - Private (registration closed)
+            * `beta` - Beta (invitation required)
+            * `public` - Public (open registration)
         organization (PublicOrganization):
     """
 
@@ -53,14 +52,11 @@ class PublicApp:
     links: list[AppLink]
     downloads: list[PublicBuildDownload]
     free_trial_days: int | None
+    registration_mode: RegistrationModeEnum
     organization: PublicOrganization
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
-        from ..models.app_link import AppLink  # noqa: PLC0415
-        from ..models.public_build_download import PublicBuildDownload  # noqa: PLC0415
-        from ..models.public_organization import PublicOrganization  # noqa: PLC0415
-
         id = str(self.id)
 
         name = self.name
@@ -94,6 +90,8 @@ class PublicApp:
         free_trial_days: int | None
         free_trial_days = self.free_trial_days
 
+        registration_mode: str = self.registration_mode
+
         organization = self.organization.to_dict()
 
         field_dict: dict[str, Any] = {}
@@ -111,6 +109,7 @@ class PublicApp:
                 "links": links,
                 "downloads": downloads,
                 "free_trial_days": free_trial_days,
+                "registration_mode": registration_mode,
                 "organization": organization,
             }
         )
@@ -176,6 +175,8 @@ class PublicApp:
 
         free_trial_days = _parse_free_trial_days(d.pop("free_trial_days"))
 
+        registration_mode = check_registration_mode_enum(d.pop("registration_mode"))
+
         organization = PublicOrganization.from_dict(d.pop("organization"))
 
         public_app = cls(
@@ -190,6 +191,7 @@ class PublicApp:
             links=links,
             downloads=downloads,
             free_trial_days=free_trial_days,
+            registration_mode=registration_mode,
             organization=organization,
         )
 

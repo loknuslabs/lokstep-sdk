@@ -367,7 +367,10 @@ public class JSON {
         gsonBuilder.registerTypeAdapterFactory(new io.loknuslabs.lokstep.generated.model.PublicOrganization.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new io.loknuslabs.lokstep.generated.model.Refund.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new io.loknuslabs.lokstep.generated.model.RefundRequest.CustomTypeAdapterFactory());
+        gsonBuilder.registerTypeAdapterFactory(new io.loknuslabs.lokstep.generated.model.RegisterUserRequest.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new io.loknuslabs.lokstep.generated.model.RegistrationAccepted.CustomTypeAdapterFactory());
+        gsonBuilder.registerTypeAdapterFactory(new io.loknuslabs.lokstep.generated.model.RegistrationClosed.CustomTypeAdapterFactory());
+        gsonBuilder.registerTypeAdapterFactory(new io.loknuslabs.lokstep.generated.model.RegistrationStatus.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new io.loknuslabs.lokstep.generated.model.SimpleJwtTokenPairResponse.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new io.loknuslabs.lokstep.generated.model.Statistics.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new io.loknuslabs.lokstep.generated.model.StripeAccount.CustomTypeAdapterFactory());
@@ -396,7 +399,6 @@ public class JSON {
         gsonBuilder.registerTypeAdapterFactory(new io.loknuslabs.lokstep.generated.model.UserEntitlements.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new io.loknuslabs.lokstep.generated.model.UserReference.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new io.loknuslabs.lokstep.generated.model.UserReferenceRequest.CustomTypeAdapterFactory());
-        gsonBuilder.registerTypeAdapterFactory(new io.loknuslabs.lokstep.generated.model.UserRequest.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new io.loknuslabs.lokstep.generated.model.UserSerializerAdmin.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new io.loknuslabs.lokstep.generated.model.V1BuildsVersionUpgradeCheckCreateRequest.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new io.loknuslabs.lokstep.generated.model.VerifyPaymentRequest.CustomTypeAdapterFactory());

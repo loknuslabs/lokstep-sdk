@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { LokSTEP, LokSTEPError } from "../src/index";
+import { LokSTEP, LokSTEPError, RegistrationClosedError } from "../src/index";
 import { redact } from "../src/core/logging";
 
 const APP_ID = "11111111-1111-1111-1111-111111111111";
@@ -353,5 +353,123 @@ describe("logging and cache", () => {
     await lokstep.public.testimonials.list();
     await lokstep.public.testimonials.list();
     expect(calls).toHaveLength(1);
+  });
+});
+
+describe("registration", () => {
+  const options = (fetch: typeof globalThis.fetch) => ({
+    applicationId: APP_ID,
+    apiKey: "lk_prefix.secret",
+    baseUrl: "https://api.example.com",
+    fetch,
+    retries: 0,
+  });
+
+  it("reads the registration status for the configured app without credentials", async () => {
+    const status = {
+      app: APP_ID,
+      mode: "beta",
+      accepting_registration: false,
+      requires_invitation: true,
+      message: "Invite only.",
+    };
+    const { fetch, calls } = recordedFetch(() => jsonResponse(status));
+    const result = await new LokSTEP(options(fetch)).registration.status();
+    expect(calls[0]?.method).toBe("GET");
+    expect(calls[0]?.url).toBe(`https://api.example.com/api/v1/public/apps/${APP_ID}/registration/`);
+    expect(calls[0]?.authorization).toBeNull();
+    expect(result.requires_invitation).toBe(true);
+  });
+
+  it("registers anonymously for the configured app", async () => {
+    const { fetch, calls } = recordedFetch(() => jsonResponse({ message: "ok" }, 202));
+    await new LokSTEP(options(fetch)).registration.register({
+      email: "a@example.com",
+      password: "ValidPass123!",
+      first_name: "Ada",
+    });
+    expect(calls[0]?.method).toBe("POST");
+    expect(calls[0]?.url).toBe("https://api.example.com/api/v1/user/register/");
+    expect(calls[0]?.authorization).toBeNull();
+    expect(JSON.parse(calls[0]?.body ?? "{}")).toEqual({
+      email: "a@example.com",
+      password: "ValidPass123!",
+      first_name: "Ada",
+      app: APP_ID,
+    });
+  });
+
+  it("registers without any credentials configured", async () => {
+    const { fetch } = recordedFetch(() => jsonResponse({ message: "ok" }, 202));
+    const lokstep = new LokSTEP({ applicationId: APP_ID, baseUrl: "https://api.example.com", fetch, retries: 0 });
+    await expect(
+      lokstep.registration.register({ email: "a@example.com", password: "ValidPass123!" }),
+    ).resolves.toEqual({ message: "ok" });
+  });
+
+  it("sends the beta invitation token as invitation_token", async () => {
+    const { fetch, calls } = recordedFetch(() => jsonResponse({ message: "ok" }, 202));
+    await new LokSTEP(options(fetch)).registration.register({
+      email: "a@example.com",
+      password: "ValidPass123!",
+      invitationToken: "tok",
+    });
+    const body = JSON.parse(calls[0]?.body ?? "{}");
+    expect(body.invitation_token).toBe("tok");
+    expect(body).not.toHaveProperty("invitationToken");
+  });
+
+  it("lets the caller register for another app", async () => {
+    const other = "22222222-2222-2222-2222-222222222222";
+    const { fetch, calls } = recordedFetch(() => jsonResponse({ message: "ok" }, 202));
+    await new LokSTEP(options(fetch)).registration.register(
+      { email: "a@example.com", password: "ValidPass123!" },
+      { app: other },
+    );
+    expect(JSON.parse(calls[0]?.body ?? "{}").app).toBe(other);
+  });
+
+  it("throws RegistrationClosedError for a private application", async () => {
+    const { fetch } = recordedFetch(() =>
+      jsonResponse(
+        {
+          detail: "This application is not accepting registrations yet.",
+          code: "registration_closed",
+          registration_mode: "private",
+        },
+        403,
+      ),
+    );
+    const error = await new LokSTEP(options(fetch)).registration
+      .register({ email: "a@example.com", password: "ValidPass123!" })
+      .catch((caught: unknown) => caught);
+    expect(error).toBeInstanceOf(RegistrationClosedError);
+    expect(error).toBeInstanceOf(LokSTEPError);
+    const closed = error as RegistrationClosedError;
+    expect(closed.status).toBe(403);
+    expect(closed.code).toBe("registration_closed");
+    expect(closed.registrationMode).toBe("private");
+    expect(closed.message).toBe("This application is not accepting registrations yet.");
+    expect(closed.retryable).toBe(false);
+  });
+
+  it("does not turn other 403 responses into RegistrationClosedError", async () => {
+    const { fetch } = recordedFetch(() => jsonResponse({ detail: "Nope." }, 403));
+    const error = await new LokSTEP(options(fetch)).registration
+      .register({ email: "a@example.com", password: "ValidPass123!" })
+      .catch((caught: unknown) => caught);
+    expect(error).toBeInstanceOf(LokSTEPError);
+    expect(error).not.toBeInstanceOf(RegistrationClosedError);
+  });
+
+  it("surfaces a closed application when starting a trial", async () => {
+    const { fetch } = recordedFetch(() =>
+      jsonResponse(
+        { detail: "Closed.", code: "registration_closed", registration_mode: "private" },
+        403,
+      ),
+    );
+    const lokstep = new LokSTEP({ ...options(fetch), accessToken: "jwt-token" });
+    await expect(lokstep.licensing.startTrial()).rejects.toBeInstanceOf(RegistrationClosedError);
   });
 });

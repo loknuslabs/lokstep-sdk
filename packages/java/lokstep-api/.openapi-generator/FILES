@@ -388,7 +388,11 @@ src/main/java/io/loknuslabs/lokstep/generated/model/RatingEnum.java
 src/main/java/io/loknuslabs/lokstep/generated/model/Refund.java
 src/main/java/io/loknuslabs/lokstep/generated/model/RefundRequest.java
 src/main/java/io/loknuslabs/lokstep/generated/model/RefundStatusEnum.java
+src/main/java/io/loknuslabs/lokstep/generated/model/RegisterUserRequest.java
 src/main/java/io/loknuslabs/lokstep/generated/model/RegistrationAccepted.java
+src/main/java/io/loknuslabs/lokstep/generated/model/RegistrationClosed.java
+src/main/java/io/loknuslabs/lokstep/generated/model/RegistrationModeEnum.java
+src/main/java/io/loknuslabs/lokstep/generated/model/RegistrationStatus.java
 src/main/java/io/loknuslabs/lokstep/generated/model/RequestStatusEnum.java
 src/main/java/io/loknuslabs/lokstep/generated/model/RichTextFormatEnum.java
 src/main/java/io/loknuslabs/lokstep/generated/model/ScopeEnum.java
@@ -429,7 +433,6 @@ src/main/java/io/loknuslabs/lokstep/generated/model/User.java
 src/main/java/io/loknuslabs/lokstep/generated/model/UserEntitlements.java
 src/main/java/io/loknuslabs/lokstep/generated/model/UserReference.java
 src/main/java/io/loknuslabs/lokstep/generated/model/UserReferenceRequest.java
-src/main/java/io/loknuslabs/lokstep/generated/model/UserRequest.java
 src/main/java/io/loknuslabs/lokstep/generated/model/UserSerializerAdmin.java
 src/main/java/io/loknuslabs/lokstep/generated/model/V1BuildsVersionUpgradeCheckCreateRequest.java
 src/main/java/io/loknuslabs/lokstep/generated/model/VerifyPaymentRequest.java

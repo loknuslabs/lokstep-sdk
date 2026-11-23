@@ -1,17 +1,13 @@
 from http import HTTPStatus
-from typing import Any, cast
-from urllib.parse import quote
+from typing import Any
 
 import httpx2
 
-from ...client import AuthenticatedClient, Client
-from ...types import Response, UNSET
 from ... import errors
-
+from ...client import AuthenticatedClient, Client
 from ...models.list_query_request_request import ListQueryRequestRequest
 from ...models.paginated_app_list import PaginatedAppList
-from ...types import UNSET, Unset
-from typing import cast
+from ...types import UNSET, Response, Unset
 
 
 def _get_kwargs(
@@ -87,9 +83,10 @@ def sync_detailed(
     greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are
     ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint:
     `category` (string), `created_at` (datetime), `description` (string), `is_active` (boolean),
-    `is_public` (boolean), `name` (string), `slug` (string), `tagline` (string), `updated_at`
-    (datetime). Optional `ordering` is one of `name`, `slug`, `description`, `tagline`, `category`,
-    `is_active`, `is_public`, `created_at`, `updated_at`, with an optional leading `-`.
+    `is_public` (boolean), `name` (string), `registration_mode` (string), `slug` (string), `tagline`
+    (string), `updated_at` (datetime). Optional `ordering` is one of `name`, `slug`, `description`,
+    `tagline`, `category`, `is_active`, `is_public`, `registration_mode`, `created_at`, `updated_at`,
+    with an optional leading `-`.
 
     Args:
         page (int | Unset):
@@ -133,9 +130,10 @@ def sync(
     greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are
     ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint:
     `category` (string), `created_at` (datetime), `description` (string), `is_active` (boolean),
-    `is_public` (boolean), `name` (string), `slug` (string), `tagline` (string), `updated_at`
-    (datetime). Optional `ordering` is one of `name`, `slug`, `description`, `tagline`, `category`,
-    `is_active`, `is_public`, `created_at`, `updated_at`, with an optional leading `-`.
+    `is_public` (boolean), `name` (string), `registration_mode` (string), `slug` (string), `tagline`
+    (string), `updated_at` (datetime). Optional `ordering` is one of `name`, `slug`, `description`,
+    `tagline`, `category`, `is_active`, `is_public`, `registration_mode`, `created_at`, `updated_at`,
+    with an optional leading `-`.
 
     Args:
         page (int | Unset):
@@ -174,9 +172,10 @@ async def asyncio_detailed(
     greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are
     ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint:
     `category` (string), `created_at` (datetime), `description` (string), `is_active` (boolean),
-    `is_public` (boolean), `name` (string), `slug` (string), `tagline` (string), `updated_at`
-    (datetime). Optional `ordering` is one of `name`, `slug`, `description`, `tagline`, `category`,
-    `is_active`, `is_public`, `created_at`, `updated_at`, with an optional leading `-`.
+    `is_public` (boolean), `name` (string), `registration_mode` (string), `slug` (string), `tagline`
+    (string), `updated_at` (datetime). Optional `ordering` is one of `name`, `slug`, `description`,
+    `tagline`, `category`, `is_active`, `is_public`, `registration_mode`, `created_at`, `updated_at`,
+    with an optional leading `-`.
 
     Args:
         page (int | Unset):
@@ -218,9 +217,10 @@ async def asyncio(
     greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are
     ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint:
     `category` (string), `created_at` (datetime), `description` (string), `is_active` (boolean),
-    `is_public` (boolean), `name` (string), `slug` (string), `tagline` (string), `updated_at`
-    (datetime). Optional `ordering` is one of `name`, `slug`, `description`, `tagline`, `category`,
-    `is_active`, `is_public`, `created_at`, `updated_at`, with an optional leading `-`.
+    `is_public` (boolean), `name` (string), `registration_mode` (string), `slug` (string), `tagline`
+    (string), `updated_at` (datetime). Optional `ordering` is one of `name`, `slug`, `description`,
+    `tagline`, `category`, `is_active`, `is_public`, `registration_mode`, `created_at`, `updated_at`,
+    with an optional leading `-`.
 
     Args:
         page (int | Unset):

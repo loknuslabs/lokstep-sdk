@@ -1,17 +1,13 @@
 from __future__ import annotations
 
+import datetime
 from collections.abc import Mapping
-from typing import Any, TypeVar, BinaryIO, TextIO, TYPE_CHECKING, Generator
+from typing import TYPE_CHECKING, Any, TypeVar
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
-from ..types import UNSET, Unset
-
-from ..models.message_mode_enum import check_message_mode_enum
-from ..models.message_mode_enum import MessageModeEnum
-from typing import cast
-import datetime
+from ..models.message_mode_enum import MessageModeEnum, check_message_mode_enum
 
 if TYPE_CHECKING:
     from ..models.notification_rule_filters_item import NotificationRuleFiltersItem
@@ -55,10 +51,6 @@ class NotificationRule:
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
-        from ..models.notification_rule_filters_item import NotificationRuleFiltersItem  # noqa: PLC0415
-        from ..models.notification_rule_message import NotificationRuleMessage  # noqa: PLC0415
-        from ..models.notification_rule_schedule import NotificationRuleSchedule  # noqa: PLC0415
-
         id = self.id
 
         channel = self.channel

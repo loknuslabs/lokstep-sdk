@@ -1,19 +1,14 @@
 from __future__ import annotations
 
+import datetime
 from collections.abc import Mapping
-from typing import Any, TypeVar, BinaryIO, TextIO, TYPE_CHECKING, Generator
+from typing import Any, TypeVar, cast
+from uuid import UUID
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
-from ..types import UNSET, Unset
-
-from ..models.blog_status_enum import BlogStatusEnum
-from ..models.blog_status_enum import check_blog_status_enum
-from typing import cast
-from uuid import UUID
-import datetime
-
+from ..models.blog_status_enum import BlogStatusEnum, check_blog_status_enum
 
 T = TypeVar("T", bound="BlogPostList")
 

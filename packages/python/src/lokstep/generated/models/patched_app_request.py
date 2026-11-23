@@ -1,22 +1,18 @@
 from __future__ import annotations
 
+import json
 from collections.abc import Mapping
-from typing import Any, TypeVar, BinaryIO, TextIO, TYPE_CHECKING, Generator
+from typing import TYPE_CHECKING, Any, TypeVar
+from uuid import UUID
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
-import json
+
 from .. import types
-
+from ..models.blank_enum import BlankEnum, check_blank_enum
+from ..models.category_enum import CategoryEnum, check_category_enum
+from ..models.registration_mode_enum import RegistrationModeEnum, check_registration_mode_enum
 from ..types import UNSET, Unset
-
-from ..models.blank_enum import BlankEnum
-from ..models.blank_enum import check_blank_enum
-from ..models.category_enum import CategoryEnum
-from ..models.category_enum import check_category_enum
-from ..types import UNSET, Unset
-from typing import cast
-from uuid import UUID
 
 if TYPE_CHECKING:
     from ..models.app_link_request import AppLinkRequest
@@ -39,6 +35,9 @@ class PatchedAppRequest:
         links (list[AppLinkRequest] | Unset):
         is_active (bool | Unset):
         is_public (bool | Unset):
+        registration_mode (RegistrationModeEnum | Unset): * `private` - Private (registration closed)
+            * `beta` - Beta (invitation required)
+            * `public` - Public (open registration)
     """
 
     organization: UUID | Unset = UNSET
@@ -51,11 +50,10 @@ class PatchedAppRequest:
     links: list[AppLinkRequest] | Unset = UNSET
     is_active: bool | Unset = UNSET
     is_public: bool | Unset = UNSET
+    registration_mode: RegistrationModeEnum | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
-        from ..models.app_link_request import AppLinkRequest  # noqa: PLC0415
-
         organization: str | Unset = UNSET
         if not isinstance(self.organization, Unset):
             organization = str(self.organization)
@@ -89,6 +87,10 @@ class PatchedAppRequest:
 
         is_public = self.is_public
 
+        registration_mode: str | Unset = UNSET
+        if not isinstance(self.registration_mode, Unset):
+            registration_mode = self.registration_mode
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update({})
@@ -112,12 +114,12 @@ class PatchedAppRequest:
             field_dict["is_active"] = is_active
         if is_public is not UNSET:
             field_dict["is_public"] = is_public
+        if registration_mode is not UNSET:
+            field_dict["registration_mode"] = registration_mode
 
         return field_dict
 
     def to_multipart(self) -> types.RequestFiles:
-        from ..models.app_link_request import AppLinkRequest  # noqa: PLC0415
-
         files: types.RequestFiles = []
 
         if not isinstance(self.organization, Unset):
@@ -162,6 +164,11 @@ class PatchedAppRequest:
 
         if not isinstance(self.is_public, Unset):
             files.append(("is_public", (None, str(self.is_public).encode(), "text/plain")))
+
+        if not isinstance(self.registration_mode, Unset):
+            files.append(
+                ("registration_mode", (None, str(self.registration_mode).encode(), "text/plain"))
+            )
 
         for prop_name, prop in self.additional_properties.items():
             files.append((prop_name, (None, str(prop).encode(), "text/plain")))
@@ -222,6 +229,13 @@ class PatchedAppRequest:
 
         is_public = d.pop("is_public", UNSET)
 
+        _registration_mode = d.pop("registration_mode", UNSET)
+        registration_mode: RegistrationModeEnum | Unset
+        if isinstance(_registration_mode, Unset):
+            registration_mode = UNSET
+        else:
+            registration_mode = check_registration_mode_enum(_registration_mode)
+
         patched_app_request = cls(
             organization=organization,
             name=name,
@@ -233,6 +247,7 @@ class PatchedAppRequest:
             links=links,
             is_active=is_active,
             is_public=is_public,
+            registration_mode=registration_mode,
         )
 
         patched_app_request.additional_properties = d

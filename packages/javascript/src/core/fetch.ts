@@ -11,7 +11,12 @@ interface CacheEntry {
 
 function isPublicUrl(url: string): boolean {
   const path = new URL(url, "https://api.lokstep.com").pathname;
-  return path.includes("/api/v1/public/") || path.includes("/api/v1/license/validate/");
+  return (
+    path.includes("/api/v1/public/") ||
+    path.includes("/api/v1/license/validate/") ||
+    // Registration is anonymous: a credential would turn it into a staff or forbidden request.
+    path.includes("/api/v1/user/register/")
+  );
 }
 
 function isIdempotent(method: string): boolean {

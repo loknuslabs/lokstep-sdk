@@ -1,19 +1,15 @@
 from __future__ import annotations
 
+import json
 from collections.abc import Mapping
-from typing import Any, TypeVar, BinaryIO, TextIO, TYPE_CHECKING, Generator
+from typing import TYPE_CHECKING, Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
-import json
+
 from .. import types
-
+from ..models.message_mode_enum import MessageModeEnum, check_message_mode_enum
 from ..types import UNSET, Unset
-
-from ..models.message_mode_enum import check_message_mode_enum
-from ..models.message_mode_enum import MessageModeEnum
-from ..types import UNSET, Unset
-from typing import cast
 
 if TYPE_CHECKING:
     from ..models.notification_preview_request_request_context_type_0 import (
@@ -52,11 +48,8 @@ class NotificationPreviewRequestRequest:
 
     def to_dict(self) -> dict[str, Any]:
         from ..models.notification_preview_request_request_context_type_0 import (
-            NotificationPreviewRequestRequestContextType0,
-        )  # noqa: PLC0415
-        from ..models.notification_preview_request_request_message import (
-            NotificationPreviewRequestRequestMessage,
-        )  # noqa: PLC0415
+            NotificationPreviewRequestRequestContextType0,  # noqa: PLC0415
+        )
 
         event_type = self.event_type
 
@@ -106,11 +99,8 @@ class NotificationPreviewRequestRequest:
 
     def to_multipart(self) -> types.RequestFiles:
         from ..models.notification_preview_request_request_context_type_0 import (
-            NotificationPreviewRequestRequestContextType0,
-        )  # noqa: PLC0415
-        from ..models.notification_preview_request_request_message import (
-            NotificationPreviewRequestRequestMessage,
-        )  # noqa: PLC0415
+            NotificationPreviewRequestRequestContextType0,  # noqa: PLC0415
+        )
 
         files: types.RequestFiles = []
 
@@ -152,11 +142,11 @@ class NotificationPreviewRequestRequest:
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         from ..models.notification_preview_request_request_context_type_0 import (
-            NotificationPreviewRequestRequestContextType0,
-        )  # noqa: PLC0415
+            NotificationPreviewRequestRequestContextType0,  # noqa: PLC0415
+        )
         from ..models.notification_preview_request_request_message import (
-            NotificationPreviewRequestRequestMessage,
-        )  # noqa: PLC0415
+            NotificationPreviewRequestRequestMessage,  # noqa: PLC0415
+        )
 
         d = dict(src_dict)
         event_type = d.pop("event_type")

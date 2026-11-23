@@ -1,14 +1,10 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import Any, TypeVar, BinaryIO, TextIO, TYPE_CHECKING, Generator
+from typing import TYPE_CHECKING, Any, TypeVar
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
-
-from ..types import UNSET, Unset
-
-from typing import cast
 
 if TYPE_CHECKING:
     from ..models.beta_program_analytics_activity_over_time_item import (
@@ -85,25 +81,6 @@ class BetaProgramAnalytics:
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
-        from ..models.beta_program_analytics_activity_over_time_item import (
-            BetaProgramAnalyticsActivityOverTimeItem,
-        )  # noqa: PLC0415
-        from ..models.beta_program_analytics_feedback_by_build_item import (
-            BetaProgramAnalyticsFeedbackByBuildItem,
-        )  # noqa: PLC0415
-        from ..models.beta_program_analytics_feedback_by_severity import (
-            BetaProgramAnalyticsFeedbackBySeverity,
-        )  # noqa: PLC0415
-        from ..models.beta_program_analytics_feedback_by_status import (
-            BetaProgramAnalyticsFeedbackByStatus,
-        )  # noqa: PLC0415
-        from ..models.beta_program_analytics_feedback_by_type import (
-            BetaProgramAnalyticsFeedbackByType,
-        )  # noqa: PLC0415
-        from ..models.beta_program_analytics_feedback_over_time_item import (
-            BetaProgramAnalyticsFeedbackOverTimeItem,
-        )  # noqa: PLC0415
-
         program_id = self.program_id
 
         invited_testers = self.invited_testers
@@ -191,23 +168,23 @@ class BetaProgramAnalytics:
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         from ..models.beta_program_analytics_activity_over_time_item import (
-            BetaProgramAnalyticsActivityOverTimeItem,
-        )  # noqa: PLC0415
+            BetaProgramAnalyticsActivityOverTimeItem,  # noqa: PLC0415
+        )
         from ..models.beta_program_analytics_feedback_by_build_item import (
-            BetaProgramAnalyticsFeedbackByBuildItem,
-        )  # noqa: PLC0415
+            BetaProgramAnalyticsFeedbackByBuildItem,  # noqa: PLC0415
+        )
         from ..models.beta_program_analytics_feedback_by_severity import (
-            BetaProgramAnalyticsFeedbackBySeverity,
-        )  # noqa: PLC0415
+            BetaProgramAnalyticsFeedbackBySeverity,  # noqa: PLC0415
+        )
         from ..models.beta_program_analytics_feedback_by_status import (
-            BetaProgramAnalyticsFeedbackByStatus,
-        )  # noqa: PLC0415
+            BetaProgramAnalyticsFeedbackByStatus,  # noqa: PLC0415
+        )
         from ..models.beta_program_analytics_feedback_by_type import (
-            BetaProgramAnalyticsFeedbackByType,
-        )  # noqa: PLC0415
+            BetaProgramAnalyticsFeedbackByType,  # noqa: PLC0415
+        )
         from ..models.beta_program_analytics_feedback_over_time_item import (
-            BetaProgramAnalyticsFeedbackOverTimeItem,
-        )  # noqa: PLC0415
+            BetaProgramAnalyticsFeedbackOverTimeItem,  # noqa: PLC0415
+        )
 
         d = dict(src_dict)
         program_id = d.pop("program_id")

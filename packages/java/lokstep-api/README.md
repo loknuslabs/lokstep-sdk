@@ -156,6 +156,7 @@ Class | Method | HTTP request | Description
 *ApplicationsApi* | [**v1OrganizationModulesRetrieve**](docs/ApplicationsApi.md#v1OrganizationModulesRetrieve) | **GET** /api/v1/organization-modules/{id}/ | Retrieve, update, or delete an organization module assignment (non-admin)
 *ApplicationsApi* | [**v1OrganizationModulesUpdate**](docs/ApplicationsApi.md#v1OrganizationModulesUpdate) | **PUT** /api/v1/organization-modules/{id}/ | Retrieve, update, or delete an organization module assignment (non-admin)
 *ApplicationsApi* | [**v1PublicAppsList**](docs/ApplicationsApi.md#v1PublicAppsList) | **GET** /api/v1/public/apps/ | List public apps
+*ApplicationsApi* | [**v1PublicAppsRegistrationRetrieve**](docs/ApplicationsApi.md#v1PublicAppsRegistrationRetrieve) | **GET** /api/v1/public/apps/{app_id}/registration/ | Retrieve an app&#39;s registration status
 *ApplicationsApi* | [**v1PublicAppsRetrieve**](docs/ApplicationsApi.md#v1PublicAppsRetrieve) | **GET** /api/v1/public/apps/{org_slug}/{app_slug}/ | Retrieve a public app
 *AuditApi* | [**v1AdminOrganizationsAuditLogsList**](docs/AuditApi.md#v1AdminOrganizationsAuditLogsList) | **GET** /api/v1/admin/organizations/{organization_id}/audit-logs/ | List audit logs (admin only)
 *AuditApi* | [**v1AdminOrganizationsAuditLogsQueryCreate**](docs/AuditApi.md#v1AdminOrganizationsAuditLogsQueryCreate) | **POST** /api/v1/admin/organizations/{organization_id}/audit-logs/query/ | Query audit logs (admin only)
@@ -1046,7 +1047,11 @@ Class | Method | HTTP request | Description
  - [Refund](docs/Refund.md)
  - [RefundRequest](docs/RefundRequest.md)
  - [RefundStatusEnum](docs/RefundStatusEnum.md)
+ - [RegisterUserRequest](docs/RegisterUserRequest.md)
  - [RegistrationAccepted](docs/RegistrationAccepted.md)
+ - [RegistrationClosed](docs/RegistrationClosed.md)
+ - [RegistrationModeEnum](docs/RegistrationModeEnum.md)
+ - [RegistrationStatus](docs/RegistrationStatus.md)
  - [RequestStatusEnum](docs/RequestStatusEnum.md)
  - [RichTextFormatEnum](docs/RichTextFormatEnum.md)
  - [ScopeEnum](docs/ScopeEnum.md)
@@ -1087,7 +1092,6 @@ Class | Method | HTTP request | Description
  - [UserEntitlements](docs/UserEntitlements.md)
  - [UserReference](docs/UserReference.md)
  - [UserReferenceRequest](docs/UserReferenceRequest.md)
- - [UserRequest](docs/UserRequest.md)
  - [UserSerializerAdmin](docs/UserSerializerAdmin.md)
  - [V1BuildsVersionUpgradeCheckCreateRequest](docs/V1BuildsVersionUpgradeCheckCreateRequest.md)
  - [VerifyPaymentRequest](docs/VerifyPaymentRequest.md)

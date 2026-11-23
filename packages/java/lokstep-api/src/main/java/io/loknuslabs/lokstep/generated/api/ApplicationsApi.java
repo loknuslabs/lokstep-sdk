@@ -42,6 +42,7 @@ import io.loknuslabs.lokstep.generated.model.PatchedAppRequest;
 import io.loknuslabs.lokstep.generated.model.PatchedModuleRequest;
 import io.loknuslabs.lokstep.generated.model.PatchedOrganizationModuleRequest;
 import io.loknuslabs.lokstep.generated.model.PublicApp;
+import io.loknuslabs.lokstep.generated.model.RegistrationStatus;
 import java.util.UUID;
 
 import java.lang.reflect.Type;
@@ -1651,7 +1652,7 @@ public class ApplicationsApi {
 
     /**
      * Query apps (admin only)
-     * Query list records with optional filters and pagination in the request body. Each filter object has &#x60;value&#x60;, &#x60;filter_type&#x60; (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and &#x60;properties&#x60;. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: &#x60;category&#x60; (string), &#x60;created_at&#x60; (datetime), &#x60;description&#x60; (string), &#x60;is_active&#x60; (boolean), &#x60;is_public&#x60; (boolean), &#x60;name&#x60; (string), &#x60;slug&#x60; (string), &#x60;tagline&#x60; (string), &#x60;updated_at&#x60; (datetime). Optional &#x60;ordering&#x60; is one of &#x60;name&#x60;, &#x60;slug&#x60;, &#x60;description&#x60;, &#x60;tagline&#x60;, &#x60;category&#x60;, &#x60;is_active&#x60;, &#x60;is_public&#x60;, &#x60;created_at&#x60;, &#x60;updated_at&#x60;, with an optional leading &#x60;-&#x60;.
+     * Query list records with optional filters and pagination in the request body. Each filter object has &#x60;value&#x60;, &#x60;filter_type&#x60; (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and &#x60;properties&#x60;. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: &#x60;category&#x60; (string), &#x60;created_at&#x60; (datetime), &#x60;description&#x60; (string), &#x60;is_active&#x60; (boolean), &#x60;is_public&#x60; (boolean), &#x60;name&#x60; (string), &#x60;registration_mode&#x60; (string), &#x60;slug&#x60; (string), &#x60;tagline&#x60; (string), &#x60;updated_at&#x60; (datetime). Optional &#x60;ordering&#x60; is one of &#x60;name&#x60;, &#x60;slug&#x60;, &#x60;description&#x60;, &#x60;tagline&#x60;, &#x60;category&#x60;, &#x60;is_active&#x60;, &#x60;is_public&#x60;, &#x60;registration_mode&#x60;, &#x60;created_at&#x60;, &#x60;updated_at&#x60;, with an optional leading &#x60;-&#x60;.
      * @param organizationId  (required)
      * @param page A page number within the paginated result set. (optional)
      * @param listQueryRequestRequest  (optional)
@@ -1671,7 +1672,7 @@ public class ApplicationsApi {
 
     /**
      * Query apps (admin only)
-     * Query list records with optional filters and pagination in the request body. Each filter object has &#x60;value&#x60;, &#x60;filter_type&#x60; (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and &#x60;properties&#x60;. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: &#x60;category&#x60; (string), &#x60;created_at&#x60; (datetime), &#x60;description&#x60; (string), &#x60;is_active&#x60; (boolean), &#x60;is_public&#x60; (boolean), &#x60;name&#x60; (string), &#x60;slug&#x60; (string), &#x60;tagline&#x60; (string), &#x60;updated_at&#x60; (datetime). Optional &#x60;ordering&#x60; is one of &#x60;name&#x60;, &#x60;slug&#x60;, &#x60;description&#x60;, &#x60;tagline&#x60;, &#x60;category&#x60;, &#x60;is_active&#x60;, &#x60;is_public&#x60;, &#x60;created_at&#x60;, &#x60;updated_at&#x60;, with an optional leading &#x60;-&#x60;.
+     * Query list records with optional filters and pagination in the request body. Each filter object has &#x60;value&#x60;, &#x60;filter_type&#x60; (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and &#x60;properties&#x60;. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: &#x60;category&#x60; (string), &#x60;created_at&#x60; (datetime), &#x60;description&#x60; (string), &#x60;is_active&#x60; (boolean), &#x60;is_public&#x60; (boolean), &#x60;name&#x60; (string), &#x60;registration_mode&#x60; (string), &#x60;slug&#x60; (string), &#x60;tagline&#x60; (string), &#x60;updated_at&#x60; (datetime). Optional &#x60;ordering&#x60; is one of &#x60;name&#x60;, &#x60;slug&#x60;, &#x60;description&#x60;, &#x60;tagline&#x60;, &#x60;category&#x60;, &#x60;is_active&#x60;, &#x60;is_public&#x60;, &#x60;registration_mode&#x60;, &#x60;created_at&#x60;, &#x60;updated_at&#x60;, with an optional leading &#x60;-&#x60;.
      * @param organizationId  (required)
      * @param page A page number within the paginated result set. (optional)
      * @param listQueryRequestRequest  (optional)
@@ -1692,7 +1693,7 @@ public class ApplicationsApi {
 
     /**
      * Query apps (admin only) (asynchronously)
-     * Query list records with optional filters and pagination in the request body. Each filter object has &#x60;value&#x60;, &#x60;filter_type&#x60; (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and &#x60;properties&#x60;. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: &#x60;category&#x60; (string), &#x60;created_at&#x60; (datetime), &#x60;description&#x60; (string), &#x60;is_active&#x60; (boolean), &#x60;is_public&#x60; (boolean), &#x60;name&#x60; (string), &#x60;slug&#x60; (string), &#x60;tagline&#x60; (string), &#x60;updated_at&#x60; (datetime). Optional &#x60;ordering&#x60; is one of &#x60;name&#x60;, &#x60;slug&#x60;, &#x60;description&#x60;, &#x60;tagline&#x60;, &#x60;category&#x60;, &#x60;is_active&#x60;, &#x60;is_public&#x60;, &#x60;created_at&#x60;, &#x60;updated_at&#x60;, with an optional leading &#x60;-&#x60;.
+     * Query list records with optional filters and pagination in the request body. Each filter object has &#x60;value&#x60;, &#x60;filter_type&#x60; (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and &#x60;properties&#x60;. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: &#x60;category&#x60; (string), &#x60;created_at&#x60; (datetime), &#x60;description&#x60; (string), &#x60;is_active&#x60; (boolean), &#x60;is_public&#x60; (boolean), &#x60;name&#x60; (string), &#x60;registration_mode&#x60; (string), &#x60;slug&#x60; (string), &#x60;tagline&#x60; (string), &#x60;updated_at&#x60; (datetime). Optional &#x60;ordering&#x60; is one of &#x60;name&#x60;, &#x60;slug&#x60;, &#x60;description&#x60;, &#x60;tagline&#x60;, &#x60;category&#x60;, &#x60;is_active&#x60;, &#x60;is_public&#x60;, &#x60;registration_mode&#x60;, &#x60;created_at&#x60;, &#x60;updated_at&#x60;, with an optional leading &#x60;-&#x60;.
      * @param organizationId  (required)
      * @param page A page number within the paginated result set. (optional)
      * @param listQueryRequestRequest  (optional)
@@ -3610,7 +3611,7 @@ public class ApplicationsApi {
 
     /**
      * Query apps (non-admin)
-     * Query list records with optional filters and pagination in the request body. Each filter object has &#x60;value&#x60;, &#x60;filter_type&#x60; (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and &#x60;properties&#x60;. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: &#x60;category&#x60; (string), &#x60;created_at&#x60; (datetime), &#x60;description&#x60; (string), &#x60;is_active&#x60; (boolean), &#x60;is_public&#x60; (boolean), &#x60;name&#x60; (string), &#x60;slug&#x60; (string), &#x60;tagline&#x60; (string), &#x60;updated_at&#x60; (datetime). Optional &#x60;ordering&#x60; is one of &#x60;name&#x60;, &#x60;slug&#x60;, &#x60;description&#x60;, &#x60;tagline&#x60;, &#x60;category&#x60;, &#x60;is_active&#x60;, &#x60;is_public&#x60;, &#x60;created_at&#x60;, &#x60;updated_at&#x60;, with an optional leading &#x60;-&#x60;.
+     * Query list records with optional filters and pagination in the request body. Each filter object has &#x60;value&#x60;, &#x60;filter_type&#x60; (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and &#x60;properties&#x60;. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: &#x60;category&#x60; (string), &#x60;created_at&#x60; (datetime), &#x60;description&#x60; (string), &#x60;is_active&#x60; (boolean), &#x60;is_public&#x60; (boolean), &#x60;name&#x60; (string), &#x60;registration_mode&#x60; (string), &#x60;slug&#x60; (string), &#x60;tagline&#x60; (string), &#x60;updated_at&#x60; (datetime). Optional &#x60;ordering&#x60; is one of &#x60;name&#x60;, &#x60;slug&#x60;, &#x60;description&#x60;, &#x60;tagline&#x60;, &#x60;category&#x60;, &#x60;is_active&#x60;, &#x60;is_public&#x60;, &#x60;registration_mode&#x60;, &#x60;created_at&#x60;, &#x60;updated_at&#x60;, with an optional leading &#x60;-&#x60;.
      * @param page A page number within the paginated result set. (optional)
      * @param listQueryRequestRequest  (optional)
      * @return PaginatedAppList
@@ -3629,7 +3630,7 @@ public class ApplicationsApi {
 
     /**
      * Query apps (non-admin)
-     * Query list records with optional filters and pagination in the request body. Each filter object has &#x60;value&#x60;, &#x60;filter_type&#x60; (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and &#x60;properties&#x60;. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: &#x60;category&#x60; (string), &#x60;created_at&#x60; (datetime), &#x60;description&#x60; (string), &#x60;is_active&#x60; (boolean), &#x60;is_public&#x60; (boolean), &#x60;name&#x60; (string), &#x60;slug&#x60; (string), &#x60;tagline&#x60; (string), &#x60;updated_at&#x60; (datetime). Optional &#x60;ordering&#x60; is one of &#x60;name&#x60;, &#x60;slug&#x60;, &#x60;description&#x60;, &#x60;tagline&#x60;, &#x60;category&#x60;, &#x60;is_active&#x60;, &#x60;is_public&#x60;, &#x60;created_at&#x60;, &#x60;updated_at&#x60;, with an optional leading &#x60;-&#x60;.
+     * Query list records with optional filters and pagination in the request body. Each filter object has &#x60;value&#x60;, &#x60;filter_type&#x60; (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and &#x60;properties&#x60;. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: &#x60;category&#x60; (string), &#x60;created_at&#x60; (datetime), &#x60;description&#x60; (string), &#x60;is_active&#x60; (boolean), &#x60;is_public&#x60; (boolean), &#x60;name&#x60; (string), &#x60;registration_mode&#x60; (string), &#x60;slug&#x60; (string), &#x60;tagline&#x60; (string), &#x60;updated_at&#x60; (datetime). Optional &#x60;ordering&#x60; is one of &#x60;name&#x60;, &#x60;slug&#x60;, &#x60;description&#x60;, &#x60;tagline&#x60;, &#x60;category&#x60;, &#x60;is_active&#x60;, &#x60;is_public&#x60;, &#x60;registration_mode&#x60;, &#x60;created_at&#x60;, &#x60;updated_at&#x60;, with an optional leading &#x60;-&#x60;.
      * @param page A page number within the paginated result set. (optional)
      * @param listQueryRequestRequest  (optional)
      * @return ApiResponse&lt;PaginatedAppList&gt;
@@ -3649,7 +3650,7 @@ public class ApplicationsApi {
 
     /**
      * Query apps (non-admin) (asynchronously)
-     * Query list records with optional filters and pagination in the request body. Each filter object has &#x60;value&#x60;, &#x60;filter_type&#x60; (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and &#x60;properties&#x60;. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: &#x60;category&#x60; (string), &#x60;created_at&#x60; (datetime), &#x60;description&#x60; (string), &#x60;is_active&#x60; (boolean), &#x60;is_public&#x60; (boolean), &#x60;name&#x60; (string), &#x60;slug&#x60; (string), &#x60;tagline&#x60; (string), &#x60;updated_at&#x60; (datetime). Optional &#x60;ordering&#x60; is one of &#x60;name&#x60;, &#x60;slug&#x60;, &#x60;description&#x60;, &#x60;tagline&#x60;, &#x60;category&#x60;, &#x60;is_active&#x60;, &#x60;is_public&#x60;, &#x60;created_at&#x60;, &#x60;updated_at&#x60;, with an optional leading &#x60;-&#x60;.
+     * Query list records with optional filters and pagination in the request body. Each filter object has &#x60;value&#x60;, &#x60;filter_type&#x60; (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and &#x60;properties&#x60;. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: &#x60;category&#x60; (string), &#x60;created_at&#x60; (datetime), &#x60;description&#x60; (string), &#x60;is_active&#x60; (boolean), &#x60;is_public&#x60; (boolean), &#x60;name&#x60; (string), &#x60;registration_mode&#x60; (string), &#x60;slug&#x60; (string), &#x60;tagline&#x60; (string), &#x60;updated_at&#x60; (datetime). Optional &#x60;ordering&#x60; is one of &#x60;name&#x60;, &#x60;slug&#x60;, &#x60;description&#x60;, &#x60;tagline&#x60;, &#x60;category&#x60;, &#x60;is_active&#x60;, &#x60;is_public&#x60;, &#x60;registration_mode&#x60;, &#x60;created_at&#x60;, &#x60;updated_at&#x60;, with an optional leading &#x60;-&#x60;.
      * @param page A page number within the paginated result set. (optional)
      * @param listQueryRequestRequest  (optional)
      * @param _callback The callback to be executed when the API call finishes
@@ -5267,6 +5268,133 @@ public class ApplicationsApi {
 
         okhttp3.Call localVarCall = v1PublicAppsListValidateBeforeCall(category, page, search, _callback);
         Type localVarReturnType = new TypeToken<PaginatedPublicAppList>(){}.getType();
+        localVarApiClient.executeAsync(localVarCall, localVarReturnType, _callback);
+        return localVarCall;
+    }
+    /**
+     * Build call for v1PublicAppsRegistrationRetrieve
+     * @param appId  (required)
+     * @param _callback Callback for upload/download progress
+     * @return Call to execute
+     * @throws ApiException If fail to serialize the request body object
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 200 </td><td>  </td><td>  -  </td></tr>
+     </table>
+     */
+    public okhttp3.Call v1PublicAppsRegistrationRetrieveCall(@javax.annotation.Nonnull UUID appId, final ApiCallback _callback) throws ApiException {
+        String basePath = null;
+        // Operation Servers
+        String[] localBasePaths = new String[] {  };
+
+        // Determine Base Path to Use
+        if (localCustomBaseUrl != null){
+            basePath = localCustomBaseUrl;
+        } else if ( localBasePaths.length > 0 ) {
+            basePath = localBasePaths[localHostIndex];
+        } else {
+            basePath = null;
+        }
+
+        Object localVarPostBody = null;
+
+        // create path and map variables
+        String localVarPath = "/api/v1/public/apps/{app_id}/registration/"
+            .replace("{" + "app_id" + "}", localVarApiClient.escapeString(appId.toString()));
+
+        List<Pair> localVarQueryParams = new ArrayList<Pair>();
+        List<Pair> localVarCollectionQueryParams = new ArrayList<Pair>();
+        Map<String, String> localVarHeaderParams = new HashMap<String, String>();
+        Map<String, String> localVarCookieParams = new HashMap<String, String>();
+        Map<String, Object> localVarFormParams = new HashMap<String, Object>();
+
+        final String[] localVarAccepts = {
+            "application/json"
+        };
+        final String localVarAccept = localVarApiClient.selectHeaderAccept(localVarAccepts);
+        if (localVarAccept != null) {
+            localVarHeaderParams.put("Accept", localVarAccept);
+        }
+
+        final String[] localVarContentTypes = {
+        };
+        final String localVarContentType = localVarApiClient.selectHeaderContentType(localVarContentTypes);
+        if (localVarContentType != null) {
+            localVarHeaderParams.put("Content-Type", localVarContentType);
+        }
+
+        String[] localVarAuthNames = new String[] {  };
+        return localVarApiClient.buildCall(basePath, localVarPath, "GET", localVarQueryParams, localVarCollectionQueryParams, localVarPostBody, localVarHeaderParams, localVarCookieParams, localVarFormParams, localVarAuthNames, _callback);
+    }
+
+    @SuppressWarnings("rawtypes")
+    private okhttp3.Call v1PublicAppsRegistrationRetrieveValidateBeforeCall(@javax.annotation.Nonnull UUID appId, final ApiCallback _callback) throws ApiException {
+        // verify the required parameter 'appId' is set
+        if (appId == null) {
+            throw new ApiException("Missing the required parameter 'appId' when calling v1PublicAppsRegistrationRetrieve(Async)");
+        }
+
+        return v1PublicAppsRegistrationRetrieveCall(appId, _callback);
+
+    }
+
+    /**
+     * Retrieve an app&#39;s registration status
+     * Public, minimal answer to whether people can register for an application and how: &#x60;private&#x60; (closed), &#x60;beta&#x60; (invitation required) or &#x60;public&#x60; (open). Works for apps that are not in the public catalog. Returns 404 for unknown or inactive apps. The gate only protects registration flows that declare the app, so applications that need hard enforcement should also check access on their side.
+     * @param appId  (required)
+     * @return RegistrationStatus
+     * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 200 </td><td>  </td><td>  -  </td></tr>
+     </table>
+     */
+    public RegistrationStatus v1PublicAppsRegistrationRetrieve(@javax.annotation.Nonnull UUID appId) throws ApiException {
+        ApiResponse<RegistrationStatus> localVarResp = v1PublicAppsRegistrationRetrieveWithHttpInfo(appId);
+        return localVarResp.getData();
+    }
+
+    /**
+     * Retrieve an app&#39;s registration status
+     * Public, minimal answer to whether people can register for an application and how: &#x60;private&#x60; (closed), &#x60;beta&#x60; (invitation required) or &#x60;public&#x60; (open). Works for apps that are not in the public catalog. Returns 404 for unknown or inactive apps. The gate only protects registration flows that declare the app, so applications that need hard enforcement should also check access on their side.
+     * @param appId  (required)
+     * @return ApiResponse&lt;RegistrationStatus&gt;
+     * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 200 </td><td>  </td><td>  -  </td></tr>
+     </table>
+     */
+    public ApiResponse<RegistrationStatus> v1PublicAppsRegistrationRetrieveWithHttpInfo(@javax.annotation.Nonnull UUID appId) throws ApiException {
+        okhttp3.Call localVarCall = v1PublicAppsRegistrationRetrieveValidateBeforeCall(appId, null);
+        Type localVarReturnType = new TypeToken<RegistrationStatus>(){}.getType();
+        return localVarApiClient.execute(localVarCall, localVarReturnType);
+    }
+
+    /**
+     * Retrieve an app&#39;s registration status (asynchronously)
+     * Public, minimal answer to whether people can register for an application and how: &#x60;private&#x60; (closed), &#x60;beta&#x60; (invitation required) or &#x60;public&#x60; (open). Works for apps that are not in the public catalog. Returns 404 for unknown or inactive apps. The gate only protects registration flows that declare the app, so applications that need hard enforcement should also check access on their side.
+     * @param appId  (required)
+     * @param _callback The callback to be executed when the API call finishes
+     * @return The request call
+     * @throws ApiException If fail to process the API call, e.g. serializing the request body object
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 200 </td><td>  </td><td>  -  </td></tr>
+     </table>
+     */
+    public okhttp3.Call v1PublicAppsRegistrationRetrieveAsync(@javax.annotation.Nonnull UUID appId, final ApiCallback<RegistrationStatus> _callback) throws ApiException {
+
+        okhttp3.Call localVarCall = v1PublicAppsRegistrationRetrieveValidateBeforeCall(appId, _callback);
+        Type localVarReturnType = new TypeToken<RegistrationStatus>(){}.getType();
         localVarApiClient.executeAsync(localVarCall, localVarReturnType, _callback);
         return localVarCall;
     }

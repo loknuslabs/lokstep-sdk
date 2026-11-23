@@ -1,21 +1,17 @@
 from __future__ import annotations
 
+import datetime
 from collections.abc import Mapping
-from typing import Any, TypeVar, BinaryIO, TextIO, TYPE_CHECKING, Generator
+from typing import TYPE_CHECKING, Any, TypeVar
+from uuid import UUID
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
+from ..models.blank_enum import BlankEnum, check_blank_enum
+from ..models.category_enum import CategoryEnum, check_category_enum
+from ..models.registration_mode_enum import RegistrationModeEnum, check_registration_mode_enum
 from ..types import UNSET, Unset
-
-from ..models.blank_enum import BlankEnum
-from ..models.blank_enum import check_blank_enum
-from ..models.category_enum import CategoryEnum
-from ..models.category_enum import check_category_enum
-from ..types import UNSET, Unset
-from typing import cast
-from uuid import UUID
-import datetime
 
 if TYPE_CHECKING:
     from ..models.app_link import AppLink
@@ -42,6 +38,9 @@ class App:
         links (list[AppLink] | Unset):
         is_active (bool | Unset):
         is_public (bool | Unset):
+        registration_mode (RegistrationModeEnum | Unset): * `private` - Private (registration closed)
+            * `beta` - Beta (invitation required)
+            * `public` - Public (open registration)
     """
 
     id: UUID
@@ -58,11 +57,10 @@ class App:
     links: list[AppLink] | Unset = UNSET
     is_active: bool | Unset = UNSET
     is_public: bool | Unset = UNSET
+    registration_mode: RegistrationModeEnum | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
-        from ..models.app_link import AppLink  # noqa: PLC0415
-
         id = str(self.id)
 
         organization = str(self.organization)
@@ -102,6 +100,10 @@ class App:
 
         is_public = self.is_public
 
+        registration_mode: str | Unset = UNSET
+        if not isinstance(self.registration_mode, Unset):
+            registration_mode = self.registration_mode
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
@@ -130,6 +132,8 @@ class App:
             field_dict["is_active"] = is_active
         if is_public is not UNSET:
             field_dict["is_public"] = is_public
+        if registration_mode is not UNSET:
+            field_dict["registration_mode"] = registration_mode
 
         return field_dict
 
@@ -190,6 +194,13 @@ class App:
 
         is_public = d.pop("is_public", UNSET)
 
+        _registration_mode = d.pop("registration_mode", UNSET)
+        registration_mode: RegistrationModeEnum | Unset
+        if isinstance(_registration_mode, Unset):
+            registration_mode = UNSET
+        else:
+            registration_mode = check_registration_mode_enum(_registration_mode)
+
         app = cls(
             id=id,
             organization=organization,
@@ -205,6 +216,7 @@ class App:
             links=links,
             is_active=is_active,
             is_public=is_public,
+            registration_mode=registration_mode,
         )
 
         app.additional_properties = d

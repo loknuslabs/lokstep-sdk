@@ -1,23 +1,16 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import Any, TypeVar, BinaryIO, TextIO, TYPE_CHECKING, Generator
+from typing import Any, TypeVar, cast
+from uuid import UUID
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
-import json
+
 from .. import types
-
+from ..models.enabled_sources_enum import EnabledSourcesEnum, check_enabled_sources_enum
+from ..models.mode_enum import ModeEnum, check_mode_enum
 from ..types import UNSET, Unset
-
-from ..models.enabled_sources_enum import check_enabled_sources_enum
-from ..models.enabled_sources_enum import EnabledSourcesEnum
-from ..models.mode_enum import check_mode_enum
-from ..models.mode_enum import ModeEnum
-from ..types import UNSET, Unset
-from typing import cast
-from uuid import UUID
-
 
 T = TypeVar("T", bound="GitHubIssueSettingsRequest")
 

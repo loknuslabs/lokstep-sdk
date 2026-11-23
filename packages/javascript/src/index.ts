@@ -1,6 +1,6 @@
 import { createApiClient, type ApiClient } from "./client/create-api";
 import { resolveConfig, type LokSTEPOptions } from "./core/config";
-import { LokSTEPError } from "./core/errors";
+import { LokSTEPError, RegistrationClosedError } from "./core/errors";
 import {
   AnalyticsModule,
   BetaModule,
@@ -9,13 +9,15 @@ import {
   LicensingModule,
   PaymentsModule,
   PublicNamespace,
+  RegistrationModule,
 } from "./modules/resources";
 
-export { LokSTEPError };
+export { LokSTEPError, RegistrationClosedError };
 export type { LokSTEPOptions };
 
 export class LokSTEP {
   readonly public: PublicNamespace;
+  readonly registration: RegistrationModule;
   readonly licensing: LicensingModule;
   readonly builds: BuildsModule;
   readonly payments: PaymentsModule;
@@ -29,6 +31,7 @@ export class LokSTEP {
     const client = createApiClient(config);
     const ctx = { config, client };
     this.public = new PublicNamespace(ctx);
+    this.registration = new RegistrationModule(ctx);
     this.licensing = new LicensingModule(ctx);
     this.builds = new BuildsModule(ctx);
     this.payments = new PaymentsModule(ctx);

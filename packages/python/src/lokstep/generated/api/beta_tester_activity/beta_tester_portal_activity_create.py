@@ -1,16 +1,13 @@
 from http import HTTPStatus
-from typing import Any, cast
-from urllib.parse import quote
+from typing import Any
 
 import httpx2
 
-from ...client import AuthenticatedClient, Client
-from ...types import Response, UNSET, Unset
 from ... import errors
-
+from ...client import AuthenticatedClient, Client
 from ...models.beta_tester_activity import BetaTesterActivity
 from ...models.beta_tester_activity_request import BetaTesterActivityRequest
-from typing import cast
+from ...types import UNSET, Response, Unset
 
 
 def _get_kwargs(

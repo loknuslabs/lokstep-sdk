@@ -23,6 +23,35 @@ export class LokSTEPError extends Error {
   }
 }
 
+export const REGISTRATION_CLOSED_CODE = "registration_closed";
+
+/**
+ * The application is private and is not accepting registrations (or trials) yet. Show the user a "not ready"
+ * message instead of a generic failure.
+ */
+export class RegistrationClosedError extends LokSTEPError {
+  readonly registrationMode: string;
+
+  constructor(props: {
+    message: string;
+    status?: number;
+    requestId?: string;
+    registrationMode?: string;
+    details?: unknown;
+  }) {
+    super({
+      message: props.message,
+      status: props.status ?? 403,
+      code: REGISTRATION_CLOSED_CODE,
+      requestId: props.requestId,
+      retryable: false,
+      details: props.details,
+    });
+    this.name = "RegistrationClosedError";
+    this.registrationMode = props.registrationMode ?? "private";
+  }
+}
+
 export function unsupported(moduleName: string): LokSTEPError {
   return new LokSTEPError({
     message: `lokstep.public.${moduleName} is not in the OpenAPI contract.`,
@@ -87,7 +116,17 @@ export async function errorFromResponse(response: Response): Promise<LokSTEPErro
     });
   }
   try {
-    const parsed = messageFromBody(JSON.parse(raw), fallback);
+    const body: unknown = JSON.parse(raw);
+    const parsed = messageFromBody(body, fallback);
+    if (status === 403 && parsed.code === REGISTRATION_CLOSED_CODE) {
+      const mode = (body as Record<string, unknown>).registration_mode;
+      return new RegistrationClosedError({
+        message: parsed.message,
+        status,
+        requestId: requestIdFrom(response.headers),
+        registrationMode: typeof mode === "string" ? mode : undefined,
+      });
+    }
     return new LokSTEPError({
       message: parsed.message,
       status,

@@ -1,24 +1,17 @@
 from __future__ import annotations
 
+import datetime
 from collections.abc import Mapping
-from typing import Any, TypeVar, BinaryIO, TextIO, TYPE_CHECKING, Generator
+from typing import Any, TypeVar, cast
+from uuid import UUID
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
+from ..models.feedback_type_cb_4_enum import FeedbackTypeCb4Enum, check_feedback_type_cb_4_enum
+from ..models.priority_e88_enum import PriorityE88Enum, check_priority_e88_enum
+from ..models.status_4e4_enum import Status4E4Enum, check_status_4e4_enum
 from ..types import UNSET, Unset
-
-from ..models.feedback_type_cb_4_enum import check_feedback_type_cb_4_enum
-from ..models.feedback_type_cb_4_enum import FeedbackTypeCb4Enum
-from ..models.priority_e88_enum import check_priority_e88_enum
-from ..models.priority_e88_enum import PriorityE88Enum
-from ..models.status_4e4_enum import check_status_4e4_enum
-from ..models.status_4e4_enum import Status4E4Enum
-from ..types import UNSET, Unset
-from typing import cast
-from uuid import UUID
-import datetime
-
 
 T = TypeVar("T", bound="FeedbackItemList")
 

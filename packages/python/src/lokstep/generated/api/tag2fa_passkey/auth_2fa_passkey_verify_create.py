@@ -1,17 +1,14 @@
 from http import HTTPStatus
-from typing import Any, cast
-from urllib.parse import quote
+from typing import Any
 
 import httpx2
 
-from ...client import AuthenticatedClient, Client
-from ...types import Response, UNSET, Unset
 from ... import errors
-
+from ...client import AuthenticatedClient, Client
 from ...models.error_response import ErrorResponse
 from ...models.passkey_verify_setup_request_request import PasskeyVerifySetupRequestRequest
 from ...models.two_factor_setup_complete_response import TwoFactorSetupCompleteResponse
-from typing import cast
+from ...types import UNSET, Response, Unset
 
 
 def _get_kwargs(

@@ -1,6 +1,7 @@
 package io.loknuslabs.lokstep;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -8,6 +9,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import io.loknuslabs.lokstep.core.LokSTEPConfig;
 import io.loknuslabs.lokstep.core.LokSTEPException;
 import io.loknuslabs.lokstep.core.LokSTEPLogger;
+import io.loknuslabs.lokstep.core.RegistrationClosedException;
+import io.loknuslabs.lokstep.generated.model.RegisterUserRequest;
+import io.loknuslabs.lokstep.generated.model.RegistrationStatus;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
@@ -266,6 +270,128 @@ class LokSTEPTest {
       String body = request.getBody().readUtf8();
       assertTrue(body.contains("\"version_number\":\"2.0.0\""));
       assertTrue(body.contains("\"release_notes\":\"Fixes\""));
+    }
+  }
+
+  private static final String CLOSED_JSON =
+      "{\"detail\":\"This application is not accepting registrations yet.\","
+          + "\"code\":\"registration_closed\",\"registration_mode\":\"private\"}";
+
+  @Test
+  void registrationStatusReadsTheConfiguredAppWithoutCredentials() throws Exception {
+    try (MockWebServer server = new MockWebServer()) {
+      server.enqueue(
+          json(
+              "{\"app\":\""
+                  + APP_ID
+                  + "\",\"mode\":\"beta\",\"accepting_registration\":false,"
+                  + "\"requires_invitation\":true,\"message\":\"Invite only.\"}"));
+      server.start();
+      try (LokSTEP lokstep =
+          client(server, LokSTEPConfig.builder(APP_ID).apiKey("lk_prefix.secret"))) {
+        RegistrationStatus status = lokstep.registration().status(null);
+        assertEquals("beta", status.getMode());
+        assertTrue(status.getRequiresInvitation());
+        assertFalse(status.getAcceptingRegistration());
+      }
+      RecordedRequest request = server.takeRequest();
+      assertEquals("GET", request.getMethod());
+      assertEquals("/api/v1/public/apps/" + APP_ID + "/registration/", request.getPath());
+      assertNull(request.getHeader("Authorization"));
+    }
+  }
+
+  @Test
+  void registerIsAnonymousAndScopedToTheConfiguredApp() throws Exception {
+    try (MockWebServer server = new MockWebServer()) {
+      server.enqueue(json("{\"message\":\"ok\"}").setResponseCode(202));
+      server.start();
+      try (LokSTEP lokstep =
+          client(server, LokSTEPConfig.builder(APP_ID).apiKey("lk_prefix.secret"))) {
+        assertEquals(
+            "ok",
+            lokstep
+                .registration()
+                .register(
+                    new RegisterUserRequest()
+                        .email("a@example.com")
+                        .password("ValidPass123!")
+                        .invitationToken("tok"))
+                .getMessage());
+      }
+      RecordedRequest request = server.takeRequest();
+      assertEquals("POST", request.getMethod());
+      assertEquals("/api/v1/user/register/", request.getPath());
+      assertNull(request.getHeader("Authorization"));
+      String body = request.getBody().readUtf8();
+      assertTrue(body.contains("\"app\":\"" + APP_ID + "\""));
+      assertTrue(body.contains("\"invitation_token\":\"tok\""));
+    }
+  }
+
+  @Test
+  void registerWorksWithoutAnyCredentials() throws Exception {
+    try (MockWebServer server = new MockWebServer()) {
+      server.enqueue(json("{\"message\":\"ok\"}").setResponseCode(202));
+      server.start();
+      try (LokSTEP lokstep = client(server, LokSTEPConfig.builder(APP_ID))) {
+        lokstep
+            .registration()
+            .register(new RegisterUserRequest().email("a@example.com").password("x"));
+      }
+      assertEquals(1, server.getRequestCount());
+    }
+  }
+
+  @Test
+  void privateApplicationThrowsRegistrationClosedException() throws Exception {
+    try (MockWebServer server = new MockWebServer()) {
+      server.enqueue(json(CLOSED_JSON).setResponseCode(403).setHeader("X-Request-Id", "req-9"));
+      server.start();
+      try (LokSTEP lokstep = client(server, LokSTEPConfig.builder(APP_ID))) {
+        RegistrationClosedException error =
+            assertThrows(
+                RegistrationClosedException.class,
+                () ->
+                    lokstep
+                        .registration()
+                        .register(new RegisterUserRequest().email("a@example.com").password("x")));
+        assertEquals(403, error.getStatus());
+        assertEquals("registration_closed", error.getCode());
+        assertEquals("private", error.getRegistrationMode());
+        assertEquals("req-9", error.getRequestId());
+        assertFalse(error.isRetryable());
+        assertEquals("This application is not accepting registrations yet.", error.getMessage());
+      }
+    }
+  }
+
+  @Test
+  void otherForbiddenResponsesAreNotRegistrationClosed() throws Exception {
+    try (MockWebServer server = new MockWebServer()) {
+      server.enqueue(json("{\"detail\":\"Nope.\"}").setResponseCode(403));
+      server.start();
+      try (LokSTEP lokstep = client(server, LokSTEPConfig.builder(APP_ID))) {
+        LokSTEPException error =
+            assertThrows(
+                LokSTEPException.class,
+                () ->
+                    lokstep
+                        .registration()
+                        .register(new RegisterUserRequest().email("a@example.com").password("x")));
+        assertFalse(error instanceof RegistrationClosedException);
+      }
+    }
+  }
+
+  @Test
+  void startTrialSurfacesAClosedApplication() throws Exception {
+    try (MockWebServer server = new MockWebServer()) {
+      server.enqueue(json(CLOSED_JSON).setResponseCode(403));
+      server.start();
+      try (LokSTEP lokstep = client(server, LokSTEPConfig.builder(APP_ID).accessToken("jwt"))) {
+        assertThrows(RegistrationClosedException.class, () -> lokstep.licensing().startTrial(null));
+      }
     }
   }
 

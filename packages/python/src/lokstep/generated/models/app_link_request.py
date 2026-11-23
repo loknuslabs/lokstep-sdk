@@ -1,19 +1,14 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import Any, TypeVar, BinaryIO, TextIO, TYPE_CHECKING, Generator
+from typing import Any, TypeVar
+from uuid import UUID
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
+from ..models.kind_enum import KindEnum, check_kind_enum
 from ..types import UNSET, Unset
-
-from ..models.kind_enum import check_kind_enum
-from ..models.kind_enum import KindEnum
-from ..types import UNSET, Unset
-from typing import cast
-from uuid import UUID
-
 
 T = TypeVar("T", bound="AppLinkRequest")
 

@@ -1,27 +1,21 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import Any, TypeVar, BinaryIO, TextIO, TYPE_CHECKING, Generator
+from typing import Any, TypeVar, cast
+from uuid import UUID
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
-import json
+
 from .. import types
-
+from ..models.beta_feedback_feedback_type_enum import (
+    BetaFeedbackFeedbackTypeEnum,
+    check_beta_feedback_feedback_type_enum,
+)
+from ..models.priority_1_af_enum import Priority1AfEnum, check_priority_1_af_enum
+from ..models.priority_e88_enum import PriorityE88Enum, check_priority_e88_enum
+from ..models.status_f65_enum import StatusF65Enum, check_status_f65_enum
 from ..types import UNSET, Unset
-
-from ..models.beta_feedback_feedback_type_enum import BetaFeedbackFeedbackTypeEnum
-from ..models.beta_feedback_feedback_type_enum import check_beta_feedback_feedback_type_enum
-from ..models.priority_1_af_enum import check_priority_1_af_enum
-from ..models.priority_1_af_enum import Priority1AfEnum
-from ..models.priority_e88_enum import check_priority_e88_enum
-from ..models.priority_e88_enum import PriorityE88Enum
-from ..models.status_f65_enum import check_status_f65_enum
-from ..models.status_f65_enum import StatusF65Enum
-from ..types import UNSET, Unset
-from typing import cast
-from uuid import UUID
-
 
 T = TypeVar("T", bound="BetaFeedbackRequest")
 

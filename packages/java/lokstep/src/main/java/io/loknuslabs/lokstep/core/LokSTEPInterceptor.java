@@ -111,7 +111,10 @@ public final class LokSTEPInterceptor implements Interceptor {
   private Request prepare(Request request) {
     String path = request.url().encodedPath();
     Request.Builder builder = request.newBuilder().header("User-Agent", USER_AGENT);
-    if (path.contains("/api/v1/public/") || path.contains("/api/v1/license/validate/")) {
+    // Registration is anonymous: a credential would turn it into a staff or forbidden request.
+    if (path.contains("/api/v1/public/")
+        || path.contains("/api/v1/license/validate/")
+        || path.contains("/api/v1/user/register/")) {
       return builder.removeHeader("Authorization").build();
     }
     if (config.getApiKey() == null && config.getAccessToken() == null) {
@@ -179,6 +182,16 @@ public final class LokSTEPInterceptor implements Interceptor {
     String raw = response.body() == null ? "" : response.body().string();
     if (raw.isBlank()) {
       return new LokSTEPException(fallback, status, null, requestId, retryable);
+    }
+    if (status == 403 && RegistrationClosedException.CODE.equals(jsonString(raw, "code"))) {
+      String closedMessage = jsonString(raw, "detail");
+      return new RegistrationClosedException(
+          closedMessage == null || closedMessage.toLowerCase(Locale.ROOT).contains("traceback")
+              ? fallback
+              : closedMessage,
+          status,
+          requestId,
+          jsonString(raw, "registration_mode"));
     }
     String detail = jsonString(raw, "detail");
     if (detail != null && !detail.toLowerCase(Locale.ROOT).contains("traceback")) {
