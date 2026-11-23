@@ -384,6 +384,7 @@ public class JSON {
         gsonBuilder.registerTypeAdapterFactory(new io.loknuslabs.lokstep.generated.model.RegistrationClosed.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new io.loknuslabs.lokstep.generated.model.RegistrationStatus.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new io.loknuslabs.lokstep.generated.model.ScopedLogEntry.CustomTypeAdapterFactory());
+        gsonBuilder.registerTypeAdapterFactory(new io.loknuslabs.lokstep.generated.model.SignedMediaDownload.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new io.loknuslabs.lokstep.generated.model.SimpleJwtTokenPairResponse.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new io.loknuslabs.lokstep.generated.model.Statistics.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new io.loknuslabs.lokstep.generated.model.StripeAccount.CustomTypeAdapterFactory());

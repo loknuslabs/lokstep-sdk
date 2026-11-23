@@ -29,9 +29,9 @@ import java.io.IOException;
 
 import io.loknuslabs.lokstep.generated.model.BetaFeedbackAttachment;
 import io.loknuslabs.lokstep.generated.model.BetaFeedbackAttachmentRequest;
-import java.io.File;
 import io.loknuslabs.lokstep.generated.model.ListQueryRequestRequest;
 import io.loknuslabs.lokstep.generated.model.PaginatedBetaFeedbackAttachmentList;
+import io.loknuslabs.lokstep.generated.model.SignedMediaDownload;
 import java.util.UUID;
 
 import java.lang.reflect.Type;
@@ -889,7 +889,7 @@ public class BetaFeedbackAttachmentApi {
         Map<String, Object> localVarFormParams = new HashMap<String, Object>();
 
         final String[] localVarAccepts = {
-            "application/octet-stream"
+            "application/json"
         };
         final String localVarAccept = localVarApiClient.selectHeaderAccept(localVarAccepts);
         if (localVarAccept != null) {
@@ -920,9 +920,9 @@ public class BetaFeedbackAttachmentApi {
 
     /**
      * Download a beta feedback attachment
-     * 
+     * AUTHENTICATED: Return a short-lived URL for a beta feedback attachment you can access. The file is always served as a download and never rendered in the browser.
      * @param id  (required)
-     * @return File
+     * @return SignedMediaDownload
      * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
      * @http.response.details
      <table border="1">
@@ -931,16 +931,16 @@ public class BetaFeedbackAttachmentApi {
         <tr><td> 200 </td><td>  </td><td>  -  </td></tr>
      </table>
      */
-    public File v1BetaFeedbackAttachmentsDownloadRetrieve(@javax.annotation.Nonnull UUID id) throws ApiException {
-        ApiResponse<File> localVarResp = v1BetaFeedbackAttachmentsDownloadRetrieveWithHttpInfo(id);
+    public SignedMediaDownload v1BetaFeedbackAttachmentsDownloadRetrieve(@javax.annotation.Nonnull UUID id) throws ApiException {
+        ApiResponse<SignedMediaDownload> localVarResp = v1BetaFeedbackAttachmentsDownloadRetrieveWithHttpInfo(id);
         return localVarResp.getData();
     }
 
     /**
      * Download a beta feedback attachment
-     * 
+     * AUTHENTICATED: Return a short-lived URL for a beta feedback attachment you can access. The file is always served as a download and never rendered in the browser.
      * @param id  (required)
-     * @return ApiResponse&lt;File&gt;
+     * @return ApiResponse&lt;SignedMediaDownload&gt;
      * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
      * @http.response.details
      <table border="1">
@@ -949,15 +949,15 @@ public class BetaFeedbackAttachmentApi {
         <tr><td> 200 </td><td>  </td><td>  -  </td></tr>
      </table>
      */
-    public ApiResponse<File> v1BetaFeedbackAttachmentsDownloadRetrieveWithHttpInfo(@javax.annotation.Nonnull UUID id) throws ApiException {
+    public ApiResponse<SignedMediaDownload> v1BetaFeedbackAttachmentsDownloadRetrieveWithHttpInfo(@javax.annotation.Nonnull UUID id) throws ApiException {
         okhttp3.Call localVarCall = v1BetaFeedbackAttachmentsDownloadRetrieveValidateBeforeCall(id, null);
-        Type localVarReturnType = new TypeToken<File>(){}.getType();
+        Type localVarReturnType = new TypeToken<SignedMediaDownload>(){}.getType();
         return localVarApiClient.execute(localVarCall, localVarReturnType);
     }
 
     /**
      * Download a beta feedback attachment (asynchronously)
-     * 
+     * AUTHENTICATED: Return a short-lived URL for a beta feedback attachment you can access. The file is always served as a download and never rendered in the browser.
      * @param id  (required)
      * @param _callback The callback to be executed when the API call finishes
      * @return The request call
@@ -969,10 +969,10 @@ public class BetaFeedbackAttachmentApi {
         <tr><td> 200 </td><td>  </td><td>  -  </td></tr>
      </table>
      */
-    public okhttp3.Call v1BetaFeedbackAttachmentsDownloadRetrieveAsync(@javax.annotation.Nonnull UUID id, final ApiCallback<File> _callback) throws ApiException {
+    public okhttp3.Call v1BetaFeedbackAttachmentsDownloadRetrieveAsync(@javax.annotation.Nonnull UUID id, final ApiCallback<SignedMediaDownload> _callback) throws ApiException {
 
         okhttp3.Call localVarCall = v1BetaFeedbackAttachmentsDownloadRetrieveValidateBeforeCall(id, _callback);
-        Type localVarReturnType = new TypeToken<File>(){}.getType();
+        Type localVarReturnType = new TypeToken<SignedMediaDownload>(){}.getType();
         localVarApiClient.executeAsync(localVarCall, localVarReturnType, _callback);
         return localVarCall;
     }

@@ -1090,6 +1090,7 @@ Class | Method | HTTP request | Description
  - [Role8eaEnum](docs/Role8eaEnum.md)
  - [ScopedLogEntry](docs/ScopedLogEntry.md)
  - [ScopedLogEntryScopeEnum](docs/ScopedLogEntryScopeEnum.md)
+ - [SignedMediaDownload](docs/SignedMediaDownload.md)
  - [SimpleJwtTokenPairResponse](docs/SimpleJwtTokenPairResponse.md)
  - [SourceEnum](docs/SourceEnum.md)
  - [SourceTypeEnum](docs/SourceTypeEnum.md)

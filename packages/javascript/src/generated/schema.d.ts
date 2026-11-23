@@ -3736,7 +3736,7 @@ export interface paths {
         };
         /**
          * Download a support attachment
-         * @description AUTHENTICATED: Download an attachment of a support ticket, feedback item or feature request you can access. Files are always served as a download and never rendered in the browser.
+         * @description AUTHENTICATED: Return a short-lived URL for an attachment of a support ticket, feedback item or feature request you can access. The file is always served as a download and never rendered in the browser. The URL is not included on list or detail payloads.
          */
         get: operations["v1_support_attachments_download_retrieve"];
         put?: never;
@@ -5955,7 +5955,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Download a beta feedback attachment */
+        /**
+         * Download a beta feedback attachment
+         * @description AUTHENTICATED: Return a short-lived URL for a beta feedback attachment you can access. The file is always served as a download and never rendered in the browser.
+         */
         get: operations["v1_beta_feedback_attachments_download_retrieve"];
         put?: never;
         post?: never;
@@ -12143,6 +12146,11 @@ export interface components {
          * @enum {string}
          */
         ScopedLogEntryScopeEnum: "platform" | "organization" | "application";
+        SignedMediaDownload: {
+            /** Format: uri */
+            url: string;
+            expires_in: number;
+        };
         SimpleJwtTokenPairResponse: {
             access: string;
             refresh: string;
@@ -20239,7 +20247,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/octet-stream": string;
+                    "application/json": components["schemas"]["SignedMediaDownload"];
                 };
             };
         };
@@ -25050,7 +25058,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/octet-stream": string;
+                    "application/json": components["schemas"]["SignedMediaDownload"];
                 };
             };
         };

@@ -11262,9 +11262,10 @@ paths:
       - application/json
   /api/v1/support-attachments/{id}/download/:
     get:
-      description: "AUTHENTICATED: Download an attachment of a support ticket, feedback\
-        \ item or feature request you can access. Files are always served as a download\
-        \ and never rendered in the browser."
+      description: "AUTHENTICATED: Return a short-lived URL for an attachment of a\
+        \ support ticket, feedback item or feature request you can access. The file\
+        \ is always served as a download and never rendered in the browser. The URL\
+        \ is not included on list or detail payloads."
       operationId: v1_support_attachments_download_retrieve
       parameters:
       - explode: false
@@ -11278,16 +11279,15 @@ paths:
       responses:
         "200":
           content:
-            application/octet-stream:
+            application/json:
               schema:
-                format: binary
-                type: string
+                $ref: "#/components/schemas/SignedMediaDownload"
           description: ""
       summary: Download a support attachment
       tags:
       - Support Attachment
       x-accepts:
-      - application/octet-stream
+      - application/json
   /api/v1/admin/organizations/{organization_id}/apps/{app_id}/feedback-items/:
     get:
       description: "ADMIN ONLY: List feedback items for the selected application."
@@ -18721,6 +18721,9 @@ paths:
       - application/json
   /api/v1/beta-feedback-attachments/{id}/download/:
     get:
+      description: "AUTHENTICATED: Return a short-lived URL for a beta feedback attachment\
+        \ you can access. The file is always served as a download and never rendered\
+        \ in the browser."
       operationId: v1_beta_feedback_attachments_download_retrieve
       parameters:
       - explode: false
@@ -18734,16 +18737,15 @@ paths:
       responses:
         "200":
           content:
-            application/octet-stream:
+            application/json:
               schema:
-                format: binary
-                type: string
+                $ref: "#/components/schemas/SignedMediaDownload"
           description: ""
       summary: Download a beta feedback attachment
       tags:
       - Beta Feedback Attachment
       x-accepts:
-      - application/octet-stream
+      - application/json
   /api/v1/beta-analytics/overview/:
     get:
       operationId: v1_beta_analytics_overview_retrieve
@@ -38890,6 +38892,20 @@ components:
       - organization
       - application
       type: string
+    SignedMediaDownload:
+      example:
+        url: https://openapi-generator.tech
+        expires_in: 0
+      properties:
+        url:
+          format: uri
+          type: string
+        expires_in:
+          type: integer
+      required:
+      - expires_in
+      - url
+      type: object
     SimpleJwtTokenPairResponse:
       example:
         access: access

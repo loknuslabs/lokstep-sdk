@@ -412,6 +412,7 @@ src/main/java/io/loknuslabs/lokstep/generated/model/RichTextFormatEnum.java
 src/main/java/io/loknuslabs/lokstep/generated/model/Role8eaEnum.java
 src/main/java/io/loknuslabs/lokstep/generated/model/ScopedLogEntry.java
 src/main/java/io/loknuslabs/lokstep/generated/model/ScopedLogEntryScopeEnum.java
+src/main/java/io/loknuslabs/lokstep/generated/model/SignedMediaDownload.java
 src/main/java/io/loknuslabs/lokstep/generated/model/SimpleJwtTokenPairResponse.java
 src/main/java/io/loknuslabs/lokstep/generated/model/SourceEnum.java
 src/main/java/io/loknuslabs/lokstep/generated/model/SourceTypeEnum.java
