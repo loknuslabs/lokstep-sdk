@@ -12,6 +12,7 @@ from ..models.kind_enum import check_kind_enum
 from ..models.kind_enum import KindEnum
 from ..types import UNSET, Unset
 from typing import cast
+from uuid import UUID
 
 
 T = TypeVar("T", bound="AppLinkRequest")
@@ -27,12 +28,14 @@ class AppLinkRequest:
             * `download` - Download
             * `other` - Other
         url (str):
+        id (UUID | Unset):
         label (str | Unset):  Default: ''.
         sort_order (int | Unset):
     """
 
     kind: KindEnum
     url: str
+    id: UUID | Unset = UNSET
     label: str | Unset = ""
     sort_order: int | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
@@ -41,6 +44,10 @@ class AppLinkRequest:
         kind: str = self.kind
 
         url = self.url
+
+        id: str | Unset = UNSET
+        if not isinstance(self.id, Unset):
+            id = str(self.id)
 
         label = self.label
 
@@ -54,6 +61,8 @@ class AppLinkRequest:
                 "url": url,
             }
         )
+        if id is not UNSET:
+            field_dict["id"] = id
         if label is not UNSET:
             field_dict["label"] = label
         if sort_order is not UNSET:
@@ -68,6 +77,13 @@ class AppLinkRequest:
 
         url = d.pop("url")
 
+        _id = d.pop("id", UNSET)
+        id: UUID | Unset
+        if isinstance(_id, Unset):
+            id = UNSET
+        else:
+            id = UUID(_id)
+
         label = d.pop("label", UNSET)
 
         sort_order = d.pop("sort_order", UNSET)
@@ -75,6 +91,7 @@ class AppLinkRequest:
         app_link_request = cls(
             kind=kind,
             url=url,
+            id=id,
             label=label,
             sort_order=sort_order,
         )

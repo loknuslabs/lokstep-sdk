@@ -6585,6 +6585,347 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/apps/{app_id}/github/repositories/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the GitHub repositories linked to an application
+         * @description Organization owners and admins: list linked repositories with the maximum allowed (`limit`), the number in use (`used`) and whether issue creation is available for the organization.
+         */
+        get: operations["v1_apps_github_repositories_list"];
+        put?: never;
+        /**
+         * Link a GitHub repository to an application
+         * @description Validates access with the given fine-grained token (stored encrypted, never returned) or an existing GitHub App connection, caches the repository details and adds a catalog link.
+         */
+        post: operations["v1_apps_github_repositories_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/apps/{app_id}/github/repositories/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Retrieve a linked GitHub repository */
+        get: operations["v1_apps_github_repositories_retrieve"];
+        put?: never;
+        post?: never;
+        /**
+         * Unlink a GitHub repository
+         * @description Removes the repository, its catalog link and webhook. Issues already created are kept as history.
+         */
+        delete: operations["v1_apps_github_repositories_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * Update a linked GitHub repository
+         * @description Change catalog visibility or the primary flag, or replace the stored token.
+         */
+        patch: operations["v1_apps_github_repositories_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/apps/{app_id}/github/repositories/{id}/validate/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Validate a linked repository's credential
+         * @description Calls GitHub to confirm the stored credential still works. See `last_sync_error` in the response.
+         */
+        post: operations["v1_apps_github_repositories_validate_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/apps/{app_id}/github/repositories/{id}/refresh/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Refresh a linked repository's details
+         * @description Re-reads description, stars, forks, license, topics and the latest release from GitHub.
+         */
+        post: operations["v1_apps_github_repositories_refresh_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/apps/{app_id}/github/issue-settings/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Retrieve GitHub issue settings
+         * @description How GitHub issues are created for the application: manual, automatic or by rules.
+         */
+        get: operations["v1_apps_github_issue_settings_retrieve"];
+        /**
+         * Replace GitHub issue settings
+         * @description How GitHub issues are created for the application: manual, automatic or by rules.
+         */
+        put: operations["v1_apps_github_issue_settings_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Update GitHub issue settings
+         * @description How GitHub issues are created for the application: manual, automatic or by rules.
+         */
+        patch: operations["v1_apps_github_issue_settings_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/apps/{app_id}/github/rules/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List GitHub issue rules
+         * @description Shared access rules: app managers only, and the organization needs the feedback module.
+         */
+        get: operations["v1_apps_github_rules_list"];
+        put?: never;
+        /**
+         * Create a GitHub issue rule
+         * @description Shared access rules: app managers only, and the organization needs the feedback module.
+         */
+        post: operations["v1_apps_github_rules_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/apps/{app_id}/github/rules/reorder/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reorder GitHub issue rules
+         * @description Send every rule id once, in the evaluation order you want. The first matching rule wins.
+         */
+        post: operations["v1_apps_github_rules_reorder_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/apps/{app_id}/github/rules/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Retrieve a GitHub issue rule
+         * @description Shared access rules: app managers only, and the organization needs the feedback module.
+         */
+        get: operations["v1_apps_github_rules_retrieve"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete a GitHub issue rule
+         * @description Shared access rules: app managers only, and the organization needs the feedback module.
+         */
+        delete: operations["v1_apps_github_rules_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * Update a GitHub issue rule
+         * @description Shared access rules: app managers only, and the organization needs the feedback module.
+         */
+        patch: operations["v1_apps_github_rules_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/apps/{app_id}/github/issues/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List GitHub issues created from tickets
+         * @description Shared access rules: app managers only, and the organization needs the feedback module.
+         */
+        get: operations["v1_apps_github_issues_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/apps/{app_id}/github/events/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List GitHub integration activity
+         * @description Issue creation results, failures and status syncs for the application.
+         */
+        get: operations["v1_apps_github_events_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/apps/{app_id}/github/app/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * GitHub App connection info
+         * @description Whether the Lokstep GitHub App can be used, and the URL that starts installing it. The URL carries a signed state that ties the installation to the current user and application.
+         */
+        get: operations["v1_apps_github_app_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/integrations/github/app/installations/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Connect a GitHub App installation
+         * @description Called after GitHub redirects back from the installation. The signed `state` must have been issued to this user, and the GitHub authorization `code` proves the user can access the installation. Returns the connection id and the repositories it can see; link one with the repositories endpoint.
+         */
+        post: operations["v1_integrations_github_app_installations_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/feature-requests/{id}/github-issue/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List GitHub issues created from a feature request
+         * @description Create or list the GitHub issues of one ticket. Allowed for owners and admins of the ticket's organization.
+         */
+        get: operations["v1_feature_requests_github_issue_list"];
+        put?: never;
+        /**
+         * Create a GitHub issue from a feature request
+         * @description Creates an issue in the application's default (or given) repository with the ticket's details. Returns 409 if the ticket already has an issue in that repository.
+         */
+        post: operations["v1_feature_requests_github_issue_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/feedback-items/{id}/github-issue/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List GitHub issues created from a feedback item
+         * @description Create or list the GitHub issues of one ticket. Allowed for owners and admins of the ticket's organization.
+         */
+        get: operations["v1_feedback_items_github_issue_list"];
+        put?: never;
+        /**
+         * Create a GitHub issue from a feedback item
+         * @description Creates an issue in the application's default (or given) repository with the ticket's details. Returns 409 if the ticket already has an issue in that repository.
+         */
+        post: operations["v1_feedback_items_github_issue_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/beta-feedback/{id}/github-issue/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List GitHub issues created from a beta feedback report
+         * @description Create or list the GitHub issues of one ticket. Allowed for owners and admins of the ticket's organization.
+         */
+        get: operations["v1_beta_feedback_github_issue_list"];
+        put?: never;
+        /**
+         * Create a GitHub issue from a beta feedback report
+         * @description Creates an issue in the application's default (or given) repository with the ticket's details. Returns 409 if the ticket already has an issue in that repository.
+         */
+        post: operations["v1_beta_feedback_github_issue_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/user/invite/developer/": {
         parameters: {
             query?: never;
@@ -7018,6 +7359,12 @@ export interface components {
          */
         AccountTypeEnum: "standard" | "express" | "custom";
         /**
+         * @description * `create_issue` - Create issue
+         *     * `skip` - Skip
+         * @enum {string}
+         */
+        ActionEnum: "create_issue" | "skip";
+        /**
          * @description * `invitation_accepted` - Invitation accepted
          *     * `program_accessed` - Program accessed
          *     * `build_downloaded` - Build downloaded
@@ -7113,7 +7460,7 @@ export interface components {
         };
         AppLink: {
             /** Format: uuid */
-            readonly id: string;
+            id?: string;
             kind: components["schemas"]["KindEnum"];
             /** @default  */
             label: string;
@@ -7121,8 +7468,11 @@ export interface components {
             url: string;
             /** Format: int64 */
             sort_order?: number;
+            readonly repository: components["schemas"]["PublicGitHubRepository"] | null;
         };
         AppLinkRequest: {
+            /** Format: uuid */
+            id?: string;
             kind: components["schemas"]["KindEnum"];
             /** @default  */
             label: string;
@@ -7210,6 +7560,12 @@ export interface components {
             /** Format: date-time */
             readonly created_at: string;
         };
+        /**
+         * @description * `token` - Fine-grained token
+         *     * `app_installation` - GitHub App installation
+         * @enum {string}
+         */
+        AuthTypeEnum: "token" | "app_installation";
         BackupCodeVerifyRequestRequest: {
             session_id: string;
             backup_code: string;
@@ -7906,6 +8262,22 @@ export interface components {
          * @enum {string}
          */
         ComponentEnum: "server" | "client" | "other";
+        CreateGitHubIssueRequest: {
+            /**
+             * Format: uuid
+             * @description Defaults to the app's default repository.
+             */
+            repository?: string | null;
+            labels?: string[];
+            assignees?: string[];
+        };
+        /**
+         * @description * `manual` - Manual
+         *     * `automatic` - Automatic
+         *     * `rule` - Rule
+         * @enum {string}
+         */
+        CreatedViaEnum: "manual" | "automatic" | "rule";
         CustomTokenObtainPairRequest: {
             username: string;
             password: string;
@@ -7920,6 +8292,13 @@ export interface components {
         DisableTwoFAResponse: {
             message: string;
         };
+        /**
+         * @description * `feature_request` - Feature request
+         *     * `feedback_item` - Feedback item
+         *     * `beta_feedback` - Beta feedback
+         * @enum {string}
+         */
+        EnabledSourcesEnum: "feature_request" | "feedback_item" | "beta_feedback";
         EntitlementAccess: {
             read: boolean;
             create: boolean;
@@ -7929,6 +8308,16 @@ export interface components {
         ErrorResponse: {
             error: string;
         };
+        /**
+         * @description * `issue_created` - Issue created
+         *     * `issue_failed` - Issue creation failed
+         *     * `issue_skipped` - Issue skipped
+         *     * `status_synced` - Status synced
+         *     * `repository_refreshed` - Repository refreshed
+         *     * `repository_failed` - Repository refresh failed
+         * @enum {string}
+         */
+        EventTypeEnum: "issue_created" | "issue_failed" | "issue_skipped" | "status_synced" | "repository_refreshed" | "repository_failed";
         ExternalSystemLink: {
             /** Format: uuid */
             readonly id: string;
@@ -8152,6 +8541,211 @@ export interface components {
          * @enum {string}
          */
         FilterTypeEnum: "starts_with" | "includes" | "ends_with" | "equals" | "greater_than" | "greater_than_or_equal_to" | "less_than" | "less_than_or_equal_to";
+        GitHubAppInfo: {
+            configured: boolean;
+            install_url: string;
+        };
+        GitHubAppInstallationRequestRequest: {
+            installation_id: number;
+            state: string;
+            code?: string;
+        };
+        GitHubAppInstallationResponse: {
+            /** Format: uuid */
+            app: string;
+            /** Format: uuid */
+            organization: string;
+            credential: components["schemas"]["GitHubCredentialSummary"];
+            repositories: string[];
+        };
+        /** @description What an administrator may see about a credential. The secret itself is never serialized. */
+        GitHubCredentialSummary: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly auth_type: components["schemas"]["AuthTypeEnum"];
+            readonly token_last4: string;
+            readonly github_login: string;
+            readonly installation_id: number | null;
+            readonly status: components["schemas"]["GitHubCredentialSummaryStatusEnum"];
+            /** Format: date-time */
+            readonly last_validated_at: string | null;
+        };
+        /**
+         * @description * `active` - Active
+         *     * `invalid` - Invalid
+         *     * `revoked` - Revoked
+         * @enum {string}
+         */
+        GitHubCredentialSummaryStatusEnum: "active" | "invalid" | "revoked";
+        GitHubIssueLink: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            readonly app: string;
+            readonly source_type: string;
+            /** Format: uuid */
+            readonly ticket_id: string;
+            readonly ticket_title: string;
+            /** Format: uuid */
+            readonly repository: string | null;
+            readonly repository_full_name: string;
+            readonly issue_number: number | null;
+            /** Format: uri */
+            readonly issue_url: string;
+            readonly remote_state: string;
+            readonly state_reason: string;
+            readonly remote_assignees: unknown;
+            /** Format: date-time */
+            readonly last_synced_at: string | null;
+            readonly last_sync_error: string;
+            readonly created_via: components["schemas"]["CreatedViaEnum"];
+            readonly created_by: number | null;
+            readonly is_pending: boolean;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        GitHubIssueRule: {
+            /** Format: uuid */
+            readonly id: string;
+            name: string;
+            /** Format: int64 */
+            order?: number;
+            enabled?: boolean;
+            trigger?: components["schemas"]["TriggerEnum"];
+            trigger_status?: string;
+            source_type: components["schemas"]["SourceTypeEnum"];
+            conditions?: unknown;
+            action?: components["schemas"]["ActionEnum"];
+            /** Format: uuid */
+            repository?: string | null;
+            labels?: string[];
+            assignees?: string[];
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly updated_at: string;
+        };
+        GitHubIssueRuleRequest: {
+            name: string;
+            /** Format: int64 */
+            order?: number;
+            enabled?: boolean;
+            trigger?: components["schemas"]["TriggerEnum"];
+            trigger_status?: string;
+            source_type: components["schemas"]["SourceTypeEnum"];
+            conditions?: unknown;
+            action?: components["schemas"]["ActionEnum"];
+            /** Format: uuid */
+            repository?: string | null;
+            labels?: string[];
+            assignees?: string[];
+        };
+        GitHubIssueSettings: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            readonly app: string;
+            mode?: components["schemas"]["ModeEnum"];
+            /** Format: uuid */
+            default_repository?: string | null;
+            enabled_sources?: components["schemas"]["EnabledSourcesEnum"][];
+            default_labels?: string[];
+            default_assignees?: string[];
+            title_prefix?: string;
+            include_reporter?: boolean;
+            include_attachment_links?: boolean;
+            sync_status_enabled?: boolean;
+            status_mapping?: unknown;
+            /** Format: date-time */
+            readonly updated_at: string;
+        };
+        GitHubIssueSettingsRequest: {
+            mode?: components["schemas"]["ModeEnum"];
+            /** Format: uuid */
+            default_repository?: string | null;
+            enabled_sources?: components["schemas"]["EnabledSourcesEnum"][];
+            default_labels?: string[];
+            default_assignees?: string[];
+            title_prefix?: string;
+            include_reporter?: boolean;
+            include_attachment_links?: boolean;
+            sync_status_enabled?: boolean;
+            status_mapping?: unknown;
+        };
+        GitHubRepository: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            readonly app: string;
+            readonly full_name: string;
+            readonly owner: string;
+            readonly name: string;
+            /** Format: uri */
+            readonly html_url: string;
+            readonly is_private: boolean;
+            readonly show_in_catalog: boolean;
+            readonly is_primary: boolean;
+            /** Format: uuid */
+            readonly catalog_link_id: string | null;
+            readonly description: string;
+            readonly default_branch: string;
+            readonly language: string;
+            readonly license: string;
+            readonly topics: unknown;
+            readonly stars: number;
+            readonly forks: number;
+            readonly open_issues: number;
+            readonly latest_release: string;
+            /** Format: uri */
+            readonly latest_release_url: string;
+            /** Format: date-time */
+            readonly pushed_at: string | null;
+            readonly has_issues: boolean;
+            readonly can_create_issues: boolean;
+            /** Format: date-time */
+            readonly last_synced_at: string | null;
+            readonly last_sync_error: string;
+            readonly webhook_active: boolean;
+            readonly credential: components["schemas"]["GitHubCredentialSummary"];
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        GitHubRepositoryCreateRequest: {
+            /** @description Repository as owner/name or a https://github.com URL. */
+            repository: string;
+            /** @description Fine-grained personal access token. Stored encrypted and never returned. */
+            token?: string;
+            /**
+             * Format: uuid
+             * @description Id of an existing GitHub App connection of the organization, used instead of a token.
+             */
+            credential?: string | null;
+            show_in_catalog?: boolean | null;
+            is_primary?: boolean | null;
+        };
+        /** @description Envelope for the repository list. ``limit`` and ``used`` let clients show remaining capacity. */
+        GitHubRepositoryList: {
+            limit: number;
+            used: number;
+            issue_sync_available: boolean;
+            results: components["schemas"]["GitHubRepository"][];
+        };
+        GitHubRuleReorderRequest: {
+            rules: string[];
+        };
+        GitHubSyncEvent: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            readonly repository: string | null;
+            readonly event_type: components["schemas"]["EventTypeEnum"];
+            readonly outcome: components["schemas"]["OutcomeEnum"];
+            readonly ticket_type: string;
+            readonly ticket_id: string;
+            readonly message: string;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
         Group: {
             name: string;
         };
@@ -8249,6 +8843,13 @@ export interface components {
         MessageResponse: {
             message: string;
         };
+        /**
+         * @description * `manual` - Manual
+         *     * `automatic` - Automatic
+         *     * `rules` - Rules
+         * @enum {string}
+         */
+        ModeEnum: "manual" | "automatic" | "rules";
         Module: {
             /** Format: uuid */
             readonly id: string;
@@ -8501,6 +9102,12 @@ export interface components {
             cancel_at_period_end?: boolean;
             stripe_subscription_id?: string;
         };
+        /**
+         * @description * `success` - Success
+         *     * `failed` - Failed
+         * @enum {string}
+         */
+        OutcomeEnum: "success" | "failed";
         PaginatedAppList: {
             /** @example 123 */
             count: number;
@@ -8815,6 +9422,36 @@ export interface components {
              */
             previous?: string | null;
             results: components["schemas"]["FeedbackItemList"][];
+        };
+        PaginatedGitHubIssueLinkList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["GitHubIssueLink"][];
+        };
+        PaginatedGitHubSyncEventList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["GitHubSyncEvent"][];
         };
         PaginatedLicenseKeyList: {
             /** @example 123 */
@@ -9408,6 +10045,40 @@ export interface components {
             anonymous?: boolean;
             tags?: number[];
         };
+        PatchedGitHubIssueRuleRequest: {
+            name?: string;
+            /** Format: int64 */
+            order?: number;
+            enabled?: boolean;
+            trigger?: components["schemas"]["TriggerEnum"];
+            trigger_status?: string;
+            source_type?: components["schemas"]["SourceTypeEnum"];
+            conditions?: unknown;
+            action?: components["schemas"]["ActionEnum"];
+            /** Format: uuid */
+            repository?: string | null;
+            labels?: string[];
+            assignees?: string[];
+        };
+        PatchedGitHubIssueSettingsRequest: {
+            mode?: components["schemas"]["ModeEnum"];
+            /** Format: uuid */
+            default_repository?: string | null;
+            enabled_sources?: components["schemas"]["EnabledSourcesEnum"][];
+            default_labels?: string[];
+            default_assignees?: string[];
+            title_prefix?: string;
+            include_reporter?: boolean;
+            include_attachment_links?: boolean;
+            sync_status_enabled?: boolean;
+            status_mapping?: unknown;
+        };
+        PatchedGitHubRepositoryUpdateRequest: {
+            show_in_catalog?: boolean;
+            is_primary?: boolean;
+            /** @description Replace the stored token. Stored encrypted and never returned. */
+            token?: string;
+        };
         PatchedLicenseKeyAndChecksumValidateRequest: {
             license_key?: string;
             machine_id?: string;
@@ -9858,6 +10529,30 @@ export interface components {
             readonly download_links: unknown;
             readonly checksum: string;
         };
+        /**
+         * @description Repository details that are safe to show on the public catalog.
+         *
+         *     It never includes credentials, webhook data, sync errors, issue data or internal ids.
+         */
+        PublicGitHubRepository: {
+            readonly full_name: string;
+            /** Format: uri */
+            readonly html_url: string;
+            readonly description: string;
+            readonly language: string;
+            readonly license: string;
+            readonly topics: unknown;
+            readonly stars: number;
+            readonly forks: number;
+            readonly open_issues: number;
+            readonly default_branch: string;
+            readonly latest_release: string;
+            /** Format: uri */
+            readonly latest_release_url: string;
+            /** Format: date-time */
+            readonly pushed_at: string | null;
+            readonly is_private: boolean;
+        };
         PublicOrganization: {
             name: string;
             slug: string;
@@ -9934,6 +10629,14 @@ export interface components {
             refresh: string;
             requires_2fa: boolean;
         };
+        /**
+         * @description * `any` - Any
+         *     * `feature_request` - Feature request
+         *     * `feedback_item` - Feedback item
+         *     * `beta_feedback` - Beta feedback
+         * @enum {string}
+         */
+        SourceTypeEnum: "any" | "feature_request" | "feedback_item" | "beta_feedback";
         Statistics: {
             scope: string;
             /** Format: date-time */
@@ -10302,6 +11005,12 @@ export interface components {
          * @enum {string}
          */
         TrackEnum: "stable" | "beta" | "dev";
+        /**
+         * @description * `created` - Ticket created
+         *     * `status_changed` - Ticket status changed
+         * @enum {string}
+         */
+        TriggerEnum: "created" | "status_changed";
         /** @description Returned after successful TOTP or passkey enrollment verification. */
         TwoFactorSetupCompleteResponse: {
             message: string;
@@ -24841,6 +25550,678 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["FAQ"];
                 };
+            };
+        };
+    };
+    v1_apps_github_repositories_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                app_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GitHubRepositoryList"];
+                };
+            };
+        };
+    };
+    v1_apps_github_repositories_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                app_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GitHubRepositoryCreateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["GitHubRepositoryCreateRequest"];
+                "multipart/form-data": components["schemas"]["GitHubRepositoryCreateRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GitHubRepository"];
+                };
+            };
+        };
+    };
+    v1_apps_github_repositories_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                app_id: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GitHubRepository"];
+                };
+            };
+        };
+    };
+    v1_apps_github_repositories_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                app_id: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Repository unlinked. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    v1_apps_github_repositories_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                app_id: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedGitHubRepositoryUpdateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedGitHubRepositoryUpdateRequest"];
+                "multipart/form-data": components["schemas"]["PatchedGitHubRepositoryUpdateRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GitHubRepository"];
+                };
+            };
+        };
+    };
+    v1_apps_github_repositories_validate_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                app_id: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GitHubRepository"];
+                };
+            };
+        };
+    };
+    v1_apps_github_repositories_refresh_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                app_id: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GitHubRepository"];
+                };
+            };
+        };
+    };
+    v1_apps_github_issue_settings_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                app_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GitHubIssueSettings"];
+                };
+            };
+        };
+    };
+    v1_apps_github_issue_settings_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                app_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["GitHubIssueSettingsRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["GitHubIssueSettingsRequest"];
+                "multipart/form-data": components["schemas"]["GitHubIssueSettingsRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GitHubIssueSettings"];
+                };
+            };
+        };
+    };
+    v1_apps_github_issue_settings_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                app_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedGitHubIssueSettingsRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedGitHubIssueSettingsRequest"];
+                "multipart/form-data": components["schemas"]["PatchedGitHubIssueSettingsRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GitHubIssueSettings"];
+                };
+            };
+        };
+    };
+    v1_apps_github_rules_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                app_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GitHubIssueRule"][];
+                };
+            };
+        };
+    };
+    v1_apps_github_rules_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                app_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GitHubIssueRuleRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["GitHubIssueRuleRequest"];
+                "multipart/form-data": components["schemas"]["GitHubIssueRuleRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GitHubIssueRule"];
+                };
+            };
+        };
+    };
+    v1_apps_github_rules_reorder_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                app_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GitHubRuleReorderRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["GitHubRuleReorderRequest"];
+                "multipart/form-data": components["schemas"]["GitHubRuleReorderRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GitHubIssueRule"][];
+                };
+            };
+        };
+    };
+    v1_apps_github_rules_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                app_id: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GitHubIssueRule"];
+                };
+            };
+        };
+    };
+    v1_apps_github_rules_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                app_id: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    v1_apps_github_rules_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                app_id: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedGitHubIssueRuleRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedGitHubIssueRuleRequest"];
+                "multipart/form-data": components["schemas"]["PatchedGitHubIssueRuleRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GitHubIssueRule"];
+                };
+            };
+        };
+    };
+    v1_apps_github_issues_list: {
+        parameters: {
+            query?: {
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Filter by linked repository id. */
+                repository?: string;
+                /** @description Filter by GitHub state: open or closed. */
+                state?: string;
+                /** @description Filter by ticket id. */
+                ticket_id?: string;
+                /** @description feature_request, feedback_item or beta_feedback. */
+                ticket_type?: string;
+            };
+            header?: never;
+            path: {
+                app_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedGitHubIssueLinkList"];
+                };
+            };
+        };
+    };
+    v1_apps_github_events_list: {
+        parameters: {
+            query?: {
+                /** @description A page number within the paginated result set. */
+                page?: number;
+            };
+            header?: never;
+            path: {
+                app_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedGitHubSyncEventList"];
+                };
+            };
+        };
+    };
+    v1_apps_github_app_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                app_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GitHubAppInfo"];
+                };
+            };
+        };
+    };
+    v1_integrations_github_app_installations_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GitHubAppInstallationRequestRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["GitHubAppInstallationRequestRequest"];
+                "multipart/form-data": components["schemas"]["GitHubAppInstallationRequestRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GitHubAppInstallationResponse"];
+                };
+            };
+        };
+    };
+    v1_feature_requests_github_issue_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GitHubIssueLink"][];
+                };
+            };
+        };
+    };
+    v1_feature_requests_github_issue_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CreateGitHubIssueRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CreateGitHubIssueRequest"];
+                "multipart/form-data": components["schemas"]["CreateGitHubIssueRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GitHubIssueLink"];
+                };
+            };
+            /** @description The ticket already has a GitHub issue in that repository. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description GitHub rejected the request or is unavailable. See `retryable`. */
+            424: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    v1_feedback_items_github_issue_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GitHubIssueLink"][];
+                };
+            };
+        };
+    };
+    v1_feedback_items_github_issue_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CreateGitHubIssueRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CreateGitHubIssueRequest"];
+                "multipart/form-data": components["schemas"]["CreateGitHubIssueRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GitHubIssueLink"];
+                };
+            };
+            /** @description The ticket already has a GitHub issue in that repository. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description GitHub rejected the request or is unavailable. See `retryable`. */
+            424: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    v1_beta_feedback_github_issue_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GitHubIssueLink"][];
+                };
+            };
+        };
+    };
+    v1_beta_feedback_github_issue_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CreateGitHubIssueRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CreateGitHubIssueRequest"];
+                "multipart/form-data": components["schemas"]["CreateGitHubIssueRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GitHubIssueLink"];
+                };
+            };
+            /** @description The ticket already has a GitHub issue in that repository. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description GitHub rejected the request or is unavailable. See `retryable`. */
+            424: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

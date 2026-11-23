@@ -161,6 +161,7 @@ public class JSON {
         gsonBuilder.registerTypeAdapterFactory(new io.loknus.lokstep.generated.model.CheckoutSessionRequest.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new io.loknus.lokstep.generated.model.CheckoutSessionResponse.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new io.loknus.lokstep.generated.model.CompatibilityObj.CustomTypeAdapterFactory());
+        gsonBuilder.registerTypeAdapterFactory(new io.loknus.lokstep.generated.model.CreateGitHubIssueRequest.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new io.loknus.lokstep.generated.model.CustomTokenObtainPairRequest.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new io.loknus.lokstep.generated.model.DisableTwoFAResponse.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new io.loknus.lokstep.generated.model.EntitlementAccess.CustomTypeAdapterFactory());
@@ -177,6 +178,20 @@ public class JSON {
         gsonBuilder.registerTypeAdapterFactory(new io.loknus.lokstep.generated.model.FeedbackItem.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new io.loknus.lokstep.generated.model.FeedbackItemList.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new io.loknus.lokstep.generated.model.FeedbackItemRequest.CustomTypeAdapterFactory());
+        gsonBuilder.registerTypeAdapterFactory(new io.loknus.lokstep.generated.model.GitHubAppInfo.CustomTypeAdapterFactory());
+        gsonBuilder.registerTypeAdapterFactory(new io.loknus.lokstep.generated.model.GitHubAppInstallationRequestRequest.CustomTypeAdapterFactory());
+        gsonBuilder.registerTypeAdapterFactory(new io.loknus.lokstep.generated.model.GitHubAppInstallationResponse.CustomTypeAdapterFactory());
+        gsonBuilder.registerTypeAdapterFactory(new io.loknus.lokstep.generated.model.GitHubCredentialSummary.CustomTypeAdapterFactory());
+        gsonBuilder.registerTypeAdapterFactory(new io.loknus.lokstep.generated.model.GitHubIssueLink.CustomTypeAdapterFactory());
+        gsonBuilder.registerTypeAdapterFactory(new io.loknus.lokstep.generated.model.GitHubIssueRule.CustomTypeAdapterFactory());
+        gsonBuilder.registerTypeAdapterFactory(new io.loknus.lokstep.generated.model.GitHubIssueRuleRequest.CustomTypeAdapterFactory());
+        gsonBuilder.registerTypeAdapterFactory(new io.loknus.lokstep.generated.model.GitHubIssueSettings.CustomTypeAdapterFactory());
+        gsonBuilder.registerTypeAdapterFactory(new io.loknus.lokstep.generated.model.GitHubIssueSettingsRequest.CustomTypeAdapterFactory());
+        gsonBuilder.registerTypeAdapterFactory(new io.loknus.lokstep.generated.model.GitHubRepository.CustomTypeAdapterFactory());
+        gsonBuilder.registerTypeAdapterFactory(new io.loknus.lokstep.generated.model.GitHubRepositoryCreateRequest.CustomTypeAdapterFactory());
+        gsonBuilder.registerTypeAdapterFactory(new io.loknus.lokstep.generated.model.GitHubRepositoryList.CustomTypeAdapterFactory());
+        gsonBuilder.registerTypeAdapterFactory(new io.loknus.lokstep.generated.model.GitHubRuleReorderRequest.CustomTypeAdapterFactory());
+        gsonBuilder.registerTypeAdapterFactory(new io.loknus.lokstep.generated.model.GitHubSyncEvent.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new io.loknus.lokstep.generated.model.Group.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new io.loknus.lokstep.generated.model.GroupRequest.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new io.loknus.lokstep.generated.model.LicenseActivation.CustomTypeAdapterFactory());
@@ -230,6 +245,8 @@ public class JSON {
         gsonBuilder.registerTypeAdapterFactory(new io.loknus.lokstep.generated.model.PaginatedFeatureRequestListList.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new io.loknus.lokstep.generated.model.PaginatedFeedbackItemList.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new io.loknus.lokstep.generated.model.PaginatedFeedbackItemListList.CustomTypeAdapterFactory());
+        gsonBuilder.registerTypeAdapterFactory(new io.loknus.lokstep.generated.model.PaginatedGitHubIssueLinkList.CustomTypeAdapterFactory());
+        gsonBuilder.registerTypeAdapterFactory(new io.loknus.lokstep.generated.model.PaginatedGitHubSyncEventList.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new io.loknus.lokstep.generated.model.PaginatedLicenseKeyList.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new io.loknus.lokstep.generated.model.PaginatedModuleList.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new io.loknus.lokstep.generated.model.PaginatedNewsletterList.CustomTypeAdapterFactory());
@@ -277,6 +294,9 @@ public class JSON {
         gsonBuilder.registerTypeAdapterFactory(new io.loknus.lokstep.generated.model.PatchedFAQRequest.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new io.loknus.lokstep.generated.model.PatchedFeatureRequestRequest.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new io.loknus.lokstep.generated.model.PatchedFeedbackItemRequest.CustomTypeAdapterFactory());
+        gsonBuilder.registerTypeAdapterFactory(new io.loknus.lokstep.generated.model.PatchedGitHubIssueRuleRequest.CustomTypeAdapterFactory());
+        gsonBuilder.registerTypeAdapterFactory(new io.loknus.lokstep.generated.model.PatchedGitHubIssueSettingsRequest.CustomTypeAdapterFactory());
+        gsonBuilder.registerTypeAdapterFactory(new io.loknus.lokstep.generated.model.PatchedGitHubRepositoryUpdateRequest.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new io.loknus.lokstep.generated.model.PatchedLicenseKeyAndChecksumValidateRequest.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new io.loknus.lokstep.generated.model.PatchedLicenseKeyRequest.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new io.loknus.lokstep.generated.model.PatchedModuleRequest.CustomTypeAdapterFactory());
@@ -308,6 +328,7 @@ public class JSON {
         gsonBuilder.registerTypeAdapterFactory(new io.loknus.lokstep.generated.model.ProcessRefundResponse.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new io.loknus.lokstep.generated.model.PublicApp.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new io.loknus.lokstep.generated.model.PublicBuildDownload.CustomTypeAdapterFactory());
+        gsonBuilder.registerTypeAdapterFactory(new io.loknus.lokstep.generated.model.PublicGitHubRepository.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new io.loknus.lokstep.generated.model.PublicOrganization.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new io.loknus.lokstep.generated.model.Refund.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new io.loknus.lokstep.generated.model.RefundRequest.CustomTypeAdapterFactory());
