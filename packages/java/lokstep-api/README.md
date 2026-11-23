@@ -474,6 +474,32 @@ Class | Method | HTTP request | Description
 *FeedbackItemApi* | [**v1FeedbackItemsList**](docs/FeedbackItemApi.md#v1FeedbackItemsList) | **GET** /api/v1/feedback-items/ | List or create feedback items
 *FeedbackItemApi* | [**v1FeedbackItemsQueryCreate**](docs/FeedbackItemApi.md#v1FeedbackItemsQueryCreate) | **POST** /api/v1/feedback-items/query/ | Query feedback items
 *FeedbackItemApi* | [**v1FeedbackItemsRetrieve**](docs/FeedbackItemApi.md#v1FeedbackItemsRetrieve) | **GET** /api/v1/feedback-items/{id}/ | Retrieve or delete a feedback item
+*GitHubApi* | [**v1AppsGithubAppRetrieve**](docs/GitHubApi.md#v1AppsGithubAppRetrieve) | **GET** /api/v1/apps/{app_id}/github/app/ | GitHub App connection info
+*GitHubApi* | [**v1AppsGithubEventsList**](docs/GitHubApi.md#v1AppsGithubEventsList) | **GET** /api/v1/apps/{app_id}/github/events/ | List GitHub integration activity
+*GitHubApi* | [**v1AppsGithubIssueSettingsPartialUpdate**](docs/GitHubApi.md#v1AppsGithubIssueSettingsPartialUpdate) | **PATCH** /api/v1/apps/{app_id}/github/issue-settings/ | Update GitHub issue settings
+*GitHubApi* | [**v1AppsGithubIssueSettingsRetrieve**](docs/GitHubApi.md#v1AppsGithubIssueSettingsRetrieve) | **GET** /api/v1/apps/{app_id}/github/issue-settings/ | Retrieve GitHub issue settings
+*GitHubApi* | [**v1AppsGithubIssueSettingsUpdate**](docs/GitHubApi.md#v1AppsGithubIssueSettingsUpdate) | **PUT** /api/v1/apps/{app_id}/github/issue-settings/ | Replace GitHub issue settings
+*GitHubApi* | [**v1AppsGithubIssuesList**](docs/GitHubApi.md#v1AppsGithubIssuesList) | **GET** /api/v1/apps/{app_id}/github/issues/ | List GitHub issues created from tickets
+*GitHubApi* | [**v1AppsGithubRepositoriesCreate**](docs/GitHubApi.md#v1AppsGithubRepositoriesCreate) | **POST** /api/v1/apps/{app_id}/github/repositories/ | Link a GitHub repository to an application
+*GitHubApi* | [**v1AppsGithubRepositoriesDestroy**](docs/GitHubApi.md#v1AppsGithubRepositoriesDestroy) | **DELETE** /api/v1/apps/{app_id}/github/repositories/{id}/ | Unlink a GitHub repository
+*GitHubApi* | [**v1AppsGithubRepositoriesList**](docs/GitHubApi.md#v1AppsGithubRepositoriesList) | **GET** /api/v1/apps/{app_id}/github/repositories/ | List the GitHub repositories linked to an application
+*GitHubApi* | [**v1AppsGithubRepositoriesPartialUpdate**](docs/GitHubApi.md#v1AppsGithubRepositoriesPartialUpdate) | **PATCH** /api/v1/apps/{app_id}/github/repositories/{id}/ | Update a linked GitHub repository
+*GitHubApi* | [**v1AppsGithubRepositoriesRefreshCreate**](docs/GitHubApi.md#v1AppsGithubRepositoriesRefreshCreate) | **POST** /api/v1/apps/{app_id}/github/repositories/{id}/refresh/ | Refresh a linked repository&#39;s details
+*GitHubApi* | [**v1AppsGithubRepositoriesRetrieve**](docs/GitHubApi.md#v1AppsGithubRepositoriesRetrieve) | **GET** /api/v1/apps/{app_id}/github/repositories/{id}/ | Retrieve a linked GitHub repository
+*GitHubApi* | [**v1AppsGithubRepositoriesValidateCreate**](docs/GitHubApi.md#v1AppsGithubRepositoriesValidateCreate) | **POST** /api/v1/apps/{app_id}/github/repositories/{id}/validate/ | Validate a linked repository&#39;s credential
+*GitHubApi* | [**v1AppsGithubRulesCreate**](docs/GitHubApi.md#v1AppsGithubRulesCreate) | **POST** /api/v1/apps/{app_id}/github/rules/ | Create a GitHub issue rule
+*GitHubApi* | [**v1AppsGithubRulesDestroy**](docs/GitHubApi.md#v1AppsGithubRulesDestroy) | **DELETE** /api/v1/apps/{app_id}/github/rules/{id}/ | Delete a GitHub issue rule
+*GitHubApi* | [**v1AppsGithubRulesList**](docs/GitHubApi.md#v1AppsGithubRulesList) | **GET** /api/v1/apps/{app_id}/github/rules/ | List GitHub issue rules
+*GitHubApi* | [**v1AppsGithubRulesPartialUpdate**](docs/GitHubApi.md#v1AppsGithubRulesPartialUpdate) | **PATCH** /api/v1/apps/{app_id}/github/rules/{id}/ | Update a GitHub issue rule
+*GitHubApi* | [**v1AppsGithubRulesReorderCreate**](docs/GitHubApi.md#v1AppsGithubRulesReorderCreate) | **POST** /api/v1/apps/{app_id}/github/rules/reorder/ | Reorder GitHub issue rules
+*GitHubApi* | [**v1AppsGithubRulesRetrieve**](docs/GitHubApi.md#v1AppsGithubRulesRetrieve) | **GET** /api/v1/apps/{app_id}/github/rules/{id}/ | Retrieve a GitHub issue rule
+*GitHubApi* | [**v1BetaFeedbackGithubIssueCreate**](docs/GitHubApi.md#v1BetaFeedbackGithubIssueCreate) | **POST** /api/v1/beta-feedback/{id}/github-issue/ | Create a GitHub issue from a beta feedback report
+*GitHubApi* | [**v1BetaFeedbackGithubIssueList**](docs/GitHubApi.md#v1BetaFeedbackGithubIssueList) | **GET** /api/v1/beta-feedback/{id}/github-issue/ | List GitHub issues created from a beta feedback report
+*GitHubApi* | [**v1FeatureRequestsGithubIssueCreate**](docs/GitHubApi.md#v1FeatureRequestsGithubIssueCreate) | **POST** /api/v1/feature-requests/{id}/github-issue/ | Create a GitHub issue from a feature request
+*GitHubApi* | [**v1FeatureRequestsGithubIssueList**](docs/GitHubApi.md#v1FeatureRequestsGithubIssueList) | **GET** /api/v1/feature-requests/{id}/github-issue/ | List GitHub issues created from a feature request
+*GitHubApi* | [**v1FeedbackItemsGithubIssueCreate**](docs/GitHubApi.md#v1FeedbackItemsGithubIssueCreate) | **POST** /api/v1/feedback-items/{id}/github-issue/ | Create a GitHub issue from a feedback item
+*GitHubApi* | [**v1FeedbackItemsGithubIssueList**](docs/GitHubApi.md#v1FeedbackItemsGithubIssueList) | **GET** /api/v1/feedback-items/{id}/github-issue/ | List GitHub issues created from a feedback item
+*GitHubApi* | [**v1IntegrationsGithubAppInstallationsCreate**](docs/GitHubApi.md#v1IntegrationsGithubAppInstallationsCreate) | **POST** /api/v1/integrations/github/app/installations/ | Connect a GitHub App installation
 *LicenseApi* | [**v1LicenseValidatePartialUpdate**](docs/LicenseApi.md#v1LicenseValidatePartialUpdate) | **PATCH** /api/v1/license/validate/ | Validate License Key And Checksum
 *LicenseKeyApi* | [**v1AdminOrganizationsAppsLicensesCreate**](docs/LicenseKeyApi.md#v1AdminOrganizationsAppsLicensesCreate) | **POST** /api/v1/admin/organizations/{organization_id}/apps/{app_id}/licenses/ | List or create license keys (admin only)
 *LicenseKeyApi* | [**v1AdminOrganizationsAppsLicensesDestroy**](docs/LicenseKeyApi.md#v1AdminOrganizationsAppsLicensesDestroy) | **DELETE** /api/v1/admin/organizations/{organization_id}/apps/{app_id}/licenses/{key}/ | Retrieve, update, or delete a license key (admin only)
@@ -675,6 +701,7 @@ Class | Method | HTTP request | Description
 ## Documentation for Models
 
  - [AccountTypeEnum](docs/AccountTypeEnum.md)
+ - [ActionEnum](docs/ActionEnum.md)
  - [ActivityTypeEnum](docs/ActivityTypeEnum.md)
  - [AdminCompatibilitySystem](docs/AdminCompatibilitySystem.md)
  - [AdminPasskeyAuthOptionsResponse](docs/AdminPasskeyAuthOptionsResponse.md)
@@ -694,6 +721,7 @@ Class | Method | HTTP request | Description
  - [AppSubscription](docs/AppSubscription.md)
  - [AppSubscriptionRequest](docs/AppSubscriptionRequest.md)
  - [AuditLog](docs/AuditLog.md)
+ - [AuthTypeEnum](docs/AuthTypeEnum.md)
  - [BackupCodeVerifyRequestRequest](docs/BackupCodeVerifyRequestRequest.md)
  - [BackupCodeVerifyResponse](docs/BackupCodeVerifyResponse.md)
  - [BetaAnalyticsOverview](docs/BetaAnalyticsOverview.md)
@@ -752,11 +780,15 @@ Class | Method | HTTP request | Description
  - [ChecksumPolicyEnum](docs/ChecksumPolicyEnum.md)
  - [CompatibilityObj](docs/CompatibilityObj.md)
  - [ComponentEnum](docs/ComponentEnum.md)
+ - [CreateGitHubIssueRequest](docs/CreateGitHubIssueRequest.md)
+ - [CreatedViaEnum](docs/CreatedViaEnum.md)
  - [CustomTokenObtainPairRequest](docs/CustomTokenObtainPairRequest.md)
  - [DeploymentTypeEnum](docs/DeploymentTypeEnum.md)
  - [DisableTwoFAResponse](docs/DisableTwoFAResponse.md)
+ - [EnabledSourcesEnum](docs/EnabledSourcesEnum.md)
  - [EntitlementAccess](docs/EntitlementAccess.md)
  - [ErrorResponse](docs/ErrorResponse.md)
+ - [EventTypeEnum](docs/EventTypeEnum.md)
  - [ExternalSystemLink](docs/ExternalSystemLink.md)
  - [ExternalSystemLinkRequest](docs/ExternalSystemLinkRequest.md)
  - [FAQ](docs/FAQ.md)
@@ -771,6 +803,21 @@ Class | Method | HTTP request | Description
  - [FeedbackItemRequest](docs/FeedbackItemRequest.md)
  - [FeedbackTypeCb4Enum](docs/FeedbackTypeCb4Enum.md)
  - [FilterTypeEnum](docs/FilterTypeEnum.md)
+ - [GitHubAppInfo](docs/GitHubAppInfo.md)
+ - [GitHubAppInstallationRequestRequest](docs/GitHubAppInstallationRequestRequest.md)
+ - [GitHubAppInstallationResponse](docs/GitHubAppInstallationResponse.md)
+ - [GitHubCredentialSummary](docs/GitHubCredentialSummary.md)
+ - [GitHubCredentialSummaryStatusEnum](docs/GitHubCredentialSummaryStatusEnum.md)
+ - [GitHubIssueLink](docs/GitHubIssueLink.md)
+ - [GitHubIssueRule](docs/GitHubIssueRule.md)
+ - [GitHubIssueRuleRequest](docs/GitHubIssueRuleRequest.md)
+ - [GitHubIssueSettings](docs/GitHubIssueSettings.md)
+ - [GitHubIssueSettingsRequest](docs/GitHubIssueSettingsRequest.md)
+ - [GitHubRepository](docs/GitHubRepository.md)
+ - [GitHubRepositoryCreateRequest](docs/GitHubRepositoryCreateRequest.md)
+ - [GitHubRepositoryList](docs/GitHubRepositoryList.md)
+ - [GitHubRuleReorderRequest](docs/GitHubRuleReorderRequest.md)
+ - [GitHubSyncEvent](docs/GitHubSyncEvent.md)
  - [Group](docs/Group.md)
  - [GroupRequest](docs/GroupRequest.md)
  - [KeyEnum](docs/KeyEnum.md)
@@ -784,6 +831,7 @@ Class | Method | HTTP request | Description
  - [LoginInitRequestRequest](docs/LoginInitRequestRequest.md)
  - [LoginVerifyRequestRequest](docs/LoginVerifyRequestRequest.md)
  - [MessageResponse](docs/MessageResponse.md)
+ - [ModeEnum](docs/ModeEnum.md)
  - [Module](docs/Module.md)
  - [ModuleRequest](docs/ModuleRequest.md)
  - [Newsletter](docs/Newsletter.md)
@@ -808,6 +856,7 @@ Class | Method | HTTP request | Description
  - [OrganizationRequest](docs/OrganizationRequest.md)
  - [OrganizationSubscription](docs/OrganizationSubscription.md)
  - [OrganizationSubscriptionRequest](docs/OrganizationSubscriptionRequest.md)
+ - [OutcomeEnum](docs/OutcomeEnum.md)
  - [PaginatedAppList](docs/PaginatedAppList.md)
  - [PaginatedAppPaymentSettingsList](docs/PaginatedAppPaymentSettingsList.md)
  - [PaginatedAppSubscriptionList](docs/PaginatedAppSubscriptionList.md)
@@ -829,6 +878,8 @@ Class | Method | HTTP request | Description
  - [PaginatedFeatureRequestListList](docs/PaginatedFeatureRequestListList.md)
  - [PaginatedFeedbackItemList](docs/PaginatedFeedbackItemList.md)
  - [PaginatedFeedbackItemListList](docs/PaginatedFeedbackItemListList.md)
+ - [PaginatedGitHubIssueLinkList](docs/PaginatedGitHubIssueLinkList.md)
+ - [PaginatedGitHubSyncEventList](docs/PaginatedGitHubSyncEventList.md)
  - [PaginatedLicenseKeyList](docs/PaginatedLicenseKeyList.md)
  - [PaginatedModuleList](docs/PaginatedModuleList.md)
  - [PaginatedNewsletterList](docs/PaginatedNewsletterList.md)
@@ -876,6 +927,9 @@ Class | Method | HTTP request | Description
  - [PatchedFAQRequest](docs/PatchedFAQRequest.md)
  - [PatchedFeatureRequestRequest](docs/PatchedFeatureRequestRequest.md)
  - [PatchedFeedbackItemRequest](docs/PatchedFeedbackItemRequest.md)
+ - [PatchedGitHubIssueRuleRequest](docs/PatchedGitHubIssueRuleRequest.md)
+ - [PatchedGitHubIssueSettingsRequest](docs/PatchedGitHubIssueSettingsRequest.md)
+ - [PatchedGitHubRepositoryUpdateRequest](docs/PatchedGitHubRepositoryUpdateRequest.md)
  - [PatchedLicenseKeyAndChecksumValidateRequest](docs/PatchedLicenseKeyAndChecksumValidateRequest.md)
  - [PatchedLicenseKeyRequest](docs/PatchedLicenseKeyRequest.md)
  - [PatchedModuleRequest](docs/PatchedModuleRequest.md)
@@ -914,6 +968,7 @@ Class | Method | HTTP request | Description
  - [ProviderEnum](docs/ProviderEnum.md)
  - [PublicApp](docs/PublicApp.md)
  - [PublicBuildDownload](docs/PublicBuildDownload.md)
+ - [PublicGitHubRepository](docs/PublicGitHubRepository.md)
  - [PublicOrganization](docs/PublicOrganization.md)
  - [RatingEnum](docs/RatingEnum.md)
  - [Refund](docs/Refund.md)
@@ -923,6 +978,7 @@ Class | Method | HTTP request | Description
  - [RichTextFormatEnum](docs/RichTextFormatEnum.md)
  - [ScopeEnum](docs/ScopeEnum.md)
  - [SimpleJwtTokenPairResponse](docs/SimpleJwtTokenPairResponse.md)
+ - [SourceTypeEnum](docs/SourceTypeEnum.md)
  - [Statistics](docs/Statistics.md)
  - [Status0d0Enum](docs/Status0d0Enum.md)
  - [Status4e4Enum](docs/Status4e4Enum.md)
@@ -953,6 +1009,7 @@ Class | Method | HTTP request | Description
  - [TokenRefreshRequest](docs/TokenRefreshRequest.md)
  - [TokenVerify2FARequestRequest](docs/TokenVerify2FARequestRequest.md)
  - [TrackEnum](docs/TrackEnum.md)
+ - [TriggerEnum](docs/TriggerEnum.md)
  - [TwoFactorSetupCompleteResponse](docs/TwoFactorSetupCompleteResponse.md)
  - [TwoFactorStatusResponse](docs/TwoFactorStatusResponse.md)
  - [User](docs/User.md)

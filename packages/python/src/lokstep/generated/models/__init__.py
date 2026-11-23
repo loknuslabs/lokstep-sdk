@@ -1,6 +1,7 @@
 """Contains all the data models used in inputs/outputs"""
 
 from .account_type_enum import AccountTypeEnum
+from .action_enum import ActionEnum
 from .activity_type_enum import ActivityTypeEnum
 from .admin_compatibility_system import AdminCompatibilitySystem
 from .admin_passkey_auth_options_response import AdminPasskeyAuthOptionsResponse
@@ -20,6 +21,7 @@ from .app_request import AppRequest
 from .app_subscription import AppSubscription
 from .app_subscription_request import AppSubscriptionRequest
 from .audit_log import AuditLog
+from .auth_type_enum import AuthTypeEnum
 from .backup_code_verify_request_request import BackupCodeVerifyRequestRequest
 from .backup_code_verify_response import BackupCodeVerifyResponse
 from .beta_analytics_overview import BetaAnalyticsOverview
@@ -91,11 +93,15 @@ from .checkout_session_response import CheckoutSessionResponse
 from .checksum_policy_enum import ChecksumPolicyEnum
 from .compatibility_obj import CompatibilityObj
 from .component_enum import ComponentEnum
+from .create_git_hub_issue_request import CreateGitHubIssueRequest
+from .created_via_enum import CreatedViaEnum
 from .custom_token_obtain_pair_request import CustomTokenObtainPairRequest
 from .deployment_type_enum import DeploymentTypeEnum
 from .disable_two_fa_response import DisableTwoFAResponse
+from .enabled_sources_enum import EnabledSourcesEnum
 from .entitlement_access import EntitlementAccess
 from .error_response import ErrorResponse
+from .event_type_enum import EventTypeEnum
 from .external_system_link import ExternalSystemLink
 from .external_system_link_request import ExternalSystemLinkRequest
 from .faq import FAQ
@@ -110,6 +116,21 @@ from .feedback_item_list import FeedbackItemList
 from .feedback_item_request import FeedbackItemRequest
 from .feedback_type_cb_4_enum import FeedbackTypeCb4Enum
 from .filter_type_enum import FilterTypeEnum
+from .git_hub_app_info import GitHubAppInfo
+from .git_hub_app_installation_request_request import GitHubAppInstallationRequestRequest
+from .git_hub_app_installation_response import GitHubAppInstallationResponse
+from .git_hub_credential_summary import GitHubCredentialSummary
+from .git_hub_credential_summary_status_enum import GitHubCredentialSummaryStatusEnum
+from .git_hub_issue_link import GitHubIssueLink
+from .git_hub_issue_rule import GitHubIssueRule
+from .git_hub_issue_rule_request import GitHubIssueRuleRequest
+from .git_hub_issue_settings import GitHubIssueSettings
+from .git_hub_issue_settings_request import GitHubIssueSettingsRequest
+from .git_hub_repository import GitHubRepository
+from .git_hub_repository_create_request import GitHubRepositoryCreateRequest
+from .git_hub_repository_list import GitHubRepositoryList
+from .git_hub_rule_reorder_request import GitHubRuleReorderRequest
+from .git_hub_sync_event import GitHubSyncEvent
 from .group import Group
 from .group_request import GroupRequest
 from .key_enum import KeyEnum
@@ -123,6 +144,7 @@ from .list_query_request_request import ListQueryRequestRequest
 from .login_init_request_request import LoginInitRequestRequest
 from .login_verify_request_request import LoginVerifyRequestRequest
 from .message_response import MessageResponse
+from .mode_enum import ModeEnum
 from .module import Module
 from .module_request import ModuleRequest
 from .newsletter import Newsletter
@@ -146,6 +168,7 @@ from .organization_module_request import OrganizationModuleRequest
 from .organization_request import OrganizationRequest
 from .organization_subscription import OrganizationSubscription
 from .organization_subscription_request import OrganizationSubscriptionRequest
+from .outcome_enum import OutcomeEnum
 from .paginated_app_list import PaginatedAppList
 from .paginated_app_payment_settings_list import PaginatedAppPaymentSettingsList
 from .paginated_app_subscription_list import PaginatedAppSubscriptionList
@@ -167,6 +190,8 @@ from .paginated_feature_request_list import PaginatedFeatureRequestList
 from .paginated_feature_request_list_list import PaginatedFeatureRequestListList
 from .paginated_feedback_item_list import PaginatedFeedbackItemList
 from .paginated_feedback_item_list_list import PaginatedFeedbackItemListList
+from .paginated_git_hub_issue_link_list import PaginatedGitHubIssueLinkList
+from .paginated_git_hub_sync_event_list import PaginatedGitHubSyncEventList
 from .paginated_license_key_list import PaginatedLicenseKeyList
 from .paginated_module_list import PaginatedModuleList
 from .paginated_newsletter_list import PaginatedNewsletterList
@@ -214,6 +239,9 @@ from .patched_build_version_compatibility_request import PatchedBuildVersionComp
 from .patched_faq_request import PatchedFAQRequest
 from .patched_feature_request_request import PatchedFeatureRequestRequest
 from .patched_feedback_item_request import PatchedFeedbackItemRequest
+from .patched_git_hub_issue_rule_request import PatchedGitHubIssueRuleRequest
+from .patched_git_hub_issue_settings_request import PatchedGitHubIssueSettingsRequest
+from .patched_git_hub_repository_update_request import PatchedGitHubRepositoryUpdateRequest
 from .patched_license_key_and_checksum_validate_request import (
     PatchedLicenseKeyAndChecksumValidateRequest,
 )
@@ -254,6 +282,7 @@ from .process_refund_response import ProcessRefundResponse
 from .provider_enum import ProviderEnum
 from .public_app import PublicApp
 from .public_build_download import PublicBuildDownload
+from .public_git_hub_repository import PublicGitHubRepository
 from .public_organization import PublicOrganization
 from .rating_enum import RatingEnum
 from .refund import Refund
@@ -263,6 +292,7 @@ from .request_status_enum import RequestStatusEnum
 from .rich_text_format_enum import RichTextFormatEnum
 from .scope_enum import ScopeEnum
 from .simple_jwt_token_pair_response import SimpleJwtTokenPairResponse
+from .source_type_enum import SourceTypeEnum
 from .statistics import Statistics
 from .statistics_builds_by_component import StatisticsBuildsByComponent
 from .statistics_builds_by_platform import StatisticsBuildsByPlatform
@@ -298,6 +328,7 @@ from .token_verify_2fa_request_request import TokenVerify2FARequestRequest
 from .totp_setup_response import TOTPSetupResponse
 from .totp_verify_setup_request_request import TOTPVerifySetupRequestRequest
 from .track_enum import TrackEnum
+from .trigger_enum import TriggerEnum
 from .two_factor_setup_complete_response import TwoFactorSetupCompleteResponse
 from .two_factor_status_response import TwoFactorStatusResponse
 from .user import User
@@ -316,6 +347,7 @@ from .visibility_enum import VisibilityEnum
 
 __all__ = (
     "AccountTypeEnum",
+    "ActionEnum",
     "ActivityTypeEnum",
     "AdminCompatibilitySystem",
     "AdminPasskeyAuthOptionsResponse",
@@ -335,6 +367,7 @@ __all__ = (
     "AppSubscription",
     "AppSubscriptionRequest",
     "AuditLog",
+    "AuthTypeEnum",
     "BackupCodeVerifyRequestRequest",
     "BackupCodeVerifyResponse",
     "BetaAnalyticsOverview",
@@ -404,11 +437,15 @@ __all__ = (
     "ChecksumPolicyEnum",
     "CompatibilityObj",
     "ComponentEnum",
+    "CreatedViaEnum",
+    "CreateGitHubIssueRequest",
     "CustomTokenObtainPairRequest",
     "DeploymentTypeEnum",
     "DisableTwoFAResponse",
+    "EnabledSourcesEnum",
     "EntitlementAccess",
     "ErrorResponse",
+    "EventTypeEnum",
     "ExternalSystemLink",
     "ExternalSystemLinkRequest",
     "FAQ",
@@ -423,6 +460,21 @@ __all__ = (
     "FeedbackItemRequest",
     "FeedbackTypeCb4Enum",
     "FilterTypeEnum",
+    "GitHubAppInfo",
+    "GitHubAppInstallationRequestRequest",
+    "GitHubAppInstallationResponse",
+    "GitHubCredentialSummary",
+    "GitHubCredentialSummaryStatusEnum",
+    "GitHubIssueLink",
+    "GitHubIssueRule",
+    "GitHubIssueRuleRequest",
+    "GitHubIssueSettings",
+    "GitHubIssueSettingsRequest",
+    "GitHubRepository",
+    "GitHubRepositoryCreateRequest",
+    "GitHubRepositoryList",
+    "GitHubRuleReorderRequest",
+    "GitHubSyncEvent",
     "Group",
     "GroupRequest",
     "KeyEnum",
@@ -436,6 +488,7 @@ __all__ = (
     "LoginInitRequestRequest",
     "LoginVerifyRequestRequest",
     "MessageResponse",
+    "ModeEnum",
     "Module",
     "ModuleRequest",
     "Newsletter",
@@ -459,6 +512,7 @@ __all__ = (
     "OrganizationRequest",
     "OrganizationSubscription",
     "OrganizationSubscriptionRequest",
+    "OutcomeEnum",
     "PaginatedAppList",
     "PaginatedAppPaymentSettingsList",
     "PaginatedAppSubscriptionList",
@@ -480,6 +534,8 @@ __all__ = (
     "PaginatedFeatureRequestListList",
     "PaginatedFeedbackItemList",
     "PaginatedFeedbackItemListList",
+    "PaginatedGitHubIssueLinkList",
+    "PaginatedGitHubSyncEventList",
     "PaginatedLicenseKeyList",
     "PaginatedModuleList",
     "PaginatedNewsletterList",
@@ -527,6 +583,9 @@ __all__ = (
     "PatchedFAQRequest",
     "PatchedFeatureRequestRequest",
     "PatchedFeedbackItemRequest",
+    "PatchedGitHubIssueRuleRequest",
+    "PatchedGitHubIssueSettingsRequest",
+    "PatchedGitHubRepositoryUpdateRequest",
     "PatchedLicenseKeyAndChecksumValidateRequest",
     "PatchedLicenseKeyRequest",
     "PatchedModuleRequest",
@@ -565,6 +624,7 @@ __all__ = (
     "ProviderEnum",
     "PublicApp",
     "PublicBuildDownload",
+    "PublicGitHubRepository",
     "PublicOrganization",
     "RatingEnum",
     "Refund",
@@ -574,6 +634,7 @@ __all__ = (
     "RichTextFormatEnum",
     "ScopeEnum",
     "SimpleJwtTokenPairResponse",
+    "SourceTypeEnum",
     "Statistics",
     "StatisticsBuildsByComponent",
     "StatisticsBuildsByPlatform",
@@ -609,6 +670,7 @@ __all__ = (
     "TOTPSetupResponse",
     "TOTPVerifySetupRequestRequest",
     "TrackEnum",
+    "TriggerEnum",
     "TwoFactorSetupCompleteResponse",
     "TwoFactorStatusResponse",
     "User",

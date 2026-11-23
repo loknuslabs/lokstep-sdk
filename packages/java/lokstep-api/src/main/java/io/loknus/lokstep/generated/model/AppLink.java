@@ -20,6 +20,7 @@ import com.google.gson.annotations.SerializedName;
 import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonWriter;
 import io.loknus.lokstep.generated.model.KindEnum;
+import io.loknus.lokstep.generated.model.PublicGitHubRepository;
 import java.io.IOException;
 import java.net.URI;
 import java.util.Arrays;
@@ -56,7 +57,7 @@ import io.loknus.lokstep.generated.client.JSON;
 public class AppLink {
   public static final String SERIALIZED_NAME_ID = "id";
   @SerializedName(SERIALIZED_NAME_ID)
-  @javax.annotation.Nonnull
+  @javax.annotation.Nullable
   private UUID id;
 
   public static final String SERIALIZED_NAME_KIND = "kind";
@@ -79,25 +80,38 @@ public class AppLink {
   @javax.annotation.Nullable
   private Long sortOrder;
 
+  public static final String SERIALIZED_NAME_REPOSITORY = "repository";
+  @SerializedName(SERIALIZED_NAME_REPOSITORY)
+  @javax.annotation.Nullable
+  private PublicGitHubRepository repository;
+
   public AppLink() {
   }
 
   public AppLink(
-     UUID id
+     PublicGitHubRepository repository
   ) {
     this();
+    this.repository = repository;
+  }
+
+  public AppLink id(@javax.annotation.Nullable UUID id) {
     this.id = id;
+    return this;
   }
 
   /**
    * Get id
    * @return id
    */
-  @javax.annotation.Nonnull
+  @javax.annotation.Nullable
   public UUID getId() {
     return id;
   }
 
+  public void setId(@javax.annotation.Nullable UUID id) {
+    this.id = id;
+  }
 
 
   public AppLink kind(@javax.annotation.Nonnull KindEnum kind) {
@@ -178,6 +192,17 @@ public class AppLink {
   }
 
 
+  /**
+   * Get repository
+   * @return repository
+   */
+  @javax.annotation.Nullable
+  public PublicGitHubRepository getRepository() {
+    return repository;
+  }
+
+
+
 
   @Override
   public boolean equals(Object o) {
@@ -192,12 +217,13 @@ public class AppLink {
         Objects.equals(this.kind, appLink.kind) &&
         Objects.equals(this.label, appLink.label) &&
         Objects.equals(this.url, appLink.url) &&
-        Objects.equals(this.sortOrder, appLink.sortOrder);
+        Objects.equals(this.sortOrder, appLink.sortOrder) &&
+        Objects.equals(this.repository, appLink.repository);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(id, kind, label, url, sortOrder);
+    return Objects.hash(id, kind, label, url, sortOrder, repository);
   }
 
   @Override
@@ -209,6 +235,7 @@ public class AppLink {
     sb.append("    label: ").append(toIndentedString(label)).append("\n");
     sb.append("    url: ").append(toIndentedString(url)).append("\n");
     sb.append("    sortOrder: ").append(toIndentedString(sortOrder)).append("\n");
+    sb.append("    repository: ").append(toIndentedString(repository)).append("\n");
     sb.append("}");
     return sb.toString();
   }
@@ -227,10 +254,10 @@ public class AppLink {
 
   static {
     // a set of all properties/fields (JSON key names)
-    openapiFields = new HashSet<String>(Arrays.asList("id", "kind", "label", "url", "sort_order"));
+    openapiFields = new HashSet<String>(Arrays.asList("id", "kind", "label", "url", "sort_order", "repository"));
 
     // a set of required properties/fields (JSON key names)
-    openapiRequiredFields = new HashSet<String>(Arrays.asList("id", "kind", "url"));
+    openapiRequiredFields = new HashSet<String>(Arrays.asList("kind", "url", "repository"));
   }
 
   /**
@@ -261,7 +288,7 @@ public class AppLink {
         }
       }
         JsonObject jsonObj = jsonElement.getAsJsonObject();
-      if (!jsonObj.get("id").isJsonPrimitive()) {
+      if ((jsonObj.get("id") != null && !jsonObj.get("id").isJsonNull()) && !jsonObj.get("id").isJsonPrimitive()) {
         throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `id` to be a primitive type in the JSON string but got `%s`", jsonObj.get("id").toString()));
       }
       // validate the required field `kind`
@@ -271,6 +298,10 @@ public class AppLink {
       }
       if (!jsonObj.get("url").isJsonPrimitive()) {
         throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `url` to be a primitive type in the JSON string but got `%s`", jsonObj.get("url").toString()));
+      }
+      if (jsonObj.get("repository") != null && !jsonObj.get("repository").isJsonNull()) {
+      // validate the required field `repository`
+      PublicGitHubRepository.validateJsonElement(jsonObj.get("repository"));
       }
   }
 

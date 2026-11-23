@@ -21964,6 +21964,929 @@ paths:
       - Discover FAQ
       x-accepts:
       - application/json
+  /api/v1/apps/{app_id}/github/repositories/:
+    get:
+      description: "Organization owners and admins: list linked repositories with\
+        \ the maximum allowed (`limit`), the number in use (`used`) and whether issue\
+        \ creation is available for the organization."
+      operationId: v1_apps_github_repositories_list
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GitHubRepositoryList"
+          description: ""
+      summary: List the GitHub repositories linked to an application
+      tags:
+      - GitHub
+      x-accepts:
+      - application/json
+    post:
+      description: "Validates access with the given fine-grained token (stored encrypted,\
+        \ never returned) or an existing GitHub App connection, caches the repository\
+        \ details and adds a catalog link."
+      operationId: v1_apps_github_repositories_create
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GitHubRepositoryCreateRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/GitHubRepositoryCreateRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/GitHubRepositoryCreateRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GitHubRepository"
+          description: ""
+      summary: Link a GitHub repository to an application
+      tags:
+      - GitHub
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /api/v1/apps/{app_id}/github/repositories/{id}/:
+    delete:
+      description: "Removes the repository, its catalog link and webhook. Issues already\
+        \ created are kept as history."
+      operationId: v1_apps_github_repositories_destroy
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      responses:
+        "204":
+          description: Repository unlinked.
+      summary: Unlink a GitHub repository
+      tags:
+      - GitHub
+      x-accepts:
+      - application/json
+    get:
+      operationId: v1_apps_github_repositories_retrieve
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GitHubRepository"
+          description: ""
+      summary: Retrieve a linked GitHub repository
+      tags:
+      - GitHub
+      x-accepts:
+      - application/json
+    patch:
+      description: "Change catalog visibility or the primary flag, or replace the\
+        \ stored token."
+      operationId: v1_apps_github_repositories_partial_update
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PatchedGitHubRepositoryUpdateRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/PatchedGitHubRepositoryUpdateRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/PatchedGitHubRepositoryUpdateRequest"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GitHubRepository"
+          description: ""
+      summary: Update a linked GitHub repository
+      tags:
+      - GitHub
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /api/v1/apps/{app_id}/github/repositories/{id}/validate/:
+    post:
+      description: Calls GitHub to confirm the stored credential still works. See
+        `last_sync_error` in the response.
+      operationId: v1_apps_github_repositories_validate_create
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GitHubRepository"
+          description: ""
+      summary: Validate a linked repository's credential
+      tags:
+      - GitHub
+      x-accepts:
+      - application/json
+  /api/v1/apps/{app_id}/github/repositories/{id}/refresh/:
+    post:
+      description: "Re-reads description, stars, forks, license, topics and the latest\
+        \ release from GitHub."
+      operationId: v1_apps_github_repositories_refresh_create
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GitHubRepository"
+          description: ""
+      summary: Refresh a linked repository's details
+      tags:
+      - GitHub
+      x-accepts:
+      - application/json
+  /api/v1/apps/{app_id}/github/issue-settings/:
+    get:
+      description: "How GitHub issues are created for the application: manual, automatic\
+        \ or by rules."
+      operationId: v1_apps_github_issue_settings_retrieve
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GitHubIssueSettings"
+          description: ""
+      summary: Retrieve GitHub issue settings
+      tags:
+      - GitHub
+      x-accepts:
+      - application/json
+    patch:
+      description: "How GitHub issues are created for the application: manual, automatic\
+        \ or by rules."
+      operationId: v1_apps_github_issue_settings_partial_update
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PatchedGitHubIssueSettingsRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/PatchedGitHubIssueSettingsRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/PatchedGitHubIssueSettingsRequest"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GitHubIssueSettings"
+          description: ""
+      summary: Update GitHub issue settings
+      tags:
+      - GitHub
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+    put:
+      description: "How GitHub issues are created for the application: manual, automatic\
+        \ or by rules."
+      operationId: v1_apps_github_issue_settings_update
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GitHubIssueSettingsRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/GitHubIssueSettingsRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/GitHubIssueSettingsRequest"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GitHubIssueSettings"
+          description: ""
+      summary: Replace GitHub issue settings
+      tags:
+      - GitHub
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /api/v1/apps/{app_id}/github/rules/:
+    get:
+      description: "Shared access rules: app managers only, and the organization needs\
+        \ the feedback module."
+      operationId: v1_apps_github_rules_list
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: "#/components/schemas/GitHubIssueRule"
+                type: array
+          description: ""
+      summary: List GitHub issue rules
+      tags:
+      - GitHub
+      x-accepts:
+      - application/json
+    post:
+      description: "Shared access rules: app managers only, and the organization needs\
+        \ the feedback module."
+      operationId: v1_apps_github_rules_create
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GitHubIssueRuleRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/GitHubIssueRuleRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/GitHubIssueRuleRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GitHubIssueRule"
+          description: ""
+      summary: Create a GitHub issue rule
+      tags:
+      - GitHub
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /api/v1/apps/{app_id}/github/rules/reorder/:
+    post:
+      description: "Send every rule id once, in the evaluation order you want. The\
+        \ first matching rule wins."
+      operationId: v1_apps_github_rules_reorder_create
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GitHubRuleReorderRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/GitHubRuleReorderRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/GitHubRuleReorderRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: "#/components/schemas/GitHubIssueRule"
+                type: array
+          description: ""
+      summary: Reorder GitHub issue rules
+      tags:
+      - GitHub
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /api/v1/apps/{app_id}/github/rules/{id}/:
+    delete:
+      description: "Shared access rules: app managers only, and the organization needs\
+        \ the feedback module."
+      operationId: v1_apps_github_rules_destroy
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      responses:
+        "204":
+          description: Deleted.
+      summary: Delete a GitHub issue rule
+      tags:
+      - GitHub
+      x-accepts:
+      - application/json
+    get:
+      description: "Shared access rules: app managers only, and the organization needs\
+        \ the feedback module."
+      operationId: v1_apps_github_rules_retrieve
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GitHubIssueRule"
+          description: ""
+      summary: Retrieve a GitHub issue rule
+      tags:
+      - GitHub
+      x-accepts:
+      - application/json
+    patch:
+      description: "Shared access rules: app managers only, and the organization needs\
+        \ the feedback module."
+      operationId: v1_apps_github_rules_partial_update
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PatchedGitHubIssueRuleRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/PatchedGitHubIssueRuleRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/PatchedGitHubIssueRuleRequest"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GitHubIssueRule"
+          description: ""
+      summary: Update a GitHub issue rule
+      tags:
+      - GitHub
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /api/v1/apps/{app_id}/github/issues/:
+    get:
+      description: "Shared access rules: app managers only, and the organization needs\
+        \ the feedback module."
+      operationId: v1_apps_github_issues_list
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - description: A page number within the paginated result set.
+        explode: true
+        in: query
+        name: page
+        required: false
+        schema:
+          type: integer
+        style: form
+      - description: Filter by linked repository id.
+        explode: true
+        in: query
+        name: repository
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: "Filter by GitHub state: open or closed."
+        explode: true
+        in: query
+        name: state
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: Filter by ticket id.
+        explode: true
+        in: query
+        name: ticket_id
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: "feature_request, feedback_item or beta_feedback."
+        explode: true
+        in: query
+        name: ticket_type
+        required: false
+        schema:
+          type: string
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedGitHubIssueLinkList"
+          description: ""
+      summary: List GitHub issues created from tickets
+      tags:
+      - GitHub
+      x-accepts:
+      - application/json
+  /api/v1/apps/{app_id}/github/events/:
+    get:
+      description: "Issue creation results, failures and status syncs for the application."
+      operationId: v1_apps_github_events_list
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - description: A page number within the paginated result set.
+        explode: true
+        in: query
+        name: page
+        required: false
+        schema:
+          type: integer
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedGitHubSyncEventList"
+          description: ""
+      summary: List GitHub integration activity
+      tags:
+      - GitHub
+      x-accepts:
+      - application/json
+  /api/v1/apps/{app_id}/github/app/:
+    get:
+      description: "Whether the Lokstep GitHub App can be used, and the URL that starts\
+        \ installing it. The URL carries a signed state that ties the installation\
+        \ to the current user and application."
+      operationId: v1_apps_github_app_retrieve
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GitHubAppInfo"
+          description: ""
+      summary: GitHub App connection info
+      tags:
+      - GitHub
+      x-accepts:
+      - application/json
+  /api/v1/integrations/github/app/installations/:
+    post:
+      description: "Called after GitHub redirects back from the installation. The\
+        \ signed `state` must have been issued to this user, and the GitHub authorization\
+        \ `code` proves the user can access the installation. Returns the connection\
+        \ id and the repositories it can see; link one with the repositories endpoint."
+      operationId: v1_integrations_github_app_installations_create
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GitHubAppInstallationRequestRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/GitHubAppInstallationRequestRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/GitHubAppInstallationRequestRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GitHubAppInstallationResponse"
+          description: ""
+      summary: Connect a GitHub App installation
+      tags:
+      - GitHub
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /api/v1/feature-requests/{id}/github-issue/:
+    get:
+      description: Create or list the GitHub issues of one ticket. Allowed for owners
+        and admins of the ticket's organization.
+      operationId: v1_feature_requests_github_issue_list
+      parameters:
+      - explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: "#/components/schemas/GitHubIssueLink"
+                type: array
+          description: ""
+      summary: List GitHub issues created from a feature request
+      tags:
+      - GitHub
+      x-accepts:
+      - application/json
+    post:
+      description: Creates an issue in the application's default (or given) repository
+        with the ticket's details. Returns 409 if the ticket already has an issue
+        in that repository.
+      operationId: v1_feature_requests_github_issue_create
+      parameters:
+      - explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateGitHubIssueRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/CreateGitHubIssueRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/CreateGitHubIssueRequest"
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GitHubIssueLink"
+          description: ""
+        "409":
+          description: The ticket already has a GitHub issue in that repository.
+        "424":
+          description: GitHub rejected the request or is unavailable. See `retryable`.
+      summary: Create a GitHub issue from a feature request
+      tags:
+      - GitHub
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /api/v1/feedback-items/{id}/github-issue/:
+    get:
+      description: Create or list the GitHub issues of one ticket. Allowed for owners
+        and admins of the ticket's organization.
+      operationId: v1_feedback_items_github_issue_list
+      parameters:
+      - explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: "#/components/schemas/GitHubIssueLink"
+                type: array
+          description: ""
+      summary: List GitHub issues created from a feedback item
+      tags:
+      - GitHub
+      x-accepts:
+      - application/json
+    post:
+      description: Creates an issue in the application's default (or given) repository
+        with the ticket's details. Returns 409 if the ticket already has an issue
+        in that repository.
+      operationId: v1_feedback_items_github_issue_create
+      parameters:
+      - explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateGitHubIssueRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/CreateGitHubIssueRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/CreateGitHubIssueRequest"
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GitHubIssueLink"
+          description: ""
+        "409":
+          description: The ticket already has a GitHub issue in that repository.
+        "424":
+          description: GitHub rejected the request or is unavailable. See `retryable`.
+      summary: Create a GitHub issue from a feedback item
+      tags:
+      - GitHub
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /api/v1/beta-feedback/{id}/github-issue/:
+    get:
+      description: Create or list the GitHub issues of one ticket. Allowed for owners
+        and admins of the ticket's organization.
+      operationId: v1_beta_feedback_github_issue_list
+      parameters:
+      - explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: "#/components/schemas/GitHubIssueLink"
+                type: array
+          description: ""
+      summary: List GitHub issues created from a beta feedback report
+      tags:
+      - GitHub
+      x-accepts:
+      - application/json
+    post:
+      description: Creates an issue in the application's default (or given) repository
+        with the ticket's details. Returns 409 if the ticket already has an issue
+        in that repository.
+      operationId: v1_beta_feedback_github_issue_create
+      parameters:
+      - explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateGitHubIssueRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/CreateGitHubIssueRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/CreateGitHubIssueRequest"
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GitHubIssueLink"
+          description: ""
+        "409":
+          description: The ticket already has a GitHub issue in that repository.
+        "424":
+          description: GitHub rejected the request or is unavailable. See `retryable`.
+      summary: Create a GitHub issue from a beta feedback report
+      tags:
+      - GitHub
+      x-content-type: application/json
+      x-accepts:
+      - application/json
   /api/v1/admin/user/invite/developer/:
     patch:
       description: "Invite User to Developer Group, as well as send them a link to\
@@ -22711,6 +23634,14 @@ components:
       - express
       - custom
       type: string
+    ActionEnum:
+      description: |-
+        * `create_issue` - Create issue
+        * `skip` - Skip
+      enum:
+      - create_issue
+      - skip
+      type: string
     ActivityTypeEnum:
       description: |-
         * `invitation_accepted` - Invitation accepted
@@ -23145,11 +24076,13 @@ components:
           label: ""
           url: https://openapi-generator.tech
           sort_order: 738633633822310400
+          repository: ""
         - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
           kind: github
           label: ""
           url: https://openapi-generator.tech
           sort_order: 738633633822310400
+          repository: ""
         is_active: true
         is_public: true
         created_at: 2000-01-23T04:56:07.000+00:00
@@ -23250,10 +24183,10 @@ components:
         label: ""
         url: https://openapi-generator.tech
         sort_order: 738633633822310400
+        repository: ""
       properties:
         id:
           format: uuid
-          readOnly: true
           type: string
         kind:
           $ref: "#/components/schemas/KindEnum"
@@ -23270,18 +24203,27 @@ components:
           maximum: 9223372036854775807
           minimum: 0
           type: integer
+        repository:
+          allOf:
+          - $ref: "#/components/schemas/PublicGitHubRepository"
+          nullable: true
+          readOnly: true
       required:
-      - id
       - kind
+      - repository
       - url
       type: object
     AppLinkRequest:
       example:
+        id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
         kind: github
         label: ""
         url: https://openapi-generator.tech
         sort_order: 738633633822310400
       properties:
+        id:
+          format: uuid
+          type: string
         kind:
           $ref: "#/components/schemas/KindEnum"
         label:
@@ -23367,11 +24309,13 @@ components:
         website_url: https://openapi-generator.tech
         category: finance
         links:
-        - kind: github
+        - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          kind: github
           label: ""
           url: https://openapi-generator.tech
           sort_order: 738633633822310400
-        - kind: github
+        - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          kind: github
           label: ""
           url: https://openapi-generator.tech
           sort_order: 738633633822310400
@@ -23566,6 +24510,14 @@ components:
       - resource_id
       - resource_type
       type: object
+    AuthTypeEnum:
+      description: |-
+        * `token` - Fine-grained token
+        * `app_installation` - GitHub App installation
+      enum:
+      - token
+      - app_installation
+      type: string
     BackupCodeVerifyRequestRequest:
       example:
         session_id: session_id
@@ -25688,6 +26640,52 @@ components:
       - client
       - other
       type: string
+    CreateGitHubIssueRequest:
+      example:
+        repository: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        labels:
+        - labels
+        - labels
+        - labels
+        - labels
+        - labels
+        assignees:
+        - assignees
+        - assignees
+        - assignees
+        - assignees
+        - assignees
+      properties:
+        repository:
+          description: Defaults to the app's default repository.
+          format: uuid
+          nullable: true
+          type: string
+        labels:
+          items:
+            maxLength: 50
+            minLength: 1
+            type: string
+          maxItems: 20
+          type: array
+        assignees:
+          items:
+            maxLength: 39
+            minLength: 1
+            type: string
+          maxItems: 10
+          type: array
+      type: object
+    CreatedViaEnum:
+      description: |-
+        * `manual` - Manual
+        * `automatic` - Automatic
+        * `rule` - Rule
+      enum:
+      - manual
+      - automatic
+      - rule
+      type: string
     CustomTokenObtainPairRequest:
       example:
         username: username
@@ -25724,6 +26722,16 @@ components:
       required:
       - message
       type: object
+    EnabledSourcesEnum:
+      description: |-
+        * `feature_request` - Feature request
+        * `feedback_item` - Feedback item
+        * `beta_feedback` - Beta feedback
+      enum:
+      - feature_request
+      - feedback_item
+      - beta_feedback
+      type: string
     EntitlementAccess:
       example:
         read: true
@@ -25754,6 +26762,22 @@ components:
       required:
       - error
       type: object
+    EventTypeEnum:
+      description: |-
+        * `issue_created` - Issue created
+        * `issue_failed` - Issue creation failed
+        * `issue_skipped` - Issue skipped
+        * `status_synced` - Status synced
+        * `repository_refreshed` - Repository refreshed
+        * `repository_failed` - Repository refresh failed
+      enum:
+      - issue_created
+      - issue_failed
+      - issue_skipped
+      - status_synced
+      - repository_refreshed
+      - repository_failed
+      type: string
     ExternalSystemLink:
       example:
         id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
@@ -26530,6 +27554,860 @@ components:
       - less_than
       - less_than_or_equal_to
       type: string
+    GitHubAppInfo:
+      example:
+        configured: true
+        install_url: install_url
+      properties:
+        configured:
+          type: boolean
+        install_url:
+          type: string
+      required:
+      - configured
+      - install_url
+      type: object
+    GitHubAppInstallationRequestRequest:
+      example:
+        installation_id: 1
+        state: state
+        code: code
+      properties:
+        installation_id:
+          minimum: 1
+          type: integer
+        state:
+          maxLength: 2000
+          minLength: 1
+          type: string
+        code:
+          maxLength: 255
+          type: string
+          writeOnly: true
+      required:
+      - installation_id
+      - state
+      type: object
+    GitHubAppInstallationResponse:
+      example:
+        app: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        organization: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        credential:
+          id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          auth_type: ""
+          token_last4: token_last4
+          github_login: github_login
+          installation_id: 0
+          status: ""
+          last_validated_at: 2000-01-23T04:56:07.000+00:00
+        repositories:
+        - repositories
+        - repositories
+      properties:
+        app:
+          format: uuid
+          type: string
+        organization:
+          format: uuid
+          type: string
+        credential:
+          $ref: "#/components/schemas/GitHubCredentialSummary"
+        repositories:
+          items:
+            type: string
+          type: array
+      required:
+      - app
+      - credential
+      - organization
+      - repositories
+      type: object
+    GitHubCredentialSummary:
+      description: What an administrator may see about a credential. The secret itself
+        is never serialized.
+      example:
+        id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        auth_type: ""
+        token_last4: token_last4
+        github_login: github_login
+        installation_id: 0
+        status: ""
+        last_validated_at: 2000-01-23T04:56:07.000+00:00
+      properties:
+        id:
+          format: uuid
+          readOnly: true
+          type: string
+        auth_type:
+          allOf:
+          - $ref: "#/components/schemas/AuthTypeEnum"
+          readOnly: true
+        token_last4:
+          readOnly: true
+          type: string
+        github_login:
+          readOnly: true
+          type: string
+        installation_id:
+          nullable: true
+          readOnly: true
+          type: integer
+        status:
+          allOf:
+          - $ref: "#/components/schemas/GitHubCredentialSummaryStatusEnum"
+          readOnly: true
+        last_validated_at:
+          format: date-time
+          nullable: true
+          readOnly: true
+          type: string
+      required:
+      - auth_type
+      - github_login
+      - id
+      - installation_id
+      - last_validated_at
+      - status
+      - token_last4
+      type: object
+    GitHubCredentialSummaryStatusEnum:
+      description: |-
+        * `active` - Active
+        * `invalid` - Invalid
+        * `revoked` - Revoked
+      enum:
+      - active
+      - invalid
+      - revoked
+      type: string
+    GitHubIssueLink:
+      example:
+        id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        app: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        source_type: source_type
+        ticket_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        ticket_title: ticket_title
+        repository: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        repository_full_name: repository_full_name
+        issue_number: 0
+        issue_url: https://openapi-generator.tech
+        remote_state: remote_state
+        state_reason: state_reason
+        remote_assignees: ""
+        last_synced_at: 2000-01-23T04:56:07.000+00:00
+        last_sync_error: last_sync_error
+        created_via: ""
+        created_by: 6
+        is_pending: true
+        created_at: 2000-01-23T04:56:07.000+00:00
+      properties:
+        id:
+          format: uuid
+          readOnly: true
+          type: string
+        app:
+          format: uuid
+          readOnly: true
+          type: string
+        source_type:
+          readOnly: true
+          type: string
+        ticket_id:
+          format: uuid
+          readOnly: true
+          type: string
+        ticket_title:
+          readOnly: true
+          type: string
+        repository:
+          format: uuid
+          nullable: true
+          readOnly: true
+          type: string
+        repository_full_name:
+          readOnly: true
+          type: string
+        issue_number:
+          nullable: true
+          readOnly: true
+          type: integer
+        issue_url:
+          format: uri
+          readOnly: true
+          type: string
+        remote_state:
+          readOnly: true
+          type: string
+        state_reason:
+          readOnly: true
+          type: string
+        remote_assignees:
+          readOnly: true
+        last_synced_at:
+          format: date-time
+          nullable: true
+          readOnly: true
+          type: string
+        last_sync_error:
+          readOnly: true
+          type: string
+        created_via:
+          allOf:
+          - $ref: "#/components/schemas/CreatedViaEnum"
+          readOnly: true
+        created_by:
+          nullable: true
+          readOnly: true
+          type: integer
+        is_pending:
+          readOnly: true
+          type: boolean
+        created_at:
+          format: date-time
+          readOnly: true
+          type: string
+      required:
+      - app
+      - created_at
+      - created_by
+      - created_via
+      - id
+      - is_pending
+      - issue_number
+      - issue_url
+      - last_sync_error
+      - last_synced_at
+      - remote_assignees
+      - remote_state
+      - repository
+      - repository_full_name
+      - source_type
+      - state_reason
+      - ticket_id
+      - ticket_title
+      type: object
+    GitHubIssueRule:
+      example:
+        id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        name: name
+        order: 738633633822310400
+        enabled: true
+        trigger: created
+        trigger_status: trigger_status
+        source_type: any
+        conditions: ""
+        action: create_issue
+        repository: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        labels:
+        - labels
+        - labels
+        - labels
+        - labels
+        - labels
+        assignees:
+        - assignees
+        - assignees
+        - assignees
+        - assignees
+        - assignees
+        created_at: 2000-01-23T04:56:07.000+00:00
+        updated_at: 2000-01-23T04:56:07.000+00:00
+      properties:
+        id:
+          format: uuid
+          readOnly: true
+          type: string
+        name:
+          maxLength: 120
+          type: string
+        order:
+          format: int64
+          maximum: 9223372036854775807
+          minimum: 0
+          type: integer
+        enabled:
+          type: boolean
+        trigger:
+          $ref: "#/components/schemas/TriggerEnum"
+        trigger_status:
+          maxLength: 32
+          type: string
+        source_type:
+          $ref: "#/components/schemas/SourceTypeEnum"
+        conditions: {}
+        action:
+          $ref: "#/components/schemas/ActionEnum"
+        repository:
+          format: uuid
+          nullable: true
+          type: string
+        labels:
+          items:
+            maxLength: 50
+            type: string
+          maxItems: 20
+          type: array
+        assignees:
+          items:
+            maxLength: 39
+            type: string
+          maxItems: 10
+          type: array
+        created_at:
+          format: date-time
+          readOnly: true
+          type: string
+        updated_at:
+          format: date-time
+          readOnly: true
+          type: string
+      required:
+      - created_at
+      - id
+      - name
+      - source_type
+      - updated_at
+      type: object
+    GitHubIssueRuleRequest:
+      example:
+        name: name
+        order: 738633633822310400
+        enabled: true
+        trigger: created
+        trigger_status: trigger_status
+        source_type: any
+        conditions: ""
+        action: create_issue
+        repository: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        labels:
+        - labels
+        - labels
+        - labels
+        - labels
+        - labels
+        assignees:
+        - assignees
+        - assignees
+        - assignees
+        - assignees
+        - assignees
+      properties:
+        name:
+          maxLength: 120
+          minLength: 1
+          type: string
+        order:
+          format: int64
+          maximum: 9223372036854775807
+          minimum: 0
+          type: integer
+        enabled:
+          type: boolean
+        trigger:
+          $ref: "#/components/schemas/TriggerEnum"
+        trigger_status:
+          maxLength: 32
+          type: string
+        source_type:
+          $ref: "#/components/schemas/SourceTypeEnum"
+        conditions: {}
+        action:
+          $ref: "#/components/schemas/ActionEnum"
+        repository:
+          format: uuid
+          nullable: true
+          type: string
+        labels:
+          items:
+            maxLength: 50
+            minLength: 1
+            type: string
+          maxItems: 20
+          type: array
+        assignees:
+          items:
+            maxLength: 39
+            minLength: 1
+            type: string
+          maxItems: 10
+          type: array
+      required:
+      - name
+      - source_type
+      type: object
+    GitHubIssueSettings:
+      example:
+        id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        app: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        mode: manual
+        default_repository: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        enabled_sources:
+        - feature_request
+        - feature_request
+        default_labels:
+        - default_labels
+        - default_labels
+        - default_labels
+        - default_labels
+        - default_labels
+        default_assignees:
+        - default_assignees
+        - default_assignees
+        - default_assignees
+        - default_assignees
+        - default_assignees
+        title_prefix: title_prefix
+        include_reporter: true
+        include_attachment_links: true
+        sync_status_enabled: true
+        status_mapping: ""
+        updated_at: 2000-01-23T04:56:07.000+00:00
+      properties:
+        id:
+          format: uuid
+          readOnly: true
+          type: string
+        app:
+          format: uuid
+          readOnly: true
+          type: string
+        mode:
+          $ref: "#/components/schemas/ModeEnum"
+        default_repository:
+          format: uuid
+          nullable: true
+          type: string
+        enabled_sources:
+          items:
+            $ref: "#/components/schemas/EnabledSourcesEnum"
+          type: array
+        default_labels:
+          items:
+            maxLength: 50
+            type: string
+          maxItems: 20
+          type: array
+        default_assignees:
+          items:
+            maxLength: 39
+            type: string
+          maxItems: 10
+          type: array
+        title_prefix:
+          maxLength: 60
+          type: string
+        include_reporter:
+          type: boolean
+        include_attachment_links:
+          type: boolean
+        sync_status_enabled:
+          type: boolean
+        status_mapping: {}
+        updated_at:
+          format: date-time
+          readOnly: true
+          type: string
+      required:
+      - app
+      - id
+      - updated_at
+      type: object
+    GitHubIssueSettingsRequest:
+      example:
+        mode: manual
+        default_repository: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        enabled_sources:
+        - feature_request
+        - feature_request
+        default_labels:
+        - default_labels
+        - default_labels
+        - default_labels
+        - default_labels
+        - default_labels
+        default_assignees:
+        - default_assignees
+        - default_assignees
+        - default_assignees
+        - default_assignees
+        - default_assignees
+        title_prefix: title_prefix
+        include_reporter: true
+        include_attachment_links: true
+        sync_status_enabled: true
+        status_mapping: ""
+      properties:
+        mode:
+          $ref: "#/components/schemas/ModeEnum"
+        default_repository:
+          format: uuid
+          nullable: true
+          type: string
+        enabled_sources:
+          items:
+            $ref: "#/components/schemas/EnabledSourcesEnum"
+          type: array
+        default_labels:
+          items:
+            maxLength: 50
+            minLength: 1
+            type: string
+          maxItems: 20
+          type: array
+        default_assignees:
+          items:
+            maxLength: 39
+            minLength: 1
+            type: string
+          maxItems: 10
+          type: array
+        title_prefix:
+          maxLength: 60
+          type: string
+        include_reporter:
+          type: boolean
+        include_attachment_links:
+          type: boolean
+        sync_status_enabled:
+          type: boolean
+        status_mapping: {}
+      type: object
+    GitHubRepository:
+      example:
+        id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        app: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        full_name: full_name
+        owner: owner
+        name: name
+        html_url: https://openapi-generator.tech
+        is_private: true
+        show_in_catalog: true
+        is_primary: true
+        catalog_link_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        description: description
+        default_branch: default_branch
+        language: language
+        license: license
+        topics: ""
+        stars: 1
+        forks: 5
+        open_issues: 5
+        latest_release: latest_release
+        latest_release_url: https://openapi-generator.tech
+        pushed_at: 2000-01-23T04:56:07.000+00:00
+        has_issues: true
+        can_create_issues: true
+        last_synced_at: 2000-01-23T04:56:07.000+00:00
+        last_sync_error: last_sync_error
+        webhook_active: true
+        credential: ""
+        created_at: 2000-01-23T04:56:07.000+00:00
+      properties:
+        id:
+          format: uuid
+          readOnly: true
+          type: string
+        app:
+          format: uuid
+          readOnly: true
+          type: string
+        full_name:
+          readOnly: true
+          type: string
+        owner:
+          readOnly: true
+          type: string
+        name:
+          readOnly: true
+          type: string
+        html_url:
+          format: uri
+          readOnly: true
+          type: string
+        is_private:
+          readOnly: true
+          type: boolean
+        show_in_catalog:
+          readOnly: true
+          type: boolean
+        is_primary:
+          readOnly: true
+          type: boolean
+        catalog_link_id:
+          format: uuid
+          nullable: true
+          readOnly: true
+          type: string
+        description:
+          readOnly: true
+          type: string
+        default_branch:
+          readOnly: true
+          type: string
+        language:
+          readOnly: true
+          type: string
+        license:
+          readOnly: true
+          type: string
+        topics:
+          readOnly: true
+        stars:
+          readOnly: true
+          type: integer
+        forks:
+          readOnly: true
+          type: integer
+        open_issues:
+          readOnly: true
+          type: integer
+        latest_release:
+          readOnly: true
+          type: string
+        latest_release_url:
+          format: uri
+          readOnly: true
+          type: string
+        pushed_at:
+          format: date-time
+          nullable: true
+          readOnly: true
+          type: string
+        has_issues:
+          readOnly: true
+          type: boolean
+        can_create_issues:
+          readOnly: true
+          type: boolean
+        last_synced_at:
+          format: date-time
+          nullable: true
+          readOnly: true
+          type: string
+        last_sync_error:
+          readOnly: true
+          type: string
+        webhook_active:
+          readOnly: true
+          type: boolean
+        credential:
+          allOf:
+          - $ref: "#/components/schemas/GitHubCredentialSummary"
+          readOnly: true
+        created_at:
+          format: date-time
+          readOnly: true
+          type: string
+      required:
+      - app
+      - can_create_issues
+      - catalog_link_id
+      - created_at
+      - credential
+      - default_branch
+      - description
+      - forks
+      - full_name
+      - has_issues
+      - html_url
+      - id
+      - is_primary
+      - is_private
+      - language
+      - last_sync_error
+      - last_synced_at
+      - latest_release
+      - latest_release_url
+      - license
+      - name
+      - open_issues
+      - owner
+      - pushed_at
+      - show_in_catalog
+      - stars
+      - topics
+      - webhook_active
+      type: object
+    GitHubRepositoryCreateRequest:
+      example:
+        repository: repository
+        token: token
+        credential: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        show_in_catalog: true
+        is_primary: true
+      properties:
+        repository:
+          description: Repository as owner/name or a https://github.com URL.
+          maxLength: 300
+          minLength: 1
+          type: string
+        token:
+          description: Fine-grained personal access token. Stored encrypted and never
+            returned.
+          maxLength: 255
+          type: string
+          writeOnly: true
+        credential:
+          description: "Id of an existing GitHub App connection of the organization,\
+            \ used instead of a token."
+          format: uuid
+          nullable: true
+          type: string
+        show_in_catalog:
+          nullable: true
+          type: boolean
+        is_primary:
+          nullable: true
+          type: boolean
+      required:
+      - repository
+      type: object
+    GitHubRepositoryList:
+      description: Envelope for the repository list. ``limit`` and ``used`` let clients
+        show remaining capacity.
+      example:
+        limit: 0
+        used: 6
+        issue_sync_available: true
+        results:
+        - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          app: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          full_name: full_name
+          owner: owner
+          name: name
+          html_url: https://openapi-generator.tech
+          is_private: true
+          show_in_catalog: true
+          is_primary: true
+          catalog_link_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          description: description
+          default_branch: default_branch
+          language: language
+          license: license
+          topics: ""
+          stars: 1
+          forks: 5
+          open_issues: 5
+          latest_release: latest_release
+          latest_release_url: https://openapi-generator.tech
+          pushed_at: 2000-01-23T04:56:07.000+00:00
+          has_issues: true
+          can_create_issues: true
+          last_synced_at: 2000-01-23T04:56:07.000+00:00
+          last_sync_error: last_sync_error
+          webhook_active: true
+          credential: ""
+          created_at: 2000-01-23T04:56:07.000+00:00
+        - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          app: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          full_name: full_name
+          owner: owner
+          name: name
+          html_url: https://openapi-generator.tech
+          is_private: true
+          show_in_catalog: true
+          is_primary: true
+          catalog_link_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          description: description
+          default_branch: default_branch
+          language: language
+          license: license
+          topics: ""
+          stars: 1
+          forks: 5
+          open_issues: 5
+          latest_release: latest_release
+          latest_release_url: https://openapi-generator.tech
+          pushed_at: 2000-01-23T04:56:07.000+00:00
+          has_issues: true
+          can_create_issues: true
+          last_synced_at: 2000-01-23T04:56:07.000+00:00
+          last_sync_error: last_sync_error
+          webhook_active: true
+          credential: ""
+          created_at: 2000-01-23T04:56:07.000+00:00
+      properties:
+        limit:
+          type: integer
+        used:
+          type: integer
+        issue_sync_available:
+          type: boolean
+        results:
+          items:
+            $ref: "#/components/schemas/GitHubRepository"
+          type: array
+      required:
+      - issue_sync_available
+      - limit
+      - results
+      - used
+      type: object
+    GitHubRuleReorderRequest:
+      example:
+        rules:
+        - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+      properties:
+        rules:
+          items:
+            format: uuid
+            type: string
+          type: array
+      required:
+      - rules
+      type: object
+    GitHubSyncEvent:
+      example:
+        id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        repository: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        event_type: ""
+        outcome: ""
+        ticket_type: ticket_type
+        ticket_id: ticket_id
+        message: message
+        created_at: 2000-01-23T04:56:07.000+00:00
+      properties:
+        id:
+          format: uuid
+          readOnly: true
+          type: string
+        repository:
+          format: uuid
+          nullable: true
+          readOnly: true
+          type: string
+        event_type:
+          allOf:
+          - $ref: "#/components/schemas/EventTypeEnum"
+          readOnly: true
+        outcome:
+          allOf:
+          - $ref: "#/components/schemas/OutcomeEnum"
+          readOnly: true
+        ticket_type:
+          readOnly: true
+          type: string
+        ticket_id:
+          readOnly: true
+          type: string
+        message:
+          readOnly: true
+          type: string
+        created_at:
+          format: date-time
+          readOnly: true
+          type: string
+      required:
+      - created_at
+      - event_type
+      - id
+      - message
+      - outcome
+      - repository
+      - ticket_id
+      - ticket_type
+      type: object
     Group:
       example:
         name: name
@@ -26842,6 +28720,16 @@ components:
       required:
       - message
       type: object
+    ModeEnum:
+      description: |-
+        * `manual` - Manual
+        * `automatic` - Automatic
+        * `rules` - Rules
+      enum:
+      - manual
+      - automatic
+      - rules
+      type: string
     Module:
       example:
         id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
@@ -27571,6 +29459,14 @@ components:
       - organization
       - plan
       type: object
+    OutcomeEnum:
+      description: |-
+        * `success` - Success
+        * `failed` - Failed
+      enum:
+      - success
+      - failed
+      type: string
     PaginatedAppList:
       example:
         count: 123
@@ -27592,11 +29488,13 @@ components:
             label: ""
             url: https://openapi-generator.tech
             sort_order: 738633633822310400
+            repository: ""
           - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
             kind: github
             label: ""
             url: https://openapi-generator.tech
             sort_order: 738633633822310400
+            repository: ""
           is_active: true
           is_public: true
           created_at: 2000-01-23T04:56:07.000+00:00
@@ -27616,11 +29514,13 @@ components:
             label: ""
             url: https://openapi-generator.tech
             sort_order: 738633633822310400
+            repository: ""
           - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
             kind: github
             label: ""
             url: https://openapi-generator.tech
             sort_order: 738633633822310400
+            repository: ""
           is_active: true
           is_public: true
           created_at: 2000-01-23T04:56:07.000+00:00
@@ -28863,6 +30763,114 @@ components:
       - count
       - results
       type: object
+    PaginatedGitHubIssueLinkList:
+      example:
+        count: 123
+        next: http://api.example.org/accounts/?page=4
+        previous: http://api.example.org/accounts/?page=2
+        results:
+        - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          app: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          source_type: source_type
+          ticket_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          ticket_title: ticket_title
+          repository: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          repository_full_name: repository_full_name
+          issue_number: 0
+          issue_url: https://openapi-generator.tech
+          remote_state: remote_state
+          state_reason: state_reason
+          remote_assignees: ""
+          last_synced_at: 2000-01-23T04:56:07.000+00:00
+          last_sync_error: last_sync_error
+          created_via: ""
+          created_by: 6
+          is_pending: true
+          created_at: 2000-01-23T04:56:07.000+00:00
+        - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          app: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          source_type: source_type
+          ticket_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          ticket_title: ticket_title
+          repository: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          repository_full_name: repository_full_name
+          issue_number: 0
+          issue_url: https://openapi-generator.tech
+          remote_state: remote_state
+          state_reason: state_reason
+          remote_assignees: ""
+          last_synced_at: 2000-01-23T04:56:07.000+00:00
+          last_sync_error: last_sync_error
+          created_via: ""
+          created_by: 6
+          is_pending: true
+          created_at: 2000-01-23T04:56:07.000+00:00
+      properties:
+        count:
+          example: 123
+          type: integer
+        next:
+          example: http://api.example.org/accounts/?page=4
+          format: uri
+          nullable: true
+          type: string
+        previous:
+          example: http://api.example.org/accounts/?page=2
+          format: uri
+          nullable: true
+          type: string
+        results:
+          items:
+            $ref: "#/components/schemas/GitHubIssueLink"
+          type: array
+      required:
+      - count
+      - results
+      type: object
+    PaginatedGitHubSyncEventList:
+      example:
+        count: 123
+        next: http://api.example.org/accounts/?page=4
+        previous: http://api.example.org/accounts/?page=2
+        results:
+        - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          repository: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          event_type: ""
+          outcome: ""
+          ticket_type: ticket_type
+          ticket_id: ticket_id
+          message: message
+          created_at: 2000-01-23T04:56:07.000+00:00
+        - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          repository: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          event_type: ""
+          outcome: ""
+          ticket_type: ticket_type
+          ticket_id: ticket_id
+          message: message
+          created_at: 2000-01-23T04:56:07.000+00:00
+      properties:
+        count:
+          example: 123
+          type: integer
+        next:
+          example: http://api.example.org/accounts/?page=4
+          format: uri
+          nullable: true
+          type: string
+        previous:
+          example: http://api.example.org/accounts/?page=2
+          format: uri
+          nullable: true
+          type: string
+        results:
+          items:
+            $ref: "#/components/schemas/GitHubSyncEvent"
+          type: array
+      required:
+      - count
+      - results
+      type: object
     PaginatedLicenseKeyList:
       example:
         count: 123
@@ -29675,11 +31683,13 @@ components:
             label: ""
             url: https://openapi-generator.tech
             sort_order: 738633633822310400
+            repository: ""
           - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
             kind: github
             label: ""
             url: https://openapi-generator.tech
             sort_order: 738633633822310400
+            repository: ""
           downloads:
           - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
             version_number: version_number
@@ -29716,11 +31726,13 @@ components:
             label: ""
             url: https://openapi-generator.tech
             sort_order: 738633633822310400
+            repository: ""
           - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
             kind: github
             label: ""
             url: https://openapi-generator.tech
             sort_order: 738633633822310400
+            repository: ""
           downloads:
           - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
             version_number: version_number
@@ -30372,11 +32384,13 @@ components:
         website_url: https://openapi-generator.tech
         category: finance
         links:
-        - kind: github
+        - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          kind: github
           label: ""
           url: https://openapi-generator.tech
           sort_order: 738633633822310400
-        - kind: github
+        - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          kind: github
           label: ""
           url: https://openapi-generator.tech
           sort_order: 738633633822310400
@@ -30951,6 +32965,147 @@ components:
           items:
             type: integer
           type: array
+      type: object
+    PatchedGitHubIssueRuleRequest:
+      example:
+        name: name
+        order: 738633633822310400
+        enabled: true
+        trigger: created
+        trigger_status: trigger_status
+        source_type: any
+        conditions: ""
+        action: create_issue
+        repository: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        labels:
+        - labels
+        - labels
+        - labels
+        - labels
+        - labels
+        assignees:
+        - assignees
+        - assignees
+        - assignees
+        - assignees
+        - assignees
+      properties:
+        name:
+          maxLength: 120
+          minLength: 1
+          type: string
+        order:
+          format: int64
+          maximum: 9223372036854775807
+          minimum: 0
+          type: integer
+        enabled:
+          type: boolean
+        trigger:
+          $ref: "#/components/schemas/TriggerEnum"
+        trigger_status:
+          maxLength: 32
+          type: string
+        source_type:
+          $ref: "#/components/schemas/SourceTypeEnum"
+        conditions: {}
+        action:
+          $ref: "#/components/schemas/ActionEnum"
+        repository:
+          format: uuid
+          nullable: true
+          type: string
+        labels:
+          items:
+            maxLength: 50
+            minLength: 1
+            type: string
+          maxItems: 20
+          type: array
+        assignees:
+          items:
+            maxLength: 39
+            minLength: 1
+            type: string
+          maxItems: 10
+          type: array
+      type: object
+    PatchedGitHubIssueSettingsRequest:
+      example:
+        mode: manual
+        default_repository: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        enabled_sources:
+        - feature_request
+        - feature_request
+        default_labels:
+        - default_labels
+        - default_labels
+        - default_labels
+        - default_labels
+        - default_labels
+        default_assignees:
+        - default_assignees
+        - default_assignees
+        - default_assignees
+        - default_assignees
+        - default_assignees
+        title_prefix: title_prefix
+        include_reporter: true
+        include_attachment_links: true
+        sync_status_enabled: true
+        status_mapping: ""
+      properties:
+        mode:
+          $ref: "#/components/schemas/ModeEnum"
+        default_repository:
+          format: uuid
+          nullable: true
+          type: string
+        enabled_sources:
+          items:
+            $ref: "#/components/schemas/EnabledSourcesEnum"
+          type: array
+        default_labels:
+          items:
+            maxLength: 50
+            minLength: 1
+            type: string
+          maxItems: 20
+          type: array
+        default_assignees:
+          items:
+            maxLength: 39
+            minLength: 1
+            type: string
+          maxItems: 10
+          type: array
+        title_prefix:
+          maxLength: 60
+          type: string
+        include_reporter:
+          type: boolean
+        include_attachment_links:
+          type: boolean
+        sync_status_enabled:
+          type: boolean
+        status_mapping: {}
+      type: object
+    PatchedGitHubRepositoryUpdateRequest:
+      example:
+        show_in_catalog: true
+        is_primary: true
+        token: token
+      properties:
+        show_in_catalog:
+          type: boolean
+        is_primary:
+          type: boolean
+        token:
+          description: Replace the stored token. Stored encrypted and never returned.
+          maxLength: 255
+          minLength: 1
+          type: string
+          writeOnly: true
       type: object
     PatchedLicenseKeyAndChecksumValidateRequest:
       example:
@@ -32236,11 +34391,13 @@ components:
           label: ""
           url: https://openapi-generator.tech
           sort_order: 738633633822310400
+          repository: ""
         - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
           kind: github
           label: ""
           url: https://openapi-generator.tech
           sort_order: 738633633822310400
+          repository: ""
         downloads:
         - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
           version_number: version_number
@@ -32391,6 +34548,73 @@ components:
       - release_notes
       - released_at
       - version_number
+      type: object
+    PublicGitHubRepository:
+      description: |-
+        Repository details that are safe to show on the public catalog.
+
+        It never includes credentials, webhook data, sync errors, issue data or internal ids.
+      properties:
+        full_name:
+          readOnly: true
+          type: string
+        html_url:
+          format: uri
+          readOnly: true
+          type: string
+        description:
+          readOnly: true
+          type: string
+        language:
+          readOnly: true
+          type: string
+        license:
+          readOnly: true
+          type: string
+        topics:
+          readOnly: true
+        stars:
+          readOnly: true
+          type: integer
+        forks:
+          readOnly: true
+          type: integer
+        open_issues:
+          readOnly: true
+          type: integer
+        default_branch:
+          readOnly: true
+          type: string
+        latest_release:
+          readOnly: true
+          type: string
+        latest_release_url:
+          format: uri
+          readOnly: true
+          type: string
+        pushed_at:
+          format: date-time
+          nullable: true
+          readOnly: true
+          type: string
+        is_private:
+          readOnly: true
+          type: boolean
+      required:
+      - default_branch
+      - description
+      - forks
+      - full_name
+      - html_url
+      - is_private
+      - language
+      - latest_release
+      - latest_release_url
+      - license
+      - open_issues
+      - pushed_at
+      - stars
+      - topics
       type: object
     PublicOrganization:
       properties:
@@ -32572,6 +34796,18 @@ components:
       - refresh
       - requires_2fa
       type: object
+    SourceTypeEnum:
+      description: |-
+        * `any` - Any
+        * `feature_request` - Feature request
+        * `feedback_item` - Feedback item
+        * `beta_feedback` - Beta feedback
+      enum:
+      - any
+      - feature_request
+      - feedback_item
+      - beta_feedback
+      type: string
     Statistics:
       example:
         scope: scope
@@ -33651,6 +35887,14 @@ components:
       - stable
       - beta
       - dev
+      type: string
+    TriggerEnum:
+      description: |-
+        * `created` - Ticket created
+        * `status_changed` - Ticket status changed
+      enum:
+      - created
+      - status_changed
       type: string
     TwoFactorSetupCompleteResponse:
       description: Returned after successful TOTP or passkey enrollment verification.

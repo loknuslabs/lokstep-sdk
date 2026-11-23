@@ -23,6 +23,7 @@ import io.loknus.lokstep.generated.model.KindEnum;
 import java.io.IOException;
 import java.net.URI;
 import java.util.Arrays;
+import java.util.UUID;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -53,6 +54,11 @@ import io.loknus.lokstep.generated.client.JSON;
  */
 @javax.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.27.0")
 public class AppLinkRequest {
+  public static final String SERIALIZED_NAME_ID = "id";
+  @SerializedName(SERIALIZED_NAME_ID)
+  @javax.annotation.Nullable
+  private UUID id;
+
   public static final String SERIALIZED_NAME_KIND = "kind";
   @SerializedName(SERIALIZED_NAME_KIND)
   @javax.annotation.Nonnull
@@ -75,6 +81,25 @@ public class AppLinkRequest {
 
   public AppLinkRequest() {
   }
+
+  public AppLinkRequest id(@javax.annotation.Nullable UUID id) {
+    this.id = id;
+    return this;
+  }
+
+  /**
+   * Get id
+   * @return id
+   */
+  @javax.annotation.Nullable
+  public UUID getId() {
+    return id;
+  }
+
+  public void setId(@javax.annotation.Nullable UUID id) {
+    this.id = id;
+  }
+
 
   public AppLinkRequest kind(@javax.annotation.Nonnull KindEnum kind) {
     this.kind = kind;
@@ -164,7 +189,8 @@ public class AppLinkRequest {
       return false;
     }
     AppLinkRequest appLinkRequest = (AppLinkRequest) o;
-    return Objects.equals(this.kind, appLinkRequest.kind) &&
+    return Objects.equals(this.id, appLinkRequest.id) &&
+        Objects.equals(this.kind, appLinkRequest.kind) &&
         Objects.equals(this.label, appLinkRequest.label) &&
         Objects.equals(this.url, appLinkRequest.url) &&
         Objects.equals(this.sortOrder, appLinkRequest.sortOrder);
@@ -172,13 +198,14 @@ public class AppLinkRequest {
 
   @Override
   public int hashCode() {
-    return Objects.hash(kind, label, url, sortOrder);
+    return Objects.hash(id, kind, label, url, sortOrder);
   }
 
   @Override
   public String toString() {
     StringBuilder sb = new StringBuilder();
     sb.append("class AppLinkRequest {\n");
+    sb.append("    id: ").append(toIndentedString(id)).append("\n");
     sb.append("    kind: ").append(toIndentedString(kind)).append("\n");
     sb.append("    label: ").append(toIndentedString(label)).append("\n");
     sb.append("    url: ").append(toIndentedString(url)).append("\n");
@@ -201,7 +228,7 @@ public class AppLinkRequest {
 
   static {
     // a set of all properties/fields (JSON key names)
-    openapiFields = new HashSet<String>(Arrays.asList("kind", "label", "url", "sort_order"));
+    openapiFields = new HashSet<String>(Arrays.asList("id", "kind", "label", "url", "sort_order"));
 
     // a set of required properties/fields (JSON key names)
     openapiRequiredFields = new HashSet<String>(Arrays.asList("kind", "url"));
@@ -235,6 +262,9 @@ public class AppLinkRequest {
         }
       }
         JsonObject jsonObj = jsonElement.getAsJsonObject();
+      if ((jsonObj.get("id") != null && !jsonObj.get("id").isJsonNull()) && !jsonObj.get("id").isJsonPrimitive()) {
+        throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `id` to be a primitive type in the JSON string but got `%s`", jsonObj.get("id").toString()));
+      }
       // validate the required field `kind`
       KindEnum.validateJsonElement(jsonObj.get("kind"));
       if ((jsonObj.get("label") != null && !jsonObj.get("label").isJsonNull()) && !jsonObj.get("label").isJsonPrimitive()) {
