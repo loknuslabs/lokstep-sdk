@@ -902,7 +902,7 @@ public class FeedbackItemApi {
 
     /**
      * List or create feedback items
-     * AUTHENTICATED: List all feedback items or create a new one. Created items are always owned by the authenticated user.
+     * AUTHENTICATED: List the feedback items you own or that belong to your organizations, or create a new one. Created items are always owned by the authenticated user.
      * @param feedbackItemRequest  (required)
      * @param page A page number within the paginated result set. (optional)
      * @return PaginatedFeedbackItemListList
@@ -922,7 +922,7 @@ public class FeedbackItemApi {
 
     /**
      * List or create feedback items
-     * AUTHENTICATED: List all feedback items or create a new one. Created items are always owned by the authenticated user.
+     * AUTHENTICATED: List the feedback items you own or that belong to your organizations, or create a new one. Created items are always owned by the authenticated user.
      * @param feedbackItemRequest  (required)
      * @param page A page number within the paginated result set. (optional)
      * @return ApiResponse&lt;PaginatedFeedbackItemListList&gt;
@@ -943,7 +943,7 @@ public class FeedbackItemApi {
 
     /**
      * List or create feedback items (asynchronously)
-     * AUTHENTICATED: List all feedback items or create a new one. Created items are always owned by the authenticated user.
+     * AUTHENTICATED: List the feedback items you own or that belong to your organizations, or create a new one. Created items are always owned by the authenticated user.
      * @param feedbackItemRequest  (required)
      * @param page A page number within the paginated result set. (optional)
      * @param _callback The callback to be executed when the API call finishes
@@ -1035,7 +1035,7 @@ public class FeedbackItemApi {
 
     /**
      * Retrieve or delete a feedback item
-     * AUTHENTICATED: Retrieve any feedback item. Delete only if you own the feedback item.
+     * AUTHENTICATED: Retrieve a feedback item you own or that belongs to your organization. Delete only if you own the feedback item.
      * @param id  (required)
      * @return FeedbackItem
      * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
@@ -1053,7 +1053,7 @@ public class FeedbackItemApi {
 
     /**
      * Retrieve or delete a feedback item
-     * AUTHENTICATED: Retrieve any feedback item. Delete only if you own the feedback item.
+     * AUTHENTICATED: Retrieve a feedback item you own or that belongs to your organization. Delete only if you own the feedback item.
      * @param id  (required)
      * @return ApiResponse&lt;FeedbackItem&gt;
      * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
@@ -1072,7 +1072,7 @@ public class FeedbackItemApi {
 
     /**
      * Retrieve or delete a feedback item (asynchronously)
-     * AUTHENTICATED: Retrieve any feedback item. Delete only if you own the feedback item.
+     * AUTHENTICATED: Retrieve a feedback item you own or that belongs to your organization. Delete only if you own the feedback item.
      * @param id  (required)
      * @param _callback The callback to be executed when the API call finishes
      * @return The request call
@@ -1161,7 +1161,7 @@ public class FeedbackItemApi {
 
     /**
      * List or create feedback items
-     * AUTHENTICATED: List all feedback items or create a new one. Created items are always owned by the authenticated user.
+     * AUTHENTICATED: List the feedback items you own or that belong to your organizations, or create a new one. Created items are always owned by the authenticated user.
      * @param page A page number within the paginated result set. (optional)
      * @return PaginatedFeedbackItemListList
      * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
@@ -1180,7 +1180,7 @@ public class FeedbackItemApi {
 
     /**
      * List or create feedback items
-     * AUTHENTICATED: List all feedback items or create a new one. Created items are always owned by the authenticated user.
+     * AUTHENTICATED: List the feedback items you own or that belong to your organizations, or create a new one. Created items are always owned by the authenticated user.
      * @param page A page number within the paginated result set. (optional)
      * @return ApiResponse&lt;PaginatedFeedbackItemListList&gt;
      * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
@@ -1200,7 +1200,7 @@ public class FeedbackItemApi {
 
     /**
      * List or create feedback items (asynchronously)
-     * AUTHENTICATED: List all feedback items or create a new one. Created items are always owned by the authenticated user.
+     * AUTHENTICATED: List the feedback items you own or that belong to your organizations, or create a new one. Created items are always owned by the authenticated user.
      * @param page A page number within the paginated result set. (optional)
      * @param _callback The callback to be executed when the API call finishes
      * @return The request call
@@ -1423,7 +1423,7 @@ public class FeedbackItemApi {
 
     /**
      * Retrieve or delete a feedback item
-     * AUTHENTICATED: Retrieve any feedback item. Delete only if you own the feedback item.
+     * AUTHENTICATED: Retrieve a feedback item you own or that belongs to your organization. Delete only if you own the feedback item.
      * @param id  (required)
      * @return FeedbackItem
      * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
@@ -1441,7 +1441,7 @@ public class FeedbackItemApi {
 
     /**
      * Retrieve or delete a feedback item
-     * AUTHENTICATED: Retrieve any feedback item. Delete only if you own the feedback item.
+     * AUTHENTICATED: Retrieve a feedback item you own or that belongs to your organization. Delete only if you own the feedback item.
      * @param id  (required)
      * @return ApiResponse&lt;FeedbackItem&gt;
      * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
@@ -1460,7 +1460,7 @@ public class FeedbackItemApi {
 
     /**
      * Retrieve or delete a feedback item (asynchronously)
-     * AUTHENTICATED: Retrieve any feedback item. Delete only if you own the feedback item.
+     * AUTHENTICATED: Retrieve a feedback item you own or that belongs to your organization. Delete only if you own the feedback item.
      * @param id  (required)
      * @param _callback The callback to be executed when the API call finishes
      * @return The request call

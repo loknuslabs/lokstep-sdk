@@ -8,41 +8,30 @@ from ...client import AuthenticatedClient, Client
 from ...types import Response, UNSET
 from ... import errors
 
-from ...models.token_obtain_pair import TokenObtainPair
-from ...models.token_obtain_pair_request import TokenObtainPairRequest
-from typing import cast
+from ...types import File, FileTypes
+from io import BytesIO
+from uuid import UUID
 
 
 def _get_kwargs(
-    *,
-    body: TokenObtainPairRequest | TokenObtainPairRequest | TokenObtainPairRequest | Unset = UNSET,
+    id: UUID,
 ) -> dict[str, Any]:
-    headers: dict[str, Any] = {}
 
     _kwargs: dict[str, Any] = {
-        "method": "post",
-        "url": "/api/token",
+        "method": "get",
+        "url": "/api/v1/support-attachments/{id}/download/".format(
+            id=quote(str(id), safe=""),
+        ),
     }
 
-    if isinstance(body, TokenObtainPairRequest):
-        _kwargs["json"] = body.to_dict()
-
-        headers["Content-Type"] = "application/json"
-    if isinstance(body, TokenObtainPairRequest):
-        _kwargs["data"] = body.to_dict()
-        headers["Content-Type"] = "application/x-www-form-urlencoded"
-    if isinstance(body, TokenObtainPairRequest):
-        _kwargs["files"] = body.to_multipart()
-
-    _kwargs["headers"] = headers
     return _kwargs
 
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx2.Response
-) -> TokenObtainPair | None:
+) -> File | None:
     if response.status_code == 200:
-        response_200 = TokenObtainPair.from_dict(response.json())
+        response_200 = File(payload=BytesIO(response.content))
 
         return response_200
 
@@ -54,7 +43,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx2.Response
-) -> Response[TokenObtainPair]:
+) -> Response[File]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -64,28 +53,28 @@ def _build_response(
 
 
 def sync_detailed(
+    id: UUID,
     *,
     client: AuthenticatedClient | Client,
-    body: TokenObtainPairRequest | TokenObtainPairRequest | TokenObtainPairRequest | Unset = UNSET,
-) -> Response[TokenObtainPair]:
-    """Takes a set of user credentials and returns an access and refresh JSON web
-    token pair to prove the authentication of those credentials.
+) -> Response[File]:
+    """Download a support attachment
+
+     AUTHENTICATED: Download an attachment of a support ticket, feedback item or feature request you can
+    access. Files are always served as a download and never rendered in the browser.
 
     Args:
-        body (TokenObtainPairRequest):
-        body (TokenObtainPairRequest):
-        body (TokenObtainPairRequest):
+        id (UUID):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[TokenObtainPair]
+        Response[File]
     """
 
     kwargs = _get_kwargs(
-        body=body,
+        id=id,
     )
 
     response = client.get_httpx_client().request(
@@ -96,55 +85,55 @@ def sync_detailed(
 
 
 def sync(
+    id: UUID,
     *,
     client: AuthenticatedClient | Client,
-    body: TokenObtainPairRequest | TokenObtainPairRequest | TokenObtainPairRequest | Unset = UNSET,
-) -> TokenObtainPair | None:
-    """Takes a set of user credentials and returns an access and refresh JSON web
-    token pair to prove the authentication of those credentials.
+) -> File | None:
+    """Download a support attachment
+
+     AUTHENTICATED: Download an attachment of a support ticket, feedback item or feature request you can
+    access. Files are always served as a download and never rendered in the browser.
 
     Args:
-        body (TokenObtainPairRequest):
-        body (TokenObtainPairRequest):
-        body (TokenObtainPairRequest):
+        id (UUID):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        TokenObtainPair
+        File
     """
 
     return sync_detailed(
+        id=id,
         client=client,
-        body=body,
     ).parsed
 
 
 async def asyncio_detailed(
+    id: UUID,
     *,
     client: AuthenticatedClient | Client,
-    body: TokenObtainPairRequest | TokenObtainPairRequest | TokenObtainPairRequest | Unset = UNSET,
-) -> Response[TokenObtainPair]:
-    """Takes a set of user credentials and returns an access and refresh JSON web
-    token pair to prove the authentication of those credentials.
+) -> Response[File]:
+    """Download a support attachment
+
+     AUTHENTICATED: Download an attachment of a support ticket, feedback item or feature request you can
+    access. Files are always served as a download and never rendered in the browser.
 
     Args:
-        body (TokenObtainPairRequest):
-        body (TokenObtainPairRequest):
-        body (TokenObtainPairRequest):
+        id (UUID):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[TokenObtainPair]
+        Response[File]
     """
 
     kwargs = _get_kwargs(
-        body=body,
+        id=id,
     )
 
     response = await client.get_async_httpx_client().request(**kwargs)
@@ -153,29 +142,29 @@ async def asyncio_detailed(
 
 
 async def asyncio(
+    id: UUID,
     *,
     client: AuthenticatedClient | Client,
-    body: TokenObtainPairRequest | TokenObtainPairRequest | TokenObtainPairRequest | Unset = UNSET,
-) -> TokenObtainPair | None:
-    """Takes a set of user credentials and returns an access and refresh JSON web
-    token pair to prove the authentication of those credentials.
+) -> File | None:
+    """Download a support attachment
+
+     AUTHENTICATED: Download an attachment of a support ticket, feedback item or feature request you can
+    access. Files are always served as a download and never rendered in the browser.
 
     Args:
-        body (TokenObtainPairRequest):
-        body (TokenObtainPairRequest):
-        body (TokenObtainPairRequest):
+        id (UUID):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        TokenObtainPair
+        File
     """
 
     return (
         await asyncio_detailed(
+            id=id,
             client=client,
-            body=body,
         )
     ).parsed

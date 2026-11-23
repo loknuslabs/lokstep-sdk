@@ -902,7 +902,7 @@ public class FeatureRequestApi {
 
     /**
      * List or create feature requests
-     * AUTHENTICATED: List all feature requests or create a new one. Created requests are always owned by the authenticated user.
+     * AUTHENTICATED: List the feature requests you own or that belong to your organizations, or create a new one. Created requests are always owned by the authenticated user.
      * @param featureRequestRequest  (required)
      * @param page A page number within the paginated result set. (optional)
      * @return PaginatedFeatureRequestListList
@@ -922,7 +922,7 @@ public class FeatureRequestApi {
 
     /**
      * List or create feature requests
-     * AUTHENTICATED: List all feature requests or create a new one. Created requests are always owned by the authenticated user.
+     * AUTHENTICATED: List the feature requests you own or that belong to your organizations, or create a new one. Created requests are always owned by the authenticated user.
      * @param featureRequestRequest  (required)
      * @param page A page number within the paginated result set. (optional)
      * @return ApiResponse&lt;PaginatedFeatureRequestListList&gt;
@@ -943,7 +943,7 @@ public class FeatureRequestApi {
 
     /**
      * List or create feature requests (asynchronously)
-     * AUTHENTICATED: List all feature requests or create a new one. Created requests are always owned by the authenticated user.
+     * AUTHENTICATED: List the feature requests you own or that belong to your organizations, or create a new one. Created requests are always owned by the authenticated user.
      * @param featureRequestRequest  (required)
      * @param page A page number within the paginated result set. (optional)
      * @param _callback The callback to be executed when the API call finishes
@@ -1035,7 +1035,7 @@ public class FeatureRequestApi {
 
     /**
      * Retrieve or delete a feature request
-     * AUTHENTICATED: Retrieve any feature request. Delete only if you own the request.
+     * AUTHENTICATED: Retrieve a feature request you own or that belongs to your organization. Delete only if you own the request.
      * @param id  (required)
      * @return FeatureRequest
      * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
@@ -1053,7 +1053,7 @@ public class FeatureRequestApi {
 
     /**
      * Retrieve or delete a feature request
-     * AUTHENTICATED: Retrieve any feature request. Delete only if you own the request.
+     * AUTHENTICATED: Retrieve a feature request you own or that belongs to your organization. Delete only if you own the request.
      * @param id  (required)
      * @return ApiResponse&lt;FeatureRequest&gt;
      * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
@@ -1072,7 +1072,7 @@ public class FeatureRequestApi {
 
     /**
      * Retrieve or delete a feature request (asynchronously)
-     * AUTHENTICATED: Retrieve any feature request. Delete only if you own the request.
+     * AUTHENTICATED: Retrieve a feature request you own or that belongs to your organization. Delete only if you own the request.
      * @param id  (required)
      * @param _callback The callback to be executed when the API call finishes
      * @return The request call
@@ -1161,7 +1161,7 @@ public class FeatureRequestApi {
 
     /**
      * List or create feature requests
-     * AUTHENTICATED: List all feature requests or create a new one. Created requests are always owned by the authenticated user.
+     * AUTHENTICATED: List the feature requests you own or that belong to your organizations, or create a new one. Created requests are always owned by the authenticated user.
      * @param page A page number within the paginated result set. (optional)
      * @return PaginatedFeatureRequestListList
      * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
@@ -1180,7 +1180,7 @@ public class FeatureRequestApi {
 
     /**
      * List or create feature requests
-     * AUTHENTICATED: List all feature requests or create a new one. Created requests are always owned by the authenticated user.
+     * AUTHENTICATED: List the feature requests you own or that belong to your organizations, or create a new one. Created requests are always owned by the authenticated user.
      * @param page A page number within the paginated result set. (optional)
      * @return ApiResponse&lt;PaginatedFeatureRequestListList&gt;
      * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
@@ -1200,7 +1200,7 @@ public class FeatureRequestApi {
 
     /**
      * List or create feature requests (asynchronously)
-     * AUTHENTICATED: List all feature requests or create a new one. Created requests are always owned by the authenticated user.
+     * AUTHENTICATED: List the feature requests you own or that belong to your organizations, or create a new one. Created requests are always owned by the authenticated user.
      * @param page A page number within the paginated result set. (optional)
      * @param _callback The callback to be executed when the API call finishes
      * @return The request call
@@ -1423,7 +1423,7 @@ public class FeatureRequestApi {
 
     /**
      * Retrieve or delete a feature request
-     * AUTHENTICATED: Retrieve any feature request. Delete only if you own the request.
+     * AUTHENTICATED: Retrieve a feature request you own or that belongs to your organization. Delete only if you own the request.
      * @param id  (required)
      * @return FeatureRequest
      * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
@@ -1441,7 +1441,7 @@ public class FeatureRequestApi {
 
     /**
      * Retrieve or delete a feature request
-     * AUTHENTICATED: Retrieve any feature request. Delete only if you own the request.
+     * AUTHENTICATED: Retrieve a feature request you own or that belongs to your organization. Delete only if you own the request.
      * @param id  (required)
      * @return ApiResponse&lt;FeatureRequest&gt;
      * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
@@ -1460,7 +1460,7 @@ public class FeatureRequestApi {
 
     /**
      * Retrieve or delete a feature request (asynchronously)
-     * AUTHENTICATED: Retrieve any feature request. Delete only if you own the request.
+     * AUTHENTICATED: Retrieve a feature request you own or that belongs to your organization. Delete only if you own the request.
      * @param id  (required)
      * @param _callback The callback to be executed when the API call finishes
      * @return The request call

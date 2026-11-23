@@ -71,8 +71,8 @@ def sync_detailed(
 ) -> Response[PaginatedFeatureRequestList | PaginatedFeatureRequestListList]:
     """List or create feature requests
 
-     AUTHENTICATED: List all feature requests or create a new one. Created requests are always owned by
-    the authenticated user.
+     AUTHENTICATED: List the feature requests you own or that belong to your organizations, or create a
+    new one. Created requests are always owned by the authenticated user.
 
     Args:
         page (int | Unset):
@@ -103,8 +103,8 @@ def sync(
 ) -> PaginatedFeatureRequestList | PaginatedFeatureRequestListList | None:
     """List or create feature requests
 
-     AUTHENTICATED: List all feature requests or create a new one. Created requests are always owned by
-    the authenticated user.
+     AUTHENTICATED: List the feature requests you own or that belong to your organizations, or create a
+    new one. Created requests are always owned by the authenticated user.
 
     Args:
         page (int | Unset):
@@ -130,8 +130,8 @@ async def asyncio_detailed(
 ) -> Response[PaginatedFeatureRequestList | PaginatedFeatureRequestListList]:
     """List or create feature requests
 
-     AUTHENTICATED: List all feature requests or create a new one. Created requests are always owned by
-    the authenticated user.
+     AUTHENTICATED: List the feature requests you own or that belong to your organizations, or create a
+    new one. Created requests are always owned by the authenticated user.
 
     Args:
         page (int | Unset):
@@ -160,8 +160,8 @@ async def asyncio(
 ) -> PaginatedFeatureRequestList | PaginatedFeatureRequestListList | None:
     """List or create feature requests
 
-     AUTHENTICATED: List all feature requests or create a new one. Created requests are always owned by
-    the authenticated user.
+     AUTHENTICATED: List the feature requests you own or that belong to your organizations, or create a
+    new one. Created requests are always owned by the authenticated user.
 
     Args:
         page (int | Unset):

@@ -9,32 +9,27 @@ from attrs import field as _attrs_field
 from ..types import UNSET, Unset
 
 
-T = TypeVar("T", bound="TokenObtainPair")
+T = TypeVar("T", bound="PublicNewsletterMessage")
 
 
 @_attrs_define
-class TokenObtainPair:
+class PublicNewsletterMessage:
     """
     Attributes:
-        access (str):
-        refresh (str):
+        message (str):
     """
 
-    access: str
-    refresh: str
+    message: str
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
-        access = self.access
-
-        refresh = self.refresh
+        message = self.message
 
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
             {
-                "access": access,
-                "refresh": refresh,
+                "message": message,
             }
         )
 
@@ -43,17 +38,14 @@ class TokenObtainPair:
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         d = dict(src_dict)
-        access = d.pop("access")
+        message = d.pop("message")
 
-        refresh = d.pop("refresh")
-
-        token_obtain_pair = cls(
-            access=access,
-            refresh=refresh,
+        public_newsletter_message = cls(
+            message=message,
         )
 
-        token_obtain_pair.additional_properties = d
-        return token_obtain_pair
+        public_newsletter_message.additional_properties = d
+        return public_newsletter_message
 
     @property
     def additional_keys(self) -> list[str]:

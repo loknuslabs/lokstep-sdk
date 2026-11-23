@@ -59,7 +59,8 @@ def sync_detailed(
 ) -> Response[FeatureRequest]:
     """Retrieve or delete a feature request
 
-     AUTHENTICATED: Retrieve any feature request. Delete only if you own the request.
+     AUTHENTICATED: Retrieve a feature request you own or that belongs to your organization. Delete only
+    if you own the request.
 
     Args:
         id (UUID):
@@ -90,7 +91,8 @@ def sync(
 ) -> FeatureRequest | None:
     """Retrieve or delete a feature request
 
-     AUTHENTICATED: Retrieve any feature request. Delete only if you own the request.
+     AUTHENTICATED: Retrieve a feature request you own or that belongs to your organization. Delete only
+    if you own the request.
 
     Args:
         id (UUID):
@@ -116,7 +118,8 @@ async def asyncio_detailed(
 ) -> Response[FeatureRequest]:
     """Retrieve or delete a feature request
 
-     AUTHENTICATED: Retrieve any feature request. Delete only if you own the request.
+     AUTHENTICATED: Retrieve a feature request you own or that belongs to your organization. Delete only
+    if you own the request.
 
     Args:
         id (UUID):
@@ -145,7 +148,8 @@ async def asyncio(
 ) -> FeatureRequest | None:
     """Retrieve or delete a feature request
 
-     AUTHENTICATED: Retrieve any feature request. Delete only if you own the request.
+     AUTHENTICATED: Retrieve a feature request you own or that belongs to your organization. Delete only
+    if you own the request.
 
     Args:
         id (UUID):

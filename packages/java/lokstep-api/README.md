@@ -430,7 +430,8 @@ Class | Method | HTTP request | Description
 *DiscoverNewsletterSubscriberApi* | [**v1DiscoverNewsletterSubscribersQueryCreate**](docs/DiscoverNewsletterSubscriberApi.md#v1DiscoverNewsletterSubscribersQueryCreate) | **POST** /api/v1/discover/newsletter-subscribers/query/ | Query newsletter subscribers (organization)
 *DiscoverNewsletterSubscriberApi* | [**v1DiscoverNewsletterSubscribersRetrieve**](docs/DiscoverNewsletterSubscriberApi.md#v1DiscoverNewsletterSubscribersRetrieve) | **GET** /api/v1/discover/newsletter-subscribers/{id}/ | Retrieve, update, or delete a newsletter subscriber (organization)
 *DiscoverNewsletterSubscriberApi* | [**v1DiscoverNewsletterSubscribersUpdate**](docs/DiscoverNewsletterSubscriberApi.md#v1DiscoverNewsletterSubscribersUpdate) | **PUT** /api/v1/discover/newsletter-subscribers/{id}/ | Retrieve, update, or delete a newsletter subscriber (organization)
-*DiscoverNewsletterSubscriberApi* | [**v1PublicDiscoverNewsletterSubscribersSubscribeCreate**](docs/DiscoverNewsletterSubscriberApi.md#v1PublicDiscoverNewsletterSubscribersSubscribeCreate) | **POST** /api/v1/public/discover/newsletter-subscribers/subscribe/ | Subscribe to a newsletter (public)
+*DiscoverNewsletterSubscriberApi* | [**v1PublicDiscoverNewsletterSubscribersConfirmCreate**](docs/DiscoverNewsletterSubscriberApi.md#v1PublicDiscoverNewsletterSubscribersConfirmCreate) | **POST** /api/v1/public/discover/newsletter-subscribers/confirm/ | Confirm a newsletter subscription (public)
+*DiscoverNewsletterSubscriberApi* | [**v1PublicDiscoverNewsletterSubscribersSubscribeCreate**](docs/DiscoverNewsletterSubscriberApi.md#v1PublicDiscoverNewsletterSubscribersSubscribeCreate) | **POST** /api/v1/public/discover/newsletter-subscribers/subscribe/ | Request a newsletter subscription (public)
 *DiscoverNewsletterSubscriberApi* | [**v1PublicDiscoverNewsletterSubscribersUnsubscribePartialUpdate**](docs/DiscoverNewsletterSubscriberApi.md#v1PublicDiscoverNewsletterSubscribersUnsubscribePartialUpdate) | **PATCH** /api/v1/public/discover/newsletter-subscribers/unsubscribe/ | Unsubscribe from a newsletter (public)
 *DiscoverTestimonialApi* | [**v1AdminOrganizationsAppsDiscoverTestimonialsCreate**](docs/DiscoverTestimonialApi.md#v1AdminOrganizationsAppsDiscoverTestimonialsCreate) | **POST** /api/v1/admin/organizations/{organization_id}/apps/{app_id}/discover/testimonials/ | List or create testimonials (admin only)
 *DiscoverTestimonialApi* | [**v1AdminOrganizationsAppsDiscoverTestimonialsDestroy**](docs/DiscoverTestimonialApi.md#v1AdminOrganizationsAppsDiscoverTestimonialsDestroy) | **DELETE** /api/v1/admin/organizations/{organization_id}/apps/{app_id}/discover/testimonials/{id}/ | Retrieve, update, or delete a testimonial (admin only)
@@ -522,8 +523,8 @@ Class | Method | HTTP request | Description
 *NotificationsApi* | [**v1AppsNotificationsChannelsRetrieve**](docs/NotificationsApi.md#v1AppsNotificationsChannelsRetrieve) | **GET** /api/v1/apps/{app_id}/notifications/channels/{id}/ | Retrieve a notification channel
 *NotificationsApi* | [**v1AppsNotificationsChannelsTestCreate**](docs/NotificationsApi.md#v1AppsNotificationsChannelsTestCreate) | **POST** /api/v1/apps/{app_id}/notifications/channels/{id}/test/ | Send a test message through a channel
 *NotificationsApi* | [**v1AppsNotificationsChannelsVerifyCreate**](docs/NotificationsApi.md#v1AppsNotificationsChannelsVerifyCreate) | **POST** /api/v1/apps/{app_id}/notifications/channels/{id}/verify/ | Verify a channel without sending
+*NotificationsApi* | [**v1AppsNotificationsDeliveriesDetailRetrieve**](docs/NotificationsApi.md#v1AppsNotificationsDeliveriesDetailRetrieve) | **GET** /api/v1/apps/{app_id}/notifications/deliveries/{id}/ | Retrieve a notification delivery
 *NotificationsApi* | [**v1AppsNotificationsDeliveriesRetrieve**](docs/NotificationsApi.md#v1AppsNotificationsDeliveriesRetrieve) | **GET** /api/v1/apps/{app_id}/notifications/deliveries/ | List notification deliveries
-*NotificationsApi* | [**v1AppsNotificationsDeliveriesRetrieve2**](docs/NotificationsApi.md#v1AppsNotificationsDeliveriesRetrieve2) | **GET** /api/v1/apps/{app_id}/notifications/deliveries/{id}/ | Retrieve a notification delivery
 *NotificationsApi* | [**v1AppsNotificationsEventsList**](docs/NotificationsApi.md#v1AppsNotificationsEventsList) | **GET** /api/v1/apps/{app_id}/notifications/events/ | List notification events
 *NotificationsApi* | [**v1AppsNotificationsPreviewCreate**](docs/NotificationsApi.md#v1AppsNotificationsPreviewCreate) | **POST** /api/v1/apps/{app_id}/notifications/preview/ | Preview a message
 *NotificationsApi* | [**v1AppsNotificationsProvidersList**](docs/NotificationsApi.md#v1AppsNotificationsProvidersList) | **GET** /api/v1/apps/{app_id}/notifications/providers/ | List notification providers
@@ -674,6 +675,7 @@ Class | Method | HTTP request | Description
 *SubscriptionsApi* | [**v1SubscriptionPlansQueryCreate**](docs/SubscriptionsApi.md#v1SubscriptionPlansQueryCreate) | **POST** /api/v1/subscription-plans/query/ | Query subscription plans (non-admin)
 *SubscriptionsApi* | [**v1SubscriptionPlansRetrieve**](docs/SubscriptionsApi.md#v1SubscriptionPlansRetrieve) | **GET** /api/v1/subscription-plans/{id}/ | Retrieve, update, or delete a subscription plan (non-admin)
 *SubscriptionsApi* | [**v1SubscriptionPlansUpdate**](docs/SubscriptionsApi.md#v1SubscriptionPlansUpdate) | **PUT** /api/v1/subscription-plans/{id}/ | Retrieve, update, or delete a subscription plan (non-admin)
+*SupportAttachmentApi* | [**v1SupportAttachmentsDownloadRetrieve**](docs/SupportAttachmentApi.md#v1SupportAttachmentsDownloadRetrieve) | **GET** /api/v1/support-attachments/{id}/download/ | Download a support attachment
 *SupportTicketApi* | [**v1AdminOrganizationsAppsSupportTicketsDestroy**](docs/SupportTicketApi.md#v1AdminOrganizationsAppsSupportTicketsDestroy) | **DELETE** /api/v1/admin/organizations/{organization_id}/apps/{app_id}/support-tickets/{id}/ | Retrieve, update, or delete a support ticket (admin only)
 *SupportTicketApi* | [**v1AdminOrganizationsAppsSupportTicketsList**](docs/SupportTicketApi.md#v1AdminOrganizationsAppsSupportTicketsList) | **GET** /api/v1/admin/organizations/{organization_id}/apps/{app_id}/support-tickets/ | List support tickets (admin only)
 *SupportTicketApi* | [**v1AdminOrganizationsAppsSupportTicketsPartialUpdate**](docs/SupportTicketApi.md#v1AdminOrganizationsAppsSupportTicketsPartialUpdate) | **PATCH** /api/v1/admin/organizations/{organization_id}/apps/{app_id}/support-tickets/{id}/ | Retrieve, update, or delete a support ticket (admin only)
@@ -684,8 +686,6 @@ Class | Method | HTTP request | Description
 *SupportTicketApi* | [**v1SupportTicketsList**](docs/SupportTicketApi.md#v1SupportTicketsList) | **GET** /api/v1/support-tickets/ | List or create support tickets
 *SupportTicketApi* | [**v1SupportTicketsQueryCreate**](docs/SupportTicketApi.md#v1SupportTicketsQueryCreate) | **POST** /api/v1/support-tickets/query/ | Query support tickets
 *SupportTicketApi* | [**v1SupportTicketsRetrieve**](docs/SupportTicketApi.md#v1SupportTicketsRetrieve) | **GET** /api/v1/support-tickets/{id}/ | Retrieve or delete a support ticket
-*TokenApi* | [**tokenCreate**](docs/TokenApi.md#tokenCreate) | **POST** /api/token | 
-*TokenApi* | [**tokenRefreshCreate**](docs/TokenApi.md#tokenRefreshCreate) | **POST** /api/token/refresh | 
 *UserApi* | [**v1AdminUserDeleteDestroy**](docs/UserApi.md#v1AdminUserDeleteDestroy) | **DELETE** /api/v1/admin/user/delete/ | Delete User
 *UserApi* | [**v1AdminUserModifyPartialUpdate**](docs/UserApi.md#v1AdminUserModifyPartialUpdate) | **PATCH** /api/v1/admin/user/modify/ | Modify another user
 *UserApi* | [**v1AdminUsersAllList**](docs/UserApi.md#v1AdminUsersAllList) | **GET** /api/v1/admin/users/all/ | Retrieve all users
@@ -984,6 +984,7 @@ Class | Method | HTTP request | Description
  - [PatchedOrganizationSubscriptionRequest](docs/PatchedOrganizationSubscriptionRequest.md)
  - [PatchedPaymentProductRequest](docs/PatchedPaymentProductRequest.md)
  - [PatchedPaymentRequest](docs/PatchedPaymentRequest.md)
+ - [PatchedPublicNewsletterTokenRequest](docs/PatchedPublicNewsletterTokenRequest.md)
  - [PatchedRefundRequest](docs/PatchedRefundRequest.md)
  - [PatchedStripeAccountRequest](docs/PatchedStripeAccountRequest.md)
  - [PatchedSubscriptionPlanRequest](docs/PatchedSubscriptionPlanRequest.md)
@@ -1012,11 +1013,15 @@ Class | Method | HTTP request | Description
  - [PublicApp](docs/PublicApp.md)
  - [PublicBuildDownload](docs/PublicBuildDownload.md)
  - [PublicGitHubRepository](docs/PublicGitHubRepository.md)
+ - [PublicNewsletterMessage](docs/PublicNewsletterMessage.md)
+ - [PublicNewsletterSubscribeRequest](docs/PublicNewsletterSubscribeRequest.md)
+ - [PublicNewsletterTokenRequest](docs/PublicNewsletterTokenRequest.md)
  - [PublicOrganization](docs/PublicOrganization.md)
  - [RatingEnum](docs/RatingEnum.md)
  - [Refund](docs/Refund.md)
  - [RefundRequest](docs/RefundRequest.md)
  - [RefundStatusEnum](docs/RefundStatusEnum.md)
+ - [RegistrationAccepted](docs/RegistrationAccepted.md)
  - [RequestStatusEnum](docs/RequestStatusEnum.md)
  - [RichTextFormatEnum](docs/RichTextFormatEnum.md)
  - [ScopeEnum](docs/ScopeEnum.md)
@@ -1045,8 +1050,6 @@ Class | Method | HTTP request | Description
  - [TestimonialList](docs/TestimonialList.md)
  - [TestimonialRequest](docs/TestimonialRequest.md)
  - [TicketStatusEnum](docs/TicketStatusEnum.md)
- - [TokenObtainPair](docs/TokenObtainPair.md)
- - [TokenObtainPairRequest](docs/TokenObtainPairRequest.md)
  - [TokenPairResponse](docs/TokenPairResponse.md)
  - [TokenRefresh](docs/TokenRefresh.md)
  - [TokenRefreshRequest](docs/TokenRefreshRequest.md)

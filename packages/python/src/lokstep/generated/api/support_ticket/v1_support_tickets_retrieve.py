@@ -59,7 +59,8 @@ def sync_detailed(
 ) -> Response[SupportTicket]:
     """Retrieve or delete a support ticket
 
-     AUTHENTICATED: Retrieve any support ticket. Delete only if you own the ticket.
+     AUTHENTICATED: Retrieve a support ticket you own or that belongs to your organization. Delete only
+    if you own the ticket.
 
     Args:
         id (UUID):
@@ -90,7 +91,8 @@ def sync(
 ) -> SupportTicket | None:
     """Retrieve or delete a support ticket
 
-     AUTHENTICATED: Retrieve any support ticket. Delete only if you own the ticket.
+     AUTHENTICATED: Retrieve a support ticket you own or that belongs to your organization. Delete only
+    if you own the ticket.
 
     Args:
         id (UUID):
@@ -116,7 +118,8 @@ async def asyncio_detailed(
 ) -> Response[SupportTicket]:
     """Retrieve or delete a support ticket
 
-     AUTHENTICATED: Retrieve any support ticket. Delete only if you own the ticket.
+     AUTHENTICATED: Retrieve a support ticket you own or that belongs to your organization. Delete only
+    if you own the ticket.
 
     Args:
         id (UUID):
@@ -145,7 +148,8 @@ async def asyncio(
 ) -> SupportTicket | None:
     """Retrieve or delete a support ticket
 
-     AUTHENTICATED: Retrieve any support ticket. Delete only if you own the ticket.
+     AUTHENTICATED: Retrieve a support ticket you own or that belongs to your organization. Delete only
+    if you own the ticket.
 
     Args:
         id (UUID):

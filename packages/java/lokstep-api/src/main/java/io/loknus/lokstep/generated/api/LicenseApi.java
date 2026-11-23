@@ -84,7 +84,7 @@ public class LicenseApi {
         <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
         <tr><td> 204 </td><td> License Validated </td><td>  -  </td></tr>
         <tr><td> 400 </td><td> Invalid build checksum </td><td>  -  </td></tr>
-        <tr><td> 404 </td><td> License Not Found </td><td>  -  </td></tr>
+        <tr><td> 403 </td><td> License is not valid (unknown, inactive, expired, or activation limit) </td><td>  -  </td></tr>
      </table>
      */
     public okhttp3.Call v1LicenseValidatePartialUpdateCall(@javax.annotation.Nullable PatchedLicenseKeyAndChecksumValidateRequest patchedLicenseKeyAndChecksumValidateRequest, final ApiCallback _callback) throws ApiException {
@@ -150,7 +150,7 @@ public class LicenseApi {
         <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
         <tr><td> 204 </td><td> License Validated </td><td>  -  </td></tr>
         <tr><td> 400 </td><td> Invalid build checksum </td><td>  -  </td></tr>
-        <tr><td> 404 </td><td> License Not Found </td><td>  -  </td></tr>
+        <tr><td> 403 </td><td> License is not valid (unknown, inactive, expired, or activation limit) </td><td>  -  </td></tr>
      </table>
      */
     public void v1LicenseValidatePartialUpdate(@javax.annotation.Nullable PatchedLicenseKeyAndChecksumValidateRequest patchedLicenseKeyAndChecksumValidateRequest) throws ApiException {
@@ -169,7 +169,7 @@ public class LicenseApi {
         <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
         <tr><td> 204 </td><td> License Validated </td><td>  -  </td></tr>
         <tr><td> 400 </td><td> Invalid build checksum </td><td>  -  </td></tr>
-        <tr><td> 404 </td><td> License Not Found </td><td>  -  </td></tr>
+        <tr><td> 403 </td><td> License is not valid (unknown, inactive, expired, or activation limit) </td><td>  -  </td></tr>
      </table>
      */
     public ApiResponse<Void> v1LicenseValidatePartialUpdateWithHttpInfo(@javax.annotation.Nullable PatchedLicenseKeyAndChecksumValidateRequest patchedLicenseKeyAndChecksumValidateRequest) throws ApiException {
@@ -190,7 +190,7 @@ public class LicenseApi {
         <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
         <tr><td> 204 </td><td> License Validated </td><td>  -  </td></tr>
         <tr><td> 400 </td><td> Invalid build checksum </td><td>  -  </td></tr>
-        <tr><td> 404 </td><td> License Not Found </td><td>  -  </td></tr>
+        <tr><td> 403 </td><td> License is not valid (unknown, inactive, expired, or activation limit) </td><td>  -  </td></tr>
      </table>
      */
     public okhttp3.Call v1LicenseValidatePartialUpdateAsync(@javax.annotation.Nullable PatchedLicenseKeyAndChecksumValidateRequest patchedLicenseKeyAndChecksumValidateRequest, final ApiCallback<Void> _callback) throws ApiException {

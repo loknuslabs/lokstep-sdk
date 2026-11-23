@@ -4268,7 +4268,7 @@ public class ApplicationsApi {
 
     /**
      * List or create organization module assignments (non-admin)
-     * NON-ADMIN: List or create organization module assignments where you have owner/admin membership.
+     * NON-ADMIN: List organization module assignments where you have owner/admin membership. Enabling a module is restricted to platform staff.
      * @param organizationModuleRequest  (required)
      * @param organization Filter by organization UUID (optional)
      * @param page A page number within the paginated result set. (optional)
@@ -4289,7 +4289,7 @@ public class ApplicationsApi {
 
     /**
      * List or create organization module assignments (non-admin)
-     * NON-ADMIN: List or create organization module assignments where you have owner/admin membership.
+     * NON-ADMIN: List organization module assignments where you have owner/admin membership. Enabling a module is restricted to platform staff.
      * @param organizationModuleRequest  (required)
      * @param organization Filter by organization UUID (optional)
      * @param page A page number within the paginated result set. (optional)
@@ -4311,7 +4311,7 @@ public class ApplicationsApi {
 
     /**
      * List or create organization module assignments (non-admin) (asynchronously)
-     * NON-ADMIN: List or create organization module assignments where you have owner/admin membership.
+     * NON-ADMIN: List organization module assignments where you have owner/admin membership. Enabling a module is restricted to platform staff.
      * @param organizationModuleRequest  (required)
      * @param organization Filter by organization UUID (optional)
      * @param page A page number within the paginated result set. (optional)
@@ -4535,7 +4535,7 @@ public class ApplicationsApi {
 
     /**
      * List or create organization module assignments (non-admin)
-     * NON-ADMIN: List or create organization module assignments where you have owner/admin membership.
+     * NON-ADMIN: List organization module assignments where you have owner/admin membership. Enabling a module is restricted to platform staff.
      * @param organization Filter by organization UUID (optional)
      * @param page A page number within the paginated result set. (optional)
      * @return PaginatedOrganizationModuleList
@@ -4555,7 +4555,7 @@ public class ApplicationsApi {
 
     /**
      * List or create organization module assignments (non-admin)
-     * NON-ADMIN: List or create organization module assignments where you have owner/admin membership.
+     * NON-ADMIN: List organization module assignments where you have owner/admin membership. Enabling a module is restricted to platform staff.
      * @param organization Filter by organization UUID (optional)
      * @param page A page number within the paginated result set. (optional)
      * @return ApiResponse&lt;PaginatedOrganizationModuleList&gt;
@@ -4576,7 +4576,7 @@ public class ApplicationsApi {
 
     /**
      * List or create organization module assignments (non-admin) (asynchronously)
-     * NON-ADMIN: List or create organization module assignments where you have owner/admin membership.
+     * NON-ADMIN: List organization module assignments where you have owner/admin membership. Enabling a module is restricted to platform staff.
      * @param organization Filter by organization UUID (optional)
      * @param page A page number within the paginated result set. (optional)
      * @param _callback The callback to be executed when the API call finishes

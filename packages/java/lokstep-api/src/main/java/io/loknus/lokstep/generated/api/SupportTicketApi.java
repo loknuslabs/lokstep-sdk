@@ -902,7 +902,7 @@ public class SupportTicketApi {
 
     /**
      * List or create support tickets
-     * AUTHENTICATED: List all support tickets or create a new one. Created tickets are always owned by the authenticated user.
+     * AUTHENTICATED: List the support tickets you own or that belong to your organizations, or create a new one. Created tickets are always owned by the authenticated user.
      * @param supportTicketRequest  (required)
      * @param page A page number within the paginated result set. (optional)
      * @return PaginatedSupportTicketListList
@@ -922,7 +922,7 @@ public class SupportTicketApi {
 
     /**
      * List or create support tickets
-     * AUTHENTICATED: List all support tickets or create a new one. Created tickets are always owned by the authenticated user.
+     * AUTHENTICATED: List the support tickets you own or that belong to your organizations, or create a new one. Created tickets are always owned by the authenticated user.
      * @param supportTicketRequest  (required)
      * @param page A page number within the paginated result set. (optional)
      * @return ApiResponse&lt;PaginatedSupportTicketListList&gt;
@@ -943,7 +943,7 @@ public class SupportTicketApi {
 
     /**
      * List or create support tickets (asynchronously)
-     * AUTHENTICATED: List all support tickets or create a new one. Created tickets are always owned by the authenticated user.
+     * AUTHENTICATED: List the support tickets you own or that belong to your organizations, or create a new one. Created tickets are always owned by the authenticated user.
      * @param supportTicketRequest  (required)
      * @param page A page number within the paginated result set. (optional)
      * @param _callback The callback to be executed when the API call finishes
@@ -1035,7 +1035,7 @@ public class SupportTicketApi {
 
     /**
      * Retrieve or delete a support ticket
-     * AUTHENTICATED: Retrieve any support ticket. Delete only if you own the ticket.
+     * AUTHENTICATED: Retrieve a support ticket you own or that belongs to your organization. Delete only if you own the ticket.
      * @param id  (required)
      * @return SupportTicket
      * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
@@ -1053,7 +1053,7 @@ public class SupportTicketApi {
 
     /**
      * Retrieve or delete a support ticket
-     * AUTHENTICATED: Retrieve any support ticket. Delete only if you own the ticket.
+     * AUTHENTICATED: Retrieve a support ticket you own or that belongs to your organization. Delete only if you own the ticket.
      * @param id  (required)
      * @return ApiResponse&lt;SupportTicket&gt;
      * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
@@ -1072,7 +1072,7 @@ public class SupportTicketApi {
 
     /**
      * Retrieve or delete a support ticket (asynchronously)
-     * AUTHENTICATED: Retrieve any support ticket. Delete only if you own the ticket.
+     * AUTHENTICATED: Retrieve a support ticket you own or that belongs to your organization. Delete only if you own the ticket.
      * @param id  (required)
      * @param _callback The callback to be executed when the API call finishes
      * @return The request call
@@ -1161,7 +1161,7 @@ public class SupportTicketApi {
 
     /**
      * List or create support tickets
-     * AUTHENTICATED: List all support tickets or create a new one. Created tickets are always owned by the authenticated user.
+     * AUTHENTICATED: List the support tickets you own or that belong to your organizations, or create a new one. Created tickets are always owned by the authenticated user.
      * @param page A page number within the paginated result set. (optional)
      * @return PaginatedSupportTicketListList
      * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
@@ -1180,7 +1180,7 @@ public class SupportTicketApi {
 
     /**
      * List or create support tickets
-     * AUTHENTICATED: List all support tickets or create a new one. Created tickets are always owned by the authenticated user.
+     * AUTHENTICATED: List the support tickets you own or that belong to your organizations, or create a new one. Created tickets are always owned by the authenticated user.
      * @param page A page number within the paginated result set. (optional)
      * @return ApiResponse&lt;PaginatedSupportTicketListList&gt;
      * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
@@ -1200,7 +1200,7 @@ public class SupportTicketApi {
 
     /**
      * List or create support tickets (asynchronously)
-     * AUTHENTICATED: List all support tickets or create a new one. Created tickets are always owned by the authenticated user.
+     * AUTHENTICATED: List the support tickets you own or that belong to your organizations, or create a new one. Created tickets are always owned by the authenticated user.
      * @param page A page number within the paginated result set. (optional)
      * @param _callback The callback to be executed when the API call finishes
      * @return The request call
@@ -1423,7 +1423,7 @@ public class SupportTicketApi {
 
     /**
      * Retrieve or delete a support ticket
-     * AUTHENTICATED: Retrieve any support ticket. Delete only if you own the ticket.
+     * AUTHENTICATED: Retrieve a support ticket you own or that belongs to your organization. Delete only if you own the ticket.
      * @param id  (required)
      * @return SupportTicket
      * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
@@ -1441,7 +1441,7 @@ public class SupportTicketApi {
 
     /**
      * Retrieve or delete a support ticket
-     * AUTHENTICATED: Retrieve any support ticket. Delete only if you own the ticket.
+     * AUTHENTICATED: Retrieve a support ticket you own or that belongs to your organization. Delete only if you own the ticket.
      * @param id  (required)
      * @return ApiResponse&lt;SupportTicket&gt;
      * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
@@ -1460,7 +1460,7 @@ public class SupportTicketApi {
 
     /**
      * Retrieve or delete a support ticket (asynchronously)
-     * AUTHENTICATED: Retrieve any support ticket. Delete only if you own the ticket.
+     * AUTHENTICATED: Retrieve a support ticket you own or that belongs to your organization. Delete only if you own the ticket.
      * @param id  (required)
      * @param _callback The callback to be executed when the API call finishes
      * @return The request call

@@ -96,7 +96,8 @@ def sync_detailed(
 ) -> Response[OrganizationModule | PaginatedOrganizationModuleList]:
     """List or create organization module assignments (non-admin)
 
-     NON-ADMIN: List or create organization module assignments where you have owner/admin membership.
+     NON-ADMIN: List organization module assignments where you have owner/admin membership. Enabling a
+    module is restricted to platform staff.
 
     Args:
         organization (str | Unset):
@@ -138,7 +139,8 @@ def sync(
 ) -> OrganizationModule | PaginatedOrganizationModuleList | None:
     """List or create organization module assignments (non-admin)
 
-     NON-ADMIN: List or create organization module assignments where you have owner/admin membership.
+     NON-ADMIN: List organization module assignments where you have owner/admin membership. Enabling a
+    module is restricted to platform staff.
 
     Args:
         organization (str | Unset):
@@ -175,7 +177,8 @@ async def asyncio_detailed(
 ) -> Response[OrganizationModule | PaginatedOrganizationModuleList]:
     """List or create organization module assignments (non-admin)
 
-     NON-ADMIN: List or create organization module assignments where you have owner/admin membership.
+     NON-ADMIN: List organization module assignments where you have owner/admin membership. Enabling a
+    module is restricted to platform staff.
 
     Args:
         organization (str | Unset):
@@ -215,7 +218,8 @@ async def asyncio(
 ) -> OrganizationModule | PaginatedOrganizationModuleList | None:
     """List or create organization module assignments (non-admin)
 
-     NON-ADMIN: List or create organization module assignments where you have owner/admin membership.
+     NON-ADMIN: List organization module assignments where you have owner/admin membership. Enabling a
+    module is restricted to platform staff.
 
     Args:
         organization (str | Unset):

@@ -8,17 +8,17 @@ from ...client import AuthenticatedClient, Client
 from ...types import Response, UNSET
 from ... import errors
 
-from ...models.newsletter_subscriber import NewsletterSubscriber
-from ...models.patched_newsletter_subscriber_request import PatchedNewsletterSubscriberRequest
+from ...models.patched_public_newsletter_token_request import PatchedPublicNewsletterTokenRequest
+from ...models.public_newsletter_message import PublicNewsletterMessage
 from ...types import UNSET, Unset
 from typing import cast
 
 
 def _get_kwargs(
     *,
-    body: PatchedNewsletterSubscriberRequest
-    | PatchedNewsletterSubscriberRequest
-    | PatchedNewsletterSubscriberRequest
+    body: PatchedPublicNewsletterTokenRequest
+    | PatchedPublicNewsletterTokenRequest
+    | PatchedPublicNewsletterTokenRequest
     | Unset = UNSET,
 ) -> dict[str, Any]:
     headers: dict[str, Any] = {}
@@ -28,16 +28,16 @@ def _get_kwargs(
         "url": "/api/v1/public/discover/newsletter-subscribers/unsubscribe/",
     }
 
-    if isinstance(body, PatchedNewsletterSubscriberRequest):
+    if isinstance(body, PatchedPublicNewsletterTokenRequest):
         if not isinstance(body, Unset):
             _kwargs["json"] = body.to_dict()
 
         headers["Content-Type"] = "application/json"
-    if isinstance(body, PatchedNewsletterSubscriberRequest):
+    if isinstance(body, PatchedPublicNewsletterTokenRequest):
         if not isinstance(body, Unset):
             _kwargs["data"] = body.to_dict()
         headers["Content-Type"] = "application/x-www-form-urlencoded"
-    if isinstance(body, PatchedNewsletterSubscriberRequest):
+    if isinstance(body, PatchedPublicNewsletterTokenRequest):
         if not isinstance(body, Unset):
             _kwargs["files"] = body.to_multipart()
 
@@ -47,9 +47,9 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx2.Response
-) -> NewsletterSubscriber | None:
+) -> PublicNewsletterMessage | None:
     if response.status_code == 200:
-        response_200 = NewsletterSubscriber.from_dict(response.json())
+        response_200 = PublicNewsletterMessage.from_dict(response.json())
 
         return response_200
 
@@ -61,7 +61,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx2.Response
-) -> Response[NewsletterSubscriber]:
+) -> Response[PublicNewsletterMessage]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -73,24 +73,27 @@ def _build_response(
 def sync_detailed(
     *,
     client: AuthenticatedClient,
-    body: PatchedNewsletterSubscriberRequest
-    | PatchedNewsletterSubscriberRequest
-    | PatchedNewsletterSubscriberRequest
+    body: PatchedPublicNewsletterTokenRequest
+    | PatchedPublicNewsletterTokenRequest
+    | PatchedPublicNewsletterTokenRequest
     | Unset = UNSET,
-) -> Response[NewsletterSubscriber]:
+) -> Response[PublicNewsletterMessage]:
     """Unsubscribe from a newsletter (public)
 
+     PUBLIC: One-click unsubscribe using the signed token that every newsletter email carries. The
+    response never reveals whether an address was subscribed.
+
     Args:
-        body (PatchedNewsletterSubscriberRequest | Unset):
-        body (PatchedNewsletterSubscriberRequest | Unset):
-        body (PatchedNewsletterSubscriberRequest | Unset):
+        body (PatchedPublicNewsletterTokenRequest | Unset):
+        body (PatchedPublicNewsletterTokenRequest | Unset):
+        body (PatchedPublicNewsletterTokenRequest | Unset):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[NewsletterSubscriber]
+        Response[PublicNewsletterMessage]
     """
 
     kwargs = _get_kwargs(
@@ -107,24 +110,27 @@ def sync_detailed(
 def sync(
     *,
     client: AuthenticatedClient,
-    body: PatchedNewsletterSubscriberRequest
-    | PatchedNewsletterSubscriberRequest
-    | PatchedNewsletterSubscriberRequest
+    body: PatchedPublicNewsletterTokenRequest
+    | PatchedPublicNewsletterTokenRequest
+    | PatchedPublicNewsletterTokenRequest
     | Unset = UNSET,
-) -> NewsletterSubscriber | None:
+) -> PublicNewsletterMessage | None:
     """Unsubscribe from a newsletter (public)
 
+     PUBLIC: One-click unsubscribe using the signed token that every newsletter email carries. The
+    response never reveals whether an address was subscribed.
+
     Args:
-        body (PatchedNewsletterSubscriberRequest | Unset):
-        body (PatchedNewsletterSubscriberRequest | Unset):
-        body (PatchedNewsletterSubscriberRequest | Unset):
+        body (PatchedPublicNewsletterTokenRequest | Unset):
+        body (PatchedPublicNewsletterTokenRequest | Unset):
+        body (PatchedPublicNewsletterTokenRequest | Unset):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        NewsletterSubscriber
+        PublicNewsletterMessage
     """
 
     return sync_detailed(
@@ -136,24 +142,27 @@ def sync(
 async def asyncio_detailed(
     *,
     client: AuthenticatedClient,
-    body: PatchedNewsletterSubscriberRequest
-    | PatchedNewsletterSubscriberRequest
-    | PatchedNewsletterSubscriberRequest
+    body: PatchedPublicNewsletterTokenRequest
+    | PatchedPublicNewsletterTokenRequest
+    | PatchedPublicNewsletterTokenRequest
     | Unset = UNSET,
-) -> Response[NewsletterSubscriber]:
+) -> Response[PublicNewsletterMessage]:
     """Unsubscribe from a newsletter (public)
 
+     PUBLIC: One-click unsubscribe using the signed token that every newsletter email carries. The
+    response never reveals whether an address was subscribed.
+
     Args:
-        body (PatchedNewsletterSubscriberRequest | Unset):
-        body (PatchedNewsletterSubscriberRequest | Unset):
-        body (PatchedNewsletterSubscriberRequest | Unset):
+        body (PatchedPublicNewsletterTokenRequest | Unset):
+        body (PatchedPublicNewsletterTokenRequest | Unset):
+        body (PatchedPublicNewsletterTokenRequest | Unset):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[NewsletterSubscriber]
+        Response[PublicNewsletterMessage]
     """
 
     kwargs = _get_kwargs(
@@ -168,24 +177,27 @@ async def asyncio_detailed(
 async def asyncio(
     *,
     client: AuthenticatedClient,
-    body: PatchedNewsletterSubscriberRequest
-    | PatchedNewsletterSubscriberRequest
-    | PatchedNewsletterSubscriberRequest
+    body: PatchedPublicNewsletterTokenRequest
+    | PatchedPublicNewsletterTokenRequest
+    | PatchedPublicNewsletterTokenRequest
     | Unset = UNSET,
-) -> NewsletterSubscriber | None:
+) -> PublicNewsletterMessage | None:
     """Unsubscribe from a newsletter (public)
 
+     PUBLIC: One-click unsubscribe using the signed token that every newsletter email carries. The
+    response never reveals whether an address was subscribed.
+
     Args:
-        body (PatchedNewsletterSubscriberRequest | Unset):
-        body (PatchedNewsletterSubscriberRequest | Unset):
-        body (PatchedNewsletterSubscriberRequest | Unset):
+        body (PatchedPublicNewsletterTokenRequest | Unset):
+        body (PatchedPublicNewsletterTokenRequest | Unset):
+        body (PatchedPublicNewsletterTokenRequest | Unset):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        NewsletterSubscriber
+        PublicNewsletterMessage
     """
 
     return (
