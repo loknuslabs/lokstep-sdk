@@ -35,7 +35,9 @@ with LokSTEP(
 
 `timeout` and `retry_base_delay_ms` are milliseconds. `retries=0` disables retries. Only `GET` and `HEAD` are retried. `cache=True` stores `GET` responses that include `Cache-Control: max-age`.
 
-Public calls do not send credentials. `api_key` is sent as `Authorization: Api-Key ...` and is preferred over `access_token`. Authenticated modules are `licensing`, `builds`, `payments`, `beta`, `feedback`, and `analytics`. `lokstep.raw` is the generated client.
+Per-application registration: the application administrator sets registration to `private` (closed), `beta` (invitation required) or `public` (open) in LokSTEP, so your app never needs a code change to open up. Call `registration.status()` first to hide or replace your signup form, then `registration.register(email=..., password=..., first_name=..., last_name=..., invitation_token=...)`. Registration is always sent without credentials and scoped to `application_id`. A private application raises `RegistrationClosedError` (`registration_mode`, `code == "registration_closed"`), and `licensing.start_trial()` raises it too. A beta application only registers callers who pass the `invitation_token` from their invitation email; every other beta caller gets the same acknowledgement as a success, so rely on `status()` to tell users the beta is invite-only. The mode only protects registration flows that declare the application, so keep checking access (license or beta membership) in your own app for hard enforcement.
+
+Public calls do not send credentials. `api_key` is sent as `Authorization: Api-Key ...` and is preferred over `access_token`. Authenticated modules are `licensing`, `builds`, `payments`, `beta`, `feedback`, and `analytics`. `registration` is anonymous. `lokstep.raw` is the generated client.
 
 `pricing`, `features`, and `announcements` raise `LokSTEPError` with code `unsupported`. `public.downloads.list()` returns the newest stable build per component and platform and `public.changelog.list()` the whole stable release history with release notes; both accept `component`, `platform`, `page`, and `page_size`.
 

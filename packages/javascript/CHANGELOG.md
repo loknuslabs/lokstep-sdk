@@ -6,6 +6,8 @@
 - `public.downloads` and `public.changelog` are implemented (`GET /api/v1/public/builds/`) instead of raising `unsupported`.
 - New `licensing.issue`, `issueBulk`, `startTrial`, `claim`, `getRules`, and `updateRules`, and `builds.updateReleaseNotes`.
 - Regenerated for license types, unclaimed license keys, free-trial rules, beta program license issuing, and `PublicApp.free_trial_days`.
+- New `registration` module: `registration.status()` and `registration.register({ email, password, invitationToken })` for per-application registration (`private`, `beta`, `public`). Registration is sent without credentials. A private application throws the new `RegistrationClosedError` (also from `licensing.startTrial()`).
+- Regenerated for `App.registration_mode`, `PublicApp.registration_mode`, `GET /api/v1/public/apps/{app_id}/registration/`, and the `app` and `invitation_token` fields of `POST /api/v1/user/register/` (request schema `RegisterUserRequest`, was `UserRequest`).
 
 Regenerated from the hardened API schema. Breaking changes in the generated clients:
 

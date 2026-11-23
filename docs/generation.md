@@ -66,6 +66,8 @@ Use the image tag recorded as `openapiGeneratorImage`. JDK 17 or newer is requir
 
 The backend currently publishes the schema with `SPECTACULAR_SETTINGS['AUTHENTICATION_CLASSES']` empty, so `components.securitySchemes` is absent. The handwritten SDKs still send `Authorization: Api-Key <key>` or `Authorization: Bearer <jwt>`, which is the contract documented by the service. Public operations are those whose path contains `/api/v1/public/` and `PATCH /api/v1/license/validate/`, which the schema marks with an empty security requirement. The backend should add the real security schemes to OpenAPI so the generators can describe them.
 
+`GET /api/v1/public/apps/{app_id}/registration/` (registration status) is public too, and `POST /api/v1/user/register/` is sent without credentials by the handwritten SDKs so the registration gate sees an anonymous caller. The `registration` module in each SDK wraps both.
+
 The public content operations that exist today are apps, testimonials, blog posts, FAQs, newsletters, and builds. `public.downloads` (newest stable build per component and platform) and `public.changelog` (full stable release history) both call `GET /api/v1/public/builds/`. Pricing, features, and announcements are not in the schema. Those SDK accessors raise an unsupported error instead of inventing types.
 
 ## Generator post-processing

@@ -23,7 +23,11 @@ const lokstep = new LokSTEP({
 const testimonials = await lokstep.public.testimonials.list();
 ```
 
-Python and Java expose the same options and the same modules: `public`, `licensing`, `builds`, `payments`, `beta`, `feedback`, and `analytics`. Java uses `publicApi()` because `public` is a keyword.
+Python and Java expose the same options and the same modules: `public`, `registration`, `licensing`, `builds`, `payments`, `beta`, `feedback`, and `analytics`. Java uses `publicApi()` because `public` is a keyword.
+
+### Registration gating
+
+Application administrators choose whether an application is `private` (registration closed), `beta` (invitation required) or `public` (open) from LokSTEP, so opening registration needs no pull request in your code. Use the `registration` module (`registration()` in Java) to read the status with `status` and to register users with `register`, which is sent anonymously for your `applicationId`. A private application raises `RegistrationClosedError` (`RegistrationClosedException` in Java). The gate only protects registration flows that declare the application; keep checking access in your own app for hard enforcement.
 
 ## Generate
 
