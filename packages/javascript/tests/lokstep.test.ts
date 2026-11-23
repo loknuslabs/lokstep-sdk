@@ -462,3 +462,34 @@ describe("registration", () => {
     expect(error).not.toBeInstanceOf(RegistrationClosedError);
   });
 });
+
+describe("audit and application members", () => {
+  const options = (fetch: typeof globalThis.fetch) => ({
+    applicationId: APP_ID,
+    accessToken: "jwt-token",
+    baseUrl: "https://api.example.com",
+    fetch,
+    retries: 0,
+  });
+
+  it("lists application audit logs for the configured app", async () => {
+    const { fetch, calls } = recordedFetch(() => jsonResponse({ count: 0, results: [] }));
+    await new LokSTEP(options(fetch)).audit.forApp();
+    expect(calls[0]?.url).toBe(`https://api.example.com/api/v1/apps/${APP_ID}/audit-logs/`);
+    expect(calls[0]?.authorization).toBe("Bearer jwt-token");
+  });
+
+  it("grants an application role by email", async () => {
+    const { fetch, calls } = recordedFetch(() => jsonResponse({ message: "Access granted or invitation sent." }, 202));
+    await new LokSTEP(options(fetch)).appMembers.grant({ email: "dev@example.com", role: "developer" });
+    expect(calls[0]?.method).toBe("POST");
+    expect(calls[0]?.url).toBe(`https://api.example.com/api/v1/apps/${APP_ID}/members/`);
+    expect(JSON.parse(calls[0]?.body ?? "{}")).toEqual({ email: "dev@example.com", role: "developer" });
+  });
+
+  it("reads entitlements for the signed-in user", async () => {
+    const { fetch, calls } = recordedFetch(() => jsonResponse({ organizations: [] }));
+    await new LokSTEP(options(fetch)).appMembers.entitlements();
+    expect(calls[0]?.url).toBe("https://api.example.com/api/v1/user/entitlements/");
+  });
+});

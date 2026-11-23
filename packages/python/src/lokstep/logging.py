@@ -5,7 +5,7 @@ from __future__ import annotations
 import logging
 from typing import Any, Protocol
 
-SDK_VERSION = "0.2.0"
+SDK_VERSION = "0.3.0"
 USER_AGENT = f"lokstep-sdk-python/{SDK_VERSION}"
 
 _SENSITIVE = {

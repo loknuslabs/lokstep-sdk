@@ -384,6 +384,43 @@ class LokSTEPTest {
     }
   }
 
+  @Test
+  void listsApplicationAuditLogsForConfiguredApp() throws Exception {
+    try (MockWebServer server = new MockWebServer()) {
+      server.enqueue(json("{\"count\":0,\"results\":[]}"));
+      server.start();
+      try (LokSTEP lokstep =
+          client(server, LokSTEPConfig.builder(APP_ID).accessToken("jwt-token"))) {
+        assertEquals(0, lokstep.audit().forApp(null, null).getCount());
+      }
+      RecordedRequest request = server.takeRequest();
+      assertEquals("/api/v1/apps/" + APP_ID + "/audit-logs/", request.getPath());
+      assertEquals("Bearer jwt-token", request.getHeader("Authorization"));
+    }
+  }
+
+  @Test
+  void grantsAnApplicationRoleByEmail() throws Exception {
+    try (MockWebServer server = new MockWebServer()) {
+      server.enqueue(json("{\"message\":\"Access granted or invitation sent.\"}").setResponseCode(202));
+      server.start();
+      try (LokSTEP lokstep =
+          client(server, LokSTEPConfig.builder(APP_ID).accessToken("jwt-token"))) {
+        lokstep
+            .appMembers()
+            .grant(
+                new io.loknuslabs.lokstep.generated.model.AppMemberCreateRequest()
+                    .email("dev@example.com")
+                    .role(io.loknuslabs.lokstep.generated.model.Role8eaEnum.DEVELOPER),
+                null);
+      }
+      RecordedRequest request = server.takeRequest();
+      assertEquals("POST", request.getMethod());
+      assertTrue(request.getPath().startsWith("/api/v1/apps/" + APP_ID + "/members/"));
+      assertTrue(request.getBody().readUtf8().contains("dev@example.com"));
+    }
+  }
+
   private static LokSTEP client(MockWebServer server, LokSTEPConfig.Builder builder) {
     String baseUrl = server.url("/").toString();
     if (baseUrl.endsWith("/")) {

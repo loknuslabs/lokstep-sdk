@@ -1,11 +1,16 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import TYPE_CHECKING, Any, TypeVar
+from typing import TYPE_CHECKING, Any, TypeVar, cast
 from uuid import UUID
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
+
+from ..models.app_entitlement_role_enum import (
+    AppEntitlementRoleEnum,
+    check_app_entitlement_role_enum,
+)
 
 if TYPE_CHECKING:
     from ..models.entitlement_access import EntitlementAccess
@@ -20,11 +25,15 @@ class AppEntitlement:
     Attributes:
         id (UUID):
         name (str):
+        role (AppEntitlementRoleEnum | None):
+        capabilities (list[str]):
         access (EntitlementAccess):
     """
 
     id: UUID
     name: str
+    role: AppEntitlementRoleEnum | None
+    capabilities: list[str]
     access: EntitlementAccess
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
@@ -32,6 +41,14 @@ class AppEntitlement:
         id = str(self.id)
 
         name = self.name
+
+        role: None | str
+        if isinstance(self.role, str):
+            role = self.role
+        else:
+            role = self.role
+
+        capabilities = self.capabilities
 
         access = self.access.to_dict()
 
@@ -41,6 +58,8 @@ class AppEntitlement:
             {
                 "id": id,
                 "name": name,
+                "role": role,
+                "capabilities": capabilities,
                 "access": access,
             }
         )
@@ -56,11 +75,30 @@ class AppEntitlement:
 
         name = d.pop("name")
 
+        def _parse_role(data: object) -> AppEntitlementRoleEnum | None:
+            if data is None:
+                return data
+            try:
+                if not isinstance(data, str):
+                    raise TypeError()
+                role_type_0 = check_app_entitlement_role_enum(data)
+
+                return role_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(AppEntitlementRoleEnum | None, data)
+
+        role = _parse_role(d.pop("role"))
+
+        capabilities = cast(list[str], d.pop("capabilities"))
+
         access = EntitlementAccess.from_dict(d.pop("access"))
 
         app_entitlement = cls(
             id=id,
             name=name,
+            role=role,
+            capabilities=capabilities,
             access=access,
         )
 

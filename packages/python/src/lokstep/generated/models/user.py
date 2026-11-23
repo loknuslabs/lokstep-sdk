@@ -21,6 +21,7 @@ class User:
     """
     Attributes:
         email (str):
+        email_verified (bool):
         is_staff (bool): Designates whether the user can log into this admin site.
         is_active (bool): Designates whether this user should be treated as active. Unselect this instead of deleting
             accounts.
@@ -31,6 +32,7 @@ class User:
     """
 
     email: str
+    email_verified: bool
     is_staff: bool
     is_active: bool
     date_joined: datetime.datetime
@@ -41,6 +43,8 @@ class User:
 
     def to_dict(self) -> dict[str, Any]:
         email = self.email
+
+        email_verified = self.email_verified
 
         is_staff = self.is_staff
 
@@ -62,6 +66,7 @@ class User:
         field_dict.update(
             {
                 "email": email,
+                "email_verified": email_verified,
                 "is_staff": is_staff,
                 "is_active": is_active,
                 "date_joined": date_joined,
@@ -82,6 +87,8 @@ class User:
         d = dict(src_dict)
         email = d.pop("email")
 
+        email_verified = d.pop("email_verified")
+
         is_staff = d.pop("is_staff")
 
         is_active = d.pop("is_active")
@@ -101,6 +108,7 @@ class User:
 
         user = cls(
             email=email,
+            email_verified=email_verified,
             is_staff=is_staff,
             is_active=is_active,
             date_joined=date_joined,

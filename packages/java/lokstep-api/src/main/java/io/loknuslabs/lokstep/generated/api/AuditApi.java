@@ -27,8 +27,9 @@ import com.google.gson.reflect.TypeToken;
 import java.io.IOException;
 
 
+import io.loknuslabs.lokstep.generated.model.AuditEventCatalog;
 import io.loknuslabs.lokstep.generated.model.ListQueryRequestRequest;
-import io.loknuslabs.lokstep.generated.model.PaginatedAuditLogList;
+import io.loknuslabs.lokstep.generated.model.PaginatedScopedLogEntryList;
 import java.util.UUID;
 
 import java.lang.reflect.Type;
@@ -74,6 +75,380 @@ public class AuditApi {
         this.localCustomBaseUrl = customBaseUrl;
     }
 
+    /**
+     * Build call for v1AdminAuditLogsEventsRetrieve
+     * @param _callback Callback for upload/download progress
+     * @return Call to execute
+     * @throws ApiException If fail to serialize the request body object
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 200 </td><td>  </td><td>  -  </td></tr>
+     </table>
+     */
+    public okhttp3.Call v1AdminAuditLogsEventsRetrieveCall(final ApiCallback _callback) throws ApiException {
+        String basePath = null;
+        // Operation Servers
+        String[] localBasePaths = new String[] {  };
+
+        // Determine Base Path to Use
+        if (localCustomBaseUrl != null){
+            basePath = localCustomBaseUrl;
+        } else if ( localBasePaths.length > 0 ) {
+            basePath = localBasePaths[localHostIndex];
+        } else {
+            basePath = null;
+        }
+
+        Object localVarPostBody = null;
+
+        // create path and map variables
+        String localVarPath = "/api/v1/admin/audit-logs/events/";
+
+        List<Pair> localVarQueryParams = new ArrayList<Pair>();
+        List<Pair> localVarCollectionQueryParams = new ArrayList<Pair>();
+        Map<String, String> localVarHeaderParams = new HashMap<String, String>();
+        Map<String, String> localVarCookieParams = new HashMap<String, String>();
+        Map<String, Object> localVarFormParams = new HashMap<String, Object>();
+
+        final String[] localVarAccepts = {
+            "application/json"
+        };
+        final String localVarAccept = localVarApiClient.selectHeaderAccept(localVarAccepts);
+        if (localVarAccept != null) {
+            localVarHeaderParams.put("Accept", localVarAccept);
+        }
+
+        final String[] localVarContentTypes = {
+        };
+        final String localVarContentType = localVarApiClient.selectHeaderContentType(localVarContentTypes);
+        if (localVarContentType != null) {
+            localVarHeaderParams.put("Content-Type", localVarContentType);
+        }
+
+        String[] localVarAuthNames = new String[] {  };
+        return localVarApiClient.buildCall(basePath, localVarPath, "GET", localVarQueryParams, localVarCollectionQueryParams, localVarPostBody, localVarHeaderParams, localVarCookieParams, localVarFormParams, localVarAuthNames, _callback);
+    }
+
+    @SuppressWarnings("rawtypes")
+    private okhttp3.Call v1AdminAuditLogsEventsRetrieveValidateBeforeCall(final ApiCallback _callback) throws ApiException {
+        return v1AdminAuditLogsEventsRetrieveCall(_callback);
+
+    }
+
+    /**
+     * Platform audit event catalog
+     * 
+     * @return List&lt;AuditEventCatalog&gt;
+     * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 200 </td><td>  </td><td>  -  </td></tr>
+     </table>
+     */
+    public List<AuditEventCatalog> v1AdminAuditLogsEventsRetrieve() throws ApiException {
+        ApiResponse<List<AuditEventCatalog>> localVarResp = v1AdminAuditLogsEventsRetrieveWithHttpInfo();
+        return localVarResp.getData();
+    }
+
+    /**
+     * Platform audit event catalog
+     * 
+     * @return ApiResponse&lt;List&lt;AuditEventCatalog&gt;&gt;
+     * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 200 </td><td>  </td><td>  -  </td></tr>
+     </table>
+     */
+    public ApiResponse<List<AuditEventCatalog>> v1AdminAuditLogsEventsRetrieveWithHttpInfo() throws ApiException {
+        okhttp3.Call localVarCall = v1AdminAuditLogsEventsRetrieveValidateBeforeCall(null);
+        Type localVarReturnType = new TypeToken<List<AuditEventCatalog>>(){}.getType();
+        return localVarApiClient.execute(localVarCall, localVarReturnType);
+    }
+
+    /**
+     * Platform audit event catalog (asynchronously)
+     * 
+     * @param _callback The callback to be executed when the API call finishes
+     * @return The request call
+     * @throws ApiException If fail to process the API call, e.g. serializing the request body object
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 200 </td><td>  </td><td>  -  </td></tr>
+     </table>
+     */
+    public okhttp3.Call v1AdminAuditLogsEventsRetrieveAsync(final ApiCallback<List<AuditEventCatalog>> _callback) throws ApiException {
+
+        okhttp3.Call localVarCall = v1AdminAuditLogsEventsRetrieveValidateBeforeCall(_callback);
+        Type localVarReturnType = new TypeToken<List<AuditEventCatalog>>(){}.getType();
+        localVarApiClient.executeAsync(localVarCall, localVarReturnType, _callback);
+        return localVarCall;
+    }
+    /**
+     * Build call for v1AdminAuditLogsList
+     * @param page A page number within the paginated result set. (optional)
+     * @param _callback Callback for upload/download progress
+     * @return Call to execute
+     * @throws ApiException If fail to serialize the request body object
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 200 </td><td>  </td><td>  -  </td></tr>
+     </table>
+     */
+    public okhttp3.Call v1AdminAuditLogsListCall(@javax.annotation.Nullable Integer page, final ApiCallback _callback) throws ApiException {
+        String basePath = null;
+        // Operation Servers
+        String[] localBasePaths = new String[] {  };
+
+        // Determine Base Path to Use
+        if (localCustomBaseUrl != null){
+            basePath = localCustomBaseUrl;
+        } else if ( localBasePaths.length > 0 ) {
+            basePath = localBasePaths[localHostIndex];
+        } else {
+            basePath = null;
+        }
+
+        Object localVarPostBody = null;
+
+        // create path and map variables
+        String localVarPath = "/api/v1/admin/audit-logs/";
+
+        List<Pair> localVarQueryParams = new ArrayList<Pair>();
+        List<Pair> localVarCollectionQueryParams = new ArrayList<Pair>();
+        Map<String, String> localVarHeaderParams = new HashMap<String, String>();
+        Map<String, String> localVarCookieParams = new HashMap<String, String>();
+        Map<String, Object> localVarFormParams = new HashMap<String, Object>();
+
+        if (page != null) {
+            localVarQueryParams.addAll(localVarApiClient.parameterToPair("page", page));
+        }
+
+        final String[] localVarAccepts = {
+            "application/json"
+        };
+        final String localVarAccept = localVarApiClient.selectHeaderAccept(localVarAccepts);
+        if (localVarAccept != null) {
+            localVarHeaderParams.put("Accept", localVarAccept);
+        }
+
+        final String[] localVarContentTypes = {
+        };
+        final String localVarContentType = localVarApiClient.selectHeaderContentType(localVarContentTypes);
+        if (localVarContentType != null) {
+            localVarHeaderParams.put("Content-Type", localVarContentType);
+        }
+
+        String[] localVarAuthNames = new String[] {  };
+        return localVarApiClient.buildCall(basePath, localVarPath, "GET", localVarQueryParams, localVarCollectionQueryParams, localVarPostBody, localVarHeaderParams, localVarCookieParams, localVarFormParams, localVarAuthNames, _callback);
+    }
+
+    @SuppressWarnings("rawtypes")
+    private okhttp3.Call v1AdminAuditLogsListValidateBeforeCall(@javax.annotation.Nullable Integer page, final ApiCallback _callback) throws ApiException {
+        return v1AdminAuditLogsListCall(page, _callback);
+
+    }
+
+    /**
+     * List platform audit logs
+     * STAFF: Platform-scope events only. Requires the same 2FA gate as Django admin when it is enabled.
+     * @param page A page number within the paginated result set. (optional)
+     * @return PaginatedScopedLogEntryList
+     * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 200 </td><td>  </td><td>  -  </td></tr>
+     </table>
+     */
+    public PaginatedScopedLogEntryList v1AdminAuditLogsList(@javax.annotation.Nullable Integer page) throws ApiException {
+        ApiResponse<PaginatedScopedLogEntryList> localVarResp = v1AdminAuditLogsListWithHttpInfo(page);
+        return localVarResp.getData();
+    }
+
+    /**
+     * List platform audit logs
+     * STAFF: Platform-scope events only. Requires the same 2FA gate as Django admin when it is enabled.
+     * @param page A page number within the paginated result set. (optional)
+     * @return ApiResponse&lt;PaginatedScopedLogEntryList&gt;
+     * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 200 </td><td>  </td><td>  -  </td></tr>
+     </table>
+     */
+    public ApiResponse<PaginatedScopedLogEntryList> v1AdminAuditLogsListWithHttpInfo(@javax.annotation.Nullable Integer page) throws ApiException {
+        okhttp3.Call localVarCall = v1AdminAuditLogsListValidateBeforeCall(page, null);
+        Type localVarReturnType = new TypeToken<PaginatedScopedLogEntryList>(){}.getType();
+        return localVarApiClient.execute(localVarCall, localVarReturnType);
+    }
+
+    /**
+     * List platform audit logs (asynchronously)
+     * STAFF: Platform-scope events only. Requires the same 2FA gate as Django admin when it is enabled.
+     * @param page A page number within the paginated result set. (optional)
+     * @param _callback The callback to be executed when the API call finishes
+     * @return The request call
+     * @throws ApiException If fail to process the API call, e.g. serializing the request body object
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 200 </td><td>  </td><td>  -  </td></tr>
+     </table>
+     */
+    public okhttp3.Call v1AdminAuditLogsListAsync(@javax.annotation.Nullable Integer page, final ApiCallback<PaginatedScopedLogEntryList> _callback) throws ApiException {
+
+        okhttp3.Call localVarCall = v1AdminAuditLogsListValidateBeforeCall(page, _callback);
+        Type localVarReturnType = new TypeToken<PaginatedScopedLogEntryList>(){}.getType();
+        localVarApiClient.executeAsync(localVarCall, localVarReturnType, _callback);
+        return localVarCall;
+    }
+    /**
+     * Build call for v1AdminAuditLogsQueryCreate
+     * @param page A page number within the paginated result set. (optional)
+     * @param listQueryRequestRequest  (optional)
+     * @param _callback Callback for upload/download progress
+     * @return Call to execute
+     * @throws ApiException If fail to serialize the request body object
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 200 </td><td>  </td><td>  -  </td></tr>
+     </table>
+     */
+    public okhttp3.Call v1AdminAuditLogsQueryCreateCall(@javax.annotation.Nullable Integer page, @javax.annotation.Nullable ListQueryRequestRequest listQueryRequestRequest, final ApiCallback _callback) throws ApiException {
+        String basePath = null;
+        // Operation Servers
+        String[] localBasePaths = new String[] {  };
+
+        // Determine Base Path to Use
+        if (localCustomBaseUrl != null){
+            basePath = localCustomBaseUrl;
+        } else if ( localBasePaths.length > 0 ) {
+            basePath = localBasePaths[localHostIndex];
+        } else {
+            basePath = null;
+        }
+
+        Object localVarPostBody = listQueryRequestRequest;
+
+        // create path and map variables
+        String localVarPath = "/api/v1/admin/audit-logs/query/";
+
+        List<Pair> localVarQueryParams = new ArrayList<Pair>();
+        List<Pair> localVarCollectionQueryParams = new ArrayList<Pair>();
+        Map<String, String> localVarHeaderParams = new HashMap<String, String>();
+        Map<String, String> localVarCookieParams = new HashMap<String, String>();
+        Map<String, Object> localVarFormParams = new HashMap<String, Object>();
+
+        if (page != null) {
+            localVarQueryParams.addAll(localVarApiClient.parameterToPair("page", page));
+        }
+
+        final String[] localVarAccepts = {
+            "application/json"
+        };
+        final String localVarAccept = localVarApiClient.selectHeaderAccept(localVarAccepts);
+        if (localVarAccept != null) {
+            localVarHeaderParams.put("Accept", localVarAccept);
+        }
+
+        final String[] localVarContentTypes = {
+            "application/json",
+            "application/x-www-form-urlencoded",
+            "multipart/form-data"
+        };
+        final String localVarContentType = localVarApiClient.selectHeaderContentType(localVarContentTypes);
+        if (localVarContentType != null) {
+            localVarHeaderParams.put("Content-Type", localVarContentType);
+        }
+
+        String[] localVarAuthNames = new String[] {  };
+        return localVarApiClient.buildCall(basePath, localVarPath, "POST", localVarQueryParams, localVarCollectionQueryParams, localVarPostBody, localVarHeaderParams, localVarCookieParams, localVarFormParams, localVarAuthNames, _callback);
+    }
+
+    @SuppressWarnings("rawtypes")
+    private okhttp3.Call v1AdminAuditLogsQueryCreateValidateBeforeCall(@javax.annotation.Nullable Integer page, @javax.annotation.Nullable ListQueryRequestRequest listQueryRequestRequest, final ApiCallback _callback) throws ApiException {
+        return v1AdminAuditLogsQueryCreateCall(page, listQueryRequestRequest, _callback);
+
+    }
+
+    /**
+     * Query platform audit logs
+     * Query list records with optional filters and pagination in the request body. Each filter object has &#x60;value&#x60;, &#x60;filter_type&#x60; (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and &#x60;properties&#x60;. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: &#x60;action&#x60; (int), &#x60;actor_email&#x60; (string), &#x60;content_type__model&#x60; (string), &#x60;event&#x60; (string), &#x60;object_repr&#x60; (string), &#x60;timestamp&#x60; (datetime). Optional &#x60;ordering&#x60; is one of &#x60;event&#x60;, &#x60;action&#x60;, &#x60;actor_email&#x60;, &#x60;object_repr&#x60;, &#x60;content_type__model&#x60;, &#x60;timestamp&#x60;, with an optional leading &#x60;-&#x60;.
+     * @param page A page number within the paginated result set. (optional)
+     * @param listQueryRequestRequest  (optional)
+     * @return PaginatedScopedLogEntryList
+     * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 200 </td><td>  </td><td>  -  </td></tr>
+     </table>
+     */
+    public PaginatedScopedLogEntryList v1AdminAuditLogsQueryCreate(@javax.annotation.Nullable Integer page, @javax.annotation.Nullable ListQueryRequestRequest listQueryRequestRequest) throws ApiException {
+        ApiResponse<PaginatedScopedLogEntryList> localVarResp = v1AdminAuditLogsQueryCreateWithHttpInfo(page, listQueryRequestRequest);
+        return localVarResp.getData();
+    }
+
+    /**
+     * Query platform audit logs
+     * Query list records with optional filters and pagination in the request body. Each filter object has &#x60;value&#x60;, &#x60;filter_type&#x60; (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and &#x60;properties&#x60;. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: &#x60;action&#x60; (int), &#x60;actor_email&#x60; (string), &#x60;content_type__model&#x60; (string), &#x60;event&#x60; (string), &#x60;object_repr&#x60; (string), &#x60;timestamp&#x60; (datetime). Optional &#x60;ordering&#x60; is one of &#x60;event&#x60;, &#x60;action&#x60;, &#x60;actor_email&#x60;, &#x60;object_repr&#x60;, &#x60;content_type__model&#x60;, &#x60;timestamp&#x60;, with an optional leading &#x60;-&#x60;.
+     * @param page A page number within the paginated result set. (optional)
+     * @param listQueryRequestRequest  (optional)
+     * @return ApiResponse&lt;PaginatedScopedLogEntryList&gt;
+     * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 200 </td><td>  </td><td>  -  </td></tr>
+     </table>
+     */
+    public ApiResponse<PaginatedScopedLogEntryList> v1AdminAuditLogsQueryCreateWithHttpInfo(@javax.annotation.Nullable Integer page, @javax.annotation.Nullable ListQueryRequestRequest listQueryRequestRequest) throws ApiException {
+        okhttp3.Call localVarCall = v1AdminAuditLogsQueryCreateValidateBeforeCall(page, listQueryRequestRequest, null);
+        Type localVarReturnType = new TypeToken<PaginatedScopedLogEntryList>(){}.getType();
+        return localVarApiClient.execute(localVarCall, localVarReturnType);
+    }
+
+    /**
+     * Query platform audit logs (asynchronously)
+     * Query list records with optional filters and pagination in the request body. Each filter object has &#x60;value&#x60;, &#x60;filter_type&#x60; (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and &#x60;properties&#x60;. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: &#x60;action&#x60; (int), &#x60;actor_email&#x60; (string), &#x60;content_type__model&#x60; (string), &#x60;event&#x60; (string), &#x60;object_repr&#x60; (string), &#x60;timestamp&#x60; (datetime). Optional &#x60;ordering&#x60; is one of &#x60;event&#x60;, &#x60;action&#x60;, &#x60;actor_email&#x60;, &#x60;object_repr&#x60;, &#x60;content_type__model&#x60;, &#x60;timestamp&#x60;, with an optional leading &#x60;-&#x60;.
+     * @param page A page number within the paginated result set. (optional)
+     * @param listQueryRequestRequest  (optional)
+     * @param _callback The callback to be executed when the API call finishes
+     * @return The request call
+     * @throws ApiException If fail to process the API call, e.g. serializing the request body object
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 200 </td><td>  </td><td>  -  </td></tr>
+     </table>
+     */
+    public okhttp3.Call v1AdminAuditLogsQueryCreateAsync(@javax.annotation.Nullable Integer page, @javax.annotation.Nullable ListQueryRequestRequest listQueryRequestRequest, final ApiCallback<PaginatedScopedLogEntryList> _callback) throws ApiException {
+
+        okhttp3.Call localVarCall = v1AdminAuditLogsQueryCreateValidateBeforeCall(page, listQueryRequestRequest, _callback);
+        Type localVarReturnType = new TypeToken<PaginatedScopedLogEntryList>(){}.getType();
+        localVarApiClient.executeAsync(localVarCall, localVarReturnType, _callback);
+        return localVarCall;
+    }
     /**
      * Build call for v1AdminOrganizationsAuditLogsList
      * @param organizationId  (required)
@@ -149,11 +524,11 @@ public class AuditApi {
     }
 
     /**
-     * List audit logs (admin only)
-     * ADMIN ONLY: List audit logs for the selected organization.
+     * List organization audit logs
+     * Organization owners, organization admins and staff. Organization-scope events only.
      * @param organizationId  (required)
      * @param page A page number within the paginated result set. (optional)
-     * @return PaginatedAuditLogList
+     * @return PaginatedScopedLogEntryList
      * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
      * @http.response.details
      <table border="1">
@@ -162,17 +537,17 @@ public class AuditApi {
         <tr><td> 200 </td><td>  </td><td>  -  </td></tr>
      </table>
      */
-    public PaginatedAuditLogList v1AdminOrganizationsAuditLogsList(@javax.annotation.Nonnull UUID organizationId, @javax.annotation.Nullable Integer page) throws ApiException {
-        ApiResponse<PaginatedAuditLogList> localVarResp = v1AdminOrganizationsAuditLogsListWithHttpInfo(organizationId, page);
+    public PaginatedScopedLogEntryList v1AdminOrganizationsAuditLogsList(@javax.annotation.Nonnull UUID organizationId, @javax.annotation.Nullable Integer page) throws ApiException {
+        ApiResponse<PaginatedScopedLogEntryList> localVarResp = v1AdminOrganizationsAuditLogsListWithHttpInfo(organizationId, page);
         return localVarResp.getData();
     }
 
     /**
-     * List audit logs (admin only)
-     * ADMIN ONLY: List audit logs for the selected organization.
+     * List organization audit logs
+     * Organization owners, organization admins and staff. Organization-scope events only.
      * @param organizationId  (required)
      * @param page A page number within the paginated result set. (optional)
-     * @return ApiResponse&lt;PaginatedAuditLogList&gt;
+     * @return ApiResponse&lt;PaginatedScopedLogEntryList&gt;
      * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
      * @http.response.details
      <table border="1">
@@ -181,15 +556,15 @@ public class AuditApi {
         <tr><td> 200 </td><td>  </td><td>  -  </td></tr>
      </table>
      */
-    public ApiResponse<PaginatedAuditLogList> v1AdminOrganizationsAuditLogsListWithHttpInfo(@javax.annotation.Nonnull UUID organizationId, @javax.annotation.Nullable Integer page) throws ApiException {
+    public ApiResponse<PaginatedScopedLogEntryList> v1AdminOrganizationsAuditLogsListWithHttpInfo(@javax.annotation.Nonnull UUID organizationId, @javax.annotation.Nullable Integer page) throws ApiException {
         okhttp3.Call localVarCall = v1AdminOrganizationsAuditLogsListValidateBeforeCall(organizationId, page, null);
-        Type localVarReturnType = new TypeToken<PaginatedAuditLogList>(){}.getType();
+        Type localVarReturnType = new TypeToken<PaginatedScopedLogEntryList>(){}.getType();
         return localVarApiClient.execute(localVarCall, localVarReturnType);
     }
 
     /**
-     * List audit logs (admin only) (asynchronously)
-     * ADMIN ONLY: List audit logs for the selected organization.
+     * List organization audit logs (asynchronously)
+     * Organization owners, organization admins and staff. Organization-scope events only.
      * @param organizationId  (required)
      * @param page A page number within the paginated result set. (optional)
      * @param _callback The callback to be executed when the API call finishes
@@ -202,10 +577,10 @@ public class AuditApi {
         <tr><td> 200 </td><td>  </td><td>  -  </td></tr>
      </table>
      */
-    public okhttp3.Call v1AdminOrganizationsAuditLogsListAsync(@javax.annotation.Nonnull UUID organizationId, @javax.annotation.Nullable Integer page, final ApiCallback<PaginatedAuditLogList> _callback) throws ApiException {
+    public okhttp3.Call v1AdminOrganizationsAuditLogsListAsync(@javax.annotation.Nonnull UUID organizationId, @javax.annotation.Nullable Integer page, final ApiCallback<PaginatedScopedLogEntryList> _callback) throws ApiException {
 
         okhttp3.Call localVarCall = v1AdminOrganizationsAuditLogsListValidateBeforeCall(organizationId, page, _callback);
-        Type localVarReturnType = new TypeToken<PaginatedAuditLogList>(){}.getType();
+        Type localVarReturnType = new TypeToken<PaginatedScopedLogEntryList>(){}.getType();
         localVarApiClient.executeAsync(localVarCall, localVarReturnType, _callback);
         return localVarCall;
     }
@@ -288,12 +663,12 @@ public class AuditApi {
     }
 
     /**
-     * Query audit logs (admin only)
-     * Query list records with optional filters and pagination in the request body. Each filter object has &#x60;value&#x60;, &#x60;filter_type&#x60; (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and &#x60;properties&#x60;. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: &#x60;action&#x60; (string), &#x60;created_at&#x60; (datetime), &#x60;ip_address&#x60; (string), &#x60;resource_id&#x60; (string), &#x60;resource_type&#x60; (string), &#x60;user__email&#x60; (string). Optional &#x60;ordering&#x60; is one of &#x60;action&#x60;, &#x60;resource_type&#x60;, &#x60;resource_id&#x60;, &#x60;user__email&#x60;, &#x60;ip_address&#x60;, &#x60;created_at&#x60;, with an optional leading &#x60;-&#x60;.
+     * Query organization audit logs
+     * Query list records with optional filters and pagination in the request body. Each filter object has &#x60;value&#x60;, &#x60;filter_type&#x60; (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and &#x60;properties&#x60;. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: &#x60;action&#x60; (int), &#x60;actor_email&#x60; (string), &#x60;content_type__model&#x60; (string), &#x60;event&#x60; (string), &#x60;object_repr&#x60; (string), &#x60;timestamp&#x60; (datetime). Optional &#x60;ordering&#x60; is one of &#x60;event&#x60;, &#x60;action&#x60;, &#x60;actor_email&#x60;, &#x60;object_repr&#x60;, &#x60;content_type__model&#x60;, &#x60;timestamp&#x60;, with an optional leading &#x60;-&#x60;.
      * @param organizationId  (required)
      * @param page A page number within the paginated result set. (optional)
      * @param listQueryRequestRequest  (optional)
-     * @return PaginatedAuditLogList
+     * @return PaginatedScopedLogEntryList
      * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
      * @http.response.details
      <table border="1">
@@ -302,18 +677,18 @@ public class AuditApi {
         <tr><td> 200 </td><td>  </td><td>  -  </td></tr>
      </table>
      */
-    public PaginatedAuditLogList v1AdminOrganizationsAuditLogsQueryCreate(@javax.annotation.Nonnull UUID organizationId, @javax.annotation.Nullable Integer page, @javax.annotation.Nullable ListQueryRequestRequest listQueryRequestRequest) throws ApiException {
-        ApiResponse<PaginatedAuditLogList> localVarResp = v1AdminOrganizationsAuditLogsQueryCreateWithHttpInfo(organizationId, page, listQueryRequestRequest);
+    public PaginatedScopedLogEntryList v1AdminOrganizationsAuditLogsQueryCreate(@javax.annotation.Nonnull UUID organizationId, @javax.annotation.Nullable Integer page, @javax.annotation.Nullable ListQueryRequestRequest listQueryRequestRequest) throws ApiException {
+        ApiResponse<PaginatedScopedLogEntryList> localVarResp = v1AdminOrganizationsAuditLogsQueryCreateWithHttpInfo(organizationId, page, listQueryRequestRequest);
         return localVarResp.getData();
     }
 
     /**
-     * Query audit logs (admin only)
-     * Query list records with optional filters and pagination in the request body. Each filter object has &#x60;value&#x60;, &#x60;filter_type&#x60; (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and &#x60;properties&#x60;. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: &#x60;action&#x60; (string), &#x60;created_at&#x60; (datetime), &#x60;ip_address&#x60; (string), &#x60;resource_id&#x60; (string), &#x60;resource_type&#x60; (string), &#x60;user__email&#x60; (string). Optional &#x60;ordering&#x60; is one of &#x60;action&#x60;, &#x60;resource_type&#x60;, &#x60;resource_id&#x60;, &#x60;user__email&#x60;, &#x60;ip_address&#x60;, &#x60;created_at&#x60;, with an optional leading &#x60;-&#x60;.
+     * Query organization audit logs
+     * Query list records with optional filters and pagination in the request body. Each filter object has &#x60;value&#x60;, &#x60;filter_type&#x60; (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and &#x60;properties&#x60;. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: &#x60;action&#x60; (int), &#x60;actor_email&#x60; (string), &#x60;content_type__model&#x60; (string), &#x60;event&#x60; (string), &#x60;object_repr&#x60; (string), &#x60;timestamp&#x60; (datetime). Optional &#x60;ordering&#x60; is one of &#x60;event&#x60;, &#x60;action&#x60;, &#x60;actor_email&#x60;, &#x60;object_repr&#x60;, &#x60;content_type__model&#x60;, &#x60;timestamp&#x60;, with an optional leading &#x60;-&#x60;.
      * @param organizationId  (required)
      * @param page A page number within the paginated result set. (optional)
      * @param listQueryRequestRequest  (optional)
-     * @return ApiResponse&lt;PaginatedAuditLogList&gt;
+     * @return ApiResponse&lt;PaginatedScopedLogEntryList&gt;
      * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
      * @http.response.details
      <table border="1">
@@ -322,15 +697,15 @@ public class AuditApi {
         <tr><td> 200 </td><td>  </td><td>  -  </td></tr>
      </table>
      */
-    public ApiResponse<PaginatedAuditLogList> v1AdminOrganizationsAuditLogsQueryCreateWithHttpInfo(@javax.annotation.Nonnull UUID organizationId, @javax.annotation.Nullable Integer page, @javax.annotation.Nullable ListQueryRequestRequest listQueryRequestRequest) throws ApiException {
+    public ApiResponse<PaginatedScopedLogEntryList> v1AdminOrganizationsAuditLogsQueryCreateWithHttpInfo(@javax.annotation.Nonnull UUID organizationId, @javax.annotation.Nullable Integer page, @javax.annotation.Nullable ListQueryRequestRequest listQueryRequestRequest) throws ApiException {
         okhttp3.Call localVarCall = v1AdminOrganizationsAuditLogsQueryCreateValidateBeforeCall(organizationId, page, listQueryRequestRequest, null);
-        Type localVarReturnType = new TypeToken<PaginatedAuditLogList>(){}.getType();
+        Type localVarReturnType = new TypeToken<PaginatedScopedLogEntryList>(){}.getType();
         return localVarApiClient.execute(localVarCall, localVarReturnType);
     }
 
     /**
-     * Query audit logs (admin only) (asynchronously)
-     * Query list records with optional filters and pagination in the request body. Each filter object has &#x60;value&#x60;, &#x60;filter_type&#x60; (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and &#x60;properties&#x60;. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: &#x60;action&#x60; (string), &#x60;created_at&#x60; (datetime), &#x60;ip_address&#x60; (string), &#x60;resource_id&#x60; (string), &#x60;resource_type&#x60; (string), &#x60;user__email&#x60; (string). Optional &#x60;ordering&#x60; is one of &#x60;action&#x60;, &#x60;resource_type&#x60;, &#x60;resource_id&#x60;, &#x60;user__email&#x60;, &#x60;ip_address&#x60;, &#x60;created_at&#x60;, with an optional leading &#x60;-&#x60;.
+     * Query organization audit logs (asynchronously)
+     * Query list records with optional filters and pagination in the request body. Each filter object has &#x60;value&#x60;, &#x60;filter_type&#x60; (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and &#x60;properties&#x60;. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: &#x60;action&#x60; (int), &#x60;actor_email&#x60; (string), &#x60;content_type__model&#x60; (string), &#x60;event&#x60; (string), &#x60;object_repr&#x60; (string), &#x60;timestamp&#x60; (datetime). Optional &#x60;ordering&#x60; is one of &#x60;event&#x60;, &#x60;action&#x60;, &#x60;actor_email&#x60;, &#x60;object_repr&#x60;, &#x60;content_type__model&#x60;, &#x60;timestamp&#x60;, with an optional leading &#x60;-&#x60;.
      * @param organizationId  (required)
      * @param page A page number within the paginated result set. (optional)
      * @param listQueryRequestRequest  (optional)
@@ -344,10 +719,541 @@ public class AuditApi {
         <tr><td> 200 </td><td>  </td><td>  -  </td></tr>
      </table>
      */
-    public okhttp3.Call v1AdminOrganizationsAuditLogsQueryCreateAsync(@javax.annotation.Nonnull UUID organizationId, @javax.annotation.Nullable Integer page, @javax.annotation.Nullable ListQueryRequestRequest listQueryRequestRequest, final ApiCallback<PaginatedAuditLogList> _callback) throws ApiException {
+    public okhttp3.Call v1AdminOrganizationsAuditLogsQueryCreateAsync(@javax.annotation.Nonnull UUID organizationId, @javax.annotation.Nullable Integer page, @javax.annotation.Nullable ListQueryRequestRequest listQueryRequestRequest, final ApiCallback<PaginatedScopedLogEntryList> _callback) throws ApiException {
 
         okhttp3.Call localVarCall = v1AdminOrganizationsAuditLogsQueryCreateValidateBeforeCall(organizationId, page, listQueryRequestRequest, _callback);
-        Type localVarReturnType = new TypeToken<PaginatedAuditLogList>(){}.getType();
+        Type localVarReturnType = new TypeToken<PaginatedScopedLogEntryList>(){}.getType();
+        localVarApiClient.executeAsync(localVarCall, localVarReturnType, _callback);
+        return localVarCall;
+    }
+    /**
+     * Build call for v1AppsAuditLogsEventsRetrieve
+     * @param appId  (required)
+     * @param _callback Callback for upload/download progress
+     * @return Call to execute
+     * @throws ApiException If fail to serialize the request body object
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 200 </td><td>  </td><td>  -  </td></tr>
+     </table>
+     */
+    public okhttp3.Call v1AppsAuditLogsEventsRetrieveCall(@javax.annotation.Nonnull UUID appId, final ApiCallback _callback) throws ApiException {
+        String basePath = null;
+        // Operation Servers
+        String[] localBasePaths = new String[] {  };
+
+        // Determine Base Path to Use
+        if (localCustomBaseUrl != null){
+            basePath = localCustomBaseUrl;
+        } else if ( localBasePaths.length > 0 ) {
+            basePath = localBasePaths[localHostIndex];
+        } else {
+            basePath = null;
+        }
+
+        Object localVarPostBody = null;
+
+        // create path and map variables
+        String localVarPath = "/api/v1/apps/{app_id}/audit-logs/events/"
+            .replace("{" + "app_id" + "}", localVarApiClient.escapeString(appId.toString()));
+
+        List<Pair> localVarQueryParams = new ArrayList<Pair>();
+        List<Pair> localVarCollectionQueryParams = new ArrayList<Pair>();
+        Map<String, String> localVarHeaderParams = new HashMap<String, String>();
+        Map<String, String> localVarCookieParams = new HashMap<String, String>();
+        Map<String, Object> localVarFormParams = new HashMap<String, Object>();
+
+        final String[] localVarAccepts = {
+            "application/json"
+        };
+        final String localVarAccept = localVarApiClient.selectHeaderAccept(localVarAccepts);
+        if (localVarAccept != null) {
+            localVarHeaderParams.put("Accept", localVarAccept);
+        }
+
+        final String[] localVarContentTypes = {
+        };
+        final String localVarContentType = localVarApiClient.selectHeaderContentType(localVarContentTypes);
+        if (localVarContentType != null) {
+            localVarHeaderParams.put("Content-Type", localVarContentType);
+        }
+
+        String[] localVarAuthNames = new String[] {  };
+        return localVarApiClient.buildCall(basePath, localVarPath, "GET", localVarQueryParams, localVarCollectionQueryParams, localVarPostBody, localVarHeaderParams, localVarCookieParams, localVarFormParams, localVarAuthNames, _callback);
+    }
+
+    @SuppressWarnings("rawtypes")
+    private okhttp3.Call v1AppsAuditLogsEventsRetrieveValidateBeforeCall(@javax.annotation.Nonnull UUID appId, final ApiCallback _callback) throws ApiException {
+        // verify the required parameter 'appId' is set
+        if (appId == null) {
+            throw new ApiException("Missing the required parameter 'appId' when calling v1AppsAuditLogsEventsRetrieve(Async)");
+        }
+
+        return v1AppsAuditLogsEventsRetrieveCall(appId, _callback);
+
+    }
+
+    /**
+     * Application audit event catalog
+     * 
+     * @param appId  (required)
+     * @return List&lt;AuditEventCatalog&gt;
+     * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 200 </td><td>  </td><td>  -  </td></tr>
+     </table>
+     */
+    public List<AuditEventCatalog> v1AppsAuditLogsEventsRetrieve(@javax.annotation.Nonnull UUID appId) throws ApiException {
+        ApiResponse<List<AuditEventCatalog>> localVarResp = v1AppsAuditLogsEventsRetrieveWithHttpInfo(appId);
+        return localVarResp.getData();
+    }
+
+    /**
+     * Application audit event catalog
+     * 
+     * @param appId  (required)
+     * @return ApiResponse&lt;List&lt;AuditEventCatalog&gt;&gt;
+     * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 200 </td><td>  </td><td>  -  </td></tr>
+     </table>
+     */
+    public ApiResponse<List<AuditEventCatalog>> v1AppsAuditLogsEventsRetrieveWithHttpInfo(@javax.annotation.Nonnull UUID appId) throws ApiException {
+        okhttp3.Call localVarCall = v1AppsAuditLogsEventsRetrieveValidateBeforeCall(appId, null);
+        Type localVarReturnType = new TypeToken<List<AuditEventCatalog>>(){}.getType();
+        return localVarApiClient.execute(localVarCall, localVarReturnType);
+    }
+
+    /**
+     * Application audit event catalog (asynchronously)
+     * 
+     * @param appId  (required)
+     * @param _callback The callback to be executed when the API call finishes
+     * @return The request call
+     * @throws ApiException If fail to process the API call, e.g. serializing the request body object
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 200 </td><td>  </td><td>  -  </td></tr>
+     </table>
+     */
+    public okhttp3.Call v1AppsAuditLogsEventsRetrieveAsync(@javax.annotation.Nonnull UUID appId, final ApiCallback<List<AuditEventCatalog>> _callback) throws ApiException {
+
+        okhttp3.Call localVarCall = v1AppsAuditLogsEventsRetrieveValidateBeforeCall(appId, _callback);
+        Type localVarReturnType = new TypeToken<List<AuditEventCatalog>>(){}.getType();
+        localVarApiClient.executeAsync(localVarCall, localVarReturnType, _callback);
+        return localVarCall;
+    }
+    /**
+     * Build call for v1AppsAuditLogsList
+     * @param appId  (required)
+     * @param page A page number within the paginated result set. (optional)
+     * @param _callback Callback for upload/download progress
+     * @return Call to execute
+     * @throws ApiException If fail to serialize the request body object
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 200 </td><td>  </td><td>  -  </td></tr>
+     </table>
+     */
+    public okhttp3.Call v1AppsAuditLogsListCall(@javax.annotation.Nonnull UUID appId, @javax.annotation.Nullable Integer page, final ApiCallback _callback) throws ApiException {
+        String basePath = null;
+        // Operation Servers
+        String[] localBasePaths = new String[] {  };
+
+        // Determine Base Path to Use
+        if (localCustomBaseUrl != null){
+            basePath = localCustomBaseUrl;
+        } else if ( localBasePaths.length > 0 ) {
+            basePath = localBasePaths[localHostIndex];
+        } else {
+            basePath = null;
+        }
+
+        Object localVarPostBody = null;
+
+        // create path and map variables
+        String localVarPath = "/api/v1/apps/{app_id}/audit-logs/"
+            .replace("{" + "app_id" + "}", localVarApiClient.escapeString(appId.toString()));
+
+        List<Pair> localVarQueryParams = new ArrayList<Pair>();
+        List<Pair> localVarCollectionQueryParams = new ArrayList<Pair>();
+        Map<String, String> localVarHeaderParams = new HashMap<String, String>();
+        Map<String, String> localVarCookieParams = new HashMap<String, String>();
+        Map<String, Object> localVarFormParams = new HashMap<String, Object>();
+
+        if (page != null) {
+            localVarQueryParams.addAll(localVarApiClient.parameterToPair("page", page));
+        }
+
+        final String[] localVarAccepts = {
+            "application/json"
+        };
+        final String localVarAccept = localVarApiClient.selectHeaderAccept(localVarAccepts);
+        if (localVarAccept != null) {
+            localVarHeaderParams.put("Accept", localVarAccept);
+        }
+
+        final String[] localVarContentTypes = {
+        };
+        final String localVarContentType = localVarApiClient.selectHeaderContentType(localVarContentTypes);
+        if (localVarContentType != null) {
+            localVarHeaderParams.put("Content-Type", localVarContentType);
+        }
+
+        String[] localVarAuthNames = new String[] {  };
+        return localVarApiClient.buildCall(basePath, localVarPath, "GET", localVarQueryParams, localVarCollectionQueryParams, localVarPostBody, localVarHeaderParams, localVarCookieParams, localVarFormParams, localVarAuthNames, _callback);
+    }
+
+    @SuppressWarnings("rawtypes")
+    private okhttp3.Call v1AppsAuditLogsListValidateBeforeCall(@javax.annotation.Nonnull UUID appId, @javax.annotation.Nullable Integer page, final ApiCallback _callback) throws ApiException {
+        // verify the required parameter 'appId' is set
+        if (appId == null) {
+            throw new ApiException("Missing the required parameter 'appId' when calling v1AppsAuditLogsList(Async)");
+        }
+
+        return v1AppsAuditLogsListCall(appId, page, _callback);
+
+    }
+
+    /**
+     * List application audit logs
+     * Application admins, organization owners and admins, and staff. Application-scope events for this app.
+     * @param appId  (required)
+     * @param page A page number within the paginated result set. (optional)
+     * @return PaginatedScopedLogEntryList
+     * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 200 </td><td>  </td><td>  -  </td></tr>
+     </table>
+     */
+    public PaginatedScopedLogEntryList v1AppsAuditLogsList(@javax.annotation.Nonnull UUID appId, @javax.annotation.Nullable Integer page) throws ApiException {
+        ApiResponse<PaginatedScopedLogEntryList> localVarResp = v1AppsAuditLogsListWithHttpInfo(appId, page);
+        return localVarResp.getData();
+    }
+
+    /**
+     * List application audit logs
+     * Application admins, organization owners and admins, and staff. Application-scope events for this app.
+     * @param appId  (required)
+     * @param page A page number within the paginated result set. (optional)
+     * @return ApiResponse&lt;PaginatedScopedLogEntryList&gt;
+     * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 200 </td><td>  </td><td>  -  </td></tr>
+     </table>
+     */
+    public ApiResponse<PaginatedScopedLogEntryList> v1AppsAuditLogsListWithHttpInfo(@javax.annotation.Nonnull UUID appId, @javax.annotation.Nullable Integer page) throws ApiException {
+        okhttp3.Call localVarCall = v1AppsAuditLogsListValidateBeforeCall(appId, page, null);
+        Type localVarReturnType = new TypeToken<PaginatedScopedLogEntryList>(){}.getType();
+        return localVarApiClient.execute(localVarCall, localVarReturnType);
+    }
+
+    /**
+     * List application audit logs (asynchronously)
+     * Application admins, organization owners and admins, and staff. Application-scope events for this app.
+     * @param appId  (required)
+     * @param page A page number within the paginated result set. (optional)
+     * @param _callback The callback to be executed when the API call finishes
+     * @return The request call
+     * @throws ApiException If fail to process the API call, e.g. serializing the request body object
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 200 </td><td>  </td><td>  -  </td></tr>
+     </table>
+     */
+    public okhttp3.Call v1AppsAuditLogsListAsync(@javax.annotation.Nonnull UUID appId, @javax.annotation.Nullable Integer page, final ApiCallback<PaginatedScopedLogEntryList> _callback) throws ApiException {
+
+        okhttp3.Call localVarCall = v1AppsAuditLogsListValidateBeforeCall(appId, page, _callback);
+        Type localVarReturnType = new TypeToken<PaginatedScopedLogEntryList>(){}.getType();
+        localVarApiClient.executeAsync(localVarCall, localVarReturnType, _callback);
+        return localVarCall;
+    }
+    /**
+     * Build call for v1AppsAuditLogsQueryCreate
+     * @param appId  (required)
+     * @param page A page number within the paginated result set. (optional)
+     * @param listQueryRequestRequest  (optional)
+     * @param _callback Callback for upload/download progress
+     * @return Call to execute
+     * @throws ApiException If fail to serialize the request body object
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 200 </td><td>  </td><td>  -  </td></tr>
+     </table>
+     */
+    public okhttp3.Call v1AppsAuditLogsQueryCreateCall(@javax.annotation.Nonnull UUID appId, @javax.annotation.Nullable Integer page, @javax.annotation.Nullable ListQueryRequestRequest listQueryRequestRequest, final ApiCallback _callback) throws ApiException {
+        String basePath = null;
+        // Operation Servers
+        String[] localBasePaths = new String[] {  };
+
+        // Determine Base Path to Use
+        if (localCustomBaseUrl != null){
+            basePath = localCustomBaseUrl;
+        } else if ( localBasePaths.length > 0 ) {
+            basePath = localBasePaths[localHostIndex];
+        } else {
+            basePath = null;
+        }
+
+        Object localVarPostBody = listQueryRequestRequest;
+
+        // create path and map variables
+        String localVarPath = "/api/v1/apps/{app_id}/audit-logs/query/"
+            .replace("{" + "app_id" + "}", localVarApiClient.escapeString(appId.toString()));
+
+        List<Pair> localVarQueryParams = new ArrayList<Pair>();
+        List<Pair> localVarCollectionQueryParams = new ArrayList<Pair>();
+        Map<String, String> localVarHeaderParams = new HashMap<String, String>();
+        Map<String, String> localVarCookieParams = new HashMap<String, String>();
+        Map<String, Object> localVarFormParams = new HashMap<String, Object>();
+
+        if (page != null) {
+            localVarQueryParams.addAll(localVarApiClient.parameterToPair("page", page));
+        }
+
+        final String[] localVarAccepts = {
+            "application/json"
+        };
+        final String localVarAccept = localVarApiClient.selectHeaderAccept(localVarAccepts);
+        if (localVarAccept != null) {
+            localVarHeaderParams.put("Accept", localVarAccept);
+        }
+
+        final String[] localVarContentTypes = {
+            "application/json",
+            "application/x-www-form-urlencoded",
+            "multipart/form-data"
+        };
+        final String localVarContentType = localVarApiClient.selectHeaderContentType(localVarContentTypes);
+        if (localVarContentType != null) {
+            localVarHeaderParams.put("Content-Type", localVarContentType);
+        }
+
+        String[] localVarAuthNames = new String[] {  };
+        return localVarApiClient.buildCall(basePath, localVarPath, "POST", localVarQueryParams, localVarCollectionQueryParams, localVarPostBody, localVarHeaderParams, localVarCookieParams, localVarFormParams, localVarAuthNames, _callback);
+    }
+
+    @SuppressWarnings("rawtypes")
+    private okhttp3.Call v1AppsAuditLogsQueryCreateValidateBeforeCall(@javax.annotation.Nonnull UUID appId, @javax.annotation.Nullable Integer page, @javax.annotation.Nullable ListQueryRequestRequest listQueryRequestRequest, final ApiCallback _callback) throws ApiException {
+        // verify the required parameter 'appId' is set
+        if (appId == null) {
+            throw new ApiException("Missing the required parameter 'appId' when calling v1AppsAuditLogsQueryCreate(Async)");
+        }
+
+        return v1AppsAuditLogsQueryCreateCall(appId, page, listQueryRequestRequest, _callback);
+
+    }
+
+    /**
+     * Query application audit logs
+     * Query list records with optional filters and pagination in the request body. Each filter object has &#x60;value&#x60;, &#x60;filter_type&#x60; (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and &#x60;properties&#x60;. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: &#x60;action&#x60; (int), &#x60;actor_email&#x60; (string), &#x60;content_type__model&#x60; (string), &#x60;event&#x60; (string), &#x60;object_repr&#x60; (string), &#x60;timestamp&#x60; (datetime). Optional &#x60;ordering&#x60; is one of &#x60;event&#x60;, &#x60;action&#x60;, &#x60;actor_email&#x60;, &#x60;object_repr&#x60;, &#x60;content_type__model&#x60;, &#x60;timestamp&#x60;, with an optional leading &#x60;-&#x60;.
+     * @param appId  (required)
+     * @param page A page number within the paginated result set. (optional)
+     * @param listQueryRequestRequest  (optional)
+     * @return PaginatedScopedLogEntryList
+     * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 200 </td><td>  </td><td>  -  </td></tr>
+     </table>
+     */
+    public PaginatedScopedLogEntryList v1AppsAuditLogsQueryCreate(@javax.annotation.Nonnull UUID appId, @javax.annotation.Nullable Integer page, @javax.annotation.Nullable ListQueryRequestRequest listQueryRequestRequest) throws ApiException {
+        ApiResponse<PaginatedScopedLogEntryList> localVarResp = v1AppsAuditLogsQueryCreateWithHttpInfo(appId, page, listQueryRequestRequest);
+        return localVarResp.getData();
+    }
+
+    /**
+     * Query application audit logs
+     * Query list records with optional filters and pagination in the request body. Each filter object has &#x60;value&#x60;, &#x60;filter_type&#x60; (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and &#x60;properties&#x60;. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: &#x60;action&#x60; (int), &#x60;actor_email&#x60; (string), &#x60;content_type__model&#x60; (string), &#x60;event&#x60; (string), &#x60;object_repr&#x60; (string), &#x60;timestamp&#x60; (datetime). Optional &#x60;ordering&#x60; is one of &#x60;event&#x60;, &#x60;action&#x60;, &#x60;actor_email&#x60;, &#x60;object_repr&#x60;, &#x60;content_type__model&#x60;, &#x60;timestamp&#x60;, with an optional leading &#x60;-&#x60;.
+     * @param appId  (required)
+     * @param page A page number within the paginated result set. (optional)
+     * @param listQueryRequestRequest  (optional)
+     * @return ApiResponse&lt;PaginatedScopedLogEntryList&gt;
+     * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 200 </td><td>  </td><td>  -  </td></tr>
+     </table>
+     */
+    public ApiResponse<PaginatedScopedLogEntryList> v1AppsAuditLogsQueryCreateWithHttpInfo(@javax.annotation.Nonnull UUID appId, @javax.annotation.Nullable Integer page, @javax.annotation.Nullable ListQueryRequestRequest listQueryRequestRequest) throws ApiException {
+        okhttp3.Call localVarCall = v1AppsAuditLogsQueryCreateValidateBeforeCall(appId, page, listQueryRequestRequest, null);
+        Type localVarReturnType = new TypeToken<PaginatedScopedLogEntryList>(){}.getType();
+        return localVarApiClient.execute(localVarCall, localVarReturnType);
+    }
+
+    /**
+     * Query application audit logs (asynchronously)
+     * Query list records with optional filters and pagination in the request body. Each filter object has &#x60;value&#x60;, &#x60;filter_type&#x60; (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and &#x60;properties&#x60;. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: &#x60;action&#x60; (int), &#x60;actor_email&#x60; (string), &#x60;content_type__model&#x60; (string), &#x60;event&#x60; (string), &#x60;object_repr&#x60; (string), &#x60;timestamp&#x60; (datetime). Optional &#x60;ordering&#x60; is one of &#x60;event&#x60;, &#x60;action&#x60;, &#x60;actor_email&#x60;, &#x60;object_repr&#x60;, &#x60;content_type__model&#x60;, &#x60;timestamp&#x60;, with an optional leading &#x60;-&#x60;.
+     * @param appId  (required)
+     * @param page A page number within the paginated result set. (optional)
+     * @param listQueryRequestRequest  (optional)
+     * @param _callback The callback to be executed when the API call finishes
+     * @return The request call
+     * @throws ApiException If fail to process the API call, e.g. serializing the request body object
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 200 </td><td>  </td><td>  -  </td></tr>
+     </table>
+     */
+    public okhttp3.Call v1AppsAuditLogsQueryCreateAsync(@javax.annotation.Nonnull UUID appId, @javax.annotation.Nullable Integer page, @javax.annotation.Nullable ListQueryRequestRequest listQueryRequestRequest, final ApiCallback<PaginatedScopedLogEntryList> _callback) throws ApiException {
+
+        okhttp3.Call localVarCall = v1AppsAuditLogsQueryCreateValidateBeforeCall(appId, page, listQueryRequestRequest, _callback);
+        Type localVarReturnType = new TypeToken<PaginatedScopedLogEntryList>(){}.getType();
+        localVarApiClient.executeAsync(localVarCall, localVarReturnType, _callback);
+        return localVarCall;
+    }
+    /**
+     * Build call for v1OrganizationsAuditLogsEventsRetrieve
+     * @param organizationId  (required)
+     * @param _callback Callback for upload/download progress
+     * @return Call to execute
+     * @throws ApiException If fail to serialize the request body object
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 200 </td><td>  </td><td>  -  </td></tr>
+     </table>
+     */
+    public okhttp3.Call v1OrganizationsAuditLogsEventsRetrieveCall(@javax.annotation.Nonnull UUID organizationId, final ApiCallback _callback) throws ApiException {
+        String basePath = null;
+        // Operation Servers
+        String[] localBasePaths = new String[] {  };
+
+        // Determine Base Path to Use
+        if (localCustomBaseUrl != null){
+            basePath = localCustomBaseUrl;
+        } else if ( localBasePaths.length > 0 ) {
+            basePath = localBasePaths[localHostIndex];
+        } else {
+            basePath = null;
+        }
+
+        Object localVarPostBody = null;
+
+        // create path and map variables
+        String localVarPath = "/api/v1/organizations/{organization_id}/audit-logs/events/"
+            .replace("{" + "organization_id" + "}", localVarApiClient.escapeString(organizationId.toString()));
+
+        List<Pair> localVarQueryParams = new ArrayList<Pair>();
+        List<Pair> localVarCollectionQueryParams = new ArrayList<Pair>();
+        Map<String, String> localVarHeaderParams = new HashMap<String, String>();
+        Map<String, String> localVarCookieParams = new HashMap<String, String>();
+        Map<String, Object> localVarFormParams = new HashMap<String, Object>();
+
+        final String[] localVarAccepts = {
+            "application/json"
+        };
+        final String localVarAccept = localVarApiClient.selectHeaderAccept(localVarAccepts);
+        if (localVarAccept != null) {
+            localVarHeaderParams.put("Accept", localVarAccept);
+        }
+
+        final String[] localVarContentTypes = {
+        };
+        final String localVarContentType = localVarApiClient.selectHeaderContentType(localVarContentTypes);
+        if (localVarContentType != null) {
+            localVarHeaderParams.put("Content-Type", localVarContentType);
+        }
+
+        String[] localVarAuthNames = new String[] {  };
+        return localVarApiClient.buildCall(basePath, localVarPath, "GET", localVarQueryParams, localVarCollectionQueryParams, localVarPostBody, localVarHeaderParams, localVarCookieParams, localVarFormParams, localVarAuthNames, _callback);
+    }
+
+    @SuppressWarnings("rawtypes")
+    private okhttp3.Call v1OrganizationsAuditLogsEventsRetrieveValidateBeforeCall(@javax.annotation.Nonnull UUID organizationId, final ApiCallback _callback) throws ApiException {
+        // verify the required parameter 'organizationId' is set
+        if (organizationId == null) {
+            throw new ApiException("Missing the required parameter 'organizationId' when calling v1OrganizationsAuditLogsEventsRetrieve(Async)");
+        }
+
+        return v1OrganizationsAuditLogsEventsRetrieveCall(organizationId, _callback);
+
+    }
+
+    /**
+     * Organization audit event catalog
+     * 
+     * @param organizationId  (required)
+     * @return List&lt;AuditEventCatalog&gt;
+     * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 200 </td><td>  </td><td>  -  </td></tr>
+     </table>
+     */
+    public List<AuditEventCatalog> v1OrganizationsAuditLogsEventsRetrieve(@javax.annotation.Nonnull UUID organizationId) throws ApiException {
+        ApiResponse<List<AuditEventCatalog>> localVarResp = v1OrganizationsAuditLogsEventsRetrieveWithHttpInfo(organizationId);
+        return localVarResp.getData();
+    }
+
+    /**
+     * Organization audit event catalog
+     * 
+     * @param organizationId  (required)
+     * @return ApiResponse&lt;List&lt;AuditEventCatalog&gt;&gt;
+     * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 200 </td><td>  </td><td>  -  </td></tr>
+     </table>
+     */
+    public ApiResponse<List<AuditEventCatalog>> v1OrganizationsAuditLogsEventsRetrieveWithHttpInfo(@javax.annotation.Nonnull UUID organizationId) throws ApiException {
+        okhttp3.Call localVarCall = v1OrganizationsAuditLogsEventsRetrieveValidateBeforeCall(organizationId, null);
+        Type localVarReturnType = new TypeToken<List<AuditEventCatalog>>(){}.getType();
+        return localVarApiClient.execute(localVarCall, localVarReturnType);
+    }
+
+    /**
+     * Organization audit event catalog (asynchronously)
+     * 
+     * @param organizationId  (required)
+     * @param _callback The callback to be executed when the API call finishes
+     * @return The request call
+     * @throws ApiException If fail to process the API call, e.g. serializing the request body object
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 200 </td><td>  </td><td>  -  </td></tr>
+     </table>
+     */
+    public okhttp3.Call v1OrganizationsAuditLogsEventsRetrieveAsync(@javax.annotation.Nonnull UUID organizationId, final ApiCallback<List<AuditEventCatalog>> _callback) throws ApiException {
+
+        okhttp3.Call localVarCall = v1OrganizationsAuditLogsEventsRetrieveValidateBeforeCall(organizationId, _callback);
+        Type localVarReturnType = new TypeToken<List<AuditEventCatalog>>(){}.getType();
         localVarApiClient.executeAsync(localVarCall, localVarReturnType, _callback);
         return localVarCall;
     }
@@ -426,11 +1332,11 @@ public class AuditApi {
     }
 
     /**
-     * List audit logs for an organization
-     * NON-ADMIN: List audit logs for a specific organization where you have membership or are the organization owner.
+     * List organization audit logs
+     * Organization owners, organization admins and staff. Organization-scope events only.
      * @param organizationId  (required)
      * @param page A page number within the paginated result set. (optional)
-     * @return PaginatedAuditLogList
+     * @return PaginatedScopedLogEntryList
      * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
      * @http.response.details
      <table border="1">
@@ -439,17 +1345,17 @@ public class AuditApi {
         <tr><td> 200 </td><td>  </td><td>  -  </td></tr>
      </table>
      */
-    public PaginatedAuditLogList v1OrganizationsAuditLogsList(@javax.annotation.Nonnull UUID organizationId, @javax.annotation.Nullable Integer page) throws ApiException {
-        ApiResponse<PaginatedAuditLogList> localVarResp = v1OrganizationsAuditLogsListWithHttpInfo(organizationId, page);
+    public PaginatedScopedLogEntryList v1OrganizationsAuditLogsList(@javax.annotation.Nonnull UUID organizationId, @javax.annotation.Nullable Integer page) throws ApiException {
+        ApiResponse<PaginatedScopedLogEntryList> localVarResp = v1OrganizationsAuditLogsListWithHttpInfo(organizationId, page);
         return localVarResp.getData();
     }
 
     /**
-     * List audit logs for an organization
-     * NON-ADMIN: List audit logs for a specific organization where you have membership or are the organization owner.
+     * List organization audit logs
+     * Organization owners, organization admins and staff. Organization-scope events only.
      * @param organizationId  (required)
      * @param page A page number within the paginated result set. (optional)
-     * @return ApiResponse&lt;PaginatedAuditLogList&gt;
+     * @return ApiResponse&lt;PaginatedScopedLogEntryList&gt;
      * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
      * @http.response.details
      <table border="1">
@@ -458,15 +1364,15 @@ public class AuditApi {
         <tr><td> 200 </td><td>  </td><td>  -  </td></tr>
      </table>
      */
-    public ApiResponse<PaginatedAuditLogList> v1OrganizationsAuditLogsListWithHttpInfo(@javax.annotation.Nonnull UUID organizationId, @javax.annotation.Nullable Integer page) throws ApiException {
+    public ApiResponse<PaginatedScopedLogEntryList> v1OrganizationsAuditLogsListWithHttpInfo(@javax.annotation.Nonnull UUID organizationId, @javax.annotation.Nullable Integer page) throws ApiException {
         okhttp3.Call localVarCall = v1OrganizationsAuditLogsListValidateBeforeCall(organizationId, page, null);
-        Type localVarReturnType = new TypeToken<PaginatedAuditLogList>(){}.getType();
+        Type localVarReturnType = new TypeToken<PaginatedScopedLogEntryList>(){}.getType();
         return localVarApiClient.execute(localVarCall, localVarReturnType);
     }
 
     /**
-     * List audit logs for an organization (asynchronously)
-     * NON-ADMIN: List audit logs for a specific organization where you have membership or are the organization owner.
+     * List organization audit logs (asynchronously)
+     * Organization owners, organization admins and staff. Organization-scope events only.
      * @param organizationId  (required)
      * @param page A page number within the paginated result set. (optional)
      * @param _callback The callback to be executed when the API call finishes
@@ -479,10 +1385,10 @@ public class AuditApi {
         <tr><td> 200 </td><td>  </td><td>  -  </td></tr>
      </table>
      */
-    public okhttp3.Call v1OrganizationsAuditLogsListAsync(@javax.annotation.Nonnull UUID organizationId, @javax.annotation.Nullable Integer page, final ApiCallback<PaginatedAuditLogList> _callback) throws ApiException {
+    public okhttp3.Call v1OrganizationsAuditLogsListAsync(@javax.annotation.Nonnull UUID organizationId, @javax.annotation.Nullable Integer page, final ApiCallback<PaginatedScopedLogEntryList> _callback) throws ApiException {
 
         okhttp3.Call localVarCall = v1OrganizationsAuditLogsListValidateBeforeCall(organizationId, page, _callback);
-        Type localVarReturnType = new TypeToken<PaginatedAuditLogList>(){}.getType();
+        Type localVarReturnType = new TypeToken<PaginatedScopedLogEntryList>(){}.getType();
         localVarApiClient.executeAsync(localVarCall, localVarReturnType, _callback);
         return localVarCall;
     }
@@ -565,12 +1471,12 @@ public class AuditApi {
     }
 
     /**
-     * Query audit logs for an organization
-     * Query list records with optional filters and pagination in the request body. Each filter object has &#x60;value&#x60;, &#x60;filter_type&#x60; (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and &#x60;properties&#x60;. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: &#x60;action&#x60; (string), &#x60;created_at&#x60; (datetime), &#x60;ip_address&#x60; (string), &#x60;resource_id&#x60; (string), &#x60;resource_type&#x60; (string), &#x60;user__email&#x60; (string). Optional &#x60;ordering&#x60; is one of &#x60;action&#x60;, &#x60;resource_type&#x60;, &#x60;resource_id&#x60;, &#x60;user__email&#x60;, &#x60;ip_address&#x60;, &#x60;created_at&#x60;, with an optional leading &#x60;-&#x60;.
+     * Query organization audit logs
+     * Query list records with optional filters and pagination in the request body. Each filter object has &#x60;value&#x60;, &#x60;filter_type&#x60; (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and &#x60;properties&#x60;. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: &#x60;action&#x60; (int), &#x60;actor_email&#x60; (string), &#x60;content_type__model&#x60; (string), &#x60;event&#x60; (string), &#x60;object_repr&#x60; (string), &#x60;timestamp&#x60; (datetime). Optional &#x60;ordering&#x60; is one of &#x60;event&#x60;, &#x60;action&#x60;, &#x60;actor_email&#x60;, &#x60;object_repr&#x60;, &#x60;content_type__model&#x60;, &#x60;timestamp&#x60;, with an optional leading &#x60;-&#x60;.
      * @param organizationId  (required)
      * @param page A page number within the paginated result set. (optional)
      * @param listQueryRequestRequest  (optional)
-     * @return PaginatedAuditLogList
+     * @return PaginatedScopedLogEntryList
      * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
      * @http.response.details
      <table border="1">
@@ -579,18 +1485,18 @@ public class AuditApi {
         <tr><td> 200 </td><td>  </td><td>  -  </td></tr>
      </table>
      */
-    public PaginatedAuditLogList v1OrganizationsAuditLogsQueryCreate(@javax.annotation.Nonnull UUID organizationId, @javax.annotation.Nullable Integer page, @javax.annotation.Nullable ListQueryRequestRequest listQueryRequestRequest) throws ApiException {
-        ApiResponse<PaginatedAuditLogList> localVarResp = v1OrganizationsAuditLogsQueryCreateWithHttpInfo(organizationId, page, listQueryRequestRequest);
+    public PaginatedScopedLogEntryList v1OrganizationsAuditLogsQueryCreate(@javax.annotation.Nonnull UUID organizationId, @javax.annotation.Nullable Integer page, @javax.annotation.Nullable ListQueryRequestRequest listQueryRequestRequest) throws ApiException {
+        ApiResponse<PaginatedScopedLogEntryList> localVarResp = v1OrganizationsAuditLogsQueryCreateWithHttpInfo(organizationId, page, listQueryRequestRequest);
         return localVarResp.getData();
     }
 
     /**
-     * Query audit logs for an organization
-     * Query list records with optional filters and pagination in the request body. Each filter object has &#x60;value&#x60;, &#x60;filter_type&#x60; (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and &#x60;properties&#x60;. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: &#x60;action&#x60; (string), &#x60;created_at&#x60; (datetime), &#x60;ip_address&#x60; (string), &#x60;resource_id&#x60; (string), &#x60;resource_type&#x60; (string), &#x60;user__email&#x60; (string). Optional &#x60;ordering&#x60; is one of &#x60;action&#x60;, &#x60;resource_type&#x60;, &#x60;resource_id&#x60;, &#x60;user__email&#x60;, &#x60;ip_address&#x60;, &#x60;created_at&#x60;, with an optional leading &#x60;-&#x60;.
+     * Query organization audit logs
+     * Query list records with optional filters and pagination in the request body. Each filter object has &#x60;value&#x60;, &#x60;filter_type&#x60; (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and &#x60;properties&#x60;. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: &#x60;action&#x60; (int), &#x60;actor_email&#x60; (string), &#x60;content_type__model&#x60; (string), &#x60;event&#x60; (string), &#x60;object_repr&#x60; (string), &#x60;timestamp&#x60; (datetime). Optional &#x60;ordering&#x60; is one of &#x60;event&#x60;, &#x60;action&#x60;, &#x60;actor_email&#x60;, &#x60;object_repr&#x60;, &#x60;content_type__model&#x60;, &#x60;timestamp&#x60;, with an optional leading &#x60;-&#x60;.
      * @param organizationId  (required)
      * @param page A page number within the paginated result set. (optional)
      * @param listQueryRequestRequest  (optional)
-     * @return ApiResponse&lt;PaginatedAuditLogList&gt;
+     * @return ApiResponse&lt;PaginatedScopedLogEntryList&gt;
      * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
      * @http.response.details
      <table border="1">
@@ -599,15 +1505,15 @@ public class AuditApi {
         <tr><td> 200 </td><td>  </td><td>  -  </td></tr>
      </table>
      */
-    public ApiResponse<PaginatedAuditLogList> v1OrganizationsAuditLogsQueryCreateWithHttpInfo(@javax.annotation.Nonnull UUID organizationId, @javax.annotation.Nullable Integer page, @javax.annotation.Nullable ListQueryRequestRequest listQueryRequestRequest) throws ApiException {
+    public ApiResponse<PaginatedScopedLogEntryList> v1OrganizationsAuditLogsQueryCreateWithHttpInfo(@javax.annotation.Nonnull UUID organizationId, @javax.annotation.Nullable Integer page, @javax.annotation.Nullable ListQueryRequestRequest listQueryRequestRequest) throws ApiException {
         okhttp3.Call localVarCall = v1OrganizationsAuditLogsQueryCreateValidateBeforeCall(organizationId, page, listQueryRequestRequest, null);
-        Type localVarReturnType = new TypeToken<PaginatedAuditLogList>(){}.getType();
+        Type localVarReturnType = new TypeToken<PaginatedScopedLogEntryList>(){}.getType();
         return localVarApiClient.execute(localVarCall, localVarReturnType);
     }
 
     /**
-     * Query audit logs for an organization (asynchronously)
-     * Query list records with optional filters and pagination in the request body. Each filter object has &#x60;value&#x60;, &#x60;filter_type&#x60; (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and &#x60;properties&#x60;. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: &#x60;action&#x60; (string), &#x60;created_at&#x60; (datetime), &#x60;ip_address&#x60; (string), &#x60;resource_id&#x60; (string), &#x60;resource_type&#x60; (string), &#x60;user__email&#x60; (string). Optional &#x60;ordering&#x60; is one of &#x60;action&#x60;, &#x60;resource_type&#x60;, &#x60;resource_id&#x60;, &#x60;user__email&#x60;, &#x60;ip_address&#x60;, &#x60;created_at&#x60;, with an optional leading &#x60;-&#x60;.
+     * Query organization audit logs (asynchronously)
+     * Query list records with optional filters and pagination in the request body. Each filter object has &#x60;value&#x60;, &#x60;filter_type&#x60; (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and &#x60;properties&#x60;. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: &#x60;action&#x60; (int), &#x60;actor_email&#x60; (string), &#x60;content_type__model&#x60; (string), &#x60;event&#x60; (string), &#x60;object_repr&#x60; (string), &#x60;timestamp&#x60; (datetime). Optional &#x60;ordering&#x60; is one of &#x60;event&#x60;, &#x60;action&#x60;, &#x60;actor_email&#x60;, &#x60;object_repr&#x60;, &#x60;content_type__model&#x60;, &#x60;timestamp&#x60;, with an optional leading &#x60;-&#x60;.
      * @param organizationId  (required)
      * @param page A page number within the paginated result set. (optional)
      * @param listQueryRequestRequest  (optional)
@@ -621,10 +1527,10 @@ public class AuditApi {
         <tr><td> 200 </td><td>  </td><td>  -  </td></tr>
      </table>
      */
-    public okhttp3.Call v1OrganizationsAuditLogsQueryCreateAsync(@javax.annotation.Nonnull UUID organizationId, @javax.annotation.Nullable Integer page, @javax.annotation.Nullable ListQueryRequestRequest listQueryRequestRequest, final ApiCallback<PaginatedAuditLogList> _callback) throws ApiException {
+    public okhttp3.Call v1OrganizationsAuditLogsQueryCreateAsync(@javax.annotation.Nonnull UUID organizationId, @javax.annotation.Nullable Integer page, @javax.annotation.Nullable ListQueryRequestRequest listQueryRequestRequest, final ApiCallback<PaginatedScopedLogEntryList> _callback) throws ApiException {
 
         okhttp3.Call localVarCall = v1OrganizationsAuditLogsQueryCreateValidateBeforeCall(organizationId, page, listQueryRequestRequest, _callback);
-        Type localVarReturnType = new TypeToken<PaginatedAuditLogList>(){}.getType();
+        Type localVarReturnType = new TypeToken<PaginatedScopedLogEntryList>(){}.getType();
         localVarApiClient.executeAsync(localVarCall, localVarReturnType, _callback);
         return localVarCall;
     }

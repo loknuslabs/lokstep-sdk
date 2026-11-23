@@ -437,3 +437,41 @@ def test_other_forbidden_responses_are_not_registration_closed() -> None:
     with client, pytest.raises(LokSTEPError) as caught:
         client.registration.register(email="a@example.com", password="x")
     assert not isinstance(caught.value, RegistrationClosedError)
+
+
+def test_application_audit_logs_use_configured_app() -> None:
+    calls: list[httpx2.Request] = []
+
+    def handler(request: httpx2.Request) -> httpx2.Response:
+        calls.append(request)
+        return _json({"count": 0, "results": []})
+
+    with LokSTEP(
+        APP_ID,
+        base_url="https://api.example.com",
+        access_token="jwt-token",
+        retries=0,
+        transport=httpx2.MockTransport(handler),
+    ) as lokstep:
+        lokstep.audit.for_app()
+    assert calls[0].url.path == f"/api/v1/apps/{APP_ID}/audit-logs/"
+    assert calls[0].headers["authorization"] == "Bearer jwt-token"
+
+
+def test_grant_application_role_by_email() -> None:
+    calls: list[httpx2.Request] = []
+
+    def handler(request: httpx2.Request) -> httpx2.Response:
+        calls.append(request)
+        return _json({"message": "Access granted or invitation sent."}, status=202)
+
+    with LokSTEP(
+        APP_ID,
+        base_url="https://api.example.com",
+        access_token="jwt-token",
+        retries=0,
+        transport=httpx2.MockTransport(handler),
+    ) as lokstep:
+        lokstep.app_members.grant(email="dev@example.com", role="developer")
+    assert calls[0].url.path == f"/api/v1/apps/{APP_ID}/members/"
+    assert json.loads(calls[0].content) == {"email": "dev@example.com", "role": "developer"}

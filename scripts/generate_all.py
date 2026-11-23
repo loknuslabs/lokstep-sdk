@@ -443,7 +443,7 @@ def normalize_java_pom(pom: Path) -> None:
             "\n    <parent>\n"
             "        <groupId>io.loknuslabs</groupId>\n"
             "        <artifactId>lokstep-sdk-java-parent</artifactId>\n"
-            "        <version>0.2.0</version>\n"
+            "        <version>0.3.0</version>\n"
             "    </parent>"
         )
         text = text.replace("</modelVersion>", "</modelVersion>" + parent, 1)

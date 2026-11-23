@@ -7,7 +7,7 @@ import httpx2
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
-from ...models.paginated_audit_log_list import PaginatedAuditLogList
+from ...models.paginated_scoped_log_entry_list import PaginatedScopedLogEntryList
 from ...types import UNSET, Response, Unset
 
 
@@ -36,9 +36,9 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx2.Response
-) -> PaginatedAuditLogList | None:
+) -> PaginatedScopedLogEntryList | None:
     if response.status_code == 200:
-        response_200 = PaginatedAuditLogList.from_dict(response.json())
+        response_200 = PaginatedScopedLogEntryList.from_dict(response.json())
 
         return response_200
 
@@ -50,7 +50,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx2.Response
-) -> Response[PaginatedAuditLogList]:
+) -> Response[PaginatedScopedLogEntryList]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -64,11 +64,10 @@ def sync_detailed(
     *,
     client: AuthenticatedClient | Client,
     page: int | Unset = UNSET,
-) -> Response[PaginatedAuditLogList]:
-    """List audit logs for an organization
+) -> Response[PaginatedScopedLogEntryList]:
+    """List organization audit logs
 
-     NON-ADMIN: List audit logs for a specific organization where you have membership or are the
-    organization owner.
+     Organization owners, organization admins and staff. Organization-scope events only.
 
     Args:
         organization_id (UUID):
@@ -79,7 +78,7 @@ def sync_detailed(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[PaginatedAuditLogList]
+        Response[PaginatedScopedLogEntryList]
     """
 
     kwargs = _get_kwargs(
@@ -99,11 +98,10 @@ def sync(
     *,
     client: AuthenticatedClient | Client,
     page: int | Unset = UNSET,
-) -> PaginatedAuditLogList | None:
-    """List audit logs for an organization
+) -> PaginatedScopedLogEntryList | None:
+    """List organization audit logs
 
-     NON-ADMIN: List audit logs for a specific organization where you have membership or are the
-    organization owner.
+     Organization owners, organization admins and staff. Organization-scope events only.
 
     Args:
         organization_id (UUID):
@@ -114,7 +112,7 @@ def sync(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        PaginatedAuditLogList
+        PaginatedScopedLogEntryList
     """
 
     return sync_detailed(
@@ -129,11 +127,10 @@ async def asyncio_detailed(
     *,
     client: AuthenticatedClient | Client,
     page: int | Unset = UNSET,
-) -> Response[PaginatedAuditLogList]:
-    """List audit logs for an organization
+) -> Response[PaginatedScopedLogEntryList]:
+    """List organization audit logs
 
-     NON-ADMIN: List audit logs for a specific organization where you have membership or are the
-    organization owner.
+     Organization owners, organization admins and staff. Organization-scope events only.
 
     Args:
         organization_id (UUID):
@@ -144,7 +141,7 @@ async def asyncio_detailed(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[PaginatedAuditLogList]
+        Response[PaginatedScopedLogEntryList]
     """
 
     kwargs = _get_kwargs(
@@ -162,11 +159,10 @@ async def asyncio(
     *,
     client: AuthenticatedClient | Client,
     page: int | Unset = UNSET,
-) -> PaginatedAuditLogList | None:
-    """List audit logs for an organization
+) -> PaginatedScopedLogEntryList | None:
+    """List organization audit logs
 
-     NON-ADMIN: List audit logs for a specific organization where you have membership or are the
-    organization owner.
+     Organization owners, organization admins and staff. Organization-scope events only.
 
     Args:
         organization_id (UUID):
@@ -177,7 +173,7 @@ async def asyncio(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        PaginatedAuditLogList
+        PaginatedScopedLogEntryList
     """
 
     return (

@@ -60,6 +60,11 @@ public class User {
   @javax.annotation.Nonnull
   private String email;
 
+  public static final String SERIALIZED_NAME_EMAIL_VERIFIED = "email_verified";
+  @SerializedName(SERIALIZED_NAME_EMAIL_VERIFIED)
+  @javax.annotation.Nonnull
+  private Boolean emailVerified;
+
   public static final String SERIALIZED_NAME_FIRST_NAME = "first_name";
   @SerializedName(SERIALIZED_NAME_FIRST_NAME)
   @javax.annotation.Nullable
@@ -94,12 +99,14 @@ public class User {
   }
 
   public User(
+     Boolean emailVerified, 
      Boolean isStaff, 
      Boolean isActive, 
      OffsetDateTime dateJoined, 
      List<Group> groups
   ) {
     this();
+    this.emailVerified = emailVerified;
     this.isStaff = isStaff;
     this.isActive = isActive;
     this.dateJoined = dateJoined;
@@ -123,6 +130,17 @@ public class User {
   public void setEmail(@javax.annotation.Nonnull String email) {
     this.email = email;
   }
+
+
+  /**
+   * Get emailVerified
+   * @return emailVerified
+   */
+  @javax.annotation.Nonnull
+  public Boolean getEmailVerified() {
+    return emailVerified;
+  }
+
 
 
   public User firstName(@javax.annotation.Nullable String firstName) {
@@ -218,6 +236,7 @@ public class User {
     }
     User user = (User) o;
     return Objects.equals(this.email, user.email) &&
+        Objects.equals(this.emailVerified, user.emailVerified) &&
         Objects.equals(this.firstName, user.firstName) &&
         Objects.equals(this.lastName, user.lastName) &&
         Objects.equals(this.isStaff, user.isStaff) &&
@@ -228,7 +247,7 @@ public class User {
 
   @Override
   public int hashCode() {
-    return Objects.hash(email, firstName, lastName, isStaff, isActive, dateJoined, groups);
+    return Objects.hash(email, emailVerified, firstName, lastName, isStaff, isActive, dateJoined, groups);
   }
 
   @Override
@@ -236,6 +255,7 @@ public class User {
     StringBuilder sb = new StringBuilder();
     sb.append("class User {\n");
     sb.append("    email: ").append(toIndentedString(email)).append("\n");
+    sb.append("    emailVerified: ").append(toIndentedString(emailVerified)).append("\n");
     sb.append("    firstName: ").append(toIndentedString(firstName)).append("\n");
     sb.append("    lastName: ").append(toIndentedString(lastName)).append("\n");
     sb.append("    isStaff: ").append(toIndentedString(isStaff)).append("\n");
@@ -260,10 +280,10 @@ public class User {
 
   static {
     // a set of all properties/fields (JSON key names)
-    openapiFields = new HashSet<String>(Arrays.asList("email", "first_name", "last_name", "is_staff", "is_active", "date_joined", "groups"));
+    openapiFields = new HashSet<String>(Arrays.asList("email", "email_verified", "first_name", "last_name", "is_staff", "is_active", "date_joined", "groups"));
 
     // a set of required properties/fields (JSON key names)
-    openapiRequiredFields = new HashSet<String>(Arrays.asList("email", "is_staff", "is_active", "date_joined", "groups"));
+    openapiRequiredFields = new HashSet<String>(Arrays.asList("email", "email_verified", "is_staff", "is_active", "date_joined", "groups"));
   }
 
   /**

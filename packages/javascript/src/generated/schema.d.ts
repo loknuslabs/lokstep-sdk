@@ -225,6 +225,215 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/apps/{app_id}/members/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List or add application members
+         * @description List the members of an application, or grant a role by exact email. Adding never reveals whether the email has an account: an address with a verified account is granted the role, any other address receives a pending invitation that is claimed once the address is verified. Allowed for app admins, organization owners and admins, and staff. App admins cannot grant `admin`.
+         */
+        get: operations["v1_apps_members_list"];
+        put?: never;
+        /**
+         * List or add application members
+         * @description List the members of an application, or grant a role by exact email. Adding never reveals whether the email has an account: an address with a verified account is granted the role, any other address receives a pending invitation that is claimed once the address is verified. Allowed for app admins, organization owners and admins, and staff. App admins cannot grant `admin`.
+         */
+        post: operations["v1_apps_members_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/apps/{app_id}/members/query/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Query application members
+         * @description Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `app` (uuid), `created_at` (datetime), `role` (string), `source` (string), `status` (string), `updated_at` (datetime), `user__email` (string). Optional `ordering` is one of `role`, `status`, `source`, `user__email`, `app`, `created_at`, `updated_at`, with an optional leading `-`.
+         */
+        post: operations["v1_apps_members_query_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/apps/{app_id}/members/bulk/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add several application members
+         * @description Grant one role to up to 50 emails. The response is the same whichever addresses have accounts. Allowed for app admins, organization owners and admins, and staff.
+         */
+        post: operations["v1_apps_members_bulk_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/apps/{app_id}/members/invitations/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List pending application invitations
+         * @description Invitations for addresses that have not verified an account yet. Open and unexpired only.
+         */
+        get: operations["v1_apps_members_invitations_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/apps/{app_id}/members/invitations/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Cancel a pending application invitation */
+        delete: operations["v1_apps_members_invitations_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/apps/{app_id}/members/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Retrieve, change or remove an application member
+         * @description Change a member's role or status (suspend and reinstate are status changes), or remove the member. You cannot change your own row, grant a role above your own, or modify a member whose effective role is at or above yours unless you are an organization owner, organization admin or staff.
+         */
+        get: operations["v1_apps_members_retrieve"];
+        put?: never;
+        post?: never;
+        /**
+         * Retrieve, change or remove an application member
+         * @description Change a member's role or status (suspend and reinstate are status changes), or remove the member. You cannot change your own row, grant a role above your own, or modify a member whose effective role is at or above yours unless you are an organization owner, organization admin or staff.
+         */
+        delete: operations["v1_apps_members_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * Retrieve, change or remove an application member
+         * @description Change a member's role or status (suspend and reinstate are status changes), or remove the member. You cannot change your own row, grant a role above your own, or modify a member whose effective role is at or above yours unless you are an organization owner, organization admin or staff.
+         */
+        patch: operations["v1_apps_members_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/organizations/{organization_id}/app-members/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List application roles across an organization
+         * @description Every application member of every application in the organization, so an administrator can see one user's roles in one place. Changes are made on the application member endpoints. Organization owners, admins and staff only.
+         */
+        get: operations["v1_organizations_app_members_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizations/{organization_id}/app-members/query/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Query application roles across an organization
+         * @description Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `app` (uuid), `created_at` (datetime), `role` (string), `source` (string), `status` (string), `updated_at` (datetime), `user__email` (string). Optional `ordering` is one of `role`, `status`, `source`, `user__email`, `app`, `created_at`, `updated_at`, with an optional leading `-`.
+         */
+        post: operations["v1_organizations_app_members_query_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/user/email/verify/request/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send a verification email
+         * @description Email a verification link to the signed-in user's address. Verified addresses can accept application invitations. Does nothing when the address is already verified.
+         */
+        post: operations["v1_user_email_verify_request_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/user/email/verify/confirm/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Confirm an email address
+         * @description Confirm the address from the link in the verification email. Pending application invitations for the address are applied once it is verified.
+         */
+        post: operations["v1_user_email_verify_confirm_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/modules/": {
         parameters: {
             query?: never;
@@ -721,46 +930,6 @@ export interface paths {
         patch: operations["v1_admin_organizations_organization_modules_partial_update"];
         trace?: never;
     };
-    "/api/v1/admin/organizations/{organization_id}/audit-logs/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List audit logs (admin only)
-         * @description ADMIN ONLY: List audit logs for the selected organization.
-         */
-        get: operations["v1_admin_organizations_audit_logs_list"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/organizations/{organization_id}/audit-logs/query/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Query audit logs (admin only)
-         * @description Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `action` (string), `created_at` (datetime), `ip_address` (string), `resource_id` (string), `resource_type` (string), `user__email` (string). Optional `ordering` is one of `action`, `resource_type`, `resource_id`, `user__email`, `ip_address`, `created_at`, with an optional leading `-`.
-         */
-        post: operations["v1_admin_organizations_audit_logs_query_create"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/admin/organizations/{organization_id}/statistics/": {
         parameters: {
             query?: never;
@@ -1069,6 +1238,103 @@ export interface paths {
         patch: operations["v1_organization_members_partial_update"];
         trace?: never;
     };
+    "/api/v1/admin/audit-logs/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List platform audit logs
+         * @description STAFF: Platform-scope events only. Requires the same 2FA gate as Django admin when it is enabled.
+         */
+        get: operations["v1_admin_audit_logs_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/audit-logs/query/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Query platform audit logs
+         * @description Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `action` (int), `actor_email` (string), `content_type__model` (string), `event` (string), `object_repr` (string), `timestamp` (datetime). Optional `ordering` is one of `event`, `action`, `actor_email`, `object_repr`, `content_type__model`, `timestamp`, with an optional leading `-`.
+         */
+        post: operations["v1_admin_audit_logs_query_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/audit-logs/events/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Platform audit event catalog */
+        get: operations["v1_admin_audit_logs_events_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/organizations/{organization_id}/audit-logs/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List organization audit logs
+         * @description Organization owners, organization admins and staff. Organization-scope events only.
+         */
+        get: operations["v1_admin_organizations_audit_logs_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/organizations/{organization_id}/audit-logs/query/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Query organization audit logs
+         * @description Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `action` (int), `actor_email` (string), `content_type__model` (string), `event` (string), `object_repr` (string), `timestamp` (datetime). Optional `ordering` is one of `event`, `action`, `actor_email`, `object_repr`, `content_type__model`, `timestamp`, with an optional leading `-`.
+         */
+        post: operations["v1_admin_organizations_audit_logs_query_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/organizations/{organization_id}/audit-logs/": {
         parameters: {
             query?: never;
@@ -1077,8 +1343,8 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * List audit logs for an organization
-         * @description NON-ADMIN: List audit logs for a specific organization where you have membership or are the organization owner.
+         * List organization audit logs
+         * @description Organization owners, organization admins and staff. Organization-scope events only.
          */
         get: operations["v1_organizations_audit_logs_list"];
         put?: never;
@@ -1099,10 +1365,84 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Query audit logs for an organization
-         * @description Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `action` (string), `created_at` (datetime), `ip_address` (string), `resource_id` (string), `resource_type` (string), `user__email` (string). Optional `ordering` is one of `action`, `resource_type`, `resource_id`, `user__email`, `ip_address`, `created_at`, with an optional leading `-`.
+         * Query organization audit logs
+         * @description Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `action` (int), `actor_email` (string), `content_type__model` (string), `event` (string), `object_repr` (string), `timestamp` (datetime). Optional `ordering` is one of `event`, `action`, `actor_email`, `object_repr`, `content_type__model`, `timestamp`, with an optional leading `-`.
          */
         post: operations["v1_organizations_audit_logs_query_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizations/{organization_id}/audit-logs/events/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Organization audit event catalog */
+        get: operations["v1_organizations_audit_logs_events_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/apps/{app_id}/audit-logs/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List application audit logs
+         * @description Application admins, organization owners and admins, and staff. Application-scope events for this app.
+         */
+        get: operations["v1_apps_audit_logs_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/apps/{app_id}/audit-logs/query/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Query application audit logs
+         * @description Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `action` (int), `actor_email` (string), `content_type__model` (string), `event` (string), `object_repr` (string), `timestamp` (datetime). Optional `ordering` is one of `event`, `action`, `actor_email`, `object_repr`, `content_type__model`, `timestamp`, with an optional leading `-`.
+         */
+        post: operations["v1_apps_audit_logs_query_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/apps/{app_id}/audit-logs/events/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Application audit event catalog */
+        get: operations["v1_apps_audit_logs_events_retrieve"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -7994,8 +8334,18 @@ export interface components {
             /** Format: uuid */
             id: string;
             name: string;
+            role: (components["schemas"]["AppEntitlementRoleEnum"] | components["schemas"]["NullEnum"]) | null;
+            capabilities: string[];
             access: components["schemas"]["EntitlementAccess"];
         };
+        /**
+         * @description * `admin` - admin
+         *     * `developer` - developer
+         *     * `beta_tester` - beta_tester
+         *     * `user` - user
+         * @enum {string}
+         */
+        AppEntitlementRoleEnum: "admin" | "developer" | "beta_tester" | "user";
         AppLink: {
             /** Format: uuid */
             id?: string;
@@ -8018,6 +8368,60 @@ export interface components {
             url: string;
             /** Format: int64 */
             sort_order?: number;
+        };
+        AppMember: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            readonly app: string;
+            readonly app_name: string;
+            readonly user: components["schemas"]["AppMemberUser"];
+            readonly role: components["schemas"]["Role8eaEnum"];
+            readonly status: components["schemas"]["StatusE75Enum"];
+            readonly source: components["schemas"]["SourceEnum"];
+            readonly granted_by: string | null;
+            readonly effective_role: string | null;
+            readonly effective_role_source: string | null;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly updated_at: string;
+        };
+        AppMemberAccepted: {
+            message: string;
+        };
+        AppMemberBulkCreateRequest: {
+            emails: string[];
+            role: components["schemas"]["Role8eaEnum"];
+        };
+        AppMemberCreateRequest: {
+            /** Format: email */
+            email: string;
+            role: components["schemas"]["Role8eaEnum"];
+        };
+        AppMemberInvitation: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            readonly app: string;
+            /** Format: email */
+            readonly email: string;
+            readonly role: components["schemas"]["Role8eaEnum"];
+            readonly status: string;
+            readonly invited_by: string | null;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly expires_at: string;
+        };
+        AppMemberUser: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: email */
+            readonly email: string;
+            readonly first_name: string;
+            readonly last_name: string;
+            readonly email_verified: boolean;
         };
         AppPaymentSettings: {
             /** Format: uuid */
@@ -8092,19 +8496,9 @@ export interface components {
             cancel_at_period_end?: boolean;
             stripe_subscription_id?: string;
         };
-        AuditLog: {
-            /** Format: uuid */
-            readonly id: string;
-            /** Format: uuid */
-            organization: string;
-            user?: number | null;
-            action: string;
-            resource_type: string;
-            resource_id: string;
-            metadata?: unknown;
-            ip_address?: string | null;
-            /** Format: date-time */
-            readonly created_at: string;
+        AuditEventCatalog: {
+            event: string;
+            label: string;
         };
         /**
          * @description * `token` - Fine-grained token
@@ -8843,6 +9237,12 @@ export interface components {
         DeploymentTypeEnum: "self_hosted" | "local" | "app_store";
         DisableTwoFAResponse: {
             message: string;
+        };
+        EmailVerificationConfirmRequest: {
+            token: string;
+        };
+        EmailVerificationStatus: {
+            email_verified: boolean;
         };
         /**
          * @description * `feature_request` - Feature request
@@ -10003,6 +10403,51 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["App"][];
         };
+        PaginatedAppMemberAcceptedList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["AppMemberAccepted"][];
+        };
+        PaginatedAppMemberInvitationList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["AppMemberInvitation"][];
+        };
+        PaginatedAppMemberList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["AppMember"][];
+        };
         PaginatedAppPaymentSettingsList: {
             /** @example 123 */
             count: number;
@@ -10032,21 +10477,6 @@ export interface components {
              */
             previous?: string | null;
             results: components["schemas"]["AppSubscription"][];
-        };
-        PaginatedAuditLogList: {
-            /** @example 123 */
-            count: number;
-            /**
-             * Format: uri
-             * @example http://api.example.org/accounts/?page=4
-             */
-            next?: string | null;
-            /**
-             * Format: uri
-             * @example http://api.example.org/accounts/?page=2
-             */
-            previous?: string | null;
-            results: components["schemas"]["AuditLog"][];
         };
         PaginatedBetaBuildList: {
             /** @example 123 */
@@ -10588,6 +11018,21 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["Refund"][];
         };
+        PaginatedScopedLogEntryList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["ScopedLogEntry"][];
+        };
         PaginatedStripeAccountList: {
             /** @example 123 */
             count: number;
@@ -10737,6 +11182,10 @@ export interface components {
         PasswordResetValidateRequest: {
             uid: string;
             token: string;
+        };
+        PatchedAppMemberUpdateRequest: {
+            role?: components["schemas"]["Role8eaEnum"];
+            status?: components["schemas"]["StatusE75Enum"];
         };
         PatchedAppPaymentSettingsRequest: {
             /** Format: uuid */
@@ -11158,7 +11607,7 @@ export interface components {
         };
         PatchedSubscriptionPlanRequest: {
             /** @default organization */
-            scope: components["schemas"]["ScopeEnum"];
+            scope: components["schemas"]["SubscriptionPlanScopeEnum"];
             /**
              * Format: uuid
              * @description Optional owner for custom org-specific plans.
@@ -11656,16 +12105,57 @@ export interface components {
          */
         RichTextFormatEnum: "markdown" | "html";
         /**
-         * @description * `organization` - Organization
+         * @description * `admin` - Admin
+         *     * `developer` - Developer
+         *     * `beta_tester` - Beta tester
+         *     * `user` - User
+         * @enum {string}
+         */
+        Role8eaEnum: "admin" | "developer" | "beta_tester" | "user";
+        ScopedLogEntry: {
+            readonly id: number;
+            /** Format: date-time */
+            readonly timestamp: string;
+            readonly scope: components["schemas"]["ScopedLogEntryScopeEnum"];
+            readonly event: string;
+            readonly action: string;
+            readonly actor: {
+                [key: string]: unknown;
+            };
+            readonly object_type: string | null;
+            readonly object_id: string;
+            /** Object representation */
+            readonly object_repr: string;
+            /** Change message */
+            readonly changes: unknown;
+            /** Format: uuid */
+            readonly organization_id: string | null;
+            readonly organization_name: string;
+            /** Format: uuid */
+            readonly app_id: string | null;
+            readonly app_name: string;
+            readonly remote_addr: string | null;
+        };
+        /**
+         * @description * `platform` - Platform
+         *     * `organization` - Organization
          *     * `application` - Application
          * @enum {string}
          */
-        ScopeEnum: "organization" | "application";
+        ScopedLogEntryScopeEnum: "platform" | "organization" | "application";
         SimpleJwtTokenPairResponse: {
             access: string;
             refresh: string;
             requires_2fa: boolean;
         };
+        /**
+         * @description * `manual` - Manual
+         *     * `beta_program` - Beta program
+         *     * `group_backfill` - Group backfill
+         *     * `invitation` - Invitation
+         * @enum {string}
+         */
+        SourceEnum: "manual" | "beta_program" | "group_backfill" | "invitation";
         /**
          * @description * `any` - Any
          *     * `feature_request` - Feature request
@@ -11756,6 +12246,12 @@ export interface components {
          */
         Status4e4Enum: "open" | "triaged" | "in_progress" | "blocked" | "resolved" | "closed";
         /**
+         * @description * `active` - Active
+         *     * `suspended` - Suspended
+         * @enum {string}
+         */
+        StatusE75Enum: "active" | "suspended";
+        /**
          * @description * `submitted` - Submitted
          *     * `reviewing` - Reviewing
          *     * `accepted` - Accepted
@@ -11832,7 +12328,7 @@ export interface components {
             /** Format: uuid */
             readonly id: string;
             /** @default organization */
-            scope: components["schemas"]["ScopeEnum"];
+            scope: components["schemas"]["SubscriptionPlanScopeEnum"];
             /**
              * Format: uuid
              * @description Optional owner for custom org-specific plans.
@@ -11858,7 +12354,7 @@ export interface components {
         };
         SubscriptionPlanRequest: {
             /** @default organization */
-            scope: components["schemas"]["ScopeEnum"];
+            scope: components["schemas"]["SubscriptionPlanScopeEnum"];
             /**
              * Format: uuid
              * @description Optional owner for custom org-specific plans.
@@ -11877,6 +12373,12 @@ export interface components {
             description?: string;
             is_active?: boolean;
         };
+        /**
+         * @description * `organization` - Organization
+         *     * `application` - Application
+         * @enum {string}
+         */
+        SubscriptionPlanScopeEnum: "organization" | "application";
         SupportTicket: {
             /** Format: uuid */
             readonly id: string;
@@ -12056,6 +12558,7 @@ export interface components {
         User: {
             /** Format: email */
             email: string;
+            readonly email_verified: boolean;
             first_name?: string;
             last_name?: string;
             /**
@@ -12438,6 +12941,355 @@ export interface operations {
                 content?: never;
             };
             /** @description Invalid token or password validation failed */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    v1_apps_members_list: {
+        parameters: {
+            query?: {
+                /** @description A page number within the paginated result set. */
+                page?: number;
+            };
+            header?: never;
+            path: {
+                app_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedAppMemberList"];
+                };
+            };
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedAppMemberAcceptedList"];
+                };
+            };
+        };
+    };
+    v1_apps_members_create: {
+        parameters: {
+            query?: {
+                /** @description A page number within the paginated result set. */
+                page?: number;
+            };
+            header?: never;
+            path: {
+                app_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AppMemberCreateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["AppMemberCreateRequest"];
+                "multipart/form-data": components["schemas"]["AppMemberCreateRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedAppMemberList"];
+                };
+            };
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppMemberAccepted"];
+                };
+            };
+        };
+    };
+    v1_apps_members_query_create: {
+        parameters: {
+            query?: {
+                /** @description A page number within the paginated result set. */
+                page?: number;
+            };
+            header?: never;
+            path: {
+                app_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ListQueryRequestRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ListQueryRequestRequest"];
+                "multipart/form-data": components["schemas"]["ListQueryRequestRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedAppMemberList"];
+                };
+            };
+        };
+    };
+    v1_apps_members_bulk_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                app_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AppMemberBulkCreateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["AppMemberBulkCreateRequest"];
+                "multipart/form-data": components["schemas"]["AppMemberBulkCreateRequest"];
+            };
+        };
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppMemberAccepted"];
+                };
+            };
+        };
+    };
+    v1_apps_members_invitations_list: {
+        parameters: {
+            query?: {
+                /** @description A page number within the paginated result set. */
+                page?: number;
+            };
+            header?: never;
+            path: {
+                app_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedAppMemberInvitationList"];
+                };
+            };
+        };
+    };
+    v1_apps_members_invitations_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                app_id: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    v1_apps_members_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                app_id: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppMember"];
+                };
+            };
+        };
+    };
+    v1_apps_members_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                app_id: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppMember"];
+                };
+            };
+        };
+    };
+    v1_apps_members_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                app_id: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedAppMemberUpdateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedAppMemberUpdateRequest"];
+                "multipart/form-data": components["schemas"]["PatchedAppMemberUpdateRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppMember"];
+                };
+            };
+        };
+    };
+    v1_organizations_app_members_list: {
+        parameters: {
+            query?: {
+                /** @description A page number within the paginated result set. */
+                page?: number;
+            };
+            header?: never;
+            path: {
+                organization_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedAppMemberList"];
+                };
+            };
+        };
+    };
+    v1_organizations_app_members_query_create: {
+        parameters: {
+            query?: {
+                /** @description A page number within the paginated result set. */
+                page?: number;
+            };
+            header?: never;
+            path: {
+                organization_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ListQueryRequestRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ListQueryRequestRequest"];
+                "multipart/form-data": components["schemas"]["ListQueryRequestRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedAppMemberList"];
+                };
+            };
+        };
+    };
+    v1_user_email_verify_request_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmailVerificationStatus"];
+                };
+            };
+        };
+    };
+    v1_user_email_verify_confirm_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EmailVerificationConfirmRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["EmailVerificationConfirmRequest"];
+                "multipart/form-data": components["schemas"]["EmailVerificationConfirmRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmailVerificationStatus"];
+                };
+            };
+            /** @description Invalid or expired token */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -13619,60 +14471,6 @@ export interface operations {
             };
         };
     };
-    v1_admin_organizations_audit_logs_list: {
-        parameters: {
-            query?: {
-                /** @description A page number within the paginated result set. */
-                page?: number;
-            };
-            header?: never;
-            path: {
-                organization_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedAuditLogList"];
-                };
-            };
-        };
-    };
-    v1_admin_organizations_audit_logs_query_create: {
-        parameters: {
-            query?: {
-                /** @description A page number within the paginated result set. */
-                page?: number;
-            };
-            header?: never;
-            path: {
-                organization_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["ListQueryRequestRequest"];
-                "application/x-www-form-urlencoded": components["schemas"]["ListQueryRequestRequest"];
-                "multipart/form-data": components["schemas"]["ListQueryRequestRequest"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedAuditLogList"];
-                };
-            };
-        };
-    };
     v1_admin_organizations_statistics_retrieve: {
         parameters: {
             query?: never;
@@ -14341,6 +15139,129 @@ export interface operations {
             };
         };
     };
+    v1_admin_audit_logs_list: {
+        parameters: {
+            query?: {
+                /** @description A page number within the paginated result set. */
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedScopedLogEntryList"];
+                };
+            };
+        };
+    };
+    v1_admin_audit_logs_query_create: {
+        parameters: {
+            query?: {
+                /** @description A page number within the paginated result set. */
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ListQueryRequestRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ListQueryRequestRequest"];
+                "multipart/form-data": components["schemas"]["ListQueryRequestRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedScopedLogEntryList"];
+                };
+            };
+        };
+    };
+    v1_admin_audit_logs_events_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditEventCatalog"][];
+                };
+            };
+        };
+    };
+    v1_admin_organizations_audit_logs_list: {
+        parameters: {
+            query?: {
+                /** @description A page number within the paginated result set. */
+                page?: number;
+            };
+            header?: never;
+            path: {
+                organization_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedScopedLogEntryList"];
+                };
+            };
+        };
+    };
+    v1_admin_organizations_audit_logs_query_create: {
+        parameters: {
+            query?: {
+                /** @description A page number within the paginated result set. */
+                page?: number;
+            };
+            header?: never;
+            path: {
+                organization_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ListQueryRequestRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ListQueryRequestRequest"];
+                "multipart/form-data": components["schemas"]["ListQueryRequestRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedScopedLogEntryList"];
+                };
+            };
+        };
+    };
     v1_organizations_audit_logs_list: {
         parameters: {
             query?: {
@@ -14360,7 +15281,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PaginatedAuditLogList"];
+                    "application/json": components["schemas"]["PaginatedScopedLogEntryList"];
                 };
             };
         };
@@ -14390,7 +15311,103 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PaginatedAuditLogList"];
+                    "application/json": components["schemas"]["PaginatedScopedLogEntryList"];
+                };
+            };
+        };
+    };
+    v1_organizations_audit_logs_events_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organization_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditEventCatalog"][];
+                };
+            };
+        };
+    };
+    v1_apps_audit_logs_list: {
+        parameters: {
+            query?: {
+                /** @description A page number within the paginated result set. */
+                page?: number;
+            };
+            header?: never;
+            path: {
+                app_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedScopedLogEntryList"];
+                };
+            };
+        };
+    };
+    v1_apps_audit_logs_query_create: {
+        parameters: {
+            query?: {
+                /** @description A page number within the paginated result set. */
+                page?: number;
+            };
+            header?: never;
+            path: {
+                app_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ListQueryRequestRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ListQueryRequestRequest"];
+                "multipart/form-data": components["schemas"]["ListQueryRequestRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedScopedLogEntryList"];
+                };
+            };
+        };
+    };
+    v1_apps_audit_logs_events_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                app_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditEventCatalog"][];
                 };
             };
         };
@@ -14411,13 +15428,12 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            /** @description No response body */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": components["schemas"]["PaginatedLicenseKeyList"];
-                };
+                content?: never;
             };
         };
     };

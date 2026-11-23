@@ -19,7 +19,7 @@ import com.google.gson.annotations.JsonAdapter;
 import com.google.gson.annotations.SerializedName;
 import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonWriter;
-import io.loknuslabs.lokstep.generated.model.AuditLog;
+import io.loknuslabs.lokstep.generated.model.ScopedLogEntry;
 import java.io.IOException;
 import java.net.URI;
 import java.util.ArrayList;
@@ -51,10 +51,10 @@ import java.util.Set;
 import io.loknuslabs.lokstep.generated.client.JSON;
 
 /**
- * PaginatedAuditLogList
+ * PaginatedScopedLogEntryList
  */
 @javax.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.27.0")
-public class PaginatedAuditLogList {
+public class PaginatedScopedLogEntryList {
   public static final String SERIALIZED_NAME_COUNT = "count";
   @SerializedName(SERIALIZED_NAME_COUNT)
   @javax.annotation.Nonnull
@@ -73,12 +73,12 @@ public class PaginatedAuditLogList {
   public static final String SERIALIZED_NAME_RESULTS = "results";
   @SerializedName(SERIALIZED_NAME_RESULTS)
   @javax.annotation.Nonnull
-  private List<AuditLog> results = new ArrayList<>();
+  private List<ScopedLogEntry> results = new ArrayList<>();
 
-  public PaginatedAuditLogList() {
+  public PaginatedScopedLogEntryList() {
   }
 
-  public PaginatedAuditLogList count(@javax.annotation.Nonnull Integer count) {
+  public PaginatedScopedLogEntryList count(@javax.annotation.Nonnull Integer count) {
     this.count = count;
     return this;
   }
@@ -97,7 +97,7 @@ public class PaginatedAuditLogList {
   }
 
 
-  public PaginatedAuditLogList next(@javax.annotation.Nullable URI next) {
+  public PaginatedScopedLogEntryList next(@javax.annotation.Nullable URI next) {
     this.next = next;
     return this;
   }
@@ -116,7 +116,7 @@ public class PaginatedAuditLogList {
   }
 
 
-  public PaginatedAuditLogList previous(@javax.annotation.Nullable URI previous) {
+  public PaginatedScopedLogEntryList previous(@javax.annotation.Nullable URI previous) {
     this.previous = previous;
     return this;
   }
@@ -135,12 +135,12 @@ public class PaginatedAuditLogList {
   }
 
 
-  public PaginatedAuditLogList results(@javax.annotation.Nonnull List<AuditLog> results) {
+  public PaginatedScopedLogEntryList results(@javax.annotation.Nonnull List<ScopedLogEntry> results) {
     this.results = results;
     return this;
   }
 
-  public PaginatedAuditLogList addResultsItem(AuditLog resultsItem) {
+  public PaginatedScopedLogEntryList addResultsItem(ScopedLogEntry resultsItem) {
     if (this.results == null) {
       this.results = new ArrayList<>();
     }
@@ -153,11 +153,11 @@ public class PaginatedAuditLogList {
    * @return results
    */
   @javax.annotation.Nonnull
-  public List<AuditLog> getResults() {
+  public List<ScopedLogEntry> getResults() {
     return results;
   }
 
-  public void setResults(@javax.annotation.Nonnull List<AuditLog> results) {
+  public void setResults(@javax.annotation.Nonnull List<ScopedLogEntry> results) {
     this.results = results;
   }
 
@@ -171,11 +171,11 @@ public class PaginatedAuditLogList {
     if (o == null || getClass() != o.getClass()) {
       return false;
     }
-    PaginatedAuditLogList paginatedAuditLogList = (PaginatedAuditLogList) o;
-    return Objects.equals(this.count, paginatedAuditLogList.count) &&
-        Objects.equals(this.next, paginatedAuditLogList.next) &&
-        Objects.equals(this.previous, paginatedAuditLogList.previous) &&
-        Objects.equals(this.results, paginatedAuditLogList.results);
+    PaginatedScopedLogEntryList paginatedScopedLogEntryList = (PaginatedScopedLogEntryList) o;
+    return Objects.equals(this.count, paginatedScopedLogEntryList.count) &&
+        Objects.equals(this.next, paginatedScopedLogEntryList.next) &&
+        Objects.equals(this.previous, paginatedScopedLogEntryList.previous) &&
+        Objects.equals(this.results, paginatedScopedLogEntryList.results);
   }
 
   @Override
@@ -186,7 +186,7 @@ public class PaginatedAuditLogList {
   @Override
   public String toString() {
     StringBuilder sb = new StringBuilder();
-    sb.append("class PaginatedAuditLogList {\n");
+    sb.append("class PaginatedScopedLogEntryList {\n");
     sb.append("    count: ").append(toIndentedString(count)).append("\n");
     sb.append("    next: ").append(toIndentedString(next)).append("\n");
     sb.append("    previous: ").append(toIndentedString(previous)).append("\n");
@@ -219,25 +219,25 @@ public class PaginatedAuditLogList {
    * Validates the JSON Element and throws an exception if issues found
    *
    * @param jsonElement JSON Element
-   * @throws IOException if the JSON Element is invalid with respect to PaginatedAuditLogList
+   * @throws IOException if the JSON Element is invalid with respect to PaginatedScopedLogEntryList
    */
   public static void validateJsonElement(JsonElement jsonElement) throws IOException {
       if (jsonElement == null) {
-        if (!PaginatedAuditLogList.openapiRequiredFields.isEmpty()) { // has required fields but JSON element is null
-          throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "The required field(s) %s in PaginatedAuditLogList is not found in the empty JSON string", PaginatedAuditLogList.openapiRequiredFields.toString()));
+        if (!PaginatedScopedLogEntryList.openapiRequiredFields.isEmpty()) { // has required fields but JSON element is null
+          throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "The required field(s) %s in PaginatedScopedLogEntryList is not found in the empty JSON string", PaginatedScopedLogEntryList.openapiRequiredFields.toString()));
         }
       }
 
       Set<Map.Entry<String, JsonElement>> entries = jsonElement.getAsJsonObject().entrySet();
       // check to see if the JSON string contains additional fields
       for (Map.Entry<String, JsonElement> entry : entries) {
-        if (!PaginatedAuditLogList.openapiFields.contains(entry.getKey())) {
-          throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "The field `%s` in the JSON string is not defined in the `PaginatedAuditLogList` properties. JSON: %s", entry.getKey(), jsonElement.toString()));
+        if (!PaginatedScopedLogEntryList.openapiFields.contains(entry.getKey())) {
+          throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "The field `%s` in the JSON string is not defined in the `PaginatedScopedLogEntryList` properties. JSON: %s", entry.getKey(), jsonElement.toString()));
         }
       }
 
       // check to make sure all required properties/fields are present in the JSON string
-      for (String requiredField : PaginatedAuditLogList.openapiRequiredFields) {
+      for (String requiredField : PaginatedScopedLogEntryList.openapiRequiredFields) {
         if (jsonElement.getAsJsonObject().get(requiredField) == null) {
           throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "The required field `%s` is not found in the JSON string: %s", requiredField, jsonElement.toString()));
         }
@@ -256,7 +256,7 @@ public class PaginatedAuditLogList {
         JsonArray jsonArrayresults = jsonObj.getAsJsonArray("results");
         // validate the required field `results` (array)
         for (int i = 0; i < jsonArrayresults.size(); i++) {
-          AuditLog.validateJsonElement(jsonArrayresults.get(i));
+          ScopedLogEntry.validateJsonElement(jsonArrayresults.get(i));
         }
       }
   }
@@ -265,22 +265,22 @@ public class PaginatedAuditLogList {
     @SuppressWarnings("unchecked")
     @Override
     public <T> TypeAdapter<T> create(Gson gson, TypeToken<T> type) {
-       if (!PaginatedAuditLogList.class.isAssignableFrom(type.getRawType())) {
-         return null; // this class only serializes 'PaginatedAuditLogList' and its subtypes
+       if (!PaginatedScopedLogEntryList.class.isAssignableFrom(type.getRawType())) {
+         return null; // this class only serializes 'PaginatedScopedLogEntryList' and its subtypes
        }
        final TypeAdapter<JsonElement> elementAdapter = gson.getAdapter(JsonElement.class);
-       final TypeAdapter<PaginatedAuditLogList> thisAdapter
-                        = gson.getDelegateAdapter(this, TypeToken.get(PaginatedAuditLogList.class));
+       final TypeAdapter<PaginatedScopedLogEntryList> thisAdapter
+                        = gson.getDelegateAdapter(this, TypeToken.get(PaginatedScopedLogEntryList.class));
 
-       return (TypeAdapter<T>) new TypeAdapter<PaginatedAuditLogList>() {
+       return (TypeAdapter<T>) new TypeAdapter<PaginatedScopedLogEntryList>() {
            @Override
-           public void write(JsonWriter out, PaginatedAuditLogList value) throws IOException {
+           public void write(JsonWriter out, PaginatedScopedLogEntryList value) throws IOException {
              JsonObject obj = thisAdapter.toJsonTree(value).getAsJsonObject();
              elementAdapter.write(out, obj);
            }
 
            @Override
-           public PaginatedAuditLogList read(JsonReader in) throws IOException {
+           public PaginatedScopedLogEntryList read(JsonReader in) throws IOException {
              JsonElement jsonElement = elementAdapter.read(in);
              validateJsonElement(jsonElement);
              return thisAdapter.fromJsonTree(jsonElement);
@@ -291,18 +291,18 @@ public class PaginatedAuditLogList {
   }
 
   /**
-   * Create an instance of PaginatedAuditLogList given an JSON string
+   * Create an instance of PaginatedScopedLogEntryList given an JSON string
    *
    * @param jsonString JSON string
-   * @return An instance of PaginatedAuditLogList
-   * @throws IOException if the JSON string is invalid with respect to PaginatedAuditLogList
+   * @return An instance of PaginatedScopedLogEntryList
+   * @throws IOException if the JSON string is invalid with respect to PaginatedScopedLogEntryList
    */
-  public static PaginatedAuditLogList fromJson(String jsonString) throws IOException {
-    return JSON.getGson().fromJson(jsonString, PaginatedAuditLogList.class);
+  public static PaginatedScopedLogEntryList fromJson(String jsonString) throws IOException {
+    return JSON.getGson().fromJson(jsonString, PaginatedScopedLogEntryList.class);
   }
 
   /**
-   * Convert an instance of PaginatedAuditLogList to an JSON string
+   * Convert an instance of PaginatedScopedLogEntryList to an JSON string
    *
    * @return JSON string
    */

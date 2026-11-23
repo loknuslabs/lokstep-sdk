@@ -24,10 +24,12 @@ import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonWriter;
 
 /**
- * * &#x60;organization&#x60; - Organization * &#x60;application&#x60; - Application
+ * * &#x60;platform&#x60; - Platform * &#x60;organization&#x60; - Organization * &#x60;application&#x60; - Application
  */
-@JsonAdapter(ScopeEnum.Adapter.class)
-public enum ScopeEnum {
+@JsonAdapter(ScopedLogEntryScopeEnum.Adapter.class)
+public enum ScopedLogEntryScopeEnum {
+  
+  PLATFORM("platform"),
   
   ORGANIZATION("organization"),
   
@@ -35,7 +37,7 @@ public enum ScopeEnum {
 
   private String value;
 
-  ScopeEnum(String value) {
+  ScopedLogEntryScopeEnum(String value) {
     this.value = value;
   }
 
@@ -48,8 +50,8 @@ public enum ScopeEnum {
     return String.valueOf(value);
   }
 
-  public static ScopeEnum fromValue(String value) {
-    for (ScopeEnum b : ScopeEnum.values()) {
+  public static ScopedLogEntryScopeEnum fromValue(String value) {
+    for (ScopedLogEntryScopeEnum b : ScopedLogEntryScopeEnum.values()) {
       if (b.value.equals(value)) {
         return b;
       }
@@ -57,22 +59,22 @@ public enum ScopeEnum {
     throw new IllegalArgumentException("Unexpected value '" + value + "'");
   }
 
-  public static class Adapter extends TypeAdapter<ScopeEnum> {
+  public static class Adapter extends TypeAdapter<ScopedLogEntryScopeEnum> {
     @Override
-    public void write(final JsonWriter jsonWriter, final ScopeEnum enumeration) throws IOException {
+    public void write(final JsonWriter jsonWriter, final ScopedLogEntryScopeEnum enumeration) throws IOException {
       jsonWriter.value(enumeration.getValue());
     }
 
     @Override
-    public ScopeEnum read(final JsonReader jsonReader) throws IOException {
+    public ScopedLogEntryScopeEnum read(final JsonReader jsonReader) throws IOException {
       String value = jsonReader.nextString();
-      return ScopeEnum.fromValue(value);
+      return ScopedLogEntryScopeEnum.fromValue(value);
     }
   }
 
   public static void validateJsonElement(JsonElement jsonElement) throws IOException {
     String value = jsonElement.getAsString();
-    ScopeEnum.fromValue(value);
+    ScopedLogEntryScopeEnum.fromValue(value);
   }
 }
 
