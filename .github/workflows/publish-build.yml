@@ -1,0 +1,250 @@
+# Reusable workflow: register a build with the LokSTEP API.
+#
+# It POSTs the build's version, links, and checksum to the LokSTEP "new build" endpoint
+# (POST /api/v1/github/builds/), which records the build against your application.
+#
+# Call it from a workflow in your own repository:
+#
+#   jobs:
+#     publish-build:
+#       uses: loknuslabs/lokstep-sdk/.github/workflows/publish-build.yml@main
+#       with:
+#         api_base_url: https://lokstep.example.com
+#         app_id: 00000000-0000-0000-0000-000000000000
+#         version_number: "1.2.3"
+#         release_link: https://github.com/your-org/your-repo/releases/tag/v1.2.3
+#         platform: docker
+#       secrets:
+#         LOKSTEP_API_KEY: ${{ secrets.LOKSTEP_API_KEY }}
+#
+# See docs/build-publishing.md for every input, the API key requirements, and examples
+# that compute the inputs with the build-info-*.yml workflows.
+
+name: Publish Build to LokSTEP
+
+on:
+  workflow_call:
+    inputs:
+      api_base_url:
+        description: >
+          Base URL of the LokSTEP API, without a path, for example https://lokstep.example.com.
+          It must use https, except for localhost.
+        required: true
+        type: string
+      app_id:
+        description: UUID of the LokSTEP application the build belongs to.
+        required: true
+        type: string
+      version_number:
+        description: Version of the build, for example 1.2.3.
+        required: true
+        type: string
+      release_link:
+        description: URL of the release page.
+        required: true
+        type: string
+      platform:
+        description: >
+          One of macos_silicon, macos_intel, windows, linux_arch, linux_deb, web, android, ios,
+          docker.
+        required: true
+        type: string
+      release_notes:
+        description: Release notes for this build.
+        required: false
+        type: string
+        default: ""
+      track:
+        description: One of stable, beta, dev.
+        required: false
+        type: string
+        default: "dev"
+      deployment_type:
+        description: One of self_hosted, local, app_store.
+        required: false
+        type: string
+        default: "self_hosted"
+      component:
+        description: One of server, client, other.
+        required: false
+        type: string
+        default: "server"
+      download_links:
+        description: 'JSON array of download URLs, for example ["https://example.com/app.zip"].'
+        required: false
+        type: string
+        default: "[]"
+      checksum:
+        description: Optional SHA-256 checksum of the artifact.
+        required: false
+        type: string
+        default: ""
+      endpoint_path:
+        description: Path of the create-build endpoint. Change it only if your deployment differs.
+        required: false
+        type: string
+        default: "/api/v1/github/builds/"
+      retries:
+        description: >
+          Times to retry a transient failure. The default is 0, because a request that timed out
+          may already have created the build.
+        required: false
+        type: number
+        default: 0
+      dry_run:
+        description: Print the request without sending it.
+        required: false
+        type: boolean
+        default: false
+    secrets:
+      LOKSTEP_API_KEY:
+        description: >
+          A LokSTEP user API key (Authorization "Api-Key" scheme) whose owner is an owner or
+          admin of the application's organization.
+        required: true
+    outputs:
+      build_id:
+        description: ID of the build LokSTEP created. Empty on a dry run.
+        value: ${{ jobs.publish.outputs.build_id }}
+
+permissions: {}
+
+jobs:
+  publish:
+    name: Publish build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      build_id: ${{ steps.post.outputs.build_id }}
+    steps:
+      - name: Send the build to LokSTEP
+        id: post
+        env:
+          API_BASE_URL: ${{ inputs.api_base_url }}
+          APP_ID: ${{ inputs.app_id }}
+          VERSION_NUMBER: ${{ inputs.version_number }}
+          RELEASE_NOTES: ${{ inputs.release_notes }}
+          RELEASE_LINK: ${{ inputs.release_link }}
+          TRACK: ${{ inputs.track }}
+          PLATFORM: ${{ inputs.platform }}
+          DEPLOYMENT_TYPE: ${{ inputs.deployment_type }}
+          COMPONENT: ${{ inputs.component }}
+          DOWNLOAD_LINKS_JSON: ${{ inputs.download_links }}
+          CHECKSUM: ${{ inputs.checksum }}
+          ENDPOINT_PATH: ${{ inputs.endpoint_path }}
+          RETRIES: ${{ inputs.retries }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          LOKSTEP_API_KEY: ${{ secrets.LOKSTEP_API_KEY }}
+        run: |
+          set -euo pipefail
+
+          fail() { echo "::error::$1"; exit 1; }
+
+          # --- Validate the inputs before anything is sent -------------------------------
+          if [ -n "$LOKSTEP_API_KEY" ]; then
+            echo "::add-mask::$LOKSTEP_API_KEY"
+          elif [ "$DRY_RUN" != "true" ]; then
+            fail "The LOKSTEP_API_KEY secret is empty."
+          fi
+          if [ "$DRY_RUN" != "true" ] && ! printf '%s' "$LOKSTEP_API_KEY" | grep -Eq '^[A-Za-z0-9._-]+$'; then
+            fail "LOKSTEP_API_KEY contains characters an API key never has. Check the secret for stray whitespace."
+          fi
+
+          base_url="${API_BASE_URL%/}"
+          case "$base_url" in
+            https://*) ;;
+            http://localhost|http://localhost:*|http://127.0.0.1|http://127.0.0.1:*) ;;
+            *) fail "api_base_url must start with https:// (http:// is allowed only for localhost)." ;;
+          esac
+          case "$base_url" in
+            *\?*|*\#*|*\ *) fail "api_base_url must not contain a query, fragment, or spaces." ;;
+          esac
+
+          path="/${ENDPOINT_PATH#/}"
+          case "$path" in
+            *\?*|*\#*|*\ *) fail "endpoint_path must not contain a query, fragment, or spaces." ;;
+          esac
+
+          if ! printf '%s' "$APP_ID" | grep -Eiq '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'; then
+            fail "app_id must be the UUID of the LokSTEP application."
+          fi
+          [ -n "$VERSION_NUMBER" ] || fail "version_number is empty."
+          [ -n "$RELEASE_LINK" ] || fail "release_link is empty."
+          [ -n "$PLATFORM" ] || fail "platform is empty."
+
+          if ! printf '%s' "$DOWNLOAD_LINKS_JSON" | jq -e 'type == "array" and all(.[]; type == "string")' >/dev/null 2>&1; then
+            fail "download_links must be a JSON array of URL strings, for example [\"https://example.com/app.zip\"]."
+          fi
+
+          case "$RETRIES" in
+            ''|*[!0-9]*) fail "retries must be a whole number." ;;
+          esac
+
+          # --- Build the request body ---------------------------------------------------
+          payload="$(jq -n \
+            --arg app "$APP_ID" \
+            --arg version_number "$VERSION_NUMBER" \
+            --arg release_notes "$RELEASE_NOTES" \
+            --arg release_link "$RELEASE_LINK" \
+            --arg track "$TRACK" \
+            --arg platform "$PLATFORM" \
+            --arg deployment_type "$DEPLOYMENT_TYPE" \
+            --arg component "$COMPONENT" \
+            --argjson download_links "$DOWNLOAD_LINKS_JSON" \
+            --arg checksum "$CHECKSUM" \
+            '{
+               app: $app,
+               version_number: $version_number,
+               release_notes: $release_notes,
+               release_link: $release_link,
+               track: $track,
+               platform: $platform,
+               deployment_type: $deployment_type,
+               component: $component,
+               download_links: $download_links
+             }
+             | if $checksum != "" then . + {checksum: $checksum} else . end')"
+
+          url="${base_url}${path}"
+          echo "POST ${url}"
+          echo "$payload" | jq .
+
+          if [ "$DRY_RUN" = "true" ]; then
+            echo "Dry run: nothing was sent."
+            echo "build_id=" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          # --- Send it ------------------------------------------------------------------
+          # The key goes to curl on stdin so it never appears in the process list or the log.
+          response="$(mktemp)"
+          retry_args=()
+          if [ "$RETRIES" -gt 0 ]; then
+            retry_args=(--retry "$RETRIES" --retry-delay 5)
+          fi
+          status="$(printf 'header = "Authorization: Api-Key %s"\n' "$LOKSTEP_API_KEY" |
+            curl --silent --show-error --config - \
+              --max-time 60 ${retry_args[@]+"${retry_args[@]}"} \
+              --request POST "$url" \
+              --header "Content-Type: application/json" \
+              --header "Accept: application/json" \
+              --data "$payload" \
+              --output "$response" \
+              --write-out '%{http_code}')" || fail "Could not reach ${base_url}."
+
+          echo "HTTP ${status}"
+          case "$status" in
+            2??) ;;
+            401|403) fail "LokSTEP rejected the API key (HTTP ${status}). It must belong to an owner or admin of the application's organization and must not have expired. Response: $(head -c 500 "$response")" ;;
+            *) fail "LokSTEP returned HTTP ${status}: $(head -c 1000 "$response")" ;;
+          esac
+
+          build_id="$(jq -r '.id // empty' "$response" 2>/dev/null || true)"
+          echo "build_id=${build_id}" >> "$GITHUB_OUTPUT"
+          {
+            echo "### LokSTEP build published"
+            echo
+            echo "- Version: \`${VERSION_NUMBER}\`"
+            echo "- Platform: \`${PLATFORM}\`, track \`${TRACK}\`, component \`${COMPONENT}\`"
+            [ -z "$build_id" ] || echo "- Build ID: \`${build_id}\`"
+          } >> "$GITHUB_STEP_SUMMARY"

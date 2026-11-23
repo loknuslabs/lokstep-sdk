@@ -51,3 +51,7 @@ py scripts/generate_all.py --check
 Generator versions are pinned in [config/tool-versions.json](config/tool-versions.json). The scripts install those tools into the repository. Generation does not publish packages.
 
 See [docs/generation.md](docs/generation.md), [docs/development.md](docs/development.md), and [docs/release.md](docs/release.md).
+
+## Publish builds from CI
+
+Reusable GitHub Actions workflows register your application's builds with LokSTEP and work out the version, checksum, and links for JavaScript, Python, and Java projects. See [docs/build-publishing.md](docs/build-publishing.md).
