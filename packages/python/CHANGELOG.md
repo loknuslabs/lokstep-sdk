@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.0
 
 - `public.downloads` and `public.changelog` are implemented (`GET /api/v1/public/builds/`) instead of raising `unsupported`.
 - New `licensing.issue`, `issue_bulk`, `start_trial`, `claim`, `get_rules`, and `update_rules`, and `builds.update_release_notes`.

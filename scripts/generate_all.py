@@ -425,7 +425,7 @@ def normalize_java_pom(pom: Path) -> None:
             "\n    <parent>\n"
             "        <groupId>io.loknus</groupId>\n"
             "        <artifactId>lokstep-sdk</artifactId>\n"
-            "        <version>0.1.0</version>\n"
+            "        <version>0.2.0</version>\n"
             "    </parent>"
         )
         text = text.replace("</modelVersion>", "</modelVersion>" + parent, 1)

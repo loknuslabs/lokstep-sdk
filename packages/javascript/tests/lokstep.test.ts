@@ -67,7 +67,7 @@ describe("public API", () => {
       `https://api.example.com/api/v1/public/discover/testimonials/?app=${APP_ID}`,
     );
     expect(calls[0]?.authorization).toBeNull();
-    expect(calls[0]?.userAgent).toBe("lokstep-sdk-js/0.1.0");
+    expect(calls[0]?.userAgent).toBe("lokstep-sdk-js/0.2.0");
   });
 
   it("lists public apps", async () => {
