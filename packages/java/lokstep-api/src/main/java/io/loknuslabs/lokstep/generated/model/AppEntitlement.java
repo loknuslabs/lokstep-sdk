@@ -21,7 +21,9 @@ import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonWriter;
 import io.loknuslabs.lokstep.generated.model.EntitlementAccess;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 import java.util.UUID;
 
 import com.google.gson.Gson;
@@ -62,6 +64,72 @@ public class AppEntitlement {
   @SerializedName(SERIALIZED_NAME_NAME)
   @javax.annotation.Nonnull
   private String name;
+
+  /**
+   * Gets or Sets role
+   */
+  @JsonAdapter(RoleEnum.Adapter.class)
+  public enum RoleEnum {
+    ADMIN("admin"),
+    
+    DEVELOPER("developer"),
+    
+    BETA_TESTER("beta_tester"),
+    
+    USER("user");
+
+    private String value;
+
+    RoleEnum(String value) {
+      this.value = value;
+    }
+
+    public String getValue() {
+      return value;
+    }
+
+    @Override
+    public String toString() {
+      return String.valueOf(value);
+    }
+
+    public static RoleEnum fromValue(String value) {
+      for (RoleEnum b : RoleEnum.values()) {
+        if (b.value.equals(value)) {
+          return b;
+        }
+      }
+      return null;
+    }
+
+    public static class Adapter extends TypeAdapter<RoleEnum> {
+      @Override
+      public void write(final JsonWriter jsonWriter, final RoleEnum enumeration) throws IOException {
+        jsonWriter.value(enumeration.getValue());
+      }
+
+      @Override
+      public RoleEnum read(final JsonReader jsonReader) throws IOException {
+        String value =  jsonReader.nextString();
+        return RoleEnum.fromValue(value);
+      }
+    }
+
+    public static void validateJsonElement(JsonElement jsonElement) throws IOException {
+      String value = jsonElement.getAsString();
+      RoleEnum.fromValue(value);
+    }
+  }
+
+  public static final String SERIALIZED_NAME_ROLE = "role";
+  @SerializedName(SERIALIZED_NAME_ROLE)
+  @javax.annotation.Nullable
+  private RoleEnum role;
+
+  public static final String SERIALIZED_NAME_CAPABILITIES = "capabilities";
+  @SerializedName(SERIALIZED_NAME_CAPABILITIES)
+  @javax.annotation.Nonnull
+  private List<String> capabilities = new ArrayList<>();
 
   public static final String SERIALIZED_NAME_ACCESS = "access";
   @SerializedName(SERIALIZED_NAME_ACCESS)
@@ -109,6 +177,52 @@ public class AppEntitlement {
   }
 
 
+  public AppEntitlement role(@javax.annotation.Nullable RoleEnum role) {
+    this.role = role;
+    return this;
+  }
+
+  /**
+   * Get role
+   * @return role
+   */
+  @javax.annotation.Nullable
+  public RoleEnum getRole() {
+    return role;
+  }
+
+  public void setRole(@javax.annotation.Nullable RoleEnum role) {
+    this.role = role;
+  }
+
+
+  public AppEntitlement capabilities(@javax.annotation.Nonnull List<String> capabilities) {
+    this.capabilities = capabilities;
+    return this;
+  }
+
+  public AppEntitlement addCapabilitiesItem(String capabilitiesItem) {
+    if (this.capabilities == null) {
+      this.capabilities = new ArrayList<>();
+    }
+    this.capabilities.add(capabilitiesItem);
+    return this;
+  }
+
+  /**
+   * Get capabilities
+   * @return capabilities
+   */
+  @javax.annotation.Nonnull
+  public List<String> getCapabilities() {
+    return capabilities;
+  }
+
+  public void setCapabilities(@javax.annotation.Nonnull List<String> capabilities) {
+    this.capabilities = capabilities;
+  }
+
+
   public AppEntitlement access(@javax.annotation.Nonnull EntitlementAccess access) {
     this.access = access;
     return this;
@@ -140,12 +254,14 @@ public class AppEntitlement {
     AppEntitlement appEntitlement = (AppEntitlement) o;
     return Objects.equals(this.id, appEntitlement.id) &&
         Objects.equals(this.name, appEntitlement.name) &&
+        Objects.equals(this.role, appEntitlement.role) &&
+        Objects.equals(this.capabilities, appEntitlement.capabilities) &&
         Objects.equals(this.access, appEntitlement.access);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(id, name, access);
+    return Objects.hash(id, name, role, capabilities, access);
   }
 
   @Override
@@ -154,6 +270,8 @@ public class AppEntitlement {
     sb.append("class AppEntitlement {\n");
     sb.append("    id: ").append(toIndentedString(id)).append("\n");
     sb.append("    name: ").append(toIndentedString(name)).append("\n");
+    sb.append("    role: ").append(toIndentedString(role)).append("\n");
+    sb.append("    capabilities: ").append(toIndentedString(capabilities)).append("\n");
     sb.append("    access: ").append(toIndentedString(access)).append("\n");
     sb.append("}");
     return sb.toString();
@@ -173,10 +291,10 @@ public class AppEntitlement {
 
   static {
     // a set of all properties/fields (JSON key names)
-    openapiFields = new HashSet<String>(Arrays.asList("id", "name", "access"));
+    openapiFields = new HashSet<String>(Arrays.asList("id", "name", "role", "capabilities", "access"));
 
     // a set of required properties/fields (JSON key names)
-    openapiRequiredFields = new HashSet<String>(Arrays.asList("id", "name", "access"));
+    openapiRequiredFields = new HashSet<String>(Arrays.asList("id", "name", "role", "capabilities", "access"));
   }
 
   /**
@@ -212,6 +330,19 @@ public class AppEntitlement {
       }
       if (!jsonObj.get("name").isJsonPrimitive()) {
         throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `name` to be a primitive type in the JSON string but got `%s`", jsonObj.get("name").toString()));
+      }
+      if ((jsonObj.get("role") != null && !jsonObj.get("role").isJsonNull()) && !jsonObj.get("role").isJsonPrimitive()) {
+        throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `role` to be a primitive type in the JSON string but got `%s`", jsonObj.get("role").toString()));
+      }
+      if (jsonObj.get("role") != null && !jsonObj.get("role").isJsonNull()) {
+      // validate the required field `role`
+      RoleEnum.validateJsonElement(jsonObj.get("role"));
+      }
+      // ensure the required json array is present
+      if (jsonObj.get("capabilities") == null) {
+        throw new IllegalArgumentException("Expected the field `linkedContent` to be an array in the JSON string but got `null`");
+      } else if (!jsonObj.get("capabilities").isJsonArray()) {
+        throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `capabilities` to be an array in the JSON string but got `%s`", jsonObj.get("capabilities").toString()));
       }
       // validate the required field `access`
       EntitlementAccess.validateJsonElement(jsonObj.get("access"));

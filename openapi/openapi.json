@@ -456,6 +456,632 @@
         }
       }
     },
+    "/api/v1/apps/{app_id}/members/": {
+      "get": {
+        "operationId": "v1_apps_members_list",
+        "description": "List the members of an application, or grant a role by exact email. Adding never reveals whether the email has an account: an address with a verified account is granted the role, any other address receives a pending invitation that is claimed once the address is verified. Allowed for app admins, organization owners and admins, and staff. App admins cannot grant `admin`.",
+        "summary": "List or add application members",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "app_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "A page number within the paginated result set.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "tags": [
+          "App Members"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedAppMemberList"
+                }
+              }
+            },
+            "description": ""
+          },
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedAppMemberAcceptedList"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "post": {
+        "operationId": "v1_apps_members_create",
+        "description": "List the members of an application, or grant a role by exact email. Adding never reveals whether the email has an account: an address with a verified account is granted the role, any other address receives a pending invitation that is claimed once the address is verified. Allowed for app admins, organization owners and admins, and staff. App admins cannot grant `admin`.",
+        "summary": "List or add application members",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "app_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "A page number within the paginated result set.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "tags": [
+          "App Members"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AppMemberCreateRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/AppMemberCreateRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/AppMemberCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedAppMemberList"
+                }
+              }
+            },
+            "description": ""
+          },
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppMemberAccepted"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/apps/{app_id}/members/query/": {
+      "post": {
+        "operationId": "v1_apps_members_query_create",
+        "description": "Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `app` (uuid), `created_at` (datetime), `role` (string), `source` (string), `status` (string), `updated_at` (datetime), `user__email` (string). Optional `ordering` is one of `role`, `status`, `source`, `user__email`, `app`, `created_at`, `updated_at`, with an optional leading `-`.",
+        "summary": "Query application members",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "app_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "A page number within the paginated result set.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "tags": [
+          "App Members"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ListQueryRequestRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/ListQueryRequestRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/ListQueryRequestRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedAppMemberList"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/apps/{app_id}/members/bulk/": {
+      "post": {
+        "operationId": "v1_apps_members_bulk_create",
+        "description": "Grant one role to up to 50 emails. The response is the same whichever addresses have accounts. Allowed for app admins, organization owners and admins, and staff.",
+        "summary": "Add several application members",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "app_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "App Members"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AppMemberBulkCreateRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/AppMemberBulkCreateRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/AppMemberBulkCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppMemberAccepted"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/apps/{app_id}/members/invitations/": {
+      "get": {
+        "operationId": "v1_apps_members_invitations_list",
+        "description": "Invitations for addresses that have not verified an account yet. Open and unexpired only.",
+        "summary": "List pending application invitations",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "app_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "A page number within the paginated result set.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "tags": [
+          "App Members"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedAppMemberInvitationList"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/apps/{app_id}/members/invitations/{id}/": {
+      "delete": {
+        "operationId": "v1_apps_members_invitations_destroy",
+        "summary": "Cancel a pending application invitation",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "app_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "App Members"
+        ],
+        "responses": {
+          "204": {
+            "description": "No response body"
+          }
+        }
+      }
+    },
+    "/api/v1/apps/{app_id}/members/{id}/": {
+      "get": {
+        "operationId": "v1_apps_members_retrieve",
+        "description": "Change a member's role or status (suspend and reinstate are status changes), or remove the member. You cannot change your own row, grant a role above your own, or modify a member whose effective role is at or above yours unless you are an organization owner, organization admin or staff.",
+        "summary": "Retrieve, change or remove an application member",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "app_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "App Members"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppMember"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "patch": {
+        "operationId": "v1_apps_members_partial_update",
+        "description": "Change a member's role or status (suspend and reinstate are status changes), or remove the member. You cannot change your own row, grant a role above your own, or modify a member whose effective role is at or above yours unless you are an organization owner, organization admin or staff.",
+        "summary": "Retrieve, change or remove an application member",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "app_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "App Members"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedAppMemberUpdateRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedAppMemberUpdateRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedAppMemberUpdateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppMember"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "delete": {
+        "operationId": "v1_apps_members_destroy",
+        "description": "Change a member's role or status (suspend and reinstate are status changes), or remove the member. You cannot change your own row, grant a role above your own, or modify a member whose effective role is at or above yours unless you are an organization owner, organization admin or staff.",
+        "summary": "Retrieve, change or remove an application member",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "app_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "App Members"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppMember"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/organizations/{organization_id}/app-members/": {
+      "get": {
+        "operationId": "v1_organizations_app_members_list",
+        "description": "Every application member of every application in the organization, so an administrator can see one user's roles in one place. Changes are made on the application member endpoints. Organization owners, admins and staff only.",
+        "summary": "List application roles across an organization",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organization_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "A page number within the paginated result set.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "tags": [
+          "App Members"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedAppMemberList"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/organizations/{organization_id}/app-members/query/": {
+      "post": {
+        "operationId": "v1_organizations_app_members_query_create",
+        "description": "Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `app` (uuid), `created_at` (datetime), `role` (string), `source` (string), `status` (string), `updated_at` (datetime), `user__email` (string). Optional `ordering` is one of `role`, `status`, `source`, `user__email`, `app`, `created_at`, `updated_at`, with an optional leading `-`.",
+        "summary": "Query application roles across an organization",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organization_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "A page number within the paginated result set.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "tags": [
+          "App Members"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ListQueryRequestRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/ListQueryRequestRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/ListQueryRequestRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedAppMemberList"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/user/email/verify/request/": {
+      "post": {
+        "operationId": "v1_user_email_verify_request_create",
+        "description": "Email a verification link to the signed-in user's address. Verified addresses can accept application invitations. Does nothing when the address is already verified.",
+        "summary": "Send a verification email",
+        "tags": [
+          "User"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmailVerificationStatus"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/user/email/verify/confirm/": {
+      "post": {
+        "operationId": "v1_user_email_verify_confirm_create",
+        "description": "Confirm the address from the link in the verification email. Pending application invitations for the address are applied once it is verified.",
+        "summary": "Confirm an email address",
+        "tags": [
+          "User"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailVerificationConfirmRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailVerificationConfirmRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailVerificationConfirmRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {}
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmailVerificationStatus"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "description": "Invalid or expired token"
+          }
+        }
+      }
+    },
     "/api/v1/admin/modules/": {
       "get": {
         "operationId": "v1_admin_modules_list",
@@ -2608,109 +3234,6 @@
         }
       }
     },
-    "/api/v1/admin/organizations/{organization_id}/audit-logs/": {
-      "get": {
-        "operationId": "v1_admin_organizations_audit_logs_list",
-        "description": "ADMIN ONLY: List audit logs for the selected organization.",
-        "summary": "List audit logs (admin only)",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "organization_id",
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "required": true
-          },
-          {
-            "name": "page",
-            "required": false,
-            "in": "query",
-            "description": "A page number within the paginated result set.",
-            "schema": {
-              "type": "integer"
-            }
-          }
-        ],
-        "tags": [
-          "Audit"
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedAuditLogList"
-                }
-              }
-            },
-            "description": ""
-          }
-        }
-      }
-    },
-    "/api/v1/admin/organizations/{organization_id}/audit-logs/query/": {
-      "post": {
-        "operationId": "v1_admin_organizations_audit_logs_query_create",
-        "description": "Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `action` (string), `created_at` (datetime), `ip_address` (string), `resource_id` (string), `resource_type` (string), `user__email` (string). Optional `ordering` is one of `action`, `resource_type`, `resource_id`, `user__email`, `ip_address`, `created_at`, with an optional leading `-`.",
-        "summary": "Query audit logs (admin only)",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "organization_id",
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "required": true
-          },
-          {
-            "name": "page",
-            "required": false,
-            "in": "query",
-            "description": "A page number within the paginated result set.",
-            "schema": {
-              "type": "integer"
-            }
-          }
-        ],
-        "tags": [
-          "Audit"
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ListQueryRequestRequest"
-              }
-            },
-            "application/x-www-form-urlencoded": {
-              "schema": {
-                "$ref": "#/components/schemas/ListQueryRequestRequest"
-              }
-            },
-            "multipart/form-data": {
-              "schema": {
-                "$ref": "#/components/schemas/ListQueryRequestRequest"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedAuditLogList"
-                }
-              }
-            },
-            "description": ""
-          }
-        }
-      }
-    },
     "/api/v1/admin/organizations/{organization_id}/statistics/": {
       "get": {
         "operationId": "v1_admin_organizations_statistics_retrieve",
@@ -3883,11 +4406,120 @@
         }
       }
     },
-    "/api/v1/organizations/{organization_id}/audit-logs/": {
+    "/api/v1/admin/audit-logs/": {
       "get": {
-        "operationId": "v1_organizations_audit_logs_list",
-        "description": "NON-ADMIN: List audit logs for a specific organization where you have membership or are the organization owner.",
-        "summary": "List audit logs for an organization",
+        "operationId": "v1_admin_audit_logs_list",
+        "description": "STAFF: Platform-scope events only. Requires the same 2FA gate as Django admin when it is enabled.",
+        "summary": "List platform audit logs",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "A page number within the paginated result set.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "tags": [
+          "Audit"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedScopedLogEntryList"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/admin/audit-logs/query/": {
+      "post": {
+        "operationId": "v1_admin_audit_logs_query_create",
+        "description": "Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `action` (int), `actor_email` (string), `content_type__model` (string), `event` (string), `object_repr` (string), `timestamp` (datetime). Optional `ordering` is one of `event`, `action`, `actor_email`, `object_repr`, `content_type__model`, `timestamp`, with an optional leading `-`.",
+        "summary": "Query platform audit logs",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "A page number within the paginated result set.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "tags": [
+          "Audit"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ListQueryRequestRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/ListQueryRequestRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/ListQueryRequestRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedScopedLogEntryList"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/admin/audit-logs/events/": {
+      "get": {
+        "operationId": "v1_admin_audit_logs_events_retrieve",
+        "summary": "Platform audit event catalog",
+        "tags": [
+          "Audit"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AuditEventCatalog"
+                  }
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/admin/organizations/{organization_id}/audit-logs/": {
+      "get": {
+        "operationId": "v1_admin_organizations_audit_logs_list",
+        "description": "Organization owners, organization admins and staff. Organization-scope events only.",
+        "summary": "List organization audit logs",
         "parameters": [
           {
             "in": "path",
@@ -3916,7 +4548,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PaginatedAuditLogList"
+                  "$ref": "#/components/schemas/PaginatedScopedLogEntryList"
                 }
               }
             },
@@ -3925,11 +4557,11 @@
         }
       }
     },
-    "/api/v1/organizations/{organization_id}/audit-logs/query/": {
+    "/api/v1/admin/organizations/{organization_id}/audit-logs/query/": {
       "post": {
-        "operationId": "v1_organizations_audit_logs_query_create",
-        "description": "Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `action` (string), `created_at` (datetime), `ip_address` (string), `resource_id` (string), `resource_type` (string), `user__email` (string). Optional `ordering` is one of `action`, `resource_type`, `resource_id`, `user__email`, `ip_address`, `created_at`, with an optional leading `-`.",
-        "summary": "Query audit logs for an organization",
+        "operationId": "v1_admin_organizations_audit_logs_query_create",
+        "description": "Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `action` (int), `actor_email` (string), `content_type__model` (string), `event` (string), `object_repr` (string), `timestamp` (datetime). Optional `ordering` is one of `event`, `action`, `actor_email`, `object_repr`, `content_type__model`, `timestamp`, with an optional leading `-`.",
+        "summary": "Query organization audit logs",
         "parameters": [
           {
             "in": "path",
@@ -3977,7 +4609,283 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PaginatedAuditLogList"
+                  "$ref": "#/components/schemas/PaginatedScopedLogEntryList"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/organizations/{organization_id}/audit-logs/": {
+      "get": {
+        "operationId": "v1_organizations_audit_logs_list",
+        "description": "Organization owners, organization admins and staff. Organization-scope events only.",
+        "summary": "List organization audit logs",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organization_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "A page number within the paginated result set.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "tags": [
+          "Audit"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedScopedLogEntryList"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/organizations/{organization_id}/audit-logs/query/": {
+      "post": {
+        "operationId": "v1_organizations_audit_logs_query_create",
+        "description": "Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `action` (int), `actor_email` (string), `content_type__model` (string), `event` (string), `object_repr` (string), `timestamp` (datetime). Optional `ordering` is one of `event`, `action`, `actor_email`, `object_repr`, `content_type__model`, `timestamp`, with an optional leading `-`.",
+        "summary": "Query organization audit logs",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organization_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "A page number within the paginated result set.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "tags": [
+          "Audit"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ListQueryRequestRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/ListQueryRequestRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/ListQueryRequestRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedScopedLogEntryList"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/organizations/{organization_id}/audit-logs/events/": {
+      "get": {
+        "operationId": "v1_organizations_audit_logs_events_retrieve",
+        "summary": "Organization audit event catalog",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organization_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "Audit"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AuditEventCatalog"
+                  }
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/apps/{app_id}/audit-logs/": {
+      "get": {
+        "operationId": "v1_apps_audit_logs_list",
+        "description": "Application admins, organization owners and admins, and staff. Application-scope events for this app.",
+        "summary": "List application audit logs",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "app_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "A page number within the paginated result set.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "tags": [
+          "Audit"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedScopedLogEntryList"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/apps/{app_id}/audit-logs/query/": {
+      "post": {
+        "operationId": "v1_apps_audit_logs_query_create",
+        "description": "Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `action` (int), `actor_email` (string), `content_type__model` (string), `event` (string), `object_repr` (string), `timestamp` (datetime). Optional `ordering` is one of `event`, `action`, `actor_email`, `object_repr`, `content_type__model`, `timestamp`, with an optional leading `-`.",
+        "summary": "Query application audit logs",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "app_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "A page number within the paginated result set.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "tags": [
+          "Audit"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ListQueryRequestRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/ListQueryRequestRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/ListQueryRequestRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedScopedLogEntryList"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/apps/{app_id}/audit-logs/events/": {
+      "get": {
+        "operationId": "v1_apps_audit_logs_events_retrieve",
+        "summary": "Application audit event catalog",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "app_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "Audit"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AuditEventCatalog"
+                  }
                 }
               }
             },
@@ -4023,14 +4931,7 @@
         ],
         "responses": {
           "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedLicenseKeyList"
-                }
-              }
-            },
-            "description": ""
+            "description": "No response body"
           }
         }
       },
@@ -31816,15 +32717,44 @@
           "name": {
             "type": "string"
           },
+          "role": {
+            "nullable": true,
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AppEntitlementRoleEnum"
+              },
+              {
+                "$ref": "#/components/schemas/NullEnum"
+              }
+            ]
+          },
+          "capabilities": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
           "access": {
             "$ref": "#/components/schemas/EntitlementAccess"
           }
         },
         "required": [
           "access",
+          "capabilities",
           "id",
-          "name"
+          "name",
+          "role"
         ]
+      },
+      "AppEntitlementRoleEnum": {
+        "enum": [
+          "admin",
+          "developer",
+          "beta_tester",
+          "user"
+        ],
+        "type": "string",
+        "description": "* `admin` - admin\n* `developer` - developer\n* `beta_tester` - beta_tester\n* `user` - user"
       },
       "AppLink": {
         "type": "object",
@@ -31899,6 +32829,238 @@
         "required": [
           "kind",
           "url"
+        ]
+      },
+      "AppMember": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "readOnly": true
+          },
+          "app": {
+            "type": "string",
+            "format": "uuid",
+            "readOnly": true
+          },
+          "app_name": {
+            "type": "string",
+            "readOnly": true
+          },
+          "user": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AppMemberUser"
+              }
+            ],
+            "readOnly": true
+          },
+          "role": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Role8eaEnum"
+              }
+            ],
+            "readOnly": true
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StatusE75Enum"
+              }
+            ],
+            "readOnly": true
+          },
+          "source": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SourceEnum"
+              }
+            ],
+            "readOnly": true
+          },
+          "granted_by": {
+            "type": "string",
+            "nullable": true,
+            "readOnly": true
+          },
+          "effective_role": {
+            "type": "string",
+            "nullable": true,
+            "readOnly": true
+          },
+          "effective_role_source": {
+            "type": "string",
+            "nullable": true,
+            "readOnly": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          }
+        },
+        "required": [
+          "app",
+          "app_name",
+          "created_at",
+          "effective_role",
+          "effective_role_source",
+          "granted_by",
+          "id",
+          "role",
+          "source",
+          "status",
+          "updated_at",
+          "user"
+        ]
+      },
+      "AppMemberAccepted": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "message"
+        ]
+      },
+      "AppMemberBulkCreateRequest": {
+        "type": "object",
+        "properties": {
+          "emails": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "email",
+              "minLength": 1,
+              "maxLength": 254
+            },
+            "maxItems": 50
+          },
+          "role": {
+            "$ref": "#/components/schemas/Role8eaEnum"
+          }
+        },
+        "required": [
+          "emails",
+          "role"
+        ]
+      },
+      "AppMemberCreateRequest": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "minLength": 1,
+            "maxLength": 254
+          },
+          "role": {
+            "$ref": "#/components/schemas/Role8eaEnum"
+          }
+        },
+        "required": [
+          "email",
+          "role"
+        ]
+      },
+      "AppMemberInvitation": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "readOnly": true
+          },
+          "app": {
+            "type": "string",
+            "format": "uuid",
+            "readOnly": true
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "readOnly": true
+          },
+          "role": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Role8eaEnum"
+              }
+            ],
+            "readOnly": true
+          },
+          "status": {
+            "type": "string",
+            "readOnly": true
+          },
+          "invited_by": {
+            "type": "string",
+            "nullable": true,
+            "readOnly": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          }
+        },
+        "required": [
+          "app",
+          "created_at",
+          "email",
+          "expires_at",
+          "id",
+          "invited_by",
+          "role",
+          "status"
+        ]
+      },
+      "AppMemberUser": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "readOnly": true
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "readOnly": true
+          },
+          "first_name": {
+            "type": "string",
+            "readOnly": true
+          },
+          "last_name": {
+            "type": "string",
+            "readOnly": true
+          },
+          "email_verified": {
+            "type": "boolean",
+            "readOnly": true
+          }
+        },
+        "required": [
+          "email",
+          "email_verified",
+          "first_name",
+          "id",
+          "last_name"
         ]
       },
       "AppPaymentSettings": {
@@ -32121,52 +33283,19 @@
           "plan"
         ]
       },
-      "AuditLog": {
+      "AuditEventCatalog": {
         "type": "object",
         "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid",
-            "readOnly": true
+          "event": {
+            "type": "string"
           },
-          "organization": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "user": {
-            "type": "integer",
-            "nullable": true
-          },
-          "action": {
-            "type": "string",
-            "maxLength": 255
-          },
-          "resource_type": {
-            "type": "string",
-            "maxLength": 100
-          },
-          "resource_id": {
-            "type": "string",
-            "maxLength": 255
-          },
-          "metadata": {},
-          "ip_address": {
-            "type": "string",
-            "nullable": true
-          },
-          "created_at": {
-            "type": "string",
-            "format": "date-time",
-            "readOnly": true
+          "label": {
+            "type": "string"
           }
         },
         "required": [
-          "action",
-          "created_at",
-          "id",
-          "organization",
-          "resource_id",
-          "resource_type"
+          "event",
+          "label"
         ]
       },
       "AuthTypeEnum": {
@@ -34304,6 +35433,30 @@
         },
         "required": [
           "message"
+        ]
+      },
+      "EmailVerificationConfirmRequest": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024
+          }
+        },
+        "required": [
+          "token"
+        ]
+      },
+      "EmailVerificationStatus": {
+        "type": "object",
+        "properties": {
+          "email_verified": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "email_verified"
         ]
       },
       "EnabledSourcesEnum": {
@@ -38001,6 +39154,99 @@
           }
         }
       },
+      "PaginatedAppMemberAcceptedList": {
+        "type": "object",
+        "required": [
+          "count",
+          "results"
+        ],
+        "properties": {
+          "count": {
+            "type": "integer",
+            "example": 123
+          },
+          "next": {
+            "type": "string",
+            "nullable": true,
+            "format": "uri",
+            "example": "http://api.example.org/accounts/?page=4"
+          },
+          "previous": {
+            "type": "string",
+            "nullable": true,
+            "format": "uri",
+            "example": "http://api.example.org/accounts/?page=2"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AppMemberAccepted"
+            }
+          }
+        }
+      },
+      "PaginatedAppMemberInvitationList": {
+        "type": "object",
+        "required": [
+          "count",
+          "results"
+        ],
+        "properties": {
+          "count": {
+            "type": "integer",
+            "example": 123
+          },
+          "next": {
+            "type": "string",
+            "nullable": true,
+            "format": "uri",
+            "example": "http://api.example.org/accounts/?page=4"
+          },
+          "previous": {
+            "type": "string",
+            "nullable": true,
+            "format": "uri",
+            "example": "http://api.example.org/accounts/?page=2"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AppMemberInvitation"
+            }
+          }
+        }
+      },
+      "PaginatedAppMemberList": {
+        "type": "object",
+        "required": [
+          "count",
+          "results"
+        ],
+        "properties": {
+          "count": {
+            "type": "integer",
+            "example": 123
+          },
+          "next": {
+            "type": "string",
+            "nullable": true,
+            "format": "uri",
+            "example": "http://api.example.org/accounts/?page=4"
+          },
+          "previous": {
+            "type": "string",
+            "nullable": true,
+            "format": "uri",
+            "example": "http://api.example.org/accounts/?page=2"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AppMember"
+            }
+          }
+        }
+      },
       "PaginatedAppPaymentSettingsList": {
         "type": "object",
         "required": [
@@ -38059,37 +39305,6 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/AppSubscription"
-            }
-          }
-        }
-      },
-      "PaginatedAuditLogList": {
-        "type": "object",
-        "required": [
-          "count",
-          "results"
-        ],
-        "properties": {
-          "count": {
-            "type": "integer",
-            "example": 123
-          },
-          "next": {
-            "type": "string",
-            "nullable": true,
-            "format": "uri",
-            "example": "http://api.example.org/accounts/?page=4"
-          },
-          "previous": {
-            "type": "string",
-            "nullable": true,
-            "format": "uri",
-            "example": "http://api.example.org/accounts/?page=2"
-          },
-          "results": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/AuditLog"
             }
           }
         }
@@ -39210,6 +40425,37 @@
           }
         }
       },
+      "PaginatedScopedLogEntryList": {
+        "type": "object",
+        "required": [
+          "count",
+          "results"
+        ],
+        "properties": {
+          "count": {
+            "type": "integer",
+            "example": 123
+          },
+          "next": {
+            "type": "string",
+            "nullable": true,
+            "format": "uri",
+            "example": "http://api.example.org/accounts/?page=4"
+          },
+          "previous": {
+            "type": "string",
+            "nullable": true,
+            "format": "uri",
+            "example": "http://api.example.org/accounts/?page=2"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScopedLogEntry"
+            }
+          }
+        }
+      },
       "PaginatedStripeAccountList": {
         "type": "object",
         "required": [
@@ -39586,6 +40832,17 @@
           "token",
           "uid"
         ]
+      },
+      "PatchedAppMemberUpdateRequest": {
+        "type": "object",
+        "properties": {
+          "role": {
+            "$ref": "#/components/schemas/Role8eaEnum"
+          },
+          "status": {
+            "$ref": "#/components/schemas/StatusE75Enum"
+          }
+        }
       },
       "PatchedAppPaymentSettingsRequest": {
         "type": "object",
@@ -40793,7 +42050,7 @@
           "scope": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/ScopeEnum"
+                "$ref": "#/components/schemas/SubscriptionPlanScopeEnum"
               }
             ],
             "default": "organization"
@@ -42263,13 +43520,120 @@
         "type": "string",
         "description": "* `markdown` - Markdown\n* `html` - HTML"
       },
-      "ScopeEnum": {
+      "Role8eaEnum": {
         "enum": [
+          "admin",
+          "developer",
+          "beta_tester",
+          "user"
+        ],
+        "type": "string",
+        "description": "* `admin` - Admin\n* `developer` - Developer\n* `beta_tester` - Beta tester\n* `user` - User"
+      },
+      "ScopedLogEntry": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "scope": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ScopedLogEntryScopeEnum"
+              }
+            ],
+            "readOnly": true
+          },
+          "event": {
+            "type": "string",
+            "readOnly": true
+          },
+          "action": {
+            "type": "string",
+            "readOnly": true
+          },
+          "actor": {
+            "type": "object",
+            "additionalProperties": {},
+            "readOnly": true
+          },
+          "object_type": {
+            "type": "string",
+            "nullable": true,
+            "readOnly": true
+          },
+          "object_id": {
+            "type": "string",
+            "readOnly": true
+          },
+          "object_repr": {
+            "type": "string",
+            "readOnly": true,
+            "title": "Object representation"
+          },
+          "changes": {
+            "readOnly": true,
+            "nullable": true,
+            "title": "Change message"
+          },
+          "organization_id": {
+            "type": "string",
+            "format": "uuid",
+            "readOnly": true,
+            "nullable": true
+          },
+          "organization_name": {
+            "type": "string",
+            "readOnly": true
+          },
+          "app_id": {
+            "type": "string",
+            "format": "uuid",
+            "readOnly": true,
+            "nullable": true
+          },
+          "app_name": {
+            "type": "string",
+            "readOnly": true
+          },
+          "remote_addr": {
+            "type": "string",
+            "nullable": true,
+            "readOnly": true
+          }
+        },
+        "required": [
+          "action",
+          "actor",
+          "app_id",
+          "app_name",
+          "changes",
+          "event",
+          "id",
+          "object_id",
+          "object_repr",
+          "object_type",
+          "organization_id",
+          "organization_name",
+          "remote_addr",
+          "scope",
+          "timestamp"
+        ]
+      },
+      "ScopedLogEntryScopeEnum": {
+        "enum": [
+          "platform",
           "organization",
           "application"
         ],
         "type": "string",
-        "description": "* `organization` - Organization\n* `application` - Application"
+        "description": "* `platform` - Platform\n* `organization` - Organization\n* `application` - Application"
       },
       "SimpleJwtTokenPairResponse": {
         "type": "object",
@@ -42289,6 +43653,16 @@
           "refresh",
           "requires_2fa"
         ]
+      },
+      "SourceEnum": {
+        "enum": [
+          "manual",
+          "beta_program",
+          "group_backfill",
+          "invitation"
+        ],
+        "type": "string",
+        "description": "* `manual` - Manual\n* `beta_program` - Beta program\n* `group_backfill` - Group backfill\n* `invitation` - Invitation"
       },
       "SourceTypeEnum": {
         "enum": [
@@ -42525,6 +43899,14 @@
         "type": "string",
         "description": "* `open` - Open\n* `triaged` - Triaged\n* `in_progress` - In Progress\n* `blocked` - Blocked\n* `resolved` - Resolved\n* `closed` - Closed"
       },
+      "StatusE75Enum": {
+        "enum": [
+          "active",
+          "suspended"
+        ],
+        "type": "string",
+        "description": "* `active` - Active\n* `suspended` - Suspended"
+      },
       "StatusF65Enum": {
         "enum": [
           "submitted",
@@ -42747,7 +44129,7 @@
           "scope": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/ScopeEnum"
+                "$ref": "#/components/schemas/SubscriptionPlanScopeEnum"
               }
             ],
             "default": "organization"
@@ -42816,7 +44198,7 @@
           "scope": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/ScopeEnum"
+                "$ref": "#/components/schemas/SubscriptionPlanScopeEnum"
               }
             ],
             "default": "organization"
@@ -42860,6 +44242,14 @@
           "monthly_price",
           "name"
         ]
+      },
+      "SubscriptionPlanScopeEnum": {
+        "enum": [
+          "organization",
+          "application"
+        ],
+        "type": "string",
+        "description": "* `organization` - Organization\n* `application` - Application"
       },
       "SupportTicket": {
         "type": "object",
@@ -43438,6 +44828,10 @@
             "type": "string",
             "format": "email"
           },
+          "email_verified": {
+            "type": "boolean",
+            "readOnly": true
+          },
           "first_name": {
             "type": "string",
             "maxLength": 150
@@ -43474,6 +44868,7 @@
         "required": [
           "date_joined",
           "email",
+          "email_verified",
           "groups",
           "is_active",
           "is_staff"

@@ -5,6 +5,8 @@ import io.loknuslabs.lokstep.core.LokSTEPException;
 import io.loknuslabs.lokstep.generated.client.ApiClient;
 import io.loknuslabs.lokstep.generated.client.ApiException;
 import io.loknuslabs.lokstep.modules.AnalyticsModule;
+import io.loknuslabs.lokstep.modules.AppMembersModule;
+import io.loknuslabs.lokstep.modules.AuditModule;
 import io.loknuslabs.lokstep.modules.BetaModule;
 import io.loknuslabs.lokstep.modules.BuildsModule;
 import io.loknuslabs.lokstep.modules.FeedbackModule;
@@ -27,6 +29,8 @@ public final class LokSTEP implements AutoCloseable {
   private final BetaModule beta;
   private final FeedbackModule feedback;
   private final AnalyticsModule analytics;
+  private final AuditModule audit;
+  private final AppMembersModule appMembers;
 
   public LokSTEP(LokSTEPConfig config) {
     if (config == null) {
@@ -51,6 +55,8 @@ public final class LokSTEP implements AutoCloseable {
     this.beta = new BetaModule(apiClient);
     this.feedback = new FeedbackModule(apiClient);
     this.analytics = new AnalyticsModule(apiClient);
+    this.audit = new AuditModule(apiClient, config);
+    this.appMembers = new AppMembersModule(apiClient, config);
   }
 
   public LokSTEPConfig getConfig() {
@@ -92,6 +98,14 @@ public final class LokSTEP implements AutoCloseable {
 
   public AnalyticsModule analytics() {
     return analytics;
+  }
+
+  public AuditModule audit() {
+    return audit;
+  }
+
+  public AppMembersModule appMembers() {
+    return appMembers;
   }
 
   @Override

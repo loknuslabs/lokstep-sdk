@@ -402,3 +402,126 @@ export class AnalyticsModule {
     );
   }
 }
+
+export class AuditModule {
+  constructor(private readonly ctx: SdkContext) {}
+
+  get raw(): ApiClient {
+    return this.ctx.client;
+  }
+
+  /** Application-scope events. Defaults to the configured application. App admins only. */
+  async forApp(params?: { app?: string; page?: number }) {
+    return dataOf(
+      await this.ctx.client.GET("/api/v1/apps/{app_id}/audit-logs/", {
+        params: {
+          path: { app_id: params?.app ?? this.ctx.config.applicationId },
+          query: definedQuery({ page: params?.page }),
+        },
+      }),
+    );
+  }
+
+  async events(app?: string) {
+    return dataOf(
+      await this.ctx.client.GET("/api/v1/apps/{app_id}/audit-logs/events/", {
+        params: { path: { app_id: app ?? this.ctx.config.applicationId } },
+      }),
+    );
+  }
+
+  /** Organization-scope events. Organization owners and admins only. */
+  async forOrganization(organizationId: string, params?: { page?: number }) {
+    return dataOf(
+      await this.ctx.client.GET("/api/v1/organizations/{organization_id}/audit-logs/", {
+        params: {
+          path: { organization_id: organizationId },
+          query: definedQuery({ page: params?.page }),
+        },
+      }),
+    );
+  }
+
+  /** Platform-scope events. Staff only. */
+  async platform(params?: { page?: number }) {
+    return dataOf(
+      await this.ctx.client.GET("/api/v1/admin/audit-logs/", {
+        params: { query: definedQuery({ page: params?.page }) },
+      }),
+    );
+  }
+}
+
+export class AppMembersModule {
+  constructor(private readonly ctx: SdkContext) {}
+
+  get raw(): ApiClient {
+    return this.ctx.client;
+  }
+
+  async list(params?: { app?: string; page?: number }) {
+    return dataOf(
+      await this.ctx.client.GET("/api/v1/apps/{app_id}/members/", {
+        params: {
+          path: { app_id: params?.app ?? this.ctx.config.applicationId },
+          query: definedQuery({ page: params?.page }),
+        },
+      }),
+    );
+  }
+
+  /**
+   * Grant a role by exact email. Always returns the same acknowledgement, whether the address already
+   * has a verified account or receives an invitation.
+   */
+  async grant(body: { email: string; role: components["schemas"]["AppMemberCreateRequest"]["role"] }, app?: string) {
+    return dataOf(
+      await this.ctx.client.POST("/api/v1/apps/{app_id}/members/", {
+        params: { path: { app_id: app ?? this.ctx.config.applicationId } },
+        body,
+      }),
+    );
+  }
+
+  async bulkGrant(
+    body: { emails: string[]; role: components["schemas"]["AppMemberBulkCreateRequest"]["role"] },
+    app?: string,
+  ) {
+    return dataOf(
+      await this.ctx.client.POST("/api/v1/apps/{app_id}/members/bulk/", {
+        params: { path: { app_id: app ?? this.ctx.config.applicationId } },
+        body,
+      }),
+    );
+  }
+
+  async update(
+    id: string,
+    body: components["schemas"]["PatchedAppMemberUpdateRequest"],
+    app?: string,
+  ) {
+    return dataOf(
+      await this.ctx.client.PATCH("/api/v1/apps/{app_id}/members/{id}/", {
+        params: { path: { app_id: app ?? this.ctx.config.applicationId, id } },
+        body,
+      }),
+    );
+  }
+
+  async remove(id: string, app?: string) {
+    return dataOf(
+      await this.ctx.client.DELETE("/api/v1/apps/{app_id}/members/{id}/", {
+        params: { path: { app_id: app ?? this.ctx.config.applicationId, id } },
+      }),
+    );
+  }
+
+  /** Effective application roles and capabilities for the signed-in user. */
+  async entitlements(params?: { organization?: string; app?: string }) {
+    return dataOf(
+      await this.ctx.client.GET("/api/v1/user/entitlements/", {
+        params: { query: definedQuery(params ?? {}) },
+      }),
+    );
+  }
+}

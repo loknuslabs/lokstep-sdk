@@ -5,7 +5,6 @@ import httpx2
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
-from ...models.paginated_license_key_list import PaginatedLicenseKeyList
 from ...types import UNSET, Response, Unset
 
 
@@ -37,11 +36,9 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx2.Response
-) -> PaginatedLicenseKeyList | None:
+) -> Any | None:
     if response.status_code == 200:
-        response_200 = PaginatedLicenseKeyList.from_dict(response.json())
-
-        return response_200
+        return None
 
     if client.raise_on_unexpected_status:
         raise errors.UnexpectedStatus(response.status_code, response.content)
@@ -51,7 +48,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx2.Response
-) -> Response[PaginatedLicenseKeyList]:
+) -> Response[Any]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -66,7 +63,7 @@ def sync_detailed(
     app: str | Unset = UNSET,
     organization: str | Unset = UNSET,
     page: int | Unset = UNSET,
-) -> Response[PaginatedLicenseKeyList]:
+) -> Response[Any]:
     """List or create license keys (non-admin)
 
      NON-ADMIN: List license keys assigned to you or for applications in organizations where you are an
@@ -83,7 +80,7 @@ def sync_detailed(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[PaginatedLicenseKeyList]
+        Response[Any]
     """
 
     kwargs = _get_kwargs(
@@ -99,47 +96,13 @@ def sync_detailed(
     return _build_response(client=client, response=response)
 
 
-def sync(
-    *,
-    client: AuthenticatedClient | Client,
-    app: str | Unset = UNSET,
-    organization: str | Unset = UNSET,
-    page: int | Unset = UNSET,
-) -> PaginatedLicenseKeyList | None:
-    """List or create license keys (non-admin)
-
-     NON-ADMIN: List license keys assigned to you or for applications in organizations where you are an
-    owner or admin. Creating license keys requires owner or admin membership for the application's
-    organization.
-
-    Args:
-        app (str | Unset):
-        organization (str | Unset):
-        page (int | Unset):
-
-    Raises:
-        errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
-        httpx2.TimeoutException: If the request takes longer than Client.timeout.
-
-    Returns:
-        PaginatedLicenseKeyList
-    """
-
-    return sync_detailed(
-        client=client,
-        app=app,
-        organization=organization,
-        page=page,
-    ).parsed
-
-
 async def asyncio_detailed(
     *,
     client: AuthenticatedClient | Client,
     app: str | Unset = UNSET,
     organization: str | Unset = UNSET,
     page: int | Unset = UNSET,
-) -> Response[PaginatedLicenseKeyList]:
+) -> Response[Any]:
     """List or create license keys (non-admin)
 
      NON-ADMIN: List license keys assigned to you or for applications in organizations where you are an
@@ -156,7 +119,7 @@ async def asyncio_detailed(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[PaginatedLicenseKeyList]
+        Response[Any]
     """
 
     kwargs = _get_kwargs(
@@ -168,39 +131,3 @@ async def asyncio_detailed(
     response = await client.get_async_httpx_client().request(**kwargs)
 
     return _build_response(client=client, response=response)
-
-
-async def asyncio(
-    *,
-    client: AuthenticatedClient | Client,
-    app: str | Unset = UNSET,
-    organization: str | Unset = UNSET,
-    page: int | Unset = UNSET,
-) -> PaginatedLicenseKeyList | None:
-    """List or create license keys (non-admin)
-
-     NON-ADMIN: List license keys assigned to you or for applications in organizations where you are an
-    owner or admin. Creating license keys requires owner or admin membership for the application's
-    organization.
-
-    Args:
-        app (str | Unset):
-        organization (str | Unset):
-        page (int | Unset):
-
-    Raises:
-        errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
-        httpx2.TimeoutException: If the request takes longer than Client.timeout.
-
-    Returns:
-        PaginatedLicenseKeyList
-    """
-
-    return (
-        await asyncio_detailed(
-            client=client,
-            app=app,
-            organization=organization,
-            page=page,
-        )
-    ).parsed

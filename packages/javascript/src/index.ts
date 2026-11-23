@@ -3,6 +3,8 @@ import { resolveConfig, type LokSTEPOptions } from "./core/config";
 import { LokSTEPError, RegistrationClosedError } from "./core/errors";
 import {
   AnalyticsModule,
+  AppMembersModule,
+  AuditModule,
   BetaModule,
   BuildsModule,
   FeedbackModule,
@@ -24,6 +26,8 @@ export class LokSTEP {
   readonly beta: BetaModule;
   readonly feedback: FeedbackModule;
   readonly analytics: AnalyticsModule;
+  readonly audit: AuditModule;
+  readonly appMembers: AppMembersModule;
   readonly raw: ApiClient;
 
   constructor(options: LokSTEPOptions) {
@@ -38,6 +42,8 @@ export class LokSTEP {
     this.beta = new BetaModule(ctx);
     this.feedback = new FeedbackModule(ctx);
     this.analytics = new AnalyticsModule(ctx);
+    this.audit = new AuditModule(ctx);
+    this.appMembers = new AppMembersModule(ctx);
     this.raw = client;
   }
 }

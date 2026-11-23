@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0
+
+- New `audit` module: `audit.forApp()`, `audit.events()`, `audit.forOrganization()`, and `audit.platform()` for scoped audit logs.
+- New `appMembers` module: grant, list, update and remove application roles, plus `appMembers.entitlements()` for per-app role and capabilities.
+- Regenerated for `ScopedLogEntry` audit endpoints and `AppMember` application roles.
+
 ## 0.2.0
 
 - Renamed the package from `@loknuslabs/sdk` to `@loknuslabs/lokstep-sdk`. Update your dependency and imports.

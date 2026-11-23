@@ -2642,7 +2642,7 @@ public class LicenseKeyApi {
      <table border="1">
        <caption>Response Details</caption>
         <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
-        <tr><td> 200 </td><td>  </td><td>  -  </td></tr>
+        <tr><td> 200 </td><td> No response body </td><td>  -  </td></tr>
      </table>
      */
     public okhttp3.Call v1LicensesListCall(@javax.annotation.Nullable String app, @javax.annotation.Nullable String organization, @javax.annotation.Nullable Integer page, final ApiCallback _callback) throws ApiException {
@@ -2683,7 +2683,6 @@ public class LicenseKeyApi {
         }
 
         final String[] localVarAccepts = {
-            "application/json"
         };
         final String localVarAccept = localVarApiClient.selectHeaderAccept(localVarAccepts);
         if (localVarAccept != null) {
@@ -2713,18 +2712,16 @@ public class LicenseKeyApi {
      * @param app Filter license keys by app UUID (optional)
      * @param organization Filter license keys by organization UUID (optional)
      * @param page A page number within the paginated result set. (optional)
-     * @return PaginatedLicenseKeyList
      * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
      * @http.response.details
      <table border="1">
        <caption>Response Details</caption>
         <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
-        <tr><td> 200 </td><td>  </td><td>  -  </td></tr>
+        <tr><td> 200 </td><td> No response body </td><td>  -  </td></tr>
      </table>
      */
-    public PaginatedLicenseKeyList v1LicensesList(@javax.annotation.Nullable String app, @javax.annotation.Nullable String organization, @javax.annotation.Nullable Integer page) throws ApiException {
-        ApiResponse<PaginatedLicenseKeyList> localVarResp = v1LicensesListWithHttpInfo(app, organization, page);
-        return localVarResp.getData();
+    public void v1LicensesList(@javax.annotation.Nullable String app, @javax.annotation.Nullable String organization, @javax.annotation.Nullable Integer page) throws ApiException {
+        v1LicensesListWithHttpInfo(app, organization, page);
     }
 
     /**
@@ -2733,19 +2730,18 @@ public class LicenseKeyApi {
      * @param app Filter license keys by app UUID (optional)
      * @param organization Filter license keys by organization UUID (optional)
      * @param page A page number within the paginated result set. (optional)
-     * @return ApiResponse&lt;PaginatedLicenseKeyList&gt;
+     * @return ApiResponse&lt;Void&gt;
      * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
      * @http.response.details
      <table border="1">
        <caption>Response Details</caption>
         <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
-        <tr><td> 200 </td><td>  </td><td>  -  </td></tr>
+        <tr><td> 200 </td><td> No response body </td><td>  -  </td></tr>
      </table>
      */
-    public ApiResponse<PaginatedLicenseKeyList> v1LicensesListWithHttpInfo(@javax.annotation.Nullable String app, @javax.annotation.Nullable String organization, @javax.annotation.Nullable Integer page) throws ApiException {
+    public ApiResponse<Void> v1LicensesListWithHttpInfo(@javax.annotation.Nullable String app, @javax.annotation.Nullable String organization, @javax.annotation.Nullable Integer page) throws ApiException {
         okhttp3.Call localVarCall = v1LicensesListValidateBeforeCall(app, organization, page, null);
-        Type localVarReturnType = new TypeToken<PaginatedLicenseKeyList>(){}.getType();
-        return localVarApiClient.execute(localVarCall, localVarReturnType);
+        return localVarApiClient.execute(localVarCall);
     }
 
     /**
@@ -2761,14 +2757,13 @@ public class LicenseKeyApi {
      <table border="1">
        <caption>Response Details</caption>
         <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
-        <tr><td> 200 </td><td>  </td><td>  -  </td></tr>
+        <tr><td> 200 </td><td> No response body </td><td>  -  </td></tr>
      </table>
      */
-    public okhttp3.Call v1LicensesListAsync(@javax.annotation.Nullable String app, @javax.annotation.Nullable String organization, @javax.annotation.Nullable Integer page, final ApiCallback<PaginatedLicenseKeyList> _callback) throws ApiException {
+    public okhttp3.Call v1LicensesListAsync(@javax.annotation.Nullable String app, @javax.annotation.Nullable String organization, @javax.annotation.Nullable Integer page, final ApiCallback<Void> _callback) throws ApiException {
 
         okhttp3.Call localVarCall = v1LicensesListValidateBeforeCall(app, organization, page, _callback);
-        Type localVarReturnType = new TypeToken<PaginatedLicenseKeyList>(){}.getType();
-        localVarApiClient.executeAsync(localVarCall, localVarReturnType, _callback);
+        localVarApiClient.executeAsync(localVarCall, _callback);
         return localVarCall;
     }
     /**

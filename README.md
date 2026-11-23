@@ -23,7 +23,7 @@ const lokstep = new LokSTEP({
 const testimonials = await lokstep.public.testimonials.list();
 ```
 
-Python and Java expose the same options and the same modules: `public`, `registration`, `licensing`, `builds`, `payments`, `beta`, `feedback`, and `analytics`. Java uses `publicApi()` because `public` is a keyword.
+Python and Java expose the same options and the same modules: `public`, `registration`, `licensing`, `builds`, `payments`, `beta`, `feedback`, `analytics`, `audit`, and `appMembers` (`app_members` in Python, `appMembers()` in Java). Java uses `publicApi()` because `public` is a keyword. Application admins read `audit.forApp()`; organization owners and admins read `audit.forOrganization()`; staff read `audit.platform()`. Granting an application role by email with `appMembers.grant` always returns the same acknowledgement, whether the address already has a verified account or receives an invitation.
 
 ### Registration gating
 

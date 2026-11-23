@@ -13,14 +13,21 @@ from .api_key_metadata import ApiKeyMetadata
 from .api_key_revoke_response import ApiKeyRevokeResponse
 from .app import App
 from .app_entitlement import AppEntitlement
+from .app_entitlement_role_enum import AppEntitlementRoleEnum
 from .app_link import AppLink
 from .app_link_request import AppLinkRequest
+from .app_member import AppMember
+from .app_member_accepted import AppMemberAccepted
+from .app_member_bulk_create_request import AppMemberBulkCreateRequest
+from .app_member_create_request import AppMemberCreateRequest
+from .app_member_invitation import AppMemberInvitation
+from .app_member_user import AppMemberUser
 from .app_payment_settings import AppPaymentSettings
 from .app_payment_settings_request import AppPaymentSettingsRequest
 from .app_request import AppRequest
 from .app_subscription import AppSubscription
 from .app_subscription_request import AppSubscriptionRequest
-from .audit_log import AuditLog
+from .audit_event_catalog import AuditEventCatalog
 from .auth_type_enum import AuthTypeEnum
 from .backup_code_verify_request_request import BackupCodeVerifyRequestRequest
 from .backup_code_verify_response import BackupCodeVerifyResponse
@@ -98,6 +105,8 @@ from .created_via_enum import CreatedViaEnum
 from .custom_token_obtain_pair_request import CustomTokenObtainPairRequest
 from .deployment_type_enum import DeploymentTypeEnum
 from .disable_two_fa_response import DisableTwoFAResponse
+from .email_verification_confirm_request import EmailVerificationConfirmRequest
+from .email_verification_status import EmailVerificationStatus
 from .enabled_sources_enum import EnabledSourcesEnum
 from .entitlement_access import EntitlementAccess
 from .error_response import ErrorResponse
@@ -219,9 +228,11 @@ from .organization_subscription import OrganizationSubscription
 from .organization_subscription_request import OrganizationSubscriptionRequest
 from .outcome_enum import OutcomeEnum
 from .paginated_app_list import PaginatedAppList
+from .paginated_app_member_accepted_list import PaginatedAppMemberAcceptedList
+from .paginated_app_member_invitation_list import PaginatedAppMemberInvitationList
+from .paginated_app_member_list import PaginatedAppMemberList
 from .paginated_app_payment_settings_list import PaginatedAppPaymentSettingsList
 from .paginated_app_subscription_list import PaginatedAppSubscriptionList
-from .paginated_audit_log_list import PaginatedAuditLogList
 from .paginated_beta_build_list import PaginatedBetaBuildList
 from .paginated_beta_feedback_attachment_list import PaginatedBetaFeedbackAttachmentList
 from .paginated_beta_feedback_list import PaginatedBetaFeedbackList
@@ -258,6 +269,7 @@ from .paginated_payment_subscription_list import PaginatedPaymentSubscriptionLis
 from .paginated_public_app_list import PaginatedPublicAppList
 from .paginated_public_build_download_list import PaginatedPublicBuildDownloadList
 from .paginated_refund_list import PaginatedRefundList
+from .paginated_scoped_log_entry_list import PaginatedScopedLogEntryList
 from .paginated_stripe_account_list import PaginatedStripeAccountList
 from .paginated_subscription_plan_list import PaginatedSubscriptionPlanList
 from .paginated_support_ticket_list import PaginatedSupportTicketList
@@ -273,6 +285,7 @@ from .passkey_verify_setup_request_request import PasskeyVerifySetupRequestReque
 from .password_reset_confirm_request import PasswordResetConfirmRequest
 from .password_reset_request_request import PasswordResetRequestRequest
 from .password_reset_validate_request import PasswordResetValidateRequest
+from .patched_app_member_update_request import PatchedAppMemberUpdateRequest
 from .patched_app_payment_settings_request import PatchedAppPaymentSettingsRequest
 from .patched_app_request import PatchedAppRequest
 from .patched_app_subscription_request import PatchedAppSubscriptionRequest
@@ -372,8 +385,12 @@ from .registration_mode_enum import RegistrationModeEnum
 from .registration_status import RegistrationStatus
 from .request_status_enum import RequestStatusEnum
 from .rich_text_format_enum import RichTextFormatEnum
-from .scope_enum import ScopeEnum
+from .role_8_ea_enum import Role8EaEnum
+from .scoped_log_entry import ScopedLogEntry
+from .scoped_log_entry_actor import ScopedLogEntryActor
+from .scoped_log_entry_scope_enum import ScopedLogEntryScopeEnum
 from .simple_jwt_token_pair_response import SimpleJwtTokenPairResponse
+from .source_enum import SourceEnum
 from .source_type_enum import SourceTypeEnum
 from .statistics import Statistics
 from .statistics_builds_by_component import StatisticsBuildsByComponent
@@ -383,6 +400,7 @@ from .statistics_feature_requests_by_status import StatisticsFeatureRequestsBySt
 from .statistics_support_tickets_by_status import StatisticsSupportTicketsByStatus
 from .status_0d0_enum import Status0D0Enum
 from .status_4e4_enum import Status4E4Enum
+from .status_e75_enum import StatusE75Enum
 from .status_f65_enum import StatusF65Enum
 from .stripe_account import StripeAccount
 from .stripe_account_connect_request import StripeAccountConnectRequest
@@ -392,6 +410,7 @@ from .stripe_connect_authorize_response import StripeConnectAuthorizeResponse
 from .stripe_disconnect_request import StripeDisconnectRequest
 from .subscription_plan import SubscriptionPlan
 from .subscription_plan_request import SubscriptionPlanRequest
+from .subscription_plan_scope_enum import SubscriptionPlanScopeEnum
 from .support_ticket import SupportTicket
 from .support_ticket_list import SupportTicketList
 from .support_ticket_request import SupportTicketRequest
@@ -438,14 +457,21 @@ __all__ = (
     "ApiKeyRevokeResponse",
     "App",
     "AppEntitlement",
+    "AppEntitlementRoleEnum",
     "AppLink",
     "AppLinkRequest",
+    "AppMember",
+    "AppMemberAccepted",
+    "AppMemberBulkCreateRequest",
+    "AppMemberCreateRequest",
+    "AppMemberInvitation",
+    "AppMemberUser",
     "AppPaymentSettings",
     "AppPaymentSettingsRequest",
     "AppRequest",
     "AppSubscription",
     "AppSubscriptionRequest",
-    "AuditLog",
+    "AuditEventCatalog",
     "AuthTypeEnum",
     "BackupCodeVerifyRequestRequest",
     "BackupCodeVerifyResponse",
@@ -521,6 +547,8 @@ __all__ = (
     "CustomTokenObtainPairRequest",
     "DeploymentTypeEnum",
     "DisableTwoFAResponse",
+    "EmailVerificationConfirmRequest",
+    "EmailVerificationStatus",
     "EnabledSourcesEnum",
     "EntitlementAccess",
     "ErrorResponse",
@@ -640,9 +668,11 @@ __all__ = (
     "OrganizationSubscriptionRequest",
     "OutcomeEnum",
     "PaginatedAppList",
+    "PaginatedAppMemberAcceptedList",
+    "PaginatedAppMemberInvitationList",
+    "PaginatedAppMemberList",
     "PaginatedAppPaymentSettingsList",
     "PaginatedAppSubscriptionList",
-    "PaginatedAuditLogList",
     "PaginatedBetaBuildList",
     "PaginatedBetaFeedbackAttachmentList",
     "PaginatedBetaFeedbackList",
@@ -679,6 +709,7 @@ __all__ = (
     "PaginatedPublicAppList",
     "PaginatedPublicBuildDownloadList",
     "PaginatedRefundList",
+    "PaginatedScopedLogEntryList",
     "PaginatedStripeAccountList",
     "PaginatedSubscriptionPlanList",
     "PaginatedSupportTicketList",
@@ -694,6 +725,7 @@ __all__ = (
     "PasswordResetConfirmRequest",
     "PasswordResetRequestRequest",
     "PasswordResetValidateRequest",
+    "PatchedAppMemberUpdateRequest",
     "PatchedAppPaymentSettingsRequest",
     "PatchedAppRequest",
     "PatchedAppSubscriptionRequest",
@@ -779,8 +811,12 @@ __all__ = (
     "RegistrationStatus",
     "RequestStatusEnum",
     "RichTextFormatEnum",
-    "ScopeEnum",
+    "Role8EaEnum",
+    "ScopedLogEntry",
+    "ScopedLogEntryActor",
+    "ScopedLogEntryScopeEnum",
     "SimpleJwtTokenPairResponse",
+    "SourceEnum",
     "SourceTypeEnum",
     "Statistics",
     "StatisticsBuildsByComponent",
@@ -790,6 +826,7 @@ __all__ = (
     "StatisticsSupportTicketsByStatus",
     "Status0D0Enum",
     "Status4E4Enum",
+    "StatusE75Enum",
     "StatusF65Enum",
     "StripeAccount",
     "StripeAccountConnectRequest",
@@ -799,6 +836,7 @@ __all__ = (
     "StripeDisconnectRequest",
     "SubscriptionPlan",
     "SubscriptionPlanRequest",
+    "SubscriptionPlanScopeEnum",
     "SupportTicket",
     "SupportTicketList",
     "SupportTicketRequest",

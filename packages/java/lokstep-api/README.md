@@ -41,7 +41,7 @@ Add this dependency to your project's POM:
 <dependency>
   <groupId>io.loknuslabs</groupId>
   <artifactId>lokstep-sdk-java-api</artifactId>
-  <version>0.2.0</version>
+  <version>0.3.0</version>
   <scope>compile</scope>
 </dependency>
 ```
@@ -57,7 +57,7 @@ Add this dependency to your project's build file:
   }
 
   dependencies {
-     implementation "io.loknuslabs:lokstep-sdk-java-api:0.2.0"
+     implementation "io.loknuslabs:lokstep-sdk-java-api:0.3.0"
   }
 ```
 
@@ -71,7 +71,7 @@ mvn clean package
 
 Then manually install the following JARs:
 
-* `target/lokstep-sdk-java-api-0.2.0.jar`
+* `target/lokstep-sdk-java-api-0.3.0.jar`
 * `target/lib/*.jar`
 
 ## Getting Started
@@ -118,6 +118,17 @@ Class | Method | HTTP request | Description
 *ApiKeysApi* | [**authApiKeysCreate**](docs/ApiKeysApi.md#authApiKeysCreate) | **POST** /api/auth/api-keys | Create an API key
 *ApiKeysApi* | [**authApiKeysDestroy**](docs/ApiKeysApi.md#authApiKeysDestroy) | **DELETE** /api/auth/api-keys/{key_id} | Revoke an API key
 *ApiKeysApi* | [**authApiKeysRetrieve**](docs/ApiKeysApi.md#authApiKeysRetrieve) | **GET** /api/auth/api-keys | List API keys for the authenticated user
+*AppMembersApi* | [**v1AppsMembersBulkCreate**](docs/AppMembersApi.md#v1AppsMembersBulkCreate) | **POST** /api/v1/apps/{app_id}/members/bulk/ | Add several application members
+*AppMembersApi* | [**v1AppsMembersCreate**](docs/AppMembersApi.md#v1AppsMembersCreate) | **POST** /api/v1/apps/{app_id}/members/ | List or add application members
+*AppMembersApi* | [**v1AppsMembersDestroy**](docs/AppMembersApi.md#v1AppsMembersDestroy) | **DELETE** /api/v1/apps/{app_id}/members/{id}/ | Retrieve, change or remove an application member
+*AppMembersApi* | [**v1AppsMembersInvitationsDestroy**](docs/AppMembersApi.md#v1AppsMembersInvitationsDestroy) | **DELETE** /api/v1/apps/{app_id}/members/invitations/{id}/ | Cancel a pending application invitation
+*AppMembersApi* | [**v1AppsMembersInvitationsList**](docs/AppMembersApi.md#v1AppsMembersInvitationsList) | **GET** /api/v1/apps/{app_id}/members/invitations/ | List pending application invitations
+*AppMembersApi* | [**v1AppsMembersList**](docs/AppMembersApi.md#v1AppsMembersList) | **GET** /api/v1/apps/{app_id}/members/ | List or add application members
+*AppMembersApi* | [**v1AppsMembersPartialUpdate**](docs/AppMembersApi.md#v1AppsMembersPartialUpdate) | **PATCH** /api/v1/apps/{app_id}/members/{id}/ | Retrieve, change or remove an application member
+*AppMembersApi* | [**v1AppsMembersQueryCreate**](docs/AppMembersApi.md#v1AppsMembersQueryCreate) | **POST** /api/v1/apps/{app_id}/members/query/ | Query application members
+*AppMembersApi* | [**v1AppsMembersRetrieve**](docs/AppMembersApi.md#v1AppsMembersRetrieve) | **GET** /api/v1/apps/{app_id}/members/{id}/ | Retrieve, change or remove an application member
+*AppMembersApi* | [**v1OrganizationsAppMembersList**](docs/AppMembersApi.md#v1OrganizationsAppMembersList) | **GET** /api/v1/organizations/{organization_id}/app-members/ | List application roles across an organization
+*AppMembersApi* | [**v1OrganizationsAppMembersQueryCreate**](docs/AppMembersApi.md#v1OrganizationsAppMembersQueryCreate) | **POST** /api/v1/organizations/{organization_id}/app-members/query/ | Query application roles across an organization
 *ApplicationsApi* | [**v1AdminModulesCreate**](docs/ApplicationsApi.md#v1AdminModulesCreate) | **POST** /api/v1/admin/modules/ | List or create modules (admin only)
 *ApplicationsApi* | [**v1AdminModulesDestroy**](docs/ApplicationsApi.md#v1AdminModulesDestroy) | **DELETE** /api/v1/admin/modules/{id}/ | Retrieve, update, or delete a module (admin only)
 *ApplicationsApi* | [**v1AdminModulesList**](docs/ApplicationsApi.md#v1AdminModulesList) | **GET** /api/v1/admin/modules/ | List or create modules (admin only)
@@ -158,10 +169,17 @@ Class | Method | HTTP request | Description
 *ApplicationsApi* | [**v1PublicAppsList**](docs/ApplicationsApi.md#v1PublicAppsList) | **GET** /api/v1/public/apps/ | List public apps
 *ApplicationsApi* | [**v1PublicAppsRegistrationRetrieve**](docs/ApplicationsApi.md#v1PublicAppsRegistrationRetrieve) | **GET** /api/v1/public/apps/{app_id}/registration/ | Retrieve an app&#39;s registration status
 *ApplicationsApi* | [**v1PublicAppsRetrieve**](docs/ApplicationsApi.md#v1PublicAppsRetrieve) | **GET** /api/v1/public/apps/{org_slug}/{app_slug}/ | Retrieve a public app
-*AuditApi* | [**v1AdminOrganizationsAuditLogsList**](docs/AuditApi.md#v1AdminOrganizationsAuditLogsList) | **GET** /api/v1/admin/organizations/{organization_id}/audit-logs/ | List audit logs (admin only)
-*AuditApi* | [**v1AdminOrganizationsAuditLogsQueryCreate**](docs/AuditApi.md#v1AdminOrganizationsAuditLogsQueryCreate) | **POST** /api/v1/admin/organizations/{organization_id}/audit-logs/query/ | Query audit logs (admin only)
-*AuditApi* | [**v1OrganizationsAuditLogsList**](docs/AuditApi.md#v1OrganizationsAuditLogsList) | **GET** /api/v1/organizations/{organization_id}/audit-logs/ | List audit logs for an organization
-*AuditApi* | [**v1OrganizationsAuditLogsQueryCreate**](docs/AuditApi.md#v1OrganizationsAuditLogsQueryCreate) | **POST** /api/v1/organizations/{organization_id}/audit-logs/query/ | Query audit logs for an organization
+*AuditApi* | [**v1AdminAuditLogsEventsRetrieve**](docs/AuditApi.md#v1AdminAuditLogsEventsRetrieve) | **GET** /api/v1/admin/audit-logs/events/ | Platform audit event catalog
+*AuditApi* | [**v1AdminAuditLogsList**](docs/AuditApi.md#v1AdminAuditLogsList) | **GET** /api/v1/admin/audit-logs/ | List platform audit logs
+*AuditApi* | [**v1AdminAuditLogsQueryCreate**](docs/AuditApi.md#v1AdminAuditLogsQueryCreate) | **POST** /api/v1/admin/audit-logs/query/ | Query platform audit logs
+*AuditApi* | [**v1AdminOrganizationsAuditLogsList**](docs/AuditApi.md#v1AdminOrganizationsAuditLogsList) | **GET** /api/v1/admin/organizations/{organization_id}/audit-logs/ | List organization audit logs
+*AuditApi* | [**v1AdminOrganizationsAuditLogsQueryCreate**](docs/AuditApi.md#v1AdminOrganizationsAuditLogsQueryCreate) | **POST** /api/v1/admin/organizations/{organization_id}/audit-logs/query/ | Query organization audit logs
+*AuditApi* | [**v1AppsAuditLogsEventsRetrieve**](docs/AuditApi.md#v1AppsAuditLogsEventsRetrieve) | **GET** /api/v1/apps/{app_id}/audit-logs/events/ | Application audit event catalog
+*AuditApi* | [**v1AppsAuditLogsList**](docs/AuditApi.md#v1AppsAuditLogsList) | **GET** /api/v1/apps/{app_id}/audit-logs/ | List application audit logs
+*AuditApi* | [**v1AppsAuditLogsQueryCreate**](docs/AuditApi.md#v1AppsAuditLogsQueryCreate) | **POST** /api/v1/apps/{app_id}/audit-logs/query/ | Query application audit logs
+*AuditApi* | [**v1OrganizationsAuditLogsEventsRetrieve**](docs/AuditApi.md#v1OrganizationsAuditLogsEventsRetrieve) | **GET** /api/v1/organizations/{organization_id}/audit-logs/events/ | Organization audit event catalog
+*AuditApi* | [**v1OrganizationsAuditLogsList**](docs/AuditApi.md#v1OrganizationsAuditLogsList) | **GET** /api/v1/organizations/{organization_id}/audit-logs/ | List organization audit logs
+*AuditApi* | [**v1OrganizationsAuditLogsQueryCreate**](docs/AuditApi.md#v1OrganizationsAuditLogsQueryCreate) | **POST** /api/v1/organizations/{organization_id}/audit-logs/query/ | Query organization audit logs
 *AuthenticationApi* | [**authLoginCreate**](docs/AuthenticationApi.md#authLoginCreate) | **POST** /api/auth/login | Initialize login with 2FA
 *AuthenticationApi* | [**authTokenCreate**](docs/AuthenticationApi.md#authTokenCreate) | **POST** /api/auth/token | Obtain JWT token pair
 *AuthenticationApi* | [**authTokenRefreshCreate**](docs/AuthenticationApi.md#authTokenRefreshCreate) | **POST** /api/auth/token/refresh | Refresh JWT token
@@ -706,6 +724,8 @@ Class | Method | HTTP request | Description
 *UserApi* | [**v1AdminUsersAllList**](docs/UserApi.md#v1AdminUsersAllList) | **GET** /api/v1/admin/users/all/ | Retrieve all users
 *UserApi* | [**v1AdminUsersAllQueryCreate**](docs/UserApi.md#v1AdminUsersAllQueryCreate) | **POST** /api/v1/admin/users/all/query/ | Query all users
 *UserApi* | [**v1UserDetailsRetrieve**](docs/UserApi.md#v1UserDetailsRetrieve) | **GET** /api/v1/user/details/ | Retrieve user info
+*UserApi* | [**v1UserEmailVerifyConfirmCreate**](docs/UserApi.md#v1UserEmailVerifyConfirmCreate) | **POST** /api/v1/user/email/verify/confirm/ | Confirm an email address
+*UserApi* | [**v1UserEmailVerifyRequestCreate**](docs/UserApi.md#v1UserEmailVerifyRequestCreate) | **POST** /api/v1/user/email/verify/request/ | Send a verification email
 *UserApi* | [**v1UserEntitlementsRetrieve**](docs/UserApi.md#v1UserEntitlementsRetrieve) | **GET** /api/v1/user/entitlements/ | Retrieve entitlements for the signed-in user
 *UserApi* | [**v1UserModifyPartialUpdate**](docs/UserApi.md#v1UserModifyPartialUpdate) | **PATCH** /api/v1/user/modify/ | Modify user
 *UserApi* | [**v1UserPasswordResetConfirmCreate**](docs/UserApi.md#v1UserPasswordResetConfirmCreate) | **POST** /api/v1/user/password/reset/confirm/ | Confirm password reset
@@ -748,14 +768,21 @@ Class | Method | HTTP request | Description
  - [ApiKeyRevokeResponse](docs/ApiKeyRevokeResponse.md)
  - [App](docs/App.md)
  - [AppEntitlement](docs/AppEntitlement.md)
+ - [AppEntitlementRoleEnum](docs/AppEntitlementRoleEnum.md)
  - [AppLink](docs/AppLink.md)
  - [AppLinkRequest](docs/AppLinkRequest.md)
+ - [AppMember](docs/AppMember.md)
+ - [AppMemberAccepted](docs/AppMemberAccepted.md)
+ - [AppMemberBulkCreateRequest](docs/AppMemberBulkCreateRequest.md)
+ - [AppMemberCreateRequest](docs/AppMemberCreateRequest.md)
+ - [AppMemberInvitation](docs/AppMemberInvitation.md)
+ - [AppMemberUser](docs/AppMemberUser.md)
  - [AppPaymentSettings](docs/AppPaymentSettings.md)
  - [AppPaymentSettingsRequest](docs/AppPaymentSettingsRequest.md)
  - [AppRequest](docs/AppRequest.md)
  - [AppSubscription](docs/AppSubscription.md)
  - [AppSubscriptionRequest](docs/AppSubscriptionRequest.md)
- - [AuditLog](docs/AuditLog.md)
+ - [AuditEventCatalog](docs/AuditEventCatalog.md)
  - [AuthTypeEnum](docs/AuthTypeEnum.md)
  - [BackupCodeVerifyRequestRequest](docs/BackupCodeVerifyRequestRequest.md)
  - [BackupCodeVerifyResponse](docs/BackupCodeVerifyResponse.md)
@@ -820,6 +847,8 @@ Class | Method | HTTP request | Description
  - [CustomTokenObtainPairRequest](docs/CustomTokenObtainPairRequest.md)
  - [DeploymentTypeEnum](docs/DeploymentTypeEnum.md)
  - [DisableTwoFAResponse](docs/DisableTwoFAResponse.md)
+ - [EmailVerificationConfirmRequest](docs/EmailVerificationConfirmRequest.md)
+ - [EmailVerificationStatus](docs/EmailVerificationStatus.md)
  - [EnabledSourcesEnum](docs/EnabledSourcesEnum.md)
  - [EntitlementAccess](docs/EntitlementAccess.md)
  - [ErrorResponse](docs/ErrorResponse.md)
@@ -921,9 +950,11 @@ Class | Method | HTTP request | Description
  - [OrganizationSubscriptionRequest](docs/OrganizationSubscriptionRequest.md)
  - [OutcomeEnum](docs/OutcomeEnum.md)
  - [PaginatedAppList](docs/PaginatedAppList.md)
+ - [PaginatedAppMemberAcceptedList](docs/PaginatedAppMemberAcceptedList.md)
+ - [PaginatedAppMemberInvitationList](docs/PaginatedAppMemberInvitationList.md)
+ - [PaginatedAppMemberList](docs/PaginatedAppMemberList.md)
  - [PaginatedAppPaymentSettingsList](docs/PaginatedAppPaymentSettingsList.md)
  - [PaginatedAppSubscriptionList](docs/PaginatedAppSubscriptionList.md)
- - [PaginatedAuditLogList](docs/PaginatedAuditLogList.md)
  - [PaginatedBetaBuildList](docs/PaginatedBetaBuildList.md)
  - [PaginatedBetaFeedbackAttachmentList](docs/PaginatedBetaFeedbackAttachmentList.md)
  - [PaginatedBetaFeedbackList](docs/PaginatedBetaFeedbackList.md)
@@ -960,6 +991,7 @@ Class | Method | HTTP request | Description
  - [PaginatedPublicAppList](docs/PaginatedPublicAppList.md)
  - [PaginatedPublicBuildDownloadList](docs/PaginatedPublicBuildDownloadList.md)
  - [PaginatedRefundList](docs/PaginatedRefundList.md)
+ - [PaginatedScopedLogEntryList](docs/PaginatedScopedLogEntryList.md)
  - [PaginatedStripeAccountList](docs/PaginatedStripeAccountList.md)
  - [PaginatedSubscriptionPlanList](docs/PaginatedSubscriptionPlanList.md)
  - [PaginatedSupportTicketList](docs/PaginatedSupportTicketList.md)
@@ -975,6 +1007,7 @@ Class | Method | HTTP request | Description
  - [PasswordResetConfirmRequest](docs/PasswordResetConfirmRequest.md)
  - [PasswordResetRequestRequest](docs/PasswordResetRequestRequest.md)
  - [PasswordResetValidateRequest](docs/PasswordResetValidateRequest.md)
+ - [PatchedAppMemberUpdateRequest](docs/PatchedAppMemberUpdateRequest.md)
  - [PatchedAppPaymentSettingsRequest](docs/PatchedAppPaymentSettingsRequest.md)
  - [PatchedAppRequest](docs/PatchedAppRequest.md)
  - [PatchedAppSubscriptionRequest](docs/PatchedAppSubscriptionRequest.md)
@@ -1054,12 +1087,16 @@ Class | Method | HTTP request | Description
  - [RegistrationStatus](docs/RegistrationStatus.md)
  - [RequestStatusEnum](docs/RequestStatusEnum.md)
  - [RichTextFormatEnum](docs/RichTextFormatEnum.md)
- - [ScopeEnum](docs/ScopeEnum.md)
+ - [Role8eaEnum](docs/Role8eaEnum.md)
+ - [ScopedLogEntry](docs/ScopedLogEntry.md)
+ - [ScopedLogEntryScopeEnum](docs/ScopedLogEntryScopeEnum.md)
  - [SimpleJwtTokenPairResponse](docs/SimpleJwtTokenPairResponse.md)
+ - [SourceEnum](docs/SourceEnum.md)
  - [SourceTypeEnum](docs/SourceTypeEnum.md)
  - [Statistics](docs/Statistics.md)
  - [Status0d0Enum](docs/Status0d0Enum.md)
  - [Status4e4Enum](docs/Status4e4Enum.md)
+ - [StatusE75Enum](docs/StatusE75Enum.md)
  - [StatusF65Enum](docs/StatusF65Enum.md)
  - [StripeAccount](docs/StripeAccount.md)
  - [StripeAccountConnectRequest](docs/StripeAccountConnectRequest.md)
@@ -1069,6 +1106,7 @@ Class | Method | HTTP request | Description
  - [StripeDisconnectRequest](docs/StripeDisconnectRequest.md)
  - [SubscriptionPlan](docs/SubscriptionPlan.md)
  - [SubscriptionPlanRequest](docs/SubscriptionPlanRequest.md)
+ - [SubscriptionPlanScopeEnum](docs/SubscriptionPlanScopeEnum.md)
  - [SupportTicket](docs/SupportTicket.md)
  - [SupportTicketList](docs/SupportTicketList.md)
  - [SupportTicketRequest](docs/SupportTicketRequest.md)

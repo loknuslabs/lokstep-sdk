@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0
+
+- New `audit()` module: `forApp`, `events`, `forOrganization`, and `platform` for scoped audit logs.
+- New `appMembers()` module: grant, list, update and remove application roles, plus `entitlements()` for per-app role and capabilities.
+- Regenerated for `ScopedLogEntry` audit endpoints and `AppMember` application roles.
+
 ## 0.2.0
 
 - Renamed the Maven coordinates and Java packages. The group is `io.loknuslabs` (was `io.loknus`), the SDK artifact is `lokstep-sdk-java` (was `lokstep`), the generated client is `lokstep-sdk-java-api` (was `lokstep-api`), and the parent is `lokstep-sdk-java-parent`. Imports change from `io.loknus.lokstep` to `io.loknuslabs.lokstep`.

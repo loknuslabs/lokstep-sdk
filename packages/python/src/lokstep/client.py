@@ -10,6 +10,8 @@ from lokstep.config import LokSTEPConfig
 from lokstep.generated.client import AuthenticatedClient
 from lokstep.modules import (
     AnalyticsModule,
+    AppMembersModule,
+    AuditModule,
     BetaModule,
     BuildsModule,
     FeedbackModule,
@@ -72,6 +74,8 @@ class LokSTEP:
         self.beta = BetaModule(self.raw, self.config)
         self.feedback = FeedbackModule(self.raw, self.config)
         self.analytics = AnalyticsModule(self.raw, self.config)
+        self.audit = AuditModule(self.raw, self.config)
+        self.app_members = AppMembersModule(self.raw, self.config)
 
     def close(self) -> None:
         self.raw.get_httpx_client().close()

@@ -8,7 +8,10 @@ from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
 from .. import types
-from ..models.scope_enum import ScopeEnum, check_scope_enum
+from ..models.subscription_plan_scope_enum import (
+    SubscriptionPlanScopeEnum,
+    check_subscription_plan_scope_enum,
+)
 from ..types import UNSET, Unset
 
 T = TypeVar("T", bound="SubscriptionPlanRequest")
@@ -20,7 +23,7 @@ class SubscriptionPlanRequest:
     Attributes:
         name (str):
         monthly_price (str):
-        scope (ScopeEnum | Unset): * `organization` - Organization
+        scope (SubscriptionPlanScopeEnum | Unset): * `organization` - Organization
             * `application` - Application Default: 'organization'.
         organization (None | Unset | UUID): Optional owner for custom org-specific plans.
         app (None | Unset | UUID): Required when scope is application.
@@ -31,7 +34,7 @@ class SubscriptionPlanRequest:
 
     name: str
     monthly_price: str
-    scope: ScopeEnum | Unset = "organization"
+    scope: SubscriptionPlanScopeEnum | Unset = "organization"
     organization: None | Unset | UUID = UNSET
     app: None | Unset | UUID = UNSET
     yearly_price: None | str | Unset = UNSET
@@ -150,11 +153,11 @@ class SubscriptionPlanRequest:
         monthly_price = d.pop("monthly_price")
 
         _scope = d.pop("scope", UNSET)
-        scope: ScopeEnum | Unset
+        scope: SubscriptionPlanScopeEnum | Unset
         if isinstance(_scope, Unset):
             scope = UNSET
         else:
-            scope = check_scope_enum(_scope)
+            scope = check_subscription_plan_scope_enum(_scope)
 
         def _parse_organization(data: object) -> None | Unset | UUID:
             if data is None:

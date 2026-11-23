@@ -19,7 +19,7 @@ import com.google.gson.annotations.JsonAdapter;
 import com.google.gson.annotations.SerializedName;
 import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonWriter;
-import io.loknuslabs.lokstep.generated.model.ScopeEnum;
+import io.loknuslabs.lokstep.generated.model.SubscriptionPlanScopeEnum;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
@@ -63,7 +63,7 @@ public class SubscriptionPlan {
   public static final String SERIALIZED_NAME_SCOPE = "scope";
   @SerializedName(SERIALIZED_NAME_SCOPE)
   @javax.annotation.Nullable
-  private ScopeEnum scope = ScopeEnum.ORGANIZATION;
+  private SubscriptionPlanScopeEnum scope = SubscriptionPlanScopeEnum.ORGANIZATION;
 
   public static final String SERIALIZED_NAME_ORGANIZATION = "organization";
   @SerializedName(SERIALIZED_NAME_ORGANIZATION)
@@ -142,7 +142,7 @@ public class SubscriptionPlan {
 
 
 
-  public SubscriptionPlan scope(@javax.annotation.Nullable ScopeEnum scope) {
+  public SubscriptionPlan scope(@javax.annotation.Nullable SubscriptionPlanScopeEnum scope) {
     this.scope = scope;
     return this;
   }
@@ -152,11 +152,11 @@ public class SubscriptionPlan {
    * @return scope
    */
   @javax.annotation.Nullable
-  public ScopeEnum getScope() {
+  public SubscriptionPlanScopeEnum getScope() {
     return scope;
   }
 
-  public void setScope(@javax.annotation.Nullable ScopeEnum scope) {
+  public void setScope(@javax.annotation.Nullable SubscriptionPlanScopeEnum scope) {
     this.scope = scope;
   }
 
@@ -429,7 +429,7 @@ public class SubscriptionPlan {
       }
       // validate the optional field `scope`
       if (jsonObj.get("scope") != null && !jsonObj.get("scope").isJsonNull()) {
-        ScopeEnum.validateJsonElement(jsonObj.get("scope"));
+        SubscriptionPlanScopeEnum.validateJsonElement(jsonObj.get("scope"));
       }
       if ((jsonObj.get("organization") != null && !jsonObj.get("organization").isJsonNull()) && !jsonObj.get("organization").isJsonPrimitive()) {
         throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `organization` to be a primitive type in the JSON string but got `%s`", jsonObj.get("organization").toString()));

@@ -7,10 +7,23 @@ from uuid import UUID
 
 from lokstep.config import LokSTEPConfig
 from lokstep.errors import LokSTEPError, unsupported
+from lokstep.generated.api.app_members import (
+    v1_apps_members_bulk_create,
+    v1_apps_members_create,
+    v1_apps_members_destroy,
+    v1_apps_members_list,
+    v1_apps_members_partial_update,
+)
 from lokstep.generated.api.applications import (
     v1_public_apps_list,
     v1_public_apps_registration_retrieve,
     v1_public_apps_retrieve,
+)
+from lokstep.generated.api.audit import (
+    v1_admin_audit_logs_list,
+    v1_apps_audit_logs_events_retrieve,
+    v1_apps_audit_logs_list,
+    v1_organizations_audit_logs_list,
 )
 from lokstep.generated.api.beta_program import v1_beta_programs_list
 from lokstep.generated.api.builds import (
@@ -48,12 +61,15 @@ from lokstep.generated.api.license_key import (
 )
 from lokstep.generated.api.payments import v1_payments_list
 from lokstep.generated.api.statistics import v1_admin_organizations_statistics_retrieve
-from lokstep.generated.api.user import v1_user_register_create
+from lokstep.generated.api.user import v1_user_entitlements_retrieve, v1_user_register_create
 from lokstep.generated.client import AuthenticatedClient
+from lokstep.generated.models.app_member_bulk_create_request import AppMemberBulkCreateRequest
+from lokstep.generated.models.app_member_create_request import AppMemberCreateRequest
 from lokstep.generated.models.license_bulk_issue_request import LicenseBulkIssueRequest
 from lokstep.generated.models.license_claim_request import LicenseClaimRequest
 from lokstep.generated.models.license_key_request import LicenseKeyRequest
 from lokstep.generated.models.license_trial_request import LicenseTrialRequest
+from lokstep.generated.models.patched_app_member_update_request import PatchedAppMemberUpdateRequest
 from lokstep.generated.models.patched_build_release_notes_update_request import (
     PatchedBuildReleaseNotesUpdateRequest,
 )
@@ -62,6 +78,8 @@ from lokstep.generated.models.patched_license_key_and_checksum_validate_request 
 )
 from lokstep.generated.models.patched_license_rules_request import PatchedLicenseRulesRequest
 from lokstep.generated.models.register_user_request import RegisterUserRequest
+from lokstep.generated.models.role_8_ea_enum import Role8EaEnum
+from lokstep.generated.models.status_e75_enum import StatusE75Enum
 from lokstep.generated.types import UNSET, Unset
 
 
@@ -486,5 +504,107 @@ class AnalyticsModule:
         return _parsed(
             v1_admin_organizations_statistics_retrieve.sync_detailed(
                 UUID(organization_id), client=self.raw
+            )
+        )
+
+
+class AuditModule:
+    def __init__(self, client: AuthenticatedClient, config: LokSTEPConfig) -> None:
+        self.raw = client
+        self._config = config
+
+    def for_app(self, *, app: str | None = None, page: int | None = None):
+        return _parsed(
+            v1_apps_audit_logs_list.sync_detailed(
+                UUID(app or self._config.application_id),
+                client=self.raw,
+                page=_optional_int(page),
+            )
+        )
+
+    def events(self, *, app: str | None = None):
+        return _parsed(
+            v1_apps_audit_logs_events_retrieve.sync_detailed(
+                UUID(app or self._config.application_id), client=self.raw
+            )
+        )
+
+    def for_organization(self, organization_id: str, *, page: int | None = None):
+        return _parsed(
+            v1_organizations_audit_logs_list.sync_detailed(
+                UUID(organization_id), client=self.raw, page=_optional_int(page)
+            )
+        )
+
+    def platform(self, *, page: int | None = None):
+        return _parsed(
+            v1_admin_audit_logs_list.sync_detailed(client=self.raw, page=_optional_int(page))
+        )
+
+
+class AppMembersModule:
+    def __init__(self, client: AuthenticatedClient, config: LokSTEPConfig) -> None:
+        self.raw = client
+        self._config = config
+
+    def _app(self, app: str | None) -> UUID:
+        return UUID(app or self._config.application_id)
+
+    def list(self, *, app: str | None = None, page: int | None = None):
+        return _parsed(
+            v1_apps_members_list.sync_detailed(
+                self._app(app), client=self.raw, page=_optional_int(page)
+            )
+        )
+
+    def grant(self, *, email: str, role: Role8EaEnum, app: str | None = None):
+        return _parsed(
+            v1_apps_members_create.sync_detailed(
+                self._app(app),
+                client=self.raw,
+                body=AppMemberCreateRequest(email=email, role=role),
+            )
+        )
+
+    def bulk_grant(self, *, emails: list[str], role: Role8EaEnum, app: str | None = None):
+        return _parsed(
+            v1_apps_members_bulk_create.sync_detailed(
+                self._app(app),
+                client=self.raw,
+                body=AppMemberBulkCreateRequest(emails=emails, role=role),
+            )
+        )
+
+    def update(
+        self,
+        member_id: str,
+        *,
+        role: Role8EaEnum | None = None,
+        status: StatusE75Enum | None = None,
+        app: str | None = None,
+    ):
+        return _parsed(
+            v1_apps_members_partial_update.sync_detailed(
+                self._app(app),
+                UUID(member_id),
+                client=self.raw,
+                body=PatchedAppMemberUpdateRequest(
+                    role=role if role is not None else UNSET,
+                    status=status if status is not None else UNSET,
+                ),
+            )
+        )
+
+    def remove(self, member_id: str, *, app: str | None = None):
+        return _parsed(
+            v1_apps_members_destroy.sync_detailed(self._app(app), UUID(member_id), client=self.raw)
+        )
+
+    def entitlements(self, *, organization: str | None = None, app: str | None = None):
+        return _parsed(
+            v1_user_entitlements_retrieve.sync_detailed(
+                client=self.raw,
+                organization=UUID(organization) if organization else UNSET,
+                app=UUID(app) if app else UNSET,
             )
         )

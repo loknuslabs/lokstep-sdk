@@ -355,6 +355,520 @@ paths:
       x-content-type: application/json
       x-accepts:
       - application/json
+  /api/v1/apps/{app_id}/members/:
+    get:
+      description: "List the members of an application, or grant a role by exact email.\
+        \ Adding never reveals whether the email has an account: an address with a\
+        \ verified account is granted the role, any other address receives a pending\
+        \ invitation that is claimed once the address is verified. Allowed for app\
+        \ admins, organization owners and admins, and staff. App admins cannot grant\
+        \ `admin`."
+      operationId: v1_apps_members_list
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - description: A page number within the paginated result set.
+        explode: true
+        in: query
+        name: page
+        required: false
+        schema:
+          type: integer
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedAppMemberList"
+          description: ""
+        "202":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedAppMemberAcceptedList"
+          description: ""
+      summary: List or add application members
+      tags:
+      - App Members
+      x-accepts:
+      - application/json
+    post:
+      description: "List the members of an application, or grant a role by exact email.\
+        \ Adding never reveals whether the email has an account: an address with a\
+        \ verified account is granted the role, any other address receives a pending\
+        \ invitation that is claimed once the address is verified. Allowed for app\
+        \ admins, organization owners and admins, and staff. App admins cannot grant\
+        \ `admin`."
+      operationId: v1_apps_members_create
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - description: A page number within the paginated result set.
+        explode: true
+        in: query
+        name: page
+        required: false
+        schema:
+          type: integer
+        style: form
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AppMemberCreateRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/AppMemberCreateRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/AppMemberCreateRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedAppMemberList"
+          description: ""
+        "202":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AppMemberAccepted"
+          description: ""
+      summary: List or add application members
+      tags:
+      - App Members
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /api/v1/apps/{app_id}/members/query/:
+    post:
+      description: "Query list records with optional filters and pagination in the\
+        \ request body. Each filter object has `value`, `filter_type` (starts_with,\
+        \ includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than,\
+        \ less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple\
+        \ properties within one filter are ORed. Allowed properties for this endpoint:\
+        \ `app` (uuid), `created_at` (datetime), `role` (string), `source` (string),\
+        \ `status` (string), `updated_at` (datetime), `user__email` (string). Optional\
+        \ `ordering` is one of `role`, `status`, `source`, `user__email`, `app`, `created_at`,\
+        \ `updated_at`, with an optional leading `-`."
+      operationId: v1_apps_members_query_create
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - description: A page number within the paginated result set.
+        explode: true
+        in: query
+        name: page
+        required: false
+        schema:
+          type: integer
+        style: form
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ListQueryRequestRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/ListQueryRequestRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/ListQueryRequestRequest"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedAppMemberList"
+          description: ""
+      summary: Query application members
+      tags:
+      - App Members
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /api/v1/apps/{app_id}/members/bulk/:
+    post:
+      description: "Grant one role to up to 50 emails. The response is the same whichever\
+        \ addresses have accounts. Allowed for app admins, organization owners and\
+        \ admins, and staff."
+      operationId: v1_apps_members_bulk_create
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AppMemberBulkCreateRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/AppMemberBulkCreateRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/AppMemberBulkCreateRequest"
+        required: true
+      responses:
+        "202":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AppMemberAccepted"
+          description: ""
+      summary: Add several application members
+      tags:
+      - App Members
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /api/v1/apps/{app_id}/members/invitations/:
+    get:
+      description: Invitations for addresses that have not verified an account yet.
+        Open and unexpired only.
+      operationId: v1_apps_members_invitations_list
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - description: A page number within the paginated result set.
+        explode: true
+        in: query
+        name: page
+        required: false
+        schema:
+          type: integer
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedAppMemberInvitationList"
+          description: ""
+      summary: List pending application invitations
+      tags:
+      - App Members
+      x-accepts:
+      - application/json
+  /api/v1/apps/{app_id}/members/invitations/{id}/:
+    delete:
+      operationId: v1_apps_members_invitations_destroy
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      responses:
+        "204":
+          description: No response body
+      summary: Cancel a pending application invitation
+      tags:
+      - App Members
+      x-accepts:
+      - application/json
+  /api/v1/apps/{app_id}/members/{id}/:
+    delete:
+      description: "Change a member's role or status (suspend and reinstate are status\
+        \ changes), or remove the member. You cannot change your own row, grant a\
+        \ role above your own, or modify a member whose effective role is at or above\
+        \ yours unless you are an organization owner, organization admin or staff."
+      operationId: v1_apps_members_destroy
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AppMember"
+          description: ""
+      summary: "Retrieve, change or remove an application member"
+      tags:
+      - App Members
+      x-accepts:
+      - application/json
+    get:
+      description: "Change a member's role or status (suspend and reinstate are status\
+        \ changes), or remove the member. You cannot change your own row, grant a\
+        \ role above your own, or modify a member whose effective role is at or above\
+        \ yours unless you are an organization owner, organization admin or staff."
+      operationId: v1_apps_members_retrieve
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AppMember"
+          description: ""
+      summary: "Retrieve, change or remove an application member"
+      tags:
+      - App Members
+      x-accepts:
+      - application/json
+    patch:
+      description: "Change a member's role or status (suspend and reinstate are status\
+        \ changes), or remove the member. You cannot change your own row, grant a\
+        \ role above your own, or modify a member whose effective role is at or above\
+        \ yours unless you are an organization owner, organization admin or staff."
+      operationId: v1_apps_members_partial_update
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PatchedAppMemberUpdateRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/PatchedAppMemberUpdateRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/PatchedAppMemberUpdateRequest"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AppMember"
+          description: ""
+      summary: "Retrieve, change or remove an application member"
+      tags:
+      - App Members
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /api/v1/organizations/{organization_id}/app-members/:
+    get:
+      description: "Every application member of every application in the organization,\
+        \ so an administrator can see one user's roles in one place. Changes are made\
+        \ on the application member endpoints. Organization owners, admins and staff\
+        \ only."
+      operationId: v1_organizations_app_members_list
+      parameters:
+      - explode: false
+        in: path
+        name: organization_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - description: A page number within the paginated result set.
+        explode: true
+        in: query
+        name: page
+        required: false
+        schema:
+          type: integer
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedAppMemberList"
+          description: ""
+      summary: List application roles across an organization
+      tags:
+      - App Members
+      x-accepts:
+      - application/json
+  /api/v1/organizations/{organization_id}/app-members/query/:
+    post:
+      description: "Query list records with optional filters and pagination in the\
+        \ request body. Each filter object has `value`, `filter_type` (starts_with,\
+        \ includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than,\
+        \ less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple\
+        \ properties within one filter are ORed. Allowed properties for this endpoint:\
+        \ `app` (uuid), `created_at` (datetime), `role` (string), `source` (string),\
+        \ `status` (string), `updated_at` (datetime), `user__email` (string). Optional\
+        \ `ordering` is one of `role`, `status`, `source`, `user__email`, `app`, `created_at`,\
+        \ `updated_at`, with an optional leading `-`."
+      operationId: v1_organizations_app_members_query_create
+      parameters:
+      - explode: false
+        in: path
+        name: organization_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - description: A page number within the paginated result set.
+        explode: true
+        in: query
+        name: page
+        required: false
+        schema:
+          type: integer
+        style: form
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ListQueryRequestRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/ListQueryRequestRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/ListQueryRequestRequest"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedAppMemberList"
+          description: ""
+      summary: Query application roles across an organization
+      tags:
+      - App Members
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /api/v1/user/email/verify/request/:
+    post:
+      description: Email a verification link to the signed-in user's address. Verified
+        addresses can accept application invitations. Does nothing when the address
+        is already verified.
+      operationId: v1_user_email_verify_request_create
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EmailVerificationStatus"
+          description: ""
+      summary: Send a verification email
+      tags:
+      - User
+      x-accepts:
+      - application/json
+  /api/v1/user/email/verify/confirm/:
+    post:
+      description: Confirm the address from the link in the verification email. Pending
+        application invitations for the address are applied once it is verified.
+      operationId: v1_user_email_verify_confirm_create
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EmailVerificationConfirmRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/EmailVerificationConfirmRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/EmailVerificationConfirmRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EmailVerificationStatus"
+          description: ""
+        "400":
+          description: Invalid or expired token
+      security:
+      - {}
+      summary: Confirm an email address
+      tags:
+      - User
+      x-content-type: application/json
+      x-accepts:
+      - application/json
   /api/v1/admin/modules/:
     get:
       description: "ADMIN ONLY: List platform modules, optionally filtered by active\
@@ -2039,92 +2553,6 @@ paths:
       x-content-type: application/json
       x-accepts:
       - application/json
-  /api/v1/admin/organizations/{organization_id}/audit-logs/:
-    get:
-      description: "ADMIN ONLY: List audit logs for the selected organization."
-      operationId: v1_admin_organizations_audit_logs_list
-      parameters:
-      - explode: false
-        in: path
-        name: organization_id
-        required: true
-        schema:
-          format: uuid
-          type: string
-        style: simple
-      - description: A page number within the paginated result set.
-        explode: true
-        in: query
-        name: page
-        required: false
-        schema:
-          type: integer
-        style: form
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedAuditLogList"
-          description: ""
-      summary: List audit logs (admin only)
-      tags:
-      - Audit
-      x-accepts:
-      - application/json
-  /api/v1/admin/organizations/{organization_id}/audit-logs/query/:
-    post:
-      description: "Query list records with optional filters and pagination in the\
-        \ request body. Each filter object has `value`, `filter_type` (starts_with,\
-        \ includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than,\
-        \ less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple\
-        \ properties within one filter are ORed. Allowed properties for this endpoint:\
-        \ `action` (string), `created_at` (datetime), `ip_address` (string), `resource_id`\
-        \ (string), `resource_type` (string), `user__email` (string). Optional `ordering`\
-        \ is one of `action`, `resource_type`, `resource_id`, `user__email`, `ip_address`,\
-        \ `created_at`, with an optional leading `-`."
-      operationId: v1_admin_organizations_audit_logs_query_create
-      parameters:
-      - explode: false
-        in: path
-        name: organization_id
-        required: true
-        schema:
-          format: uuid
-          type: string
-        style: simple
-      - description: A page number within the paginated result set.
-        explode: true
-        in: query
-        name: page
-        required: false
-        schema:
-          type: integer
-        style: form
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/ListQueryRequestRequest"
-          application/x-www-form-urlencoded:
-            schema:
-              $ref: "#/components/schemas/ListQueryRequestRequest"
-          multipart/form-data:
-            schema:
-              $ref: "#/components/schemas/ListQueryRequestRequest"
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedAuditLogList"
-          description: ""
-      summary: Query audit logs (admin only)
-      tags:
-      - Audit
-      x-content-type: application/json
-      x-accepts:
-      - application/json
   /api/v1/admin/organizations/{organization_id}/statistics/:
     get:
       description: "Retrieve statistics for the selected organization across weekly,\
@@ -3050,10 +3478,185 @@ paths:
       x-content-type: application/json
       x-accepts:
       - application/json
+  /api/v1/admin/audit-logs/:
+    get:
+      description: "STAFF: Platform-scope events only. Requires the same 2FA gate\
+        \ as Django admin when it is enabled."
+      operationId: v1_admin_audit_logs_list
+      parameters:
+      - description: A page number within the paginated result set.
+        explode: true
+        in: query
+        name: page
+        required: false
+        schema:
+          type: integer
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedScopedLogEntryList"
+          description: ""
+      summary: List platform audit logs
+      tags:
+      - Audit
+      x-accepts:
+      - application/json
+  /api/v1/admin/audit-logs/query/:
+    post:
+      description: "Query list records with optional filters and pagination in the\
+        \ request body. Each filter object has `value`, `filter_type` (starts_with,\
+        \ includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than,\
+        \ less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple\
+        \ properties within one filter are ORed. Allowed properties for this endpoint:\
+        \ `action` (int), `actor_email` (string), `content_type__model` (string),\
+        \ `event` (string), `object_repr` (string), `timestamp` (datetime). Optional\
+        \ `ordering` is one of `event`, `action`, `actor_email`, `object_repr`, `content_type__model`,\
+        \ `timestamp`, with an optional leading `-`."
+      operationId: v1_admin_audit_logs_query_create
+      parameters:
+      - description: A page number within the paginated result set.
+        explode: true
+        in: query
+        name: page
+        required: false
+        schema:
+          type: integer
+        style: form
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ListQueryRequestRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/ListQueryRequestRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/ListQueryRequestRequest"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedScopedLogEntryList"
+          description: ""
+      summary: Query platform audit logs
+      tags:
+      - Audit
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /api/v1/admin/audit-logs/events/:
+    get:
+      operationId: v1_admin_audit_logs_events_retrieve
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: "#/components/schemas/AuditEventCatalog"
+                type: array
+          description: ""
+      summary: Platform audit event catalog
+      tags:
+      - Audit
+      x-accepts:
+      - application/json
+  /api/v1/admin/organizations/{organization_id}/audit-logs/:
+    get:
+      description: "Organization owners, organization admins and staff. Organization-scope\
+        \ events only."
+      operationId: v1_admin_organizations_audit_logs_list
+      parameters:
+      - explode: false
+        in: path
+        name: organization_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - description: A page number within the paginated result set.
+        explode: true
+        in: query
+        name: page
+        required: false
+        schema:
+          type: integer
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedScopedLogEntryList"
+          description: ""
+      summary: List organization audit logs
+      tags:
+      - Audit
+      x-accepts:
+      - application/json
+  /api/v1/admin/organizations/{organization_id}/audit-logs/query/:
+    post:
+      description: "Query list records with optional filters and pagination in the\
+        \ request body. Each filter object has `value`, `filter_type` (starts_with,\
+        \ includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than,\
+        \ less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple\
+        \ properties within one filter are ORed. Allowed properties for this endpoint:\
+        \ `action` (int), `actor_email` (string), `content_type__model` (string),\
+        \ `event` (string), `object_repr` (string), `timestamp` (datetime). Optional\
+        \ `ordering` is one of `event`, `action`, `actor_email`, `object_repr`, `content_type__model`,\
+        \ `timestamp`, with an optional leading `-`."
+      operationId: v1_admin_organizations_audit_logs_query_create
+      parameters:
+      - explode: false
+        in: path
+        name: organization_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - description: A page number within the paginated result set.
+        explode: true
+        in: query
+        name: page
+        required: false
+        schema:
+          type: integer
+        style: form
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ListQueryRequestRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/ListQueryRequestRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/ListQueryRequestRequest"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedScopedLogEntryList"
+          description: ""
+      summary: Query organization audit logs
+      tags:
+      - Audit
+      x-content-type: application/json
+      x-accepts:
+      - application/json
   /api/v1/organizations/{organization_id}/audit-logs/:
     get:
-      description: "NON-ADMIN: List audit logs for a specific organization where you\
-        \ have membership or are the organization owner."
+      description: "Organization owners, organization admins and staff. Organization-scope\
+        \ events only."
       operationId: v1_organizations_audit_logs_list
       parameters:
       - explode: false
@@ -3077,9 +3680,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/PaginatedAuditLogList"
+                $ref: "#/components/schemas/PaginatedScopedLogEntryList"
           description: ""
-      summary: List audit logs for an organization
+      summary: List organization audit logs
       tags:
       - Audit
       x-accepts:
@@ -3091,10 +3694,10 @@ paths:
         \ includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than,\
         \ less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple\
         \ properties within one filter are ORed. Allowed properties for this endpoint:\
-        \ `action` (string), `created_at` (datetime), `ip_address` (string), `resource_id`\
-        \ (string), `resource_type` (string), `user__email` (string). Optional `ordering`\
-        \ is one of `action`, `resource_type`, `resource_id`, `user__email`, `ip_address`,\
-        \ `created_at`, with an optional leading `-`."
+        \ `action` (int), `actor_email` (string), `content_type__model` (string),\
+        \ `event` (string), `object_repr` (string), `timestamp` (datetime). Optional\
+        \ `ordering` is one of `event`, `action`, `actor_email`, `object_repr`, `content_type__model`,\
+        \ `timestamp`, with an optional leading `-`."
       operationId: v1_organizations_audit_logs_query_create
       parameters:
       - explode: false
@@ -3129,12 +3732,151 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/PaginatedAuditLogList"
+                $ref: "#/components/schemas/PaginatedScopedLogEntryList"
           description: ""
-      summary: Query audit logs for an organization
+      summary: Query organization audit logs
       tags:
       - Audit
       x-content-type: application/json
+      x-accepts:
+      - application/json
+  /api/v1/organizations/{organization_id}/audit-logs/events/:
+    get:
+      operationId: v1_organizations_audit_logs_events_retrieve
+      parameters:
+      - explode: false
+        in: path
+        name: organization_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: "#/components/schemas/AuditEventCatalog"
+                type: array
+          description: ""
+      summary: Organization audit event catalog
+      tags:
+      - Audit
+      x-accepts:
+      - application/json
+  /api/v1/apps/{app_id}/audit-logs/:
+    get:
+      description: "Application admins, organization owners and admins, and staff.\
+        \ Application-scope events for this app."
+      operationId: v1_apps_audit_logs_list
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - description: A page number within the paginated result set.
+        explode: true
+        in: query
+        name: page
+        required: false
+        schema:
+          type: integer
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedScopedLogEntryList"
+          description: ""
+      summary: List application audit logs
+      tags:
+      - Audit
+      x-accepts:
+      - application/json
+  /api/v1/apps/{app_id}/audit-logs/query/:
+    post:
+      description: "Query list records with optional filters and pagination in the\
+        \ request body. Each filter object has `value`, `filter_type` (starts_with,\
+        \ includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than,\
+        \ less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple\
+        \ properties within one filter are ORed. Allowed properties for this endpoint:\
+        \ `action` (int), `actor_email` (string), `content_type__model` (string),\
+        \ `event` (string), `object_repr` (string), `timestamp` (datetime). Optional\
+        \ `ordering` is one of `event`, `action`, `actor_email`, `object_repr`, `content_type__model`,\
+        \ `timestamp`, with an optional leading `-`."
+      operationId: v1_apps_audit_logs_query_create
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - description: A page number within the paginated result set.
+        explode: true
+        in: query
+        name: page
+        required: false
+        schema:
+          type: integer
+        style: form
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ListQueryRequestRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/ListQueryRequestRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/ListQueryRequestRequest"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedScopedLogEntryList"
+          description: ""
+      summary: Query application audit logs
+      tags:
+      - Audit
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /api/v1/apps/{app_id}/audit-logs/events/:
+    get:
+      operationId: v1_apps_audit_logs_events_retrieve
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: "#/components/schemas/AuditEventCatalog"
+                type: array
+          description: ""
+      summary: Application audit event catalog
+      tags:
+      - Audit
       x-accepts:
       - application/json
   /api/v1/licenses/:
@@ -3170,11 +3912,7 @@ paths:
         style: form
       responses:
         "200":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedLicenseKeyList"
-          description: ""
+          description: No response body
       summary: List or create license keys (non-admin)
       tags:
       - License Key
@@ -25479,6 +26217,10 @@ components:
       example:
         id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
         name: name
+        role: admin
+        capabilities:
+        - capabilities
+        - capabilities
         access:
           read: true
           create: true
@@ -25490,13 +26232,40 @@ components:
           type: string
         name:
           type: string
+        role:
+          enum:
+          - admin
+          - developer
+          - beta_tester
+          - user
+          - null
+          nullable: true
+          type: string
+        capabilities:
+          items:
+            type: string
+          type: array
         access:
           $ref: "#/components/schemas/EntitlementAccess"
       required:
       - access
+      - capabilities
       - id
       - name
+      - role
       type: object
+    AppEntitlementRoleEnum:
+      description: |-
+        * `admin` - admin
+        * `developer` - developer
+        * `beta_tester` - beta_tester
+        * `user` - user
+      enum:
+      - admin
+      - developer
+      - beta_tester
+      - user
+      type: string
     AppLink:
       example:
         id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
@@ -25564,6 +26333,209 @@ components:
       required:
       - kind
       - url
+      type: object
+    AppMember:
+      example:
+        id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        app: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        app_name: app_name
+        user: ""
+        role: ""
+        status: ""
+        source: ""
+        granted_by: granted_by
+        effective_role: effective_role
+        effective_role_source: effective_role_source
+        created_at: 2000-01-23T04:56:07.000+00:00
+        updated_at: 2000-01-23T04:56:07.000+00:00
+      properties:
+        id:
+          format: uuid
+          readOnly: true
+          type: string
+        app:
+          format: uuid
+          readOnly: true
+          type: string
+        app_name:
+          readOnly: true
+          type: string
+        user:
+          allOf:
+          - $ref: "#/components/schemas/AppMemberUser"
+          readOnly: true
+        role:
+          allOf:
+          - $ref: "#/components/schemas/Role8eaEnum"
+          readOnly: true
+        status:
+          allOf:
+          - $ref: "#/components/schemas/StatusE75Enum"
+          readOnly: true
+        source:
+          allOf:
+          - $ref: "#/components/schemas/SourceEnum"
+          readOnly: true
+        granted_by:
+          nullable: true
+          readOnly: true
+          type: string
+        effective_role:
+          nullable: true
+          readOnly: true
+          type: string
+        effective_role_source:
+          nullable: true
+          readOnly: true
+          type: string
+        created_at:
+          format: date-time
+          readOnly: true
+          type: string
+        updated_at:
+          format: date-time
+          readOnly: true
+          type: string
+      required:
+      - app
+      - app_name
+      - created_at
+      - effective_role
+      - effective_role_source
+      - granted_by
+      - id
+      - role
+      - source
+      - status
+      - updated_at
+      - user
+      type: object
+    AppMemberAccepted:
+      example:
+        message: message
+      properties:
+        message:
+          type: string
+      required:
+      - message
+      type: object
+    AppMemberBulkCreateRequest:
+      example:
+        emails:
+        - emails
+        - emails
+        - emails
+        - emails
+        - emails
+        role: admin
+      properties:
+        emails:
+          items:
+            format: email
+            maxLength: 254
+            minLength: 1
+            type: string
+          maxItems: 50
+          type: array
+        role:
+          $ref: "#/components/schemas/Role8eaEnum"
+      required:
+      - emails
+      - role
+      type: object
+    AppMemberCreateRequest:
+      example:
+        email: email
+        role: admin
+      properties:
+        email:
+          format: email
+          maxLength: 254
+          minLength: 1
+          type: string
+        role:
+          $ref: "#/components/schemas/Role8eaEnum"
+      required:
+      - email
+      - role
+      type: object
+    AppMemberInvitation:
+      example:
+        id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        app: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        email: email
+        role: ""
+        status: status
+        invited_by: invited_by
+        created_at: 2000-01-23T04:56:07.000+00:00
+        expires_at: 2000-01-23T04:56:07.000+00:00
+      properties:
+        id:
+          format: uuid
+          readOnly: true
+          type: string
+        app:
+          format: uuid
+          readOnly: true
+          type: string
+        email:
+          format: email
+          readOnly: true
+          type: string
+        role:
+          allOf:
+          - $ref: "#/components/schemas/Role8eaEnum"
+          readOnly: true
+        status:
+          readOnly: true
+          type: string
+        invited_by:
+          nullable: true
+          readOnly: true
+          type: string
+        created_at:
+          format: date-time
+          readOnly: true
+          type: string
+        expires_at:
+          format: date-time
+          readOnly: true
+          type: string
+      required:
+      - app
+      - created_at
+      - email
+      - expires_at
+      - id
+      - invited_by
+      - role
+      - status
+      type: object
+    AppMemberUser:
+      properties:
+        id:
+          format: uuid
+          readOnly: true
+          type: string
+        email:
+          format: email
+          readOnly: true
+          type: string
+        first_name:
+          readOnly: true
+          type: string
+        last_name:
+          readOnly: true
+          type: string
+        email_verified:
+          readOnly: true
+          type: boolean
+      required:
+      - email
+      - email_verified
+      - first_name
+      - id
+      - last_name
       type: object
     AppPaymentSettings:
       example:
@@ -25794,52 +26766,18 @@ components:
       - current_period_start
       - plan
       type: object
-    AuditLog:
+    AuditEventCatalog:
       example:
-        id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-        organization: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-        user: 0
-        action: action
-        resource_type: resource_type
-        resource_id: resource_id
-        metadata: ""
-        ip_address: ip_address
-        created_at: 2000-01-23T04:56:07.000+00:00
+        event: event
+        label: label
       properties:
-        id:
-          format: uuid
-          readOnly: true
+        event:
           type: string
-        organization:
-          format: uuid
-          type: string
-        user:
-          nullable: true
-          type: integer
-        action:
-          maxLength: 255
-          type: string
-        resource_type:
-          maxLength: 100
-          type: string
-        resource_id:
-          maxLength: 255
-          type: string
-        metadata: {}
-        ip_address:
-          nullable: true
-          type: string
-        created_at:
-          format: date-time
-          readOnly: true
+        label:
           type: string
       required:
-      - action
-      - created_at
-      - id
-      - organization
-      - resource_id
-      - resource_type
+      - event
+      - label
       type: object
     AuthTypeEnum:
       description: |-
@@ -28072,6 +29010,26 @@ components:
           type: string
       required:
       - message
+      type: object
+    EmailVerificationConfirmRequest:
+      example:
+        token: token
+      properties:
+        token:
+          maxLength: 1024
+          minLength: 1
+          type: string
+      required:
+      - token
+      type: object
+    EmailVerificationStatus:
+      example:
+        email_verified: true
+      properties:
+        email_verified:
+          type: boolean
+      required:
+      - email_verified
       type: object
     EnabledSourcesEnum:
       description: |-
@@ -31661,6 +32619,10 @@ components:
         apps:
         - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
           name: name
+          role: admin
+          capabilities:
+          - capabilities
+          - capabilities
           access:
             read: true
             create: true
@@ -31668,6 +32630,10 @@ components:
             delete: true
         - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
           name: name
+          role: admin
+          capabilities:
+          - capabilities
+          - capabilities
           access:
             read: true
             create: true
@@ -32018,6 +32984,132 @@ components:
       - count
       - results
       type: object
+    PaginatedAppMemberAcceptedList:
+      example:
+        count: 123
+        next: http://api.example.org/accounts/?page=4
+        previous: http://api.example.org/accounts/?page=2
+        results:
+        - message: message
+        - message: message
+      properties:
+        count:
+          example: 123
+          type: integer
+        next:
+          example: http://api.example.org/accounts/?page=4
+          format: uri
+          nullable: true
+          type: string
+        previous:
+          example: http://api.example.org/accounts/?page=2
+          format: uri
+          nullable: true
+          type: string
+        results:
+          items:
+            $ref: "#/components/schemas/AppMemberAccepted"
+          type: array
+      required:
+      - count
+      - results
+      type: object
+    PaginatedAppMemberInvitationList:
+      example:
+        count: 123
+        next: http://api.example.org/accounts/?page=4
+        previous: http://api.example.org/accounts/?page=2
+        results:
+        - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          app: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          email: email
+          role: ""
+          status: status
+          invited_by: invited_by
+          created_at: 2000-01-23T04:56:07.000+00:00
+          expires_at: 2000-01-23T04:56:07.000+00:00
+        - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          app: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          email: email
+          role: ""
+          status: status
+          invited_by: invited_by
+          created_at: 2000-01-23T04:56:07.000+00:00
+          expires_at: 2000-01-23T04:56:07.000+00:00
+      properties:
+        count:
+          example: 123
+          type: integer
+        next:
+          example: http://api.example.org/accounts/?page=4
+          format: uri
+          nullable: true
+          type: string
+        previous:
+          example: http://api.example.org/accounts/?page=2
+          format: uri
+          nullable: true
+          type: string
+        results:
+          items:
+            $ref: "#/components/schemas/AppMemberInvitation"
+          type: array
+      required:
+      - count
+      - results
+      type: object
+    PaginatedAppMemberList:
+      example:
+        count: 123
+        next: http://api.example.org/accounts/?page=4
+        previous: http://api.example.org/accounts/?page=2
+        results:
+        - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          app: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          app_name: app_name
+          user: ""
+          role: ""
+          status: ""
+          source: ""
+          granted_by: granted_by
+          effective_role: effective_role
+          effective_role_source: effective_role_source
+          created_at: 2000-01-23T04:56:07.000+00:00
+          updated_at: 2000-01-23T04:56:07.000+00:00
+        - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          app: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          app_name: app_name
+          user: ""
+          role: ""
+          status: ""
+          source: ""
+          granted_by: granted_by
+          effective_role: effective_role
+          effective_role_source: effective_role_source
+          created_at: 2000-01-23T04:56:07.000+00:00
+          updated_at: 2000-01-23T04:56:07.000+00:00
+      properties:
+        count:
+          example: 123
+          type: integer
+        next:
+          example: http://api.example.org/accounts/?page=4
+          format: uri
+          nullable: true
+          type: string
+        previous:
+          example: http://api.example.org/accounts/?page=2
+          format: uri
+          nullable: true
+          type: string
+        results:
+          items:
+            $ref: "#/components/schemas/AppMember"
+          type: array
+      required:
+      - count
+      - results
+      type: object
     PaginatedAppPaymentSettingsList:
       example:
         count: 123
@@ -32105,52 +33197,6 @@ components:
         results:
           items:
             $ref: "#/components/schemas/AppSubscription"
-          type: array
-      required:
-      - count
-      - results
-      type: object
-    PaginatedAuditLogList:
-      example:
-        count: 123
-        next: http://api.example.org/accounts/?page=4
-        previous: http://api.example.org/accounts/?page=2
-        results:
-        - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          organization: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          user: 0
-          action: action
-          resource_type: resource_type
-          resource_id: resource_id
-          metadata: ""
-          ip_address: ip_address
-          created_at: 2000-01-23T04:56:07.000+00:00
-        - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          organization: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          user: 0
-          action: action
-          resource_type: resource_type
-          resource_id: resource_id
-          metadata: ""
-          ip_address: ip_address
-          created_at: 2000-01-23T04:56:07.000+00:00
-      properties:
-        count:
-          example: 123
-          type: integer
-        next:
-          example: http://api.example.org/accounts/?page=4
-          format: uri
-          nullable: true
-          type: string
-        previous:
-          example: http://api.example.org/accounts/?page=2
-          format: uri
-          nullable: true
-          type: string
-        results:
-          items:
-            $ref: "#/components/schemas/AuditLog"
           type: array
       required:
       - count
@@ -34360,6 +35406,66 @@ components:
       - count
       - results
       type: object
+    PaginatedScopedLogEntryList:
+      example:
+        count: 123
+        next: http://api.example.org/accounts/?page=4
+        previous: http://api.example.org/accounts/?page=2
+        results:
+        - id: 0
+          timestamp: 2000-01-23T04:56:07.000+00:00
+          scope: ""
+          event: event
+          action: action
+          actor:
+            key: ""
+          object_type: object_type
+          object_id: object_id
+          object_repr: object_repr
+          changes: ""
+          organization_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          organization_name: organization_name
+          app_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          app_name: app_name
+          remote_addr: remote_addr
+        - id: 0
+          timestamp: 2000-01-23T04:56:07.000+00:00
+          scope: ""
+          event: event
+          action: action
+          actor:
+            key: ""
+          object_type: object_type
+          object_id: object_id
+          object_repr: object_repr
+          changes: ""
+          organization_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          organization_name: organization_name
+          app_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          app_name: app_name
+          remote_addr: remote_addr
+      properties:
+        count:
+          example: 123
+          type: integer
+        next:
+          example: http://api.example.org/accounts/?page=4
+          format: uri
+          nullable: true
+          type: string
+        previous:
+          example: http://api.example.org/accounts/?page=2
+          format: uri
+          nullable: true
+          type: string
+        results:
+          items:
+            $ref: "#/components/schemas/ScopedLogEntry"
+          type: array
+      required:
+      - count
+      - results
+      type: object
     PaginatedStripeAccountList:
       example:
         count: 123
@@ -34892,6 +35998,16 @@ components:
       required:
       - token
       - uid
+      type: object
+    PatchedAppMemberUpdateRequest:
+      example:
+        role: admin
+        status: active
+      properties:
+        role:
+          $ref: "#/components/schemas/Role8eaEnum"
+        status:
+          $ref: "#/components/schemas/StatusE75Enum"
       type: object
     PatchedAppPaymentSettingsRequest:
       example:
@@ -36120,7 +37236,7 @@ components:
       properties:
         scope:
           allOf:
-          - $ref: "#/components/schemas/ScopeEnum"
+          - $ref: "#/components/schemas/SubscriptionPlanScopeEnum"
           default: organization
         organization:
           description: Optional owner for custom org-specific plans.
@@ -37660,11 +38776,117 @@ components:
       - markdown
       - html
       type: string
-    ScopeEnum:
+    Role8eaEnum:
       description: |-
+        * `admin` - Admin
+        * `developer` - Developer
+        * `beta_tester` - Beta tester
+        * `user` - User
+      enum:
+      - admin
+      - developer
+      - beta_tester
+      - user
+      type: string
+    ScopedLogEntry:
+      example:
+        id: 0
+        timestamp: 2000-01-23T04:56:07.000+00:00
+        scope: ""
+        event: event
+        action: action
+        actor:
+          key: ""
+        object_type: object_type
+        object_id: object_id
+        object_repr: object_repr
+        changes: ""
+        organization_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        organization_name: organization_name
+        app_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        app_name: app_name
+        remote_addr: remote_addr
+      properties:
+        id:
+          readOnly: true
+          type: integer
+        timestamp:
+          format: date-time
+          readOnly: true
+          type: string
+        scope:
+          allOf:
+          - $ref: "#/components/schemas/ScopedLogEntryScopeEnum"
+          readOnly: true
+        event:
+          readOnly: true
+          type: string
+        action:
+          readOnly: true
+          type: string
+        actor:
+          additionalProperties: {}
+          readOnly: true
+          type: object
+        object_type:
+          nullable: true
+          readOnly: true
+          type: string
+        object_id:
+          readOnly: true
+          type: string
+        object_repr:
+          readOnly: true
+          title: Object representation
+          type: string
+        changes:
+          nullable: true
+          readOnly: true
+          title: Change message
+        organization_id:
+          format: uuid
+          nullable: true
+          readOnly: true
+          type: string
+        organization_name:
+          readOnly: true
+          type: string
+        app_id:
+          format: uuid
+          nullable: true
+          readOnly: true
+          type: string
+        app_name:
+          readOnly: true
+          type: string
+        remote_addr:
+          nullable: true
+          readOnly: true
+          type: string
+      required:
+      - action
+      - actor
+      - app_id
+      - app_name
+      - changes
+      - event
+      - id
+      - object_id
+      - object_repr
+      - object_type
+      - organization_id
+      - organization_name
+      - remote_addr
+      - scope
+      - timestamp
+      type: object
+    ScopedLogEntryScopeEnum:
+      description: |-
+        * `platform` - Platform
         * `organization` - Organization
         * `application` - Application
       enum:
+      - platform
       - organization
       - application
       type: string
@@ -37685,6 +38907,18 @@ components:
       - refresh
       - requires_2fa
       type: object
+    SourceEnum:
+      description: |-
+        * `manual` - Manual
+        * `beta_program` - Beta program
+        * `group_backfill` - Group backfill
+        * `invitation` - Invitation
+      enum:
+      - manual
+      - beta_program
+      - group_backfill
+      - invitation
+      type: string
     SourceTypeEnum:
       description: |-
         * `any` - Any
@@ -37931,6 +39165,14 @@ components:
       - resolved
       - closed
       type: string
+    StatusE75Enum:
+      description: |-
+        * `active` - Active
+        * `suspended` - Suspended
+      enum:
+      - active
+      - suspended
+      type: string
     StatusF65Enum:
       description: |-
         * `submitted` - Submitted
@@ -38158,7 +39400,7 @@ components:
           type: string
         scope:
           allOf:
-          - $ref: "#/components/schemas/ScopeEnum"
+          - $ref: "#/components/schemas/SubscriptionPlanScopeEnum"
           default: organization
         organization:
           description: Optional owner for custom org-specific plans.
@@ -38219,7 +39461,7 @@ components:
       properties:
         scope:
           allOf:
-          - $ref: "#/components/schemas/ScopeEnum"
+          - $ref: "#/components/schemas/SubscriptionPlanScopeEnum"
           default: organization
         organization:
           description: Optional owner for custom org-specific plans.
@@ -38252,6 +39494,14 @@ components:
       - monthly_price
       - name
       type: object
+    SubscriptionPlanScopeEnum:
+      description: |-
+        * `organization` - Organization
+        * `application` - Application
+      enum:
+      - organization
+      - application
+      type: string
     SupportTicket:
       example:
         id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
@@ -38806,6 +40056,7 @@ components:
     User:
       example:
         email: email
+        email_verified: true
         first_name: first_name
         last_name: last_name
         is_staff: true
@@ -38818,6 +40069,9 @@ components:
         email:
           format: email
           type: string
+        email_verified:
+          readOnly: true
+          type: boolean
         first_name:
           maxLength: 150
           type: string
@@ -38847,6 +40101,7 @@ components:
       required:
       - date_joined
       - email
+      - email_verified
       - groups
       - is_active
       - is_staff
@@ -38864,6 +40119,10 @@ components:
           apps:
           - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
             name: name
+            role: admin
+            capabilities:
+            - capabilities
+            - capabilities
             access:
               read: true
               create: true
@@ -38871,6 +40130,10 @@ components:
               delete: true
           - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
             name: name
+            role: admin
+            capabilities:
+            - capabilities
+            - capabilities
             access:
               read: true
               create: true
@@ -38886,6 +40149,10 @@ components:
           apps:
           - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
             name: name
+            role: admin
+            capabilities:
+            - capabilities
+            - capabilities
             access:
               read: true
               create: true
@@ -38893,6 +40160,10 @@ components:
               delete: true
           - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
             name: name
+            role: admin
+            capabilities:
+            - capabilities
+            - capabilities
             access:
               read: true
               create: true
