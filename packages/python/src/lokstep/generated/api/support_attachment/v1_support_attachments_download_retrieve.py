@@ -1,5 +1,4 @@
 from http import HTTPStatus
-from io import BytesIO
 from typing import Any
 from urllib.parse import quote
 from uuid import UUID
@@ -8,7 +7,8 @@ import httpx2
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
-from ...types import File, Response
+from ...models.signed_media_download import SignedMediaDownload
+from ...types import Response
 
 
 def _get_kwargs(
@@ -27,9 +27,9 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx2.Response
-) -> File | None:
+) -> SignedMediaDownload | None:
     if response.status_code == 200:
-        response_200 = File(payload=BytesIO(response.content))
+        response_200 = SignedMediaDownload.from_dict(response.json())
 
         return response_200
 
@@ -41,7 +41,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx2.Response
-) -> Response[File]:
+) -> Response[SignedMediaDownload]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -54,11 +54,12 @@ def sync_detailed(
     id: UUID,
     *,
     client: AuthenticatedClient | Client,
-) -> Response[File]:
+) -> Response[SignedMediaDownload]:
     """Download a support attachment
 
-     AUTHENTICATED: Download an attachment of a support ticket, feedback item or feature request you can
-    access. Files are always served as a download and never rendered in the browser.
+     AUTHENTICATED: Return a short-lived URL for an attachment of a support ticket, feedback item or
+    feature request you can access. The file is always served as a download and never rendered in the
+    browser. The URL is not included on list or detail payloads.
 
     Args:
         id (UUID):
@@ -68,7 +69,7 @@ def sync_detailed(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[File]
+        Response[SignedMediaDownload]
     """
 
     kwargs = _get_kwargs(
@@ -86,11 +87,12 @@ def sync(
     id: UUID,
     *,
     client: AuthenticatedClient | Client,
-) -> File | None:
+) -> SignedMediaDownload | None:
     """Download a support attachment
 
-     AUTHENTICATED: Download an attachment of a support ticket, feedback item or feature request you can
-    access. Files are always served as a download and never rendered in the browser.
+     AUTHENTICATED: Return a short-lived URL for an attachment of a support ticket, feedback item or
+    feature request you can access. The file is always served as a download and never rendered in the
+    browser. The URL is not included on list or detail payloads.
 
     Args:
         id (UUID):
@@ -100,7 +102,7 @@ def sync(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        File
+        SignedMediaDownload
     """
 
     return sync_detailed(
@@ -113,11 +115,12 @@ async def asyncio_detailed(
     id: UUID,
     *,
     client: AuthenticatedClient | Client,
-) -> Response[File]:
+) -> Response[SignedMediaDownload]:
     """Download a support attachment
 
-     AUTHENTICATED: Download an attachment of a support ticket, feedback item or feature request you can
-    access. Files are always served as a download and never rendered in the browser.
+     AUTHENTICATED: Return a short-lived URL for an attachment of a support ticket, feedback item or
+    feature request you can access. The file is always served as a download and never rendered in the
+    browser. The URL is not included on list or detail payloads.
 
     Args:
         id (UUID):
@@ -127,7 +130,7 @@ async def asyncio_detailed(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[File]
+        Response[SignedMediaDownload]
     """
 
     kwargs = _get_kwargs(
@@ -143,11 +146,12 @@ async def asyncio(
     id: UUID,
     *,
     client: AuthenticatedClient | Client,
-) -> File | None:
+) -> SignedMediaDownload | None:
     """Download a support attachment
 
-     AUTHENTICATED: Download an attachment of a support ticket, feedback item or feature request you can
-    access. Files are always served as a download and never rendered in the browser.
+     AUTHENTICATED: Return a short-lived URL for an attachment of a support ticket, feedback item or
+    feature request you can access. The file is always served as a download and never rendered in the
+    browser. The URL is not included on list or detail payloads.
 
     Args:
         id (UUID):
@@ -157,7 +161,7 @@ async def asyncio(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        File
+        SignedMediaDownload
     """
 
     return (

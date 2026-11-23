@@ -389,6 +389,7 @@ from .role_8_ea_enum import Role8EaEnum
 from .scoped_log_entry import ScopedLogEntry
 from .scoped_log_entry_actor import ScopedLogEntryActor
 from .scoped_log_entry_scope_enum import ScopedLogEntryScopeEnum
+from .signed_media_download import SignedMediaDownload
 from .simple_jwt_token_pair_response import SimpleJwtTokenPairResponse
 from .source_enum import SourceEnum
 from .source_type_enum import SourceTypeEnum
@@ -815,6 +816,7 @@ __all__ = (
     "ScopedLogEntry",
     "ScopedLogEntryActor",
     "ScopedLogEntryScopeEnum",
+    "SignedMediaDownload",
     "SimpleJwtTokenPairResponse",
     "SourceEnum",
     "SourceTypeEnum",

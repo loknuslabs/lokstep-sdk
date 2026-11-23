@@ -27,7 +27,7 @@ import com.google.gson.reflect.TypeToken;
 import java.io.IOException;
 
 
-import java.io.File;
+import io.loknuslabs.lokstep.generated.model.SignedMediaDownload;
 import java.util.UUID;
 
 import java.lang.reflect.Type;
@@ -113,7 +113,7 @@ public class SupportAttachmentApi {
         Map<String, Object> localVarFormParams = new HashMap<String, Object>();
 
         final String[] localVarAccepts = {
-            "application/octet-stream"
+            "application/json"
         };
         final String localVarAccept = localVarApiClient.selectHeaderAccept(localVarAccepts);
         if (localVarAccept != null) {
@@ -144,9 +144,9 @@ public class SupportAttachmentApi {
 
     /**
      * Download a support attachment
-     * AUTHENTICATED: Download an attachment of a support ticket, feedback item or feature request you can access. Files are always served as a download and never rendered in the browser.
+     * AUTHENTICATED: Return a short-lived URL for an attachment of a support ticket, feedback item or feature request you can access. The file is always served as a download and never rendered in the browser. The URL is not included on list or detail payloads.
      * @param id  (required)
-     * @return File
+     * @return SignedMediaDownload
      * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
      * @http.response.details
      <table border="1">
@@ -155,16 +155,16 @@ public class SupportAttachmentApi {
         <tr><td> 200 </td><td>  </td><td>  -  </td></tr>
      </table>
      */
-    public File v1SupportAttachmentsDownloadRetrieve(@javax.annotation.Nonnull UUID id) throws ApiException {
-        ApiResponse<File> localVarResp = v1SupportAttachmentsDownloadRetrieveWithHttpInfo(id);
+    public SignedMediaDownload v1SupportAttachmentsDownloadRetrieve(@javax.annotation.Nonnull UUID id) throws ApiException {
+        ApiResponse<SignedMediaDownload> localVarResp = v1SupportAttachmentsDownloadRetrieveWithHttpInfo(id);
         return localVarResp.getData();
     }
 
     /**
      * Download a support attachment
-     * AUTHENTICATED: Download an attachment of a support ticket, feedback item or feature request you can access. Files are always served as a download and never rendered in the browser.
+     * AUTHENTICATED: Return a short-lived URL for an attachment of a support ticket, feedback item or feature request you can access. The file is always served as a download and never rendered in the browser. The URL is not included on list or detail payloads.
      * @param id  (required)
-     * @return ApiResponse&lt;File&gt;
+     * @return ApiResponse&lt;SignedMediaDownload&gt;
      * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
      * @http.response.details
      <table border="1">
@@ -173,15 +173,15 @@ public class SupportAttachmentApi {
         <tr><td> 200 </td><td>  </td><td>  -  </td></tr>
      </table>
      */
-    public ApiResponse<File> v1SupportAttachmentsDownloadRetrieveWithHttpInfo(@javax.annotation.Nonnull UUID id) throws ApiException {
+    public ApiResponse<SignedMediaDownload> v1SupportAttachmentsDownloadRetrieveWithHttpInfo(@javax.annotation.Nonnull UUID id) throws ApiException {
         okhttp3.Call localVarCall = v1SupportAttachmentsDownloadRetrieveValidateBeforeCall(id, null);
-        Type localVarReturnType = new TypeToken<File>(){}.getType();
+        Type localVarReturnType = new TypeToken<SignedMediaDownload>(){}.getType();
         return localVarApiClient.execute(localVarCall, localVarReturnType);
     }
 
     /**
      * Download a support attachment (asynchronously)
-     * AUTHENTICATED: Download an attachment of a support ticket, feedback item or feature request you can access. Files are always served as a download and never rendered in the browser.
+     * AUTHENTICATED: Return a short-lived URL for an attachment of a support ticket, feedback item or feature request you can access. The file is always served as a download and never rendered in the browser. The URL is not included on list or detail payloads.
      * @param id  (required)
      * @param _callback The callback to be executed when the API call finishes
      * @return The request call
@@ -193,10 +193,10 @@ public class SupportAttachmentApi {
         <tr><td> 200 </td><td>  </td><td>  -  </td></tr>
      </table>
      */
-    public okhttp3.Call v1SupportAttachmentsDownloadRetrieveAsync(@javax.annotation.Nonnull UUID id, final ApiCallback<File> _callback) throws ApiException {
+    public okhttp3.Call v1SupportAttachmentsDownloadRetrieveAsync(@javax.annotation.Nonnull UUID id, final ApiCallback<SignedMediaDownload> _callback) throws ApiException {
 
         okhttp3.Call localVarCall = v1SupportAttachmentsDownloadRetrieveValidateBeforeCall(id, _callback);
-        Type localVarReturnType = new TypeToken<File>(){}.getType();
+        Type localVarReturnType = new TypeToken<SignedMediaDownload>(){}.getType();
         localVarApiClient.executeAsync(localVarCall, localVarReturnType, _callback);
         return localVarCall;
     }

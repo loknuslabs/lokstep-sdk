@@ -14166,7 +14166,7 @@
     "/api/v1/support-attachments/{id}/download/": {
       "get": {
         "operationId": "v1_support_attachments_download_retrieve",
-        "description": "AUTHENTICATED: Download an attachment of a support ticket, feedback item or feature request you can access. Files are always served as a download and never rendered in the browser.",
+        "description": "AUTHENTICATED: Return a short-lived URL for an attachment of a support ticket, feedback item or feature request you can access. The file is always served as a download and never rendered in the browser. The URL is not included on list or detail payloads.",
         "summary": "Download a support attachment",
         "parameters": [
           {
@@ -14185,10 +14185,9 @@
         "responses": {
           "200": {
             "content": {
-              "application/octet-stream": {
+              "application/json": {
                 "schema": {
-                  "type": "string",
-                  "format": "binary"
+                  "$ref": "#/components/schemas/SignedMediaDownload"
                 }
               }
             },
@@ -23501,6 +23500,7 @@
     "/api/v1/beta-feedback-attachments/{id}/download/": {
       "get": {
         "operationId": "v1_beta_feedback_attachments_download_retrieve",
+        "description": "AUTHENTICATED: Return a short-lived URL for a beta feedback attachment you can access. The file is always served as a download and never rendered in the browser.",
         "summary": "Download a beta feedback attachment",
         "parameters": [
           {
@@ -23519,10 +23519,9 @@
         "responses": {
           "200": {
             "content": {
-              "application/octet-stream": {
+              "application/json": {
                 "schema": {
-                  "type": "string",
-                  "format": "binary"
+                  "$ref": "#/components/schemas/SignedMediaDownload"
                 }
               }
             },
@@ -32249,35 +32248,6 @@
       }
     },
     "/api/auth/api-keys": {
-      "get": {
-        "operationId": "auth_api_keys_retrieve",
-        "summary": "List API keys for the authenticated user",
-        "tags": [
-          "API Keys"
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiKeyListResponse"
-                }
-              }
-            },
-            "description": ""
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": ""
-          }
-        }
-      },
       "post": {
         "operationId": "auth_api_keys_create",
         "summary": "Create an API key",
@@ -32319,6 +32289,35 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "get": {
+        "operationId": "auth_api_keys_retrieve",
+        "summary": "List API keys for the authenticated user",
+        "tags": [
+          "API Keys"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiKeyListResponse"
                 }
               }
             },
@@ -43634,6 +43633,22 @@
         ],
         "type": "string",
         "description": "* `platform` - Platform\n* `organization` - Organization\n* `application` - Application"
+      },
+      "SignedMediaDownload": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "expires_in": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "expires_in",
+          "url"
+        ]
       },
       "SimpleJwtTokenPairResponse": {
         "type": "object",
