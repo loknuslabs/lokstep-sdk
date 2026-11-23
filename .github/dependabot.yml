@@ -43,6 +43,12 @@ updates:
     directory: /packages/java/lokstep
     schedule:
       interval: weekly
+    ignore:
+      # lokstep-api (generated) is built on OkHttp 4. OkHttp 5 keeps its classes in the
+      # okhttp-jvm artifact, which Maven puts on the runtime classpath only, so the module
+      # stops compiling. Move OkHttp 4 to 5 together with the generator, not here.
+      - dependency-name: "com.squareup.okhttp3:*"
+        update-types: ["version-update:semver-major"]
     open-pull-requests-limit: 5
     labels:
       - dependencies
