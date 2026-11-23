@@ -15,10 +15,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check out the SDK
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Check out lokstep-services
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: loknuslabs/lokstep-services
           ref: main
@@ -29,11 +29,11 @@ jobs:
             documentation
           sparse-checkout-cone-mode: true
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: "20"
           cache: yarn
@@ -42,7 +42,7 @@ jobs:
       - name: Install Yarn 1
         run: npm install --global yarn@1.22.22
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: "17"
@@ -98,7 +98,7 @@ jobs:
 
       - name: Open a pull request
         if: steps.changes.outputs.changed == 'true'
-        uses: peter-evans/create-pull-request@v7
+        uses: peter-evans/create-pull-request@v8
         with:
           commit-message: "Update generated SDKs from lokstep-services"
           title: "Update generated SDKs from lokstep-services"
