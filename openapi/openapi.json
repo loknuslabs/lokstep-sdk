@@ -28917,6 +28917,922 @@
         }
       }
     },
+    "/api/v1/apps/{app_id}/notifications/providers/": {
+      "get": {
+        "operationId": "v1_apps_notifications_providers_list",
+        "description": "Providers available for this application with their channel and message fields. Only Discord is enabled for now.",
+        "summary": "List notification providers",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "app_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "Notifications"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/NotificationProvider"
+                  }
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/apps/{app_id}/notifications/events/": {
+      "get": {
+        "operationId": "v1_apps_notifications_events_list",
+        "description": "Events that can trigger a notification, with context fields, filterable fields, sample context and the default message per provider.",
+        "summary": "List notification events",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "app_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "Notifications"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/NotificationEvent"
+                  }
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/apps/{app_id}/notifications/channels/": {
+      "get": {
+        "operationId": "v1_apps_notifications_channels_list",
+        "description": "Shared behavior: app scoping, the loknotify actor and error translation.",
+        "summary": "List notification channels",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "app_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "Notifications"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/NotificationChannel"
+                  }
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "post": {
+        "operationId": "v1_apps_notifications_channels_create",
+        "description": "Creates a channel, for example a Discord webhook. A channel can have many rules, and an application can have many channels. The webhook URL is write-only.",
+        "summary": "Create a notification channel",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "app_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "Notifications"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NotificationChannelCreateRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/NotificationChannelCreateRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/NotificationChannelCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationChannel"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/apps/{app_id}/notifications/channels/{id}/": {
+      "get": {
+        "operationId": "v1_apps_notifications_channels_retrieve",
+        "description": "Shared behavior: app scoping, the loknotify actor and error translation.",
+        "summary": "Retrieve a notification channel",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "app_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "Notifications"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationChannel"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "patch": {
+        "operationId": "v1_apps_notifications_channels_partial_update",
+        "description": "Shared behavior: app scoping, the loknotify actor and error translation.",
+        "summary": "Update a notification channel",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "app_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "Notifications"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedNotificationChannelUpdateRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedNotificationChannelUpdateRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedNotificationChannelUpdateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationChannel"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "delete": {
+        "operationId": "v1_apps_notifications_channels_destroy",
+        "description": "Shared behavior: app scoping, the loknotify actor and error translation.",
+        "summary": "Delete a notification channel",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "app_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "Notifications"
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          }
+        }
+      }
+    },
+    "/api/v1/apps/{app_id}/notifications/channels/{id}/test/": {
+      "post": {
+        "operationId": "v1_apps_notifications_channels_test_create",
+        "description": "Sends a clearly marked test message synchronously and records it as a test delivery. A failed send is reported in the returned delivery (status and error), not as an HTTP error.",
+        "summary": "Send a test message through a channel",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "app_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "Notifications"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NotificationChannelTestRequestRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/NotificationChannelTestRequestRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/NotificationChannelTestRequestRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationDelivery"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/apps/{app_id}/notifications/channels/{id}/verify/": {
+      "post": {
+        "operationId": "v1_apps_notifications_channels_verify_create",
+        "description": "For Discord this fetches the webhook's metadata to confirm it exists.",
+        "summary": "Verify a channel without sending",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "app_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "Notifications"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationChannelVerifyResponse"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/apps/{app_id}/notifications/rules/": {
+      "get": {
+        "operationId": "v1_apps_notifications_rules_list",
+        "description": "Shared behavior: app scoping, the loknotify actor and error translation.",
+        "summary": "List notification rules",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "app_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "channel",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "event_type",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "tags": [
+          "Notifications"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/NotificationRule"
+                  }
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "post": {
+        "operationId": "v1_apps_notifications_rules_create",
+        "description": "A rule says when a channel sends: the event, optional filters, a schedule, throttles and the message (inherit the default, a template, or a raw payload).",
+        "summary": "Create a notification rule",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "app_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "Notifications"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NotificationRuleCreateRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/NotificationRuleCreateRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/NotificationRuleCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationRule"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/apps/{app_id}/notifications/rules/{id}/": {
+      "get": {
+        "operationId": "v1_apps_notifications_rules_retrieve",
+        "description": "Shared behavior: app scoping, the loknotify actor and error translation.",
+        "summary": "Retrieve a notification rule",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "app_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "Notifications"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationRule"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "patch": {
+        "operationId": "v1_apps_notifications_rules_partial_update",
+        "description": "Shared behavior: app scoping, the loknotify actor and error translation.",
+        "summary": "Update a notification rule",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "app_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "Notifications"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedNotificationRuleWriteRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedNotificationRuleWriteRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedNotificationRuleWriteRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationRule"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "delete": {
+        "operationId": "v1_apps_notifications_rules_destroy",
+        "description": "Shared behavior: app scoping, the loknotify actor and error translation.",
+        "summary": "Delete a notification rule",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "app_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "Notifications"
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          }
+        }
+      }
+    },
+    "/api/v1/apps/{app_id}/notifications/rules/{id}/test/": {
+      "post": {
+        "operationId": "v1_apps_notifications_rules_test_create",
+        "description": "Sends a clearly marked test using the rule's event sample context and the rule's own message. A failed send is reported in the returned delivery, not as an HTTP error.",
+        "summary": "Send a test of a rule",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "app_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "Notifications"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationDelivery"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/apps/{app_id}/notifications/preview/": {
+      "post": {
+        "operationId": "v1_apps_notifications_preview_create",
+        "description": "Renders the message with sample (or supplied) context and returns the exact payload and a provider specific preview, without sending or saving anything.",
+        "summary": "Preview a message",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "app_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "Notifications"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NotificationPreviewRequestRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/NotificationPreviewRequestRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/NotificationPreviewRequestRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationPreviewResponse"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/apps/{app_id}/notifications/deliveries/": {
+      "get": {
+        "operationId": "v1_apps_notifications_deliveries_retrieve",
+        "description": "Shared behavior: app scoping, the loknotify actor and error translation.",
+        "summary": "List notification deliveries",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "app_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "channel",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "event_type",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "is_test",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "tags": [
+          "Notifications"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationDeliveryPage"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/apps/{app_id}/notifications/deliveries/{id}/": {
+      "get": {
+        "operationId": "v1_apps_notifications_deliveries_retrieve_2",
+        "description": "Shared behavior: app scoping, the loknotify actor and error translation.",
+        "summary": "Retrieve a notification delivery",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "app_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "Notifications"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationDeliveryDetail"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/apps/{app_id}/notifications/settings/": {
+      "get": {
+        "operationId": "v1_apps_notifications_settings_retrieve",
+        "description": "Per-application controls: the kill switch, dry run, disabled events and the hourly send cap. The host application sets the ceilings.",
+        "summary": "Retrieve notification settings",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "app_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "Notifications"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationSettings"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "patch": {
+        "operationId": "v1_apps_notifications_settings_partial_update",
+        "description": "Shared behavior: app scoping, the loknotify actor and error translation.",
+        "summary": "Update notification settings",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "app_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "Notifications"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedNotificationSettingsUpdateRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedNotificationSettingsUpdateRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedNotificationSettingsUpdateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationSettings"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
     "/api/auth/token": {
       "post": {
         "operationId": "auth_token_create",
@@ -34530,6 +35446,15 @@
           "session_id"
         ]
       },
+      "MessageModeEnum": {
+        "enum": [
+          "inherit",
+          "template",
+          "raw"
+        ],
+        "type": "string",
+        "description": "* `inherit` - inherit\n* `template` - template\n* `raw` - raw"
+      },
       "MessageResponse": {
         "type": "object",
         "properties": {
@@ -34808,6 +35733,314 @@
           "email"
         ]
       },
+      "NotificationChannel": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "application": {
+            "type": "string",
+            "description": "Application id."
+          },
+          "provider": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "config": {
+            "type": "object",
+            "additionalProperties": {}
+          },
+          "secret_hints": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Masked hints for stored secrets such as the webhook URL."
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "verified": {
+            "type": "boolean"
+          },
+          "last_success_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "last_error": {
+            "type": "string"
+          },
+          "disabled_reason": {
+            "type": "string"
+          },
+          "consecutive_failures": {
+            "type": "integer"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "application",
+          "config",
+          "consecutive_failures",
+          "created_at",
+          "disabled_reason",
+          "enabled",
+          "id",
+          "last_error",
+          "last_success_at",
+          "name",
+          "provider",
+          "secret_hints",
+          "verified"
+        ]
+      },
+      "NotificationChannelCreateRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "provider": {
+            "type": "string",
+            "minLength": 1,
+            "default": "discord",
+            "maxLength": 64
+          },
+          "config": {
+            "type": "object",
+            "additionalProperties": {},
+            "description": "Non-secret settings such as username."
+          },
+          "secrets": {
+            "type": "object",
+            "additionalProperties": {},
+            "description": "Write-only secrets, for Discord {'webhook_url': 'https://discord.com/api/webhooks/...'}."
+          },
+          "enabled": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "NotificationChannelTestRequestRequest": {
+        "type": "object",
+        "properties": {
+          "event_type": {
+            "type": "string",
+            "minLength": 1,
+            "default": "loknotify.test"
+          }
+        }
+      },
+      "NotificationChannelVerifyResponse": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "info": {
+            "type": "object",
+            "additionalProperties": {}
+          }
+        },
+        "required": [
+          "detail",
+          "ok"
+        ]
+      },
+      "NotificationDelivery": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "rule": {
+            "type": "integer",
+            "nullable": true
+          },
+          "channel": {
+            "type": "integer",
+            "nullable": true
+          },
+          "provider": {
+            "type": "string"
+          },
+          "event_type": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "skip_reason": {
+            "type": "string"
+          },
+          "is_test": {
+            "type": "boolean"
+          },
+          "attempts": {
+            "type": "integer"
+          },
+          "response_status": {
+            "type": "integer",
+            "nullable": true
+          },
+          "error": {
+            "type": "string"
+          },
+          "scheduled_for": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "sent_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "required": [
+          "attempts",
+          "channel",
+          "created_at",
+          "error",
+          "event_type",
+          "id",
+          "is_test",
+          "provider",
+          "response_status",
+          "rule",
+          "scheduled_for",
+          "sent_at",
+          "skip_reason",
+          "status"
+        ]
+      },
+      "NotificationDeliveryDetail": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "rule": {
+            "type": "integer",
+            "nullable": true
+          },
+          "channel": {
+            "type": "integer",
+            "nullable": true
+          },
+          "provider": {
+            "type": "string"
+          },
+          "event_type": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "skip_reason": {
+            "type": "string"
+          },
+          "is_test": {
+            "type": "boolean"
+          },
+          "attempts": {
+            "type": "integer"
+          },
+          "response_status": {
+            "type": "integer",
+            "nullable": true
+          },
+          "error": {
+            "type": "string"
+          },
+          "scheduled_for": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "sent_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "payload": {
+            "type": "object",
+            "additionalProperties": {}
+          },
+          "context": {
+            "type": "object",
+            "additionalProperties": {}
+          }
+        },
+        "required": [
+          "attempts",
+          "channel",
+          "context",
+          "created_at",
+          "error",
+          "event_type",
+          "id",
+          "is_test",
+          "payload",
+          "provider",
+          "response_status",
+          "rule",
+          "scheduled_for",
+          "sent_at",
+          "skip_reason",
+          "status"
+        ]
+      },
+      "NotificationDeliveryPage": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer"
+          },
+          "limit": {
+            "type": "integer"
+          },
+          "offset": {
+            "type": "integer"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NotificationDelivery"
+            }
+          }
+        },
+        "required": [
+          "count",
+          "limit",
+          "offset",
+          "results"
+        ]
+      },
       "NotificationEndpoint": {
         "type": "object",
         "properties": {
@@ -34894,6 +36127,448 @@
         },
         "required": [
           "channel_type"
+        ]
+      },
+      "NotificationEvent": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "context": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NotificationEventContextField"
+            }
+          },
+          "filterable": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "sample_context": {
+            "type": "object",
+            "additionalProperties": {}
+          },
+          "default_templates": {
+            "type": "object",
+            "additionalProperties": {},
+            "description": "Default message per provider key (for Discord: embed_title, embed_description, embed_fields, ...)."
+          },
+          "message_editable": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "category",
+          "context",
+          "default_templates",
+          "description",
+          "enabled",
+          "filterable",
+          "key",
+          "label",
+          "message_editable",
+          "sample_context"
+        ]
+      },
+      "NotificationEventContextField": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "required": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "description",
+          "label",
+          "name",
+          "required",
+          "type"
+        ]
+      },
+      "NotificationPreviewKind": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string"
+          },
+          "data": {
+            "type": "object",
+            "additionalProperties": {}
+          }
+        },
+        "required": [
+          "data",
+          "kind"
+        ]
+      },
+      "NotificationPreviewRequestRequest": {
+        "type": "object",
+        "properties": {
+          "event_type": {
+            "type": "string",
+            "minLength": 1
+          },
+          "channel": {
+            "type": "integer",
+            "nullable": true
+          },
+          "provider": {
+            "type": "string",
+            "minLength": 1,
+            "default": "discord"
+          },
+          "message_mode": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MessageModeEnum"
+              }
+            ],
+            "default": "inherit"
+          },
+          "message": {
+            "type": "object",
+            "additionalProperties": {}
+          },
+          "context": {
+            "type": "object",
+            "additionalProperties": {},
+            "nullable": true,
+            "description": "Context values. Defaults to the event's sample context."
+          }
+        },
+        "required": [
+          "event_type"
+        ]
+      },
+      "NotificationPreviewResponse": {
+        "type": "object",
+        "properties": {
+          "payload": {
+            "type": "object",
+            "additionalProperties": {},
+            "description": "The exact provider payload that would be sent."
+          },
+          "preview": {
+            "$ref": "#/components/schemas/NotificationPreviewKind"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "source": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "payload",
+          "preview",
+          "source",
+          "warnings"
+        ]
+      },
+      "NotificationProvider": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "ready": {
+            "type": "boolean"
+          },
+          "problems": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "channel_fields": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NotificationProviderField"
+            }
+          },
+          "message_fields": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NotificationProviderField"
+            }
+          },
+          "capabilities": {
+            "$ref": "#/components/schemas/NotificationProviderCapabilities"
+          }
+        },
+        "required": [
+          "capabilities",
+          "channel_fields",
+          "description",
+          "enabled",
+          "key",
+          "label",
+          "message_fields",
+          "ready"
+        ]
+      },
+      "NotificationProviderCapabilities": {
+        "type": "object",
+        "properties": {
+          "template_mode": {
+            "type": "boolean"
+          },
+          "raw_mode": {
+            "type": "boolean"
+          },
+          "verify": {
+            "type": "boolean"
+          },
+          "preview_kind": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "preview_kind",
+          "raw_mode",
+          "template_mode",
+          "verify"
+        ]
+      },
+      "NotificationProviderField": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "secret": {
+            "type": "boolean"
+          },
+          "choices": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "help": {
+            "type": "string"
+          },
+          "max_length": {
+            "type": "integer",
+            "nullable": true
+          }
+        },
+        "required": [
+          "label",
+          "name",
+          "required",
+          "secret",
+          "type"
+        ]
+      },
+      "NotificationRule": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "channel": {
+            "type": "integer"
+          },
+          "event_type": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "filters": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": {}
+            }
+          },
+          "schedule": {
+            "type": "object",
+            "additionalProperties": {}
+          },
+          "cooldown_seconds": {
+            "type": "integer"
+          },
+          "max_per_hour": {
+            "type": "integer"
+          },
+          "message_mode": {
+            "$ref": "#/components/schemas/MessageModeEnum"
+          },
+          "message": {
+            "type": "object",
+            "additionalProperties": {}
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "channel",
+          "cooldown_seconds",
+          "created_at",
+          "enabled",
+          "event_type",
+          "filters",
+          "id",
+          "max_per_hour",
+          "message",
+          "message_mode",
+          "schedule"
+        ]
+      },
+      "NotificationRuleCreateRequest": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "filters": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": {}
+            },
+            "description": "List of {field, op, value}. op is one of eq, neq, in, contains, gte, lte. All must match."
+          },
+          "schedule": {
+            "type": "object",
+            "additionalProperties": {},
+            "description": "Active window: {days: [0-6, Monday=0], start: 'HH:MM', end: 'HH:MM', timezone, behavior: skip|defer}."
+          },
+          "cooldown_seconds": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "max_per_hour": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "0 means unlimited."
+          },
+          "message_mode": {
+            "$ref": "#/components/schemas/MessageModeEnum"
+          },
+          "message": {
+            "type": "object",
+            "additionalProperties": {}
+          },
+          "channel": {
+            "type": "integer"
+          },
+          "event_type": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "channel",
+          "event_type"
+        ]
+      },
+      "NotificationSetting": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "value": {
+            "description": "Effective value after host limits."
+          },
+          "admin_value": {
+            "nullable": true,
+            "description": "Value saved for this application, if any."
+          },
+          "editable": {
+            "type": "boolean"
+          },
+          "locked": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "admin_value",
+          "description",
+          "editable",
+          "key",
+          "locked",
+          "type",
+          "value"
+        ]
+      },
+      "NotificationSettings": {
+        "type": "object",
+        "properties": {
+          "settings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NotificationSetting"
+            }
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "settings"
         ]
       },
       "NullEnum": {
@@ -37755,6 +39430,75 @@
           }
         }
       },
+      "PatchedNotificationChannelUpdateRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "config": {
+            "type": "object",
+            "additionalProperties": {}
+          },
+          "secrets": {
+            "type": "object",
+            "additionalProperties": {},
+            "description": "Only the secrets you send are replaced."
+          },
+          "enabled": {
+            "type": "boolean"
+          }
+        }
+      },
+      "PatchedNotificationRuleWriteRequest": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "filters": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": {}
+            },
+            "description": "List of {field, op, value}. op is one of eq, neq, in, contains, gte, lte. All must match."
+          },
+          "schedule": {
+            "type": "object",
+            "additionalProperties": {},
+            "description": "Active window: {days: [0-6, Monday=0], start: 'HH:MM', end: 'HH:MM', timezone, behavior: skip|defer}."
+          },
+          "cooldown_seconds": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "max_per_hour": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "0 means unlimited."
+          },
+          "message_mode": {
+            "$ref": "#/components/schemas/MessageModeEnum"
+          },
+          "message": {
+            "type": "object",
+            "additionalProperties": {}
+          }
+        }
+      },
+      "PatchedNotificationSettingsUpdateRequest": {
+        "type": "object",
+        "properties": {
+          "values": {
+            "type": "object",
+            "additionalProperties": {},
+            "description": "Setting key to value. Send null to remove the saved value. Allowed keys: enabled, dry_run, disabled_events, max_sends_per_hour_application."
+          }
+        }
+      },
       "PatchedOrganizationMemberRequest": {
         "type": "object",
         "properties": {
@@ -39206,10 +40950,12 @@
           "planned",
           "in_progress",
           "delivered",
-          "closed"
+          "closed",
+          "rejected",
+          "canceled"
         ],
         "type": "string",
-        "description": "* `open` - Open\n* `under_review` - Under Review\n* `planned` - Planned\n* `in_progress` - In Progress\n* `delivered` - Delivered\n* `closed` - Closed"
+        "description": "* `open` - Open\n* `under_review` - Under Review\n* `planned` - Planned\n* `in_progress` - In Progress\n* `delivered` - Delivered\n* `closed` - Closed\n* `rejected` - Rejected\n* `canceled` - Canceled"
       },
       "RichTextFormatEnum": {
         "enum": [
