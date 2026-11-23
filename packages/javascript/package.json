@@ -41,12 +41,12 @@
     "openapi-fetch": "0.17.0"
   },
   "devDependencies": {
-    "@eslint/js": "9.39.5",
-    "eslint": "9.39.5",
+    "@eslint/js": "10.0.1",
+    "eslint": "10.15.0",
     "openapi-typescript": "7.13.0",
-    "tsup": "8.5.1",
-    "typescript": "5.9.3",
+    "tsup": "9.0.0",
+    "typescript": "7.0.2",
     "typescript-eslint": "8.73.0",
-    "vitest": "3.2.4"
+    "vitest": "5.1.1"
   }
 }
