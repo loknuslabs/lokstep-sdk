@@ -23,23 +23,23 @@ class FeedbackAttachment:
     Attributes:
         id (UUID):
         file (str):
+        filename (str):
+        content_type (str):
         created_at (datetime.datetime):
         feedback_item (None | Unset | UUID):
         support_ticket (None | Unset | UUID):
         feature_request (None | Unset | UUID):
-        filename (str | Unset):
-        content_type (str | Unset):
         uploaded_by (int | None | Unset):
     """
 
     id: UUID
     file: str
+    filename: str
+    content_type: str
     created_at: datetime.datetime
     feedback_item: None | Unset | UUID = UNSET
     support_ticket: None | Unset | UUID = UNSET
     feature_request: None | Unset | UUID = UNSET
-    filename: str | Unset = UNSET
-    content_type: str | Unset = UNSET
     uploaded_by: int | None | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
@@ -47,6 +47,10 @@ class FeedbackAttachment:
         id = str(self.id)
 
         file = self.file
+
+        filename = self.filename
+
+        content_type = self.content_type
 
         created_at = self.created_at.isoformat()
 
@@ -74,10 +78,6 @@ class FeedbackAttachment:
         else:
             feature_request = self.feature_request
 
-        filename = self.filename
-
-        content_type = self.content_type
-
         uploaded_by: int | None | Unset
         if isinstance(self.uploaded_by, Unset):
             uploaded_by = UNSET
@@ -90,6 +90,8 @@ class FeedbackAttachment:
             {
                 "id": id,
                 "file": file,
+                "filename": filename,
+                "content_type": content_type,
                 "created_at": created_at,
             }
         )
@@ -99,10 +101,6 @@ class FeedbackAttachment:
             field_dict["support_ticket"] = support_ticket
         if feature_request is not UNSET:
             field_dict["feature_request"] = feature_request
-        if filename is not UNSET:
-            field_dict["filename"] = filename
-        if content_type is not UNSET:
-            field_dict["content_type"] = content_type
         if uploaded_by is not UNSET:
             field_dict["uploaded_by"] = uploaded_by
 
@@ -114,6 +112,10 @@ class FeedbackAttachment:
         id = UUID(d.pop("id"))
 
         file = d.pop("file")
+
+        filename = d.pop("filename")
+
+        content_type = d.pop("content_type")
 
         created_at = datetime.datetime.fromisoformat(d.pop("created_at"))
 
@@ -168,10 +170,6 @@ class FeedbackAttachment:
 
         feature_request = _parse_feature_request(d.pop("feature_request", UNSET))
 
-        filename = d.pop("filename", UNSET)
-
-        content_type = d.pop("content_type", UNSET)
-
         def _parse_uploaded_by(data: object) -> int | None | Unset:
             if data is None:
                 return data
@@ -184,12 +182,12 @@ class FeedbackAttachment:
         feedback_attachment = cls(
             id=id,
             file=file,
+            filename=filename,
+            content_type=content_type,
             created_at=created_at,
             feedback_item=feedback_item,
             support_ticket=support_ticket,
             feature_request=feature_request,
-            filename=filename,
-            content_type=content_type,
             uploaded_by=uploaded_by,
         )
 

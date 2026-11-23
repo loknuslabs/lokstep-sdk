@@ -1050,6 +1050,143 @@ public class NotificationsApi {
         return localVarCall;
     }
     /**
+     * Build call for v1AppsNotificationsDeliveriesDetailRetrieve
+     * @param appId  (required)
+     * @param id  (required)
+     * @param _callback Callback for upload/download progress
+     * @return Call to execute
+     * @throws ApiException If fail to serialize the request body object
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 200 </td><td>  </td><td>  -  </td></tr>
+     </table>
+     */
+    public okhttp3.Call v1AppsNotificationsDeliveriesDetailRetrieveCall(@javax.annotation.Nonnull UUID appId, @javax.annotation.Nonnull Integer id, final ApiCallback _callback) throws ApiException {
+        String basePath = null;
+        // Operation Servers
+        String[] localBasePaths = new String[] {  };
+
+        // Determine Base Path to Use
+        if (localCustomBaseUrl != null){
+            basePath = localCustomBaseUrl;
+        } else if ( localBasePaths.length > 0 ) {
+            basePath = localBasePaths[localHostIndex];
+        } else {
+            basePath = null;
+        }
+
+        Object localVarPostBody = null;
+
+        // create path and map variables
+        String localVarPath = "/api/v1/apps/{app_id}/notifications/deliveries/{id}/"
+            .replace("{" + "app_id" + "}", localVarApiClient.escapeString(appId.toString()))
+            .replace("{" + "id" + "}", localVarApiClient.escapeString(id.toString()));
+
+        List<Pair> localVarQueryParams = new ArrayList<Pair>();
+        List<Pair> localVarCollectionQueryParams = new ArrayList<Pair>();
+        Map<String, String> localVarHeaderParams = new HashMap<String, String>();
+        Map<String, String> localVarCookieParams = new HashMap<String, String>();
+        Map<String, Object> localVarFormParams = new HashMap<String, Object>();
+
+        final String[] localVarAccepts = {
+            "application/json"
+        };
+        final String localVarAccept = localVarApiClient.selectHeaderAccept(localVarAccepts);
+        if (localVarAccept != null) {
+            localVarHeaderParams.put("Accept", localVarAccept);
+        }
+
+        final String[] localVarContentTypes = {
+        };
+        final String localVarContentType = localVarApiClient.selectHeaderContentType(localVarContentTypes);
+        if (localVarContentType != null) {
+            localVarHeaderParams.put("Content-Type", localVarContentType);
+        }
+
+        String[] localVarAuthNames = new String[] {  };
+        return localVarApiClient.buildCall(basePath, localVarPath, "GET", localVarQueryParams, localVarCollectionQueryParams, localVarPostBody, localVarHeaderParams, localVarCookieParams, localVarFormParams, localVarAuthNames, _callback);
+    }
+
+    @SuppressWarnings("rawtypes")
+    private okhttp3.Call v1AppsNotificationsDeliveriesDetailRetrieveValidateBeforeCall(@javax.annotation.Nonnull UUID appId, @javax.annotation.Nonnull Integer id, final ApiCallback _callback) throws ApiException {
+        // verify the required parameter 'appId' is set
+        if (appId == null) {
+            throw new ApiException("Missing the required parameter 'appId' when calling v1AppsNotificationsDeliveriesDetailRetrieve(Async)");
+        }
+
+        // verify the required parameter 'id' is set
+        if (id == null) {
+            throw new ApiException("Missing the required parameter 'id' when calling v1AppsNotificationsDeliveriesDetailRetrieve(Async)");
+        }
+
+        return v1AppsNotificationsDeliveriesDetailRetrieveCall(appId, id, _callback);
+
+    }
+
+    /**
+     * Retrieve a notification delivery
+     * Shared behavior: app scoping, the loknotify actor and error translation.
+     * @param appId  (required)
+     * @param id  (required)
+     * @return NotificationDeliveryDetail
+     * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 200 </td><td>  </td><td>  -  </td></tr>
+     </table>
+     */
+    public NotificationDeliveryDetail v1AppsNotificationsDeliveriesDetailRetrieve(@javax.annotation.Nonnull UUID appId, @javax.annotation.Nonnull Integer id) throws ApiException {
+        ApiResponse<NotificationDeliveryDetail> localVarResp = v1AppsNotificationsDeliveriesDetailRetrieveWithHttpInfo(appId, id);
+        return localVarResp.getData();
+    }
+
+    /**
+     * Retrieve a notification delivery
+     * Shared behavior: app scoping, the loknotify actor and error translation.
+     * @param appId  (required)
+     * @param id  (required)
+     * @return ApiResponse&lt;NotificationDeliveryDetail&gt;
+     * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 200 </td><td>  </td><td>  -  </td></tr>
+     </table>
+     */
+    public ApiResponse<NotificationDeliveryDetail> v1AppsNotificationsDeliveriesDetailRetrieveWithHttpInfo(@javax.annotation.Nonnull UUID appId, @javax.annotation.Nonnull Integer id) throws ApiException {
+        okhttp3.Call localVarCall = v1AppsNotificationsDeliveriesDetailRetrieveValidateBeforeCall(appId, id, null);
+        Type localVarReturnType = new TypeToken<NotificationDeliveryDetail>(){}.getType();
+        return localVarApiClient.execute(localVarCall, localVarReturnType);
+    }
+
+    /**
+     * Retrieve a notification delivery (asynchronously)
+     * Shared behavior: app scoping, the loknotify actor and error translation.
+     * @param appId  (required)
+     * @param id  (required)
+     * @param _callback The callback to be executed when the API call finishes
+     * @return The request call
+     * @throws ApiException If fail to process the API call, e.g. serializing the request body object
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 200 </td><td>  </td><td>  -  </td></tr>
+     </table>
+     */
+    public okhttp3.Call v1AppsNotificationsDeliveriesDetailRetrieveAsync(@javax.annotation.Nonnull UUID appId, @javax.annotation.Nonnull Integer id, final ApiCallback<NotificationDeliveryDetail> _callback) throws ApiException {
+
+        okhttp3.Call localVarCall = v1AppsNotificationsDeliveriesDetailRetrieveValidateBeforeCall(appId, id, _callback);
+        Type localVarReturnType = new TypeToken<NotificationDeliveryDetail>(){}.getType();
+        localVarApiClient.executeAsync(localVarCall, localVarReturnType, _callback);
+        return localVarCall;
+    }
+    /**
      * Build call for v1AppsNotificationsDeliveriesRetrieve
      * @param appId  (required)
      * @param channel  (optional)
@@ -1221,143 +1358,6 @@ public class NotificationsApi {
 
         okhttp3.Call localVarCall = v1AppsNotificationsDeliveriesRetrieveValidateBeforeCall(appId, channel, eventType, isTest, limit, offset, status, _callback);
         Type localVarReturnType = new TypeToken<NotificationDeliveryPage>(){}.getType();
-        localVarApiClient.executeAsync(localVarCall, localVarReturnType, _callback);
-        return localVarCall;
-    }
-    /**
-     * Build call for v1AppsNotificationsDeliveriesRetrieve2
-     * @param appId  (required)
-     * @param id  (required)
-     * @param _callback Callback for upload/download progress
-     * @return Call to execute
-     * @throws ApiException If fail to serialize the request body object
-     * @http.response.details
-     <table border="1">
-       <caption>Response Details</caption>
-        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
-        <tr><td> 200 </td><td>  </td><td>  -  </td></tr>
-     </table>
-     */
-    public okhttp3.Call v1AppsNotificationsDeliveriesRetrieve2Call(@javax.annotation.Nonnull UUID appId, @javax.annotation.Nonnull Integer id, final ApiCallback _callback) throws ApiException {
-        String basePath = null;
-        // Operation Servers
-        String[] localBasePaths = new String[] {  };
-
-        // Determine Base Path to Use
-        if (localCustomBaseUrl != null){
-            basePath = localCustomBaseUrl;
-        } else if ( localBasePaths.length > 0 ) {
-            basePath = localBasePaths[localHostIndex];
-        } else {
-            basePath = null;
-        }
-
-        Object localVarPostBody = null;
-
-        // create path and map variables
-        String localVarPath = "/api/v1/apps/{app_id}/notifications/deliveries/{id}/"
-            .replace("{" + "app_id" + "}", localVarApiClient.escapeString(appId.toString()))
-            .replace("{" + "id" + "}", localVarApiClient.escapeString(id.toString()));
-
-        List<Pair> localVarQueryParams = new ArrayList<Pair>();
-        List<Pair> localVarCollectionQueryParams = new ArrayList<Pair>();
-        Map<String, String> localVarHeaderParams = new HashMap<String, String>();
-        Map<String, String> localVarCookieParams = new HashMap<String, String>();
-        Map<String, Object> localVarFormParams = new HashMap<String, Object>();
-
-        final String[] localVarAccepts = {
-            "application/json"
-        };
-        final String localVarAccept = localVarApiClient.selectHeaderAccept(localVarAccepts);
-        if (localVarAccept != null) {
-            localVarHeaderParams.put("Accept", localVarAccept);
-        }
-
-        final String[] localVarContentTypes = {
-        };
-        final String localVarContentType = localVarApiClient.selectHeaderContentType(localVarContentTypes);
-        if (localVarContentType != null) {
-            localVarHeaderParams.put("Content-Type", localVarContentType);
-        }
-
-        String[] localVarAuthNames = new String[] {  };
-        return localVarApiClient.buildCall(basePath, localVarPath, "GET", localVarQueryParams, localVarCollectionQueryParams, localVarPostBody, localVarHeaderParams, localVarCookieParams, localVarFormParams, localVarAuthNames, _callback);
-    }
-
-    @SuppressWarnings("rawtypes")
-    private okhttp3.Call v1AppsNotificationsDeliveriesRetrieve2ValidateBeforeCall(@javax.annotation.Nonnull UUID appId, @javax.annotation.Nonnull Integer id, final ApiCallback _callback) throws ApiException {
-        // verify the required parameter 'appId' is set
-        if (appId == null) {
-            throw new ApiException("Missing the required parameter 'appId' when calling v1AppsNotificationsDeliveriesRetrieve2(Async)");
-        }
-
-        // verify the required parameter 'id' is set
-        if (id == null) {
-            throw new ApiException("Missing the required parameter 'id' when calling v1AppsNotificationsDeliveriesRetrieve2(Async)");
-        }
-
-        return v1AppsNotificationsDeliveriesRetrieve2Call(appId, id, _callback);
-
-    }
-
-    /**
-     * Retrieve a notification delivery
-     * Shared behavior: app scoping, the loknotify actor and error translation.
-     * @param appId  (required)
-     * @param id  (required)
-     * @return NotificationDeliveryDetail
-     * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
-     * @http.response.details
-     <table border="1">
-       <caption>Response Details</caption>
-        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
-        <tr><td> 200 </td><td>  </td><td>  -  </td></tr>
-     </table>
-     */
-    public NotificationDeliveryDetail v1AppsNotificationsDeliveriesRetrieve2(@javax.annotation.Nonnull UUID appId, @javax.annotation.Nonnull Integer id) throws ApiException {
-        ApiResponse<NotificationDeliveryDetail> localVarResp = v1AppsNotificationsDeliveriesRetrieve2WithHttpInfo(appId, id);
-        return localVarResp.getData();
-    }
-
-    /**
-     * Retrieve a notification delivery
-     * Shared behavior: app scoping, the loknotify actor and error translation.
-     * @param appId  (required)
-     * @param id  (required)
-     * @return ApiResponse&lt;NotificationDeliveryDetail&gt;
-     * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
-     * @http.response.details
-     <table border="1">
-       <caption>Response Details</caption>
-        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
-        <tr><td> 200 </td><td>  </td><td>  -  </td></tr>
-     </table>
-     */
-    public ApiResponse<NotificationDeliveryDetail> v1AppsNotificationsDeliveriesRetrieve2WithHttpInfo(@javax.annotation.Nonnull UUID appId, @javax.annotation.Nonnull Integer id) throws ApiException {
-        okhttp3.Call localVarCall = v1AppsNotificationsDeliveriesRetrieve2ValidateBeforeCall(appId, id, null);
-        Type localVarReturnType = new TypeToken<NotificationDeliveryDetail>(){}.getType();
-        return localVarApiClient.execute(localVarCall, localVarReturnType);
-    }
-
-    /**
-     * Retrieve a notification delivery (asynchronously)
-     * Shared behavior: app scoping, the loknotify actor and error translation.
-     * @param appId  (required)
-     * @param id  (required)
-     * @param _callback The callback to be executed when the API call finishes
-     * @return The request call
-     * @throws ApiException If fail to process the API call, e.g. serializing the request body object
-     * @http.response.details
-     <table border="1">
-       <caption>Response Details</caption>
-        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
-        <tr><td> 200 </td><td>  </td><td>  -  </td></tr>
-     </table>
-     */
-    public okhttp3.Call v1AppsNotificationsDeliveriesRetrieve2Async(@javax.annotation.Nonnull UUID appId, @javax.annotation.Nonnull Integer id, final ApiCallback<NotificationDeliveryDetail> _callback) throws ApiException {
-
-        okhttp3.Call localVarCall = v1AppsNotificationsDeliveriesRetrieve2ValidateBeforeCall(appId, id, _callback);
-        Type localVarReturnType = new TypeToken<NotificationDeliveryDetail>(){}.getType();
         localVarApiClient.executeAsync(localVarCall, localVarReturnType, _callback);
         return localVarCall;
     }

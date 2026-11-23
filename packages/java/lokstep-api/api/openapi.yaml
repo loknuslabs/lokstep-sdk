@@ -12,66 +12,6 @@ info:
 servers:
 - url: /
 paths:
-  /api/token:
-    post:
-      description: |-
-        Takes a set of user credentials and returns an access and refresh JSON web
-        token pair to prove the authentication of those credentials.
-      operationId: token_create
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/TokenObtainPairRequest"
-          application/x-www-form-urlencoded:
-            schema:
-              $ref: "#/components/schemas/TokenObtainPairRequest"
-          multipart/form-data:
-            schema:
-              $ref: "#/components/schemas/TokenObtainPairRequest"
-        required: true
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/TokenObtainPair"
-          description: ""
-      tags:
-      - token
-      x-content-type: application/json
-      x-accepts:
-      - application/json
-  /api/token/refresh:
-    post:
-      description: |-
-        Takes a refresh type JSON web token and returns an access type JSON web
-        token if the refresh token is valid.
-      operationId: token_refresh_create
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/TokenRefreshRequest"
-          application/x-www-form-urlencoded:
-            schema:
-              $ref: "#/components/schemas/TokenRefreshRequest"
-          multipart/form-data:
-            schema:
-              $ref: "#/components/schemas/TokenRefreshRequest"
-        required: true
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/TokenRefresh"
-          description: ""
-      tags:
-      - token
-      x-content-type: application/json
-      x-accepts:
-      - application/json
   /api/v1/admin/users/all/:
     get:
       description: Retrieves all users.
@@ -193,7 +133,10 @@ paths:
       - application/json
   /api/v1/user/register/:
     post:
-      description: Register a user with the database
+      description: "Register a user. Anonymous callers always receive 202 with the\
+        \ same message, whether or not the address already has an account; a confirmation\
+        \ (or notice) is sent by email. Staff creating an account on someone's behalf\
+        \ receive 201 with the created user."
       operationId: v1_user_register_create
       requestBody:
         content:
@@ -213,6 +156,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/User"
+          description: ""
+        "202":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RegistrationAccepted"
           description: ""
       summary: Register user
       tags:
@@ -691,8 +640,8 @@ paths:
       - application/json
   /api/v1/organization-modules/:
     get:
-      description: "NON-ADMIN: List or create organization module assignments where\
-        \ you have owner/admin membership."
+      description: "NON-ADMIN: List organization module assignments where you have\
+        \ owner/admin membership. Enabling a module is restricted to platform staff."
       operationId: v1_organization_modules_list
       parameters:
       - description: Filter by organization UUID
@@ -730,8 +679,8 @@ paths:
       x-accepts:
       - application/json
     post:
-      description: "NON-ADMIN: List or create organization module assignments where\
-        \ you have owner/admin membership."
+      description: "NON-ADMIN: List organization module assignments where you have\
+        \ owner/admin membership. Enabling a module is restricted to platform staff."
       operationId: v1_organization_modules_create
       parameters:
       - description: Filter by organization UUID
@@ -3762,8 +3711,9 @@ paths:
           description: License Validated
         "400":
           description: Invalid build checksum
-        "404":
-          description: License Not Found
+        "403":
+          description: "License is not valid (unknown, inactive, expired, or activation\
+            \ limit)"
       security:
       - {}
       summary: Validate License Key And Checksum
@@ -10003,6 +9953,34 @@ paths:
       x-content-type: application/json
       x-accepts:
       - application/json
+  /api/v1/support-attachments/{id}/download/:
+    get:
+      description: "AUTHENTICATED: Download an attachment of a support ticket, feedback\
+        \ item or feature request you can access. Files are always served as a download\
+        \ and never rendered in the browser."
+      operationId: v1_support_attachments_download_retrieve
+      parameters:
+      - explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/octet-stream:
+              schema:
+                format: binary
+                type: string
+          description: ""
+      summary: Download a support attachment
+      tags:
+      - Support Attachment
+      x-accepts:
+      - application/octet-stream
   /api/v1/admin/organizations/{organization_id}/apps/{app_id}/feedback-items/:
     get:
       description: "ADMIN ONLY: List feedback items for the selected application."
@@ -10245,8 +10223,9 @@ paths:
       - application/json
   /api/v1/feedback-items/:
     get:
-      description: "AUTHENTICATED: List all feedback items or create a new one. Created\
-        \ items are always owned by the authenticated user."
+      description: "AUTHENTICATED: List the feedback items you own or that belong\
+        \ to your organizations, or create a new one. Created items are always owned\
+        \ by the authenticated user."
       operationId: v1_feedback_items_list
       parameters:
       - description: A page number within the paginated result set.
@@ -10276,8 +10255,9 @@ paths:
       x-accepts:
       - application/json
     post:
-      description: "AUTHENTICATED: List all feedback items or create a new one. Created\
-        \ items are always owned by the authenticated user."
+      description: "AUTHENTICATED: List the feedback items you own or that belong\
+        \ to your organizations, or create a new one. Created items are always owned\
+        \ by the authenticated user."
       operationId: v1_feedback_items_create
       parameters:
       - description: A page number within the paginated result set.
@@ -10368,8 +10348,8 @@ paths:
       - application/json
   /api/v1/feedback-items/{id}/:
     delete:
-      description: "AUTHENTICATED: Retrieve any feedback item. Delete only if you\
-        \ own the feedback item."
+      description: "AUTHENTICATED: Retrieve a feedback item you own or that belongs\
+        \ to your organization. Delete only if you own the feedback item."
       operationId: v1_feedback_items_destroy
       parameters:
       - explode: false
@@ -10393,8 +10373,8 @@ paths:
       x-accepts:
       - application/json
     get:
-      description: "AUTHENTICATED: Retrieve any feedback item. Delete only if you\
-        \ own the feedback item."
+      description: "AUTHENTICATED: Retrieve a feedback item you own or that belongs\
+        \ to your organization. Delete only if you own the feedback item."
       operationId: v1_feedback_items_retrieve
       parameters:
       - explode: false
@@ -10658,8 +10638,9 @@ paths:
       - application/json
   /api/v1/support-tickets/:
     get:
-      description: "AUTHENTICATED: List all support tickets or create a new one. Created\
-        \ tickets are always owned by the authenticated user."
+      description: "AUTHENTICATED: List the support tickets you own or that belong\
+        \ to your organizations, or create a new one. Created tickets are always owned\
+        \ by the authenticated user."
       operationId: v1_support_tickets_list
       parameters:
       - description: A page number within the paginated result set.
@@ -10689,8 +10670,9 @@ paths:
       x-accepts:
       - application/json
     post:
-      description: "AUTHENTICATED: List all support tickets or create a new one. Created\
-        \ tickets are always owned by the authenticated user."
+      description: "AUTHENTICATED: List the support tickets you own or that belong\
+        \ to your organizations, or create a new one. Created tickets are always owned\
+        \ by the authenticated user."
       operationId: v1_support_tickets_create
       parameters:
       - description: A page number within the paginated result set.
@@ -10780,8 +10762,8 @@ paths:
       - application/json
   /api/v1/support-tickets/{id}/:
     delete:
-      description: "AUTHENTICATED: Retrieve any support ticket. Delete only if you\
-        \ own the ticket."
+      description: "AUTHENTICATED: Retrieve a support ticket you own or that belongs\
+        \ to your organization. Delete only if you own the ticket."
       operationId: v1_support_tickets_destroy
       parameters:
       - explode: false
@@ -10805,8 +10787,8 @@ paths:
       x-accepts:
       - application/json
     get:
-      description: "AUTHENTICATED: Retrieve any support ticket. Delete only if you\
-        \ own the ticket."
+      description: "AUTHENTICATED: Retrieve a support ticket you own or that belongs\
+        \ to your organization. Delete only if you own the ticket."
       operationId: v1_support_tickets_retrieve
       parameters:
       - explode: false
@@ -11071,8 +11053,9 @@ paths:
       - application/json
   /api/v1/feature-requests/:
     get:
-      description: "AUTHENTICATED: List all feature requests or create a new one.\
-        \ Created requests are always owned by the authenticated user."
+      description: "AUTHENTICATED: List the feature requests you own or that belong\
+        \ to your organizations, or create a new one. Created requests are always\
+        \ owned by the authenticated user."
       operationId: v1_feature_requests_list
       parameters:
       - description: A page number within the paginated result set.
@@ -11102,8 +11085,9 @@ paths:
       x-accepts:
       - application/json
     post:
-      description: "AUTHENTICATED: List all feature requests or create a new one.\
-        \ Created requests are always owned by the authenticated user."
+      description: "AUTHENTICATED: List the feature requests you own or that belong\
+        \ to your organizations, or create a new one. Created requests are always\
+        \ owned by the authenticated user."
       operationId: v1_feature_requests_create
       parameters:
       - description: A page number within the paginated result set.
@@ -11194,8 +11178,8 @@ paths:
       - application/json
   /api/v1/feature-requests/{id}/:
     delete:
-      description: "AUTHENTICATED: Retrieve any feature request. Delete only if you\
-        \ own the request."
+      description: "AUTHENTICATED: Retrieve a feature request you own or that belongs\
+        \ to your organization. Delete only if you own the request."
       operationId: v1_feature_requests_destroy
       parameters:
       - explode: false
@@ -11219,8 +11203,8 @@ paths:
       x-accepts:
       - application/json
     get:
-      description: "AUTHENTICATED: Retrieve any feature request. Delete only if you\
-        \ own the request."
+      description: "AUTHENTICATED: Retrieve a feature request you own or that belongs\
+        \ to your organization. Delete only if you own the request."
       operationId: v1_feature_requests_retrieve
       parameters:
       - explode: false
@@ -21578,29 +21562,65 @@ paths:
       - application/json
   /api/v1/public/discover/newsletter-subscribers/subscribe/:
     post:
+      description: "PUBLIC: Starts a double opt-in subscription. A confirmation email\
+        \ is sent to the address and the subscription only becomes active once the\
+        \ link in that email is confirmed. The response is identical whether or not\
+        \ the address is already known."
       operationId: v1_public_discover_newsletter_subscribers_subscribe_create
       requestBody:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/NewsletterSubscriberRequest"
+              $ref: "#/components/schemas/PublicNewsletterSubscribeRequest"
           application/x-www-form-urlencoded:
             schema:
-              $ref: "#/components/schemas/NewsletterSubscriberRequest"
+              $ref: "#/components/schemas/PublicNewsletterSubscribeRequest"
           multipart/form-data:
             schema:
-              $ref: "#/components/schemas/NewsletterSubscriberRequest"
+              $ref: "#/components/schemas/PublicNewsletterSubscribeRequest"
         required: true
       responses:
-        "201":
+        "202":
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/NewsletterSubscriber"
+                $ref: "#/components/schemas/PublicNewsletterMessage"
           description: ""
       security:
       - {}
-      summary: Subscribe to a newsletter (public)
+      summary: Request a newsletter subscription (public)
+      tags:
+      - Discover Newsletter Subscriber
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /api/v1/public/discover/newsletter-subscribers/confirm/:
+    post:
+      description: "PUBLIC: Confirms a double opt-in subscription using the signed\
+        \ token from the confirmation email."
+      operationId: v1_public_discover_newsletter_subscribers_confirm_create
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PublicNewsletterTokenRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/PublicNewsletterTokenRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/PublicNewsletterTokenRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PublicNewsletterMessage"
+          description: ""
+      security:
+      - {}
+      summary: Confirm a newsletter subscription (public)
       tags:
       - Discover Newsletter Subscriber
       x-content-type: application/json
@@ -21608,24 +21628,27 @@ paths:
       - application/json
   /api/v1/public/discover/newsletter-subscribers/unsubscribe/:
     patch:
+      description: "PUBLIC: One-click unsubscribe using the signed token that every\
+        \ newsletter email carries. The response never reveals whether an address\
+        \ was subscribed."
       operationId: v1_public_discover_newsletter_subscribers_unsubscribe_partial_update
       requestBody:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/PatchedNewsletterSubscriberRequest"
+              $ref: "#/components/schemas/PatchedPublicNewsletterTokenRequest"
           application/x-www-form-urlencoded:
             schema:
-              $ref: "#/components/schemas/PatchedNewsletterSubscriberRequest"
+              $ref: "#/components/schemas/PatchedPublicNewsletterTokenRequest"
           multipart/form-data:
             schema:
-              $ref: "#/components/schemas/PatchedNewsletterSubscriberRequest"
+              $ref: "#/components/schemas/PatchedPublicNewsletterTokenRequest"
       responses:
         "200":
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/NewsletterSubscriber"
+                $ref: "#/components/schemas/PublicNewsletterMessage"
           description: ""
       security:
       - {}
@@ -23573,7 +23596,7 @@ paths:
   /api/v1/apps/{app_id}/notifications/deliveries/{id}/:
     get:
       description: "Shared behavior: app scoping, the loknotify actor and error translation."
-      operationId: v1_apps_notifications_deliveries_retrieve_2
+      operationId: v1_apps_notifications_deliveries_detail_retrieve
       parameters:
       - explode: false
         in: path
@@ -27943,10 +27966,10 @@ components:
           format: uri
           type: string
         filename:
-          maxLength: 255
+          readOnly: true
           type: string
         content_type:
-          maxLength: 128
+          readOnly: true
           type: string
         uploaded_by:
           nullable: true
@@ -27956,8 +27979,10 @@ components:
           readOnly: true
           type: string
       required:
+      - content_type
       - created_at
       - file
+      - filename
       - id
       type: object
     FeedbackAttachmentRequest:
@@ -27976,12 +28001,6 @@ components:
           type: string
         file:
           format: binary
-          type: string
-        filename:
-          maxLength: 255
-          type: string
-        content_type:
-          maxLength: 128
           type: string
         uploaded_by:
           nullable: true
@@ -34985,6 +35004,15 @@ components:
         payment_status:
           $ref: "#/components/schemas/PaymentStatusEnum"
       type: object
+    PatchedPublicNewsletterTokenRequest:
+      example:
+        token: token
+      properties:
+        token:
+          maxLength: 512
+          minLength: 1
+          type: string
+      type: object
     PatchedRefundRequest:
       example:
         payment: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
@@ -36250,6 +36278,45 @@ components:
       - stars
       - topics
       type: object
+    PublicNewsletterMessage:
+      example:
+        message: message
+      properties:
+        message:
+          type: string
+      required:
+      - message
+      type: object
+    PublicNewsletterSubscribeRequest:
+      description: Anonymous subscribe request. Only the app and the address are accepted;
+        nothing else can be set.
+      example:
+        app: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        email: email
+      properties:
+        app:
+          format: uuid
+          type: string
+        email:
+          format: email
+          maxLength: 254
+          minLength: 1
+          type: string
+      required:
+      - app
+      - email
+      type: object
+    PublicNewsletterTokenRequest:
+      example:
+        token: token
+      properties:
+        token:
+          maxLength: 512
+          minLength: 1
+          type: string
+      required:
+      - token
+      type: object
     PublicOrganization:
       properties:
         name:
@@ -36381,6 +36448,18 @@ components:
       - failed
       - cancelled
       type: string
+    RegistrationAccepted:
+      description: "Uniform answer to an anonymous registration, identical whether\
+        \ or not the address already has an account."
+      example:
+        message: message
+      properties:
+        message:
+          readOnly: true
+          type: string
+      required:
+      - message
+      type: object
     RequestStatusEnum:
       description: |-
         * `open` - Open
@@ -37425,38 +37504,6 @@ components:
       - resolved
       - rejected
       type: string
-    TokenObtainPair:
-      example:
-        access: access
-        refresh: refresh
-      properties:
-        access:
-          readOnly: true
-          type: string
-        refresh:
-          readOnly: true
-          type: string
-      required:
-      - access
-      - refresh
-      type: object
-    TokenObtainPairRequest:
-      example:
-        username: username
-        password: password
-      properties:
-        username:
-          minLength: 1
-          type: string
-          writeOnly: true
-        password:
-          minLength: 1
-          type: string
-          writeOnly: true
-      required:
-      - password
-      - username
-      type: object
     TokenPairResponse:
       example:
         access_token: access_token

@@ -73,16 +73,6 @@ public class FeedbackAttachmentRequest {
   @javax.annotation.Nonnull
   private File _file;
 
-  public static final String SERIALIZED_NAME_FILENAME = "filename";
-  @SerializedName(SERIALIZED_NAME_FILENAME)
-  @javax.annotation.Nullable
-  private String filename;
-
-  public static final String SERIALIZED_NAME_CONTENT_TYPE = "content_type";
-  @SerializedName(SERIALIZED_NAME_CONTENT_TYPE)
-  @javax.annotation.Nullable
-  private String contentType;
-
   public static final String SERIALIZED_NAME_UPLOADED_BY = "uploaded_by";
   @SerializedName(SERIALIZED_NAME_UPLOADED_BY)
   @javax.annotation.Nullable
@@ -167,44 +157,6 @@ public class FeedbackAttachmentRequest {
   }
 
 
-  public FeedbackAttachmentRequest filename(@javax.annotation.Nullable String filename) {
-    this.filename = filename;
-    return this;
-  }
-
-  /**
-   * Get filename
-   * @return filename
-   */
-  @javax.annotation.Nullable
-  public String getFilename() {
-    return filename;
-  }
-
-  public void setFilename(@javax.annotation.Nullable String filename) {
-    this.filename = filename;
-  }
-
-
-  public FeedbackAttachmentRequest contentType(@javax.annotation.Nullable String contentType) {
-    this.contentType = contentType;
-    return this;
-  }
-
-  /**
-   * Get contentType
-   * @return contentType
-   */
-  @javax.annotation.Nullable
-  public String getContentType() {
-    return contentType;
-  }
-
-  public void setContentType(@javax.annotation.Nullable String contentType) {
-    this.contentType = contentType;
-  }
-
-
   public FeedbackAttachmentRequest uploadedBy(@javax.annotation.Nullable Integer uploadedBy) {
     this.uploadedBy = uploadedBy;
     return this;
@@ -238,14 +190,12 @@ public class FeedbackAttachmentRequest {
         Objects.equals(this.supportTicket, feedbackAttachmentRequest.supportTicket) &&
         Objects.equals(this.featureRequest, feedbackAttachmentRequest.featureRequest) &&
         Objects.equals(this._file, feedbackAttachmentRequest._file) &&
-        Objects.equals(this.filename, feedbackAttachmentRequest.filename) &&
-        Objects.equals(this.contentType, feedbackAttachmentRequest.contentType) &&
         Objects.equals(this.uploadedBy, feedbackAttachmentRequest.uploadedBy);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(feedbackItem, supportTicket, featureRequest, _file, filename, contentType, uploadedBy);
+    return Objects.hash(feedbackItem, supportTicket, featureRequest, _file, uploadedBy);
   }
 
   @Override
@@ -256,8 +206,6 @@ public class FeedbackAttachmentRequest {
     sb.append("    supportTicket: ").append(toIndentedString(supportTicket)).append("\n");
     sb.append("    featureRequest: ").append(toIndentedString(featureRequest)).append("\n");
     sb.append("    _file: ").append(toIndentedString(_file)).append("\n");
-    sb.append("    filename: ").append(toIndentedString(filename)).append("\n");
-    sb.append("    contentType: ").append(toIndentedString(contentType)).append("\n");
     sb.append("    uploadedBy: ").append(toIndentedString(uploadedBy)).append("\n");
     sb.append("}");
     return sb.toString();
@@ -277,7 +225,7 @@ public class FeedbackAttachmentRequest {
 
   static {
     // a set of all properties/fields (JSON key names)
-    openapiFields = new HashSet<String>(Arrays.asList("feedback_item", "support_ticket", "feature_request", "file", "filename", "content_type", "uploaded_by"));
+    openapiFields = new HashSet<String>(Arrays.asList("feedback_item", "support_ticket", "feature_request", "file", "uploaded_by"));
 
     // a set of required properties/fields (JSON key names)
     openapiRequiredFields = new HashSet<String>(Arrays.asList("file"));
@@ -319,12 +267,6 @@ public class FeedbackAttachmentRequest {
       }
       if ((jsonObj.get("feature_request") != null && !jsonObj.get("feature_request").isJsonNull()) && !jsonObj.get("feature_request").isJsonPrimitive()) {
         throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `feature_request` to be a primitive type in the JSON string but got `%s`", jsonObj.get("feature_request").toString()));
-      }
-      if ((jsonObj.get("filename") != null && !jsonObj.get("filename").isJsonNull()) && !jsonObj.get("filename").isJsonPrimitive()) {
-        throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `filename` to be a primitive type in the JSON string but got `%s`", jsonObj.get("filename").toString()));
-      }
-      if ((jsonObj.get("content_type") != null && !jsonObj.get("content_type").isJsonNull()) && !jsonObj.get("content_type").isJsonPrimitive()) {
-        throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `content_type` to be a primitive type in the JSON string but got `%s`", jsonObj.get("content_type").toString()));
       }
   }
 

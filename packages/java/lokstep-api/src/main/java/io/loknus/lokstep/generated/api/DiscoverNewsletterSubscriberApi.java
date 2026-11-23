@@ -32,6 +32,10 @@ import io.loknus.lokstep.generated.model.NewsletterSubscriber;
 import io.loknus.lokstep.generated.model.NewsletterSubscriberRequest;
 import io.loknus.lokstep.generated.model.PaginatedNewsletterSubscriberList;
 import io.loknus.lokstep.generated.model.PatchedNewsletterSubscriberRequest;
+import io.loknus.lokstep.generated.model.PatchedPublicNewsletterTokenRequest;
+import io.loknus.lokstep.generated.model.PublicNewsletterMessage;
+import io.loknus.lokstep.generated.model.PublicNewsletterSubscribeRequest;
+import io.loknus.lokstep.generated.model.PublicNewsletterTokenRequest;
 import java.util.UUID;
 
 import java.lang.reflect.Type;
@@ -2140,8 +2144,8 @@ public class DiscoverNewsletterSubscriberApi {
         return localVarCall;
     }
     /**
-     * Build call for v1PublicDiscoverNewsletterSubscribersSubscribeCreate
-     * @param newsletterSubscriberRequest  (required)
+     * Build call for v1PublicDiscoverNewsletterSubscribersConfirmCreate
+     * @param publicNewsletterTokenRequest  (required)
      * @param _callback Callback for upload/download progress
      * @return Call to execute
      * @throws ApiException If fail to serialize the request body object
@@ -2149,10 +2153,10 @@ public class DiscoverNewsletterSubscriberApi {
      <table border="1">
        <caption>Response Details</caption>
         <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
-        <tr><td> 201 </td><td>  </td><td>  -  </td></tr>
+        <tr><td> 200 </td><td>  </td><td>  -  </td></tr>
      </table>
      */
-    public okhttp3.Call v1PublicDiscoverNewsletterSubscribersSubscribeCreateCall(@javax.annotation.Nonnull NewsletterSubscriberRequest newsletterSubscriberRequest, final ApiCallback _callback) throws ApiException {
+    public okhttp3.Call v1PublicDiscoverNewsletterSubscribersConfirmCreateCall(@javax.annotation.Nonnull PublicNewsletterTokenRequest publicNewsletterTokenRequest, final ApiCallback _callback) throws ApiException {
         String basePath = null;
         // Operation Servers
         String[] localBasePaths = new String[] {  };
@@ -2166,7 +2170,136 @@ public class DiscoverNewsletterSubscriberApi {
             basePath = null;
         }
 
-        Object localVarPostBody = newsletterSubscriberRequest;
+        Object localVarPostBody = publicNewsletterTokenRequest;
+
+        // create path and map variables
+        String localVarPath = "/api/v1/public/discover/newsletter-subscribers/confirm/";
+
+        List<Pair> localVarQueryParams = new ArrayList<Pair>();
+        List<Pair> localVarCollectionQueryParams = new ArrayList<Pair>();
+        Map<String, String> localVarHeaderParams = new HashMap<String, String>();
+        Map<String, String> localVarCookieParams = new HashMap<String, String>();
+        Map<String, Object> localVarFormParams = new HashMap<String, Object>();
+
+        final String[] localVarAccepts = {
+            "application/json"
+        };
+        final String localVarAccept = localVarApiClient.selectHeaderAccept(localVarAccepts);
+        if (localVarAccept != null) {
+            localVarHeaderParams.put("Accept", localVarAccept);
+        }
+
+        final String[] localVarContentTypes = {
+            "application/json",
+            "application/x-www-form-urlencoded",
+            "multipart/form-data"
+        };
+        final String localVarContentType = localVarApiClient.selectHeaderContentType(localVarContentTypes);
+        if (localVarContentType != null) {
+            localVarHeaderParams.put("Content-Type", localVarContentType);
+        }
+
+        String[] localVarAuthNames = new String[] {  };
+        return localVarApiClient.buildCall(basePath, localVarPath, "POST", localVarQueryParams, localVarCollectionQueryParams, localVarPostBody, localVarHeaderParams, localVarCookieParams, localVarFormParams, localVarAuthNames, _callback);
+    }
+
+    @SuppressWarnings("rawtypes")
+    private okhttp3.Call v1PublicDiscoverNewsletterSubscribersConfirmCreateValidateBeforeCall(@javax.annotation.Nonnull PublicNewsletterTokenRequest publicNewsletterTokenRequest, final ApiCallback _callback) throws ApiException {
+        // verify the required parameter 'publicNewsletterTokenRequest' is set
+        if (publicNewsletterTokenRequest == null) {
+            throw new ApiException("Missing the required parameter 'publicNewsletterTokenRequest' when calling v1PublicDiscoverNewsletterSubscribersConfirmCreate(Async)");
+        }
+
+        return v1PublicDiscoverNewsletterSubscribersConfirmCreateCall(publicNewsletterTokenRequest, _callback);
+
+    }
+
+    /**
+     * Confirm a newsletter subscription (public)
+     * PUBLIC: Confirms a double opt-in subscription using the signed token from the confirmation email.
+     * @param publicNewsletterTokenRequest  (required)
+     * @return PublicNewsletterMessage
+     * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 200 </td><td>  </td><td>  -  </td></tr>
+     </table>
+     */
+    public PublicNewsletterMessage v1PublicDiscoverNewsletterSubscribersConfirmCreate(@javax.annotation.Nonnull PublicNewsletterTokenRequest publicNewsletterTokenRequest) throws ApiException {
+        ApiResponse<PublicNewsletterMessage> localVarResp = v1PublicDiscoverNewsletterSubscribersConfirmCreateWithHttpInfo(publicNewsletterTokenRequest);
+        return localVarResp.getData();
+    }
+
+    /**
+     * Confirm a newsletter subscription (public)
+     * PUBLIC: Confirms a double opt-in subscription using the signed token from the confirmation email.
+     * @param publicNewsletterTokenRequest  (required)
+     * @return ApiResponse&lt;PublicNewsletterMessage&gt;
+     * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 200 </td><td>  </td><td>  -  </td></tr>
+     </table>
+     */
+    public ApiResponse<PublicNewsletterMessage> v1PublicDiscoverNewsletterSubscribersConfirmCreateWithHttpInfo(@javax.annotation.Nonnull PublicNewsletterTokenRequest publicNewsletterTokenRequest) throws ApiException {
+        okhttp3.Call localVarCall = v1PublicDiscoverNewsletterSubscribersConfirmCreateValidateBeforeCall(publicNewsletterTokenRequest, null);
+        Type localVarReturnType = new TypeToken<PublicNewsletterMessage>(){}.getType();
+        return localVarApiClient.execute(localVarCall, localVarReturnType);
+    }
+
+    /**
+     * Confirm a newsletter subscription (public) (asynchronously)
+     * PUBLIC: Confirms a double opt-in subscription using the signed token from the confirmation email.
+     * @param publicNewsletterTokenRequest  (required)
+     * @param _callback The callback to be executed when the API call finishes
+     * @return The request call
+     * @throws ApiException If fail to process the API call, e.g. serializing the request body object
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 200 </td><td>  </td><td>  -  </td></tr>
+     </table>
+     */
+    public okhttp3.Call v1PublicDiscoverNewsletterSubscribersConfirmCreateAsync(@javax.annotation.Nonnull PublicNewsletterTokenRequest publicNewsletterTokenRequest, final ApiCallback<PublicNewsletterMessage> _callback) throws ApiException {
+
+        okhttp3.Call localVarCall = v1PublicDiscoverNewsletterSubscribersConfirmCreateValidateBeforeCall(publicNewsletterTokenRequest, _callback);
+        Type localVarReturnType = new TypeToken<PublicNewsletterMessage>(){}.getType();
+        localVarApiClient.executeAsync(localVarCall, localVarReturnType, _callback);
+        return localVarCall;
+    }
+    /**
+     * Build call for v1PublicDiscoverNewsletterSubscribersSubscribeCreate
+     * @param publicNewsletterSubscribeRequest  (required)
+     * @param _callback Callback for upload/download progress
+     * @return Call to execute
+     * @throws ApiException If fail to serialize the request body object
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 202 </td><td>  </td><td>  -  </td></tr>
+     </table>
+     */
+    public okhttp3.Call v1PublicDiscoverNewsletterSubscribersSubscribeCreateCall(@javax.annotation.Nonnull PublicNewsletterSubscribeRequest publicNewsletterSubscribeRequest, final ApiCallback _callback) throws ApiException {
+        String basePath = null;
+        // Operation Servers
+        String[] localBasePaths = new String[] {  };
+
+        // Determine Base Path to Use
+        if (localCustomBaseUrl != null){
+            basePath = localCustomBaseUrl;
+        } else if ( localBasePaths.length > 0 ) {
+            basePath = localBasePaths[localHostIndex];
+        } else {
+            basePath = null;
+        }
+
+        Object localVarPostBody = publicNewsletterSubscribeRequest;
 
         // create path and map variables
         String localVarPath = "/api/v1/public/discover/newsletter-subscribers/subscribe/";
@@ -2200,57 +2333,57 @@ public class DiscoverNewsletterSubscriberApi {
     }
 
     @SuppressWarnings("rawtypes")
-    private okhttp3.Call v1PublicDiscoverNewsletterSubscribersSubscribeCreateValidateBeforeCall(@javax.annotation.Nonnull NewsletterSubscriberRequest newsletterSubscriberRequest, final ApiCallback _callback) throws ApiException {
-        // verify the required parameter 'newsletterSubscriberRequest' is set
-        if (newsletterSubscriberRequest == null) {
-            throw new ApiException("Missing the required parameter 'newsletterSubscriberRequest' when calling v1PublicDiscoverNewsletterSubscribersSubscribeCreate(Async)");
+    private okhttp3.Call v1PublicDiscoverNewsletterSubscribersSubscribeCreateValidateBeforeCall(@javax.annotation.Nonnull PublicNewsletterSubscribeRequest publicNewsletterSubscribeRequest, final ApiCallback _callback) throws ApiException {
+        // verify the required parameter 'publicNewsletterSubscribeRequest' is set
+        if (publicNewsletterSubscribeRequest == null) {
+            throw new ApiException("Missing the required parameter 'publicNewsletterSubscribeRequest' when calling v1PublicDiscoverNewsletterSubscribersSubscribeCreate(Async)");
         }
 
-        return v1PublicDiscoverNewsletterSubscribersSubscribeCreateCall(newsletterSubscriberRequest, _callback);
+        return v1PublicDiscoverNewsletterSubscribersSubscribeCreateCall(publicNewsletterSubscribeRequest, _callback);
 
     }
 
     /**
-     * Subscribe to a newsletter (public)
-     * 
-     * @param newsletterSubscriberRequest  (required)
-     * @return NewsletterSubscriber
+     * Request a newsletter subscription (public)
+     * PUBLIC: Starts a double opt-in subscription. A confirmation email is sent to the address and the subscription only becomes active once the link in that email is confirmed. The response is identical whether or not the address is already known.
+     * @param publicNewsletterSubscribeRequest  (required)
+     * @return PublicNewsletterMessage
      * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
      * @http.response.details
      <table border="1">
        <caption>Response Details</caption>
         <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
-        <tr><td> 201 </td><td>  </td><td>  -  </td></tr>
+        <tr><td> 202 </td><td>  </td><td>  -  </td></tr>
      </table>
      */
-    public NewsletterSubscriber v1PublicDiscoverNewsletterSubscribersSubscribeCreate(@javax.annotation.Nonnull NewsletterSubscriberRequest newsletterSubscriberRequest) throws ApiException {
-        ApiResponse<NewsletterSubscriber> localVarResp = v1PublicDiscoverNewsletterSubscribersSubscribeCreateWithHttpInfo(newsletterSubscriberRequest);
+    public PublicNewsletterMessage v1PublicDiscoverNewsletterSubscribersSubscribeCreate(@javax.annotation.Nonnull PublicNewsletterSubscribeRequest publicNewsletterSubscribeRequest) throws ApiException {
+        ApiResponse<PublicNewsletterMessage> localVarResp = v1PublicDiscoverNewsletterSubscribersSubscribeCreateWithHttpInfo(publicNewsletterSubscribeRequest);
         return localVarResp.getData();
     }
 
     /**
-     * Subscribe to a newsletter (public)
-     * 
-     * @param newsletterSubscriberRequest  (required)
-     * @return ApiResponse&lt;NewsletterSubscriber&gt;
+     * Request a newsletter subscription (public)
+     * PUBLIC: Starts a double opt-in subscription. A confirmation email is sent to the address and the subscription only becomes active once the link in that email is confirmed. The response is identical whether or not the address is already known.
+     * @param publicNewsletterSubscribeRequest  (required)
+     * @return ApiResponse&lt;PublicNewsletterMessage&gt;
      * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
      * @http.response.details
      <table border="1">
        <caption>Response Details</caption>
         <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
-        <tr><td> 201 </td><td>  </td><td>  -  </td></tr>
+        <tr><td> 202 </td><td>  </td><td>  -  </td></tr>
      </table>
      */
-    public ApiResponse<NewsletterSubscriber> v1PublicDiscoverNewsletterSubscribersSubscribeCreateWithHttpInfo(@javax.annotation.Nonnull NewsletterSubscriberRequest newsletterSubscriberRequest) throws ApiException {
-        okhttp3.Call localVarCall = v1PublicDiscoverNewsletterSubscribersSubscribeCreateValidateBeforeCall(newsletterSubscriberRequest, null);
-        Type localVarReturnType = new TypeToken<NewsletterSubscriber>(){}.getType();
+    public ApiResponse<PublicNewsletterMessage> v1PublicDiscoverNewsletterSubscribersSubscribeCreateWithHttpInfo(@javax.annotation.Nonnull PublicNewsletterSubscribeRequest publicNewsletterSubscribeRequest) throws ApiException {
+        okhttp3.Call localVarCall = v1PublicDiscoverNewsletterSubscribersSubscribeCreateValidateBeforeCall(publicNewsletterSubscribeRequest, null);
+        Type localVarReturnType = new TypeToken<PublicNewsletterMessage>(){}.getType();
         return localVarApiClient.execute(localVarCall, localVarReturnType);
     }
 
     /**
-     * Subscribe to a newsletter (public) (asynchronously)
-     * 
-     * @param newsletterSubscriberRequest  (required)
+     * Request a newsletter subscription (public) (asynchronously)
+     * PUBLIC: Starts a double opt-in subscription. A confirmation email is sent to the address and the subscription only becomes active once the link in that email is confirmed. The response is identical whether or not the address is already known.
+     * @param publicNewsletterSubscribeRequest  (required)
      * @param _callback The callback to be executed when the API call finishes
      * @return The request call
      * @throws ApiException If fail to process the API call, e.g. serializing the request body object
@@ -2258,19 +2391,19 @@ public class DiscoverNewsletterSubscriberApi {
      <table border="1">
        <caption>Response Details</caption>
         <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
-        <tr><td> 201 </td><td>  </td><td>  -  </td></tr>
+        <tr><td> 202 </td><td>  </td><td>  -  </td></tr>
      </table>
      */
-    public okhttp3.Call v1PublicDiscoverNewsletterSubscribersSubscribeCreateAsync(@javax.annotation.Nonnull NewsletterSubscriberRequest newsletterSubscriberRequest, final ApiCallback<NewsletterSubscriber> _callback) throws ApiException {
+    public okhttp3.Call v1PublicDiscoverNewsletterSubscribersSubscribeCreateAsync(@javax.annotation.Nonnull PublicNewsletterSubscribeRequest publicNewsletterSubscribeRequest, final ApiCallback<PublicNewsletterMessage> _callback) throws ApiException {
 
-        okhttp3.Call localVarCall = v1PublicDiscoverNewsletterSubscribersSubscribeCreateValidateBeforeCall(newsletterSubscriberRequest, _callback);
-        Type localVarReturnType = new TypeToken<NewsletterSubscriber>(){}.getType();
+        okhttp3.Call localVarCall = v1PublicDiscoverNewsletterSubscribersSubscribeCreateValidateBeforeCall(publicNewsletterSubscribeRequest, _callback);
+        Type localVarReturnType = new TypeToken<PublicNewsletterMessage>(){}.getType();
         localVarApiClient.executeAsync(localVarCall, localVarReturnType, _callback);
         return localVarCall;
     }
     /**
      * Build call for v1PublicDiscoverNewsletterSubscribersUnsubscribePartialUpdate
-     * @param patchedNewsletterSubscriberRequest  (optional)
+     * @param patchedPublicNewsletterTokenRequest  (optional)
      * @param _callback Callback for upload/download progress
      * @return Call to execute
      * @throws ApiException If fail to serialize the request body object
@@ -2281,7 +2414,7 @@ public class DiscoverNewsletterSubscriberApi {
         <tr><td> 200 </td><td>  </td><td>  -  </td></tr>
      </table>
      */
-    public okhttp3.Call v1PublicDiscoverNewsletterSubscribersUnsubscribePartialUpdateCall(@javax.annotation.Nullable PatchedNewsletterSubscriberRequest patchedNewsletterSubscriberRequest, final ApiCallback _callback) throws ApiException {
+    public okhttp3.Call v1PublicDiscoverNewsletterSubscribersUnsubscribePartialUpdateCall(@javax.annotation.Nullable PatchedPublicNewsletterTokenRequest patchedPublicNewsletterTokenRequest, final ApiCallback _callback) throws ApiException {
         String basePath = null;
         // Operation Servers
         String[] localBasePaths = new String[] {  };
@@ -2295,7 +2428,7 @@ public class DiscoverNewsletterSubscriberApi {
             basePath = null;
         }
 
-        Object localVarPostBody = patchedNewsletterSubscriberRequest;
+        Object localVarPostBody = patchedPublicNewsletterTokenRequest;
 
         // create path and map variables
         String localVarPath = "/api/v1/public/discover/newsletter-subscribers/unsubscribe/";
@@ -2329,16 +2462,16 @@ public class DiscoverNewsletterSubscriberApi {
     }
 
     @SuppressWarnings("rawtypes")
-    private okhttp3.Call v1PublicDiscoverNewsletterSubscribersUnsubscribePartialUpdateValidateBeforeCall(@javax.annotation.Nullable PatchedNewsletterSubscriberRequest patchedNewsletterSubscriberRequest, final ApiCallback _callback) throws ApiException {
-        return v1PublicDiscoverNewsletterSubscribersUnsubscribePartialUpdateCall(patchedNewsletterSubscriberRequest, _callback);
+    private okhttp3.Call v1PublicDiscoverNewsletterSubscribersUnsubscribePartialUpdateValidateBeforeCall(@javax.annotation.Nullable PatchedPublicNewsletterTokenRequest patchedPublicNewsletterTokenRequest, final ApiCallback _callback) throws ApiException {
+        return v1PublicDiscoverNewsletterSubscribersUnsubscribePartialUpdateCall(patchedPublicNewsletterTokenRequest, _callback);
 
     }
 
     /**
      * Unsubscribe from a newsletter (public)
-     * 
-     * @param patchedNewsletterSubscriberRequest  (optional)
-     * @return NewsletterSubscriber
+     * PUBLIC: One-click unsubscribe using the signed token that every newsletter email carries. The response never reveals whether an address was subscribed.
+     * @param patchedPublicNewsletterTokenRequest  (optional)
+     * @return PublicNewsletterMessage
      * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
      * @http.response.details
      <table border="1">
@@ -2347,16 +2480,16 @@ public class DiscoverNewsletterSubscriberApi {
         <tr><td> 200 </td><td>  </td><td>  -  </td></tr>
      </table>
      */
-    public NewsletterSubscriber v1PublicDiscoverNewsletterSubscribersUnsubscribePartialUpdate(@javax.annotation.Nullable PatchedNewsletterSubscriberRequest patchedNewsletterSubscriberRequest) throws ApiException {
-        ApiResponse<NewsletterSubscriber> localVarResp = v1PublicDiscoverNewsletterSubscribersUnsubscribePartialUpdateWithHttpInfo(patchedNewsletterSubscriberRequest);
+    public PublicNewsletterMessage v1PublicDiscoverNewsletterSubscribersUnsubscribePartialUpdate(@javax.annotation.Nullable PatchedPublicNewsletterTokenRequest patchedPublicNewsletterTokenRequest) throws ApiException {
+        ApiResponse<PublicNewsletterMessage> localVarResp = v1PublicDiscoverNewsletterSubscribersUnsubscribePartialUpdateWithHttpInfo(patchedPublicNewsletterTokenRequest);
         return localVarResp.getData();
     }
 
     /**
      * Unsubscribe from a newsletter (public)
-     * 
-     * @param patchedNewsletterSubscriberRequest  (optional)
-     * @return ApiResponse&lt;NewsletterSubscriber&gt;
+     * PUBLIC: One-click unsubscribe using the signed token that every newsletter email carries. The response never reveals whether an address was subscribed.
+     * @param patchedPublicNewsletterTokenRequest  (optional)
+     * @return ApiResponse&lt;PublicNewsletterMessage&gt;
      * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
      * @http.response.details
      <table border="1">
@@ -2365,16 +2498,16 @@ public class DiscoverNewsletterSubscriberApi {
         <tr><td> 200 </td><td>  </td><td>  -  </td></tr>
      </table>
      */
-    public ApiResponse<NewsletterSubscriber> v1PublicDiscoverNewsletterSubscribersUnsubscribePartialUpdateWithHttpInfo(@javax.annotation.Nullable PatchedNewsletterSubscriberRequest patchedNewsletterSubscriberRequest) throws ApiException {
-        okhttp3.Call localVarCall = v1PublicDiscoverNewsletterSubscribersUnsubscribePartialUpdateValidateBeforeCall(patchedNewsletterSubscriberRequest, null);
-        Type localVarReturnType = new TypeToken<NewsletterSubscriber>(){}.getType();
+    public ApiResponse<PublicNewsletterMessage> v1PublicDiscoverNewsletterSubscribersUnsubscribePartialUpdateWithHttpInfo(@javax.annotation.Nullable PatchedPublicNewsletterTokenRequest patchedPublicNewsletterTokenRequest) throws ApiException {
+        okhttp3.Call localVarCall = v1PublicDiscoverNewsletterSubscribersUnsubscribePartialUpdateValidateBeforeCall(patchedPublicNewsletterTokenRequest, null);
+        Type localVarReturnType = new TypeToken<PublicNewsletterMessage>(){}.getType();
         return localVarApiClient.execute(localVarCall, localVarReturnType);
     }
 
     /**
      * Unsubscribe from a newsletter (public) (asynchronously)
-     * 
-     * @param patchedNewsletterSubscriberRequest  (optional)
+     * PUBLIC: One-click unsubscribe using the signed token that every newsletter email carries. The response never reveals whether an address was subscribed.
+     * @param patchedPublicNewsletterTokenRequest  (optional)
      * @param _callback The callback to be executed when the API call finishes
      * @return The request call
      * @throws ApiException If fail to process the API call, e.g. serializing the request body object
@@ -2385,10 +2518,10 @@ public class DiscoverNewsletterSubscriberApi {
         <tr><td> 200 </td><td>  </td><td>  -  </td></tr>
      </table>
      */
-    public okhttp3.Call v1PublicDiscoverNewsletterSubscribersUnsubscribePartialUpdateAsync(@javax.annotation.Nullable PatchedNewsletterSubscriberRequest patchedNewsletterSubscriberRequest, final ApiCallback<NewsletterSubscriber> _callback) throws ApiException {
+    public okhttp3.Call v1PublicDiscoverNewsletterSubscribersUnsubscribePartialUpdateAsync(@javax.annotation.Nullable PatchedPublicNewsletterTokenRequest patchedPublicNewsletterTokenRequest, final ApiCallback<PublicNewsletterMessage> _callback) throws ApiException {
 
-        okhttp3.Call localVarCall = v1PublicDiscoverNewsletterSubscribersUnsubscribePartialUpdateValidateBeforeCall(patchedNewsletterSubscriberRequest, _callback);
-        Type localVarReturnType = new TypeToken<NewsletterSubscriber>(){}.getType();
+        okhttp3.Call localVarCall = v1PublicDiscoverNewsletterSubscribersUnsubscribePartialUpdateValidateBeforeCall(patchedPublicNewsletterTokenRequest, _callback);
+        Type localVarReturnType = new TypeToken<PublicNewsletterMessage>(){}.getType();
         localVarApiClient.executeAsync(localVarCall, localVarReturnType, _callback);
         return localVarCall;
     }

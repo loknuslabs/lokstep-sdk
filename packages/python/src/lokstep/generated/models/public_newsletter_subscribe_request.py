@@ -10,33 +10,36 @@ from .. import types
 
 from ..types import UNSET, Unset
 
+from uuid import UUID
 
-T = TypeVar("T", bound="TokenObtainPairRequest")
+
+T = TypeVar("T", bound="PublicNewsletterSubscribeRequest")
 
 
 @_attrs_define
-class TokenObtainPairRequest:
-    """
+class PublicNewsletterSubscribeRequest:
+    """Anonymous subscribe request. Only the app and the address are accepted; nothing else can be set.
+
     Attributes:
-        username (str):
-        password (str):
+        app (UUID):
+        email (str):
     """
 
-    username: str
-    password: str
+    app: UUID
+    email: str
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
-        username = self.username
+        app = str(self.app)
 
-        password = self.password
+        email = self.email
 
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
             {
-                "username": username,
-                "password": password,
+                "app": app,
+                "email": email,
             }
         )
 
@@ -45,9 +48,9 @@ class TokenObtainPairRequest:
     def to_multipart(self) -> types.RequestFiles:
         files: types.RequestFiles = []
 
-        files.append(("username", (None, str(self.username).encode(), "text/plain")))
+        files.append(("app", (None, str(self.app), "text/plain")))
 
-        files.append(("password", (None, str(self.password).encode(), "text/plain")))
+        files.append(("email", (None, str(self.email).encode(), "text/plain")))
 
         for prop_name, prop in self.additional_properties.items():
             files.append((prop_name, (None, str(prop).encode(), "text/plain")))
@@ -57,17 +60,17 @@ class TokenObtainPairRequest:
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         d = dict(src_dict)
-        username = d.pop("username")
+        app = UUID(d.pop("app"))
 
-        password = d.pop("password")
+        email = d.pop("email")
 
-        token_obtain_pair_request = cls(
-            username=username,
-            password=password,
+        public_newsletter_subscribe_request = cls(
+            app=app,
+            email=email,
         )
 
-        token_obtain_pair_request.additional_properties = d
-        return token_obtain_pair_request
+        public_newsletter_subscribe_request.additional_properties = d
+        return public_newsletter_subscribe_request
 
     @property
     def additional_keys(self) -> list[str]:

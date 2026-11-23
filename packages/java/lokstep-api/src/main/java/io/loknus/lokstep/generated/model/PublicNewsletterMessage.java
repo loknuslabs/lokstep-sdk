@@ -47,58 +47,34 @@ import java.util.Set;
 import io.loknus.lokstep.generated.client.JSON;
 
 /**
- * TokenObtainPairRequest
+ * PublicNewsletterMessage
  */
 @javax.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.27.0")
-public class TokenObtainPairRequest {
-  public static final String SERIALIZED_NAME_USERNAME = "username";
-  @SerializedName(SERIALIZED_NAME_USERNAME)
+public class PublicNewsletterMessage {
+  public static final String SERIALIZED_NAME_MESSAGE = "message";
+  @SerializedName(SERIALIZED_NAME_MESSAGE)
   @javax.annotation.Nonnull
-  private String username;
+  private String message;
 
-  public static final String SERIALIZED_NAME_PASSWORD = "password";
-  @SerializedName(SERIALIZED_NAME_PASSWORD)
-  @javax.annotation.Nonnull
-  private String password;
-
-  public TokenObtainPairRequest() {
+  public PublicNewsletterMessage() {
   }
 
-  public TokenObtainPairRequest username(@javax.annotation.Nonnull String username) {
-    this.username = username;
+  public PublicNewsletterMessage message(@javax.annotation.Nonnull String message) {
+    this.message = message;
     return this;
   }
 
   /**
-   * Get username
-   * @return username
+   * Get message
+   * @return message
    */
   @javax.annotation.Nonnull
-  public String getUsername() {
-    return username;
+  public String getMessage() {
+    return message;
   }
 
-  public void setUsername(@javax.annotation.Nonnull String username) {
-    this.username = username;
-  }
-
-
-  public TokenObtainPairRequest password(@javax.annotation.Nonnull String password) {
-    this.password = password;
-    return this;
-  }
-
-  /**
-   * Get password
-   * @return password
-   */
-  @javax.annotation.Nonnull
-  public String getPassword() {
-    return password;
-  }
-
-  public void setPassword(@javax.annotation.Nonnull String password) {
-    this.password = password;
+  public void setMessage(@javax.annotation.Nonnull String message) {
+    this.message = message;
   }
 
 
@@ -111,22 +87,20 @@ public class TokenObtainPairRequest {
     if (o == null || getClass() != o.getClass()) {
       return false;
     }
-    TokenObtainPairRequest tokenObtainPairRequest = (TokenObtainPairRequest) o;
-    return Objects.equals(this.username, tokenObtainPairRequest.username) &&
-        Objects.equals(this.password, tokenObtainPairRequest.password);
+    PublicNewsletterMessage publicNewsletterMessage = (PublicNewsletterMessage) o;
+    return Objects.equals(this.message, publicNewsletterMessage.message);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(username, password);
+    return Objects.hash(message);
   }
 
   @Override
   public String toString() {
     StringBuilder sb = new StringBuilder();
-    sb.append("class TokenObtainPairRequest {\n");
-    sb.append("    username: ").append(toIndentedString(username)).append("\n");
-    sb.append("    password: ").append(toIndentedString(password)).append("\n");
+    sb.append("class PublicNewsletterMessage {\n");
+    sb.append("    message: ").append(toIndentedString(message)).append("\n");
     sb.append("}");
     return sb.toString();
   }
@@ -145,45 +119,42 @@ public class TokenObtainPairRequest {
 
   static {
     // a set of all properties/fields (JSON key names)
-    openapiFields = new HashSet<String>(Arrays.asList("username", "password"));
+    openapiFields = new HashSet<String>(Arrays.asList("message"));
 
     // a set of required properties/fields (JSON key names)
-    openapiRequiredFields = new HashSet<String>(Arrays.asList("username", "password"));
+    openapiRequiredFields = new HashSet<String>(Arrays.asList("message"));
   }
 
   /**
    * Validates the JSON Element and throws an exception if issues found
    *
    * @param jsonElement JSON Element
-   * @throws IOException if the JSON Element is invalid with respect to TokenObtainPairRequest
+   * @throws IOException if the JSON Element is invalid with respect to PublicNewsletterMessage
    */
   public static void validateJsonElement(JsonElement jsonElement) throws IOException {
       if (jsonElement == null) {
-        if (!TokenObtainPairRequest.openapiRequiredFields.isEmpty()) { // has required fields but JSON element is null
-          throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "The required field(s) %s in TokenObtainPairRequest is not found in the empty JSON string", TokenObtainPairRequest.openapiRequiredFields.toString()));
+        if (!PublicNewsletterMessage.openapiRequiredFields.isEmpty()) { // has required fields but JSON element is null
+          throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "The required field(s) %s in PublicNewsletterMessage is not found in the empty JSON string", PublicNewsletterMessage.openapiRequiredFields.toString()));
         }
       }
 
       Set<Map.Entry<String, JsonElement>> entries = jsonElement.getAsJsonObject().entrySet();
       // check to see if the JSON string contains additional fields
       for (Map.Entry<String, JsonElement> entry : entries) {
-        if (!TokenObtainPairRequest.openapiFields.contains(entry.getKey())) {
-          throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "The field `%s` in the JSON string is not defined in the `TokenObtainPairRequest` properties. JSON: %s", entry.getKey(), jsonElement.toString()));
+        if (!PublicNewsletterMessage.openapiFields.contains(entry.getKey())) {
+          throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "The field `%s` in the JSON string is not defined in the `PublicNewsletterMessage` properties. JSON: %s", entry.getKey(), jsonElement.toString()));
         }
       }
 
       // check to make sure all required properties/fields are present in the JSON string
-      for (String requiredField : TokenObtainPairRequest.openapiRequiredFields) {
+      for (String requiredField : PublicNewsletterMessage.openapiRequiredFields) {
         if (jsonElement.getAsJsonObject().get(requiredField) == null) {
           throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "The required field `%s` is not found in the JSON string: %s", requiredField, jsonElement.toString()));
         }
       }
         JsonObject jsonObj = jsonElement.getAsJsonObject();
-      if (!jsonObj.get("username").isJsonPrimitive()) {
-        throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `username` to be a primitive type in the JSON string but got `%s`", jsonObj.get("username").toString()));
-      }
-      if (!jsonObj.get("password").isJsonPrimitive()) {
-        throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `password` to be a primitive type in the JSON string but got `%s`", jsonObj.get("password").toString()));
+      if (!jsonObj.get("message").isJsonPrimitive()) {
+        throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `message` to be a primitive type in the JSON string but got `%s`", jsonObj.get("message").toString()));
       }
   }
 
@@ -191,22 +162,22 @@ public class TokenObtainPairRequest {
     @SuppressWarnings("unchecked")
     @Override
     public <T> TypeAdapter<T> create(Gson gson, TypeToken<T> type) {
-       if (!TokenObtainPairRequest.class.isAssignableFrom(type.getRawType())) {
-         return null; // this class only serializes 'TokenObtainPairRequest' and its subtypes
+       if (!PublicNewsletterMessage.class.isAssignableFrom(type.getRawType())) {
+         return null; // this class only serializes 'PublicNewsletterMessage' and its subtypes
        }
        final TypeAdapter<JsonElement> elementAdapter = gson.getAdapter(JsonElement.class);
-       final TypeAdapter<TokenObtainPairRequest> thisAdapter
-                        = gson.getDelegateAdapter(this, TypeToken.get(TokenObtainPairRequest.class));
+       final TypeAdapter<PublicNewsletterMessage> thisAdapter
+                        = gson.getDelegateAdapter(this, TypeToken.get(PublicNewsletterMessage.class));
 
-       return (TypeAdapter<T>) new TypeAdapter<TokenObtainPairRequest>() {
+       return (TypeAdapter<T>) new TypeAdapter<PublicNewsletterMessage>() {
            @Override
-           public void write(JsonWriter out, TokenObtainPairRequest value) throws IOException {
+           public void write(JsonWriter out, PublicNewsletterMessage value) throws IOException {
              JsonObject obj = thisAdapter.toJsonTree(value).getAsJsonObject();
              elementAdapter.write(out, obj);
            }
 
            @Override
-           public TokenObtainPairRequest read(JsonReader in) throws IOException {
+           public PublicNewsletterMessage read(JsonReader in) throws IOException {
              JsonElement jsonElement = elementAdapter.read(in);
              validateJsonElement(jsonElement);
              return thisAdapter.fromJsonTree(jsonElement);
@@ -217,18 +188,18 @@ public class TokenObtainPairRequest {
   }
 
   /**
-   * Create an instance of TokenObtainPairRequest given an JSON string
+   * Create an instance of PublicNewsletterMessage given an JSON string
    *
    * @param jsonString JSON string
-   * @return An instance of TokenObtainPairRequest
-   * @throws IOException if the JSON string is invalid with respect to TokenObtainPairRequest
+   * @return An instance of PublicNewsletterMessage
+   * @throws IOException if the JSON string is invalid with respect to PublicNewsletterMessage
    */
-  public static TokenObtainPairRequest fromJson(String jsonString) throws IOException {
-    return JSON.getGson().fromJson(jsonString, TokenObtainPairRequest.class);
+  public static PublicNewsletterMessage fromJson(String jsonString) throws IOException {
+    return JSON.getGson().fromJson(jsonString, PublicNewsletterMessage.class);
   }
 
   /**
-   * Convert an instance of TokenObtainPairRequest to an JSON string
+   * Convert an instance of PublicNewsletterMessage to an JSON string
    *
    * @return JSON string
    */

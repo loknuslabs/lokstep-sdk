@@ -34,6 +34,7 @@ import io.loknus.lokstep.generated.model.PasswordResetRequestRequest;
 import io.loknus.lokstep.generated.model.PasswordResetValidateRequest;
 import io.loknus.lokstep.generated.model.PatchedUserRequest;
 import io.loknus.lokstep.generated.model.PatchedUserSerializerAdminRequest;
+import io.loknus.lokstep.generated.model.RegistrationAccepted;
 import java.util.UUID;
 import io.loknus.lokstep.generated.model.User;
 import io.loknus.lokstep.generated.model.UserEntitlements;
@@ -1354,6 +1355,7 @@ public class UserApi {
        <caption>Response Details</caption>
         <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
         <tr><td> 201 </td><td>  </td><td>  -  </td></tr>
+        <tr><td> 202 </td><td>  </td><td>  -  </td></tr>
      </table>
      */
     public okhttp3.Call v1UserRegisterCreateCall(@javax.annotation.Nonnull UserRequest userRequest, final ApiCallback _callback) throws ApiException {
@@ -1416,7 +1418,7 @@ public class UserApi {
 
     /**
      * Register user
-     * Register a user with the database
+     * Register a user. Anonymous callers always receive 202 with the same message, whether or not the address already has an account; a confirmation (or notice) is sent by email. Staff creating an account on someone&#39;s behalf receive 201 with the created user.
      * @param userRequest  (required)
      * @return User
      * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
@@ -1425,6 +1427,7 @@ public class UserApi {
        <caption>Response Details</caption>
         <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
         <tr><td> 201 </td><td>  </td><td>  -  </td></tr>
+        <tr><td> 202 </td><td>  </td><td>  -  </td></tr>
      </table>
      */
     public User v1UserRegisterCreate(@javax.annotation.Nonnull UserRequest userRequest) throws ApiException {
@@ -1434,7 +1437,7 @@ public class UserApi {
 
     /**
      * Register user
-     * Register a user with the database
+     * Register a user. Anonymous callers always receive 202 with the same message, whether or not the address already has an account; a confirmation (or notice) is sent by email. Staff creating an account on someone&#39;s behalf receive 201 with the created user.
      * @param userRequest  (required)
      * @return ApiResponse&lt;User&gt;
      * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
@@ -1443,6 +1446,7 @@ public class UserApi {
        <caption>Response Details</caption>
         <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
         <tr><td> 201 </td><td>  </td><td>  -  </td></tr>
+        <tr><td> 202 </td><td>  </td><td>  -  </td></tr>
      </table>
      */
     public ApiResponse<User> v1UserRegisterCreateWithHttpInfo(@javax.annotation.Nonnull UserRequest userRequest) throws ApiException {
@@ -1453,7 +1457,7 @@ public class UserApi {
 
     /**
      * Register user (asynchronously)
-     * Register a user with the database
+     * Register a user. Anonymous callers always receive 202 with the same message, whether or not the address already has an account; a confirmation (or notice) is sent by email. Staff creating an account on someone&#39;s behalf receive 201 with the created user.
      * @param userRequest  (required)
      * @param _callback The callback to be executed when the API call finishes
      * @return The request call
@@ -1463,6 +1467,7 @@ public class UserApi {
        <caption>Response Details</caption>
         <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
         <tr><td> 201 </td><td>  </td><td>  -  </td></tr>
+        <tr><td> 202 </td><td>  </td><td>  -  </td></tr>
      </table>
      */
     public okhttp3.Call v1UserRegisterCreateAsync(@javax.annotation.Nonnull UserRequest userRequest, final ApiCallback<User> _callback) throws ApiException {

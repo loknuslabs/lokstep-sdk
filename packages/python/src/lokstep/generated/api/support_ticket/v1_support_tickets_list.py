@@ -71,8 +71,8 @@ def sync_detailed(
 ) -> Response[PaginatedSupportTicketList | PaginatedSupportTicketListList]:
     """List or create support tickets
 
-     AUTHENTICATED: List all support tickets or create a new one. Created tickets are always owned by the
-    authenticated user.
+     AUTHENTICATED: List the support tickets you own or that belong to your organizations, or create a
+    new one. Created tickets are always owned by the authenticated user.
 
     Args:
         page (int | Unset):
@@ -103,8 +103,8 @@ def sync(
 ) -> PaginatedSupportTicketList | PaginatedSupportTicketListList | None:
     """List or create support tickets
 
-     AUTHENTICATED: List all support tickets or create a new one. Created tickets are always owned by the
-    authenticated user.
+     AUTHENTICATED: List the support tickets you own or that belong to your organizations, or create a
+    new one. Created tickets are always owned by the authenticated user.
 
     Args:
         page (int | Unset):
@@ -130,8 +130,8 @@ async def asyncio_detailed(
 ) -> Response[PaginatedSupportTicketList | PaginatedSupportTicketListList]:
     """List or create support tickets
 
-     AUTHENTICATED: List all support tickets or create a new one. Created tickets are always owned by the
-    authenticated user.
+     AUTHENTICATED: List the support tickets you own or that belong to your organizations, or create a
+    new one. Created tickets are always owned by the authenticated user.
 
     Args:
         page (int | Unset):
@@ -160,8 +160,8 @@ async def asyncio(
 ) -> PaginatedSupportTicketList | PaginatedSupportTicketListList | None:
     """List or create support tickets
 
-     AUTHENTICATED: List all support tickets or create a new one. Created tickets are always owned by the
-    authenticated user.
+     AUTHENTICATED: List the support tickets you own or that belong to your organizations, or create a
+    new one. Created tickets are always owned by the authenticated user.
 
     Args:
         page (int | Unset):

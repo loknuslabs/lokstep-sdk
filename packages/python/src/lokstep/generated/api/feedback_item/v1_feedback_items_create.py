@@ -86,8 +86,8 @@ def sync_detailed(
 ) -> Response[FeedbackItem | PaginatedFeedbackItemListList]:
     """List or create feedback items
 
-     AUTHENTICATED: List all feedback items or create a new one. Created items are always owned by the
-    authenticated user.
+     AUTHENTICATED: List the feedback items you own or that belong to your organizations, or create a new
+    one. Created items are always owned by the authenticated user.
 
     Args:
         page (int | Unset):
@@ -123,8 +123,8 @@ def sync(
 ) -> FeedbackItem | PaginatedFeedbackItemListList | None:
     """List or create feedback items
 
-     AUTHENTICATED: List all feedback items or create a new one. Created items are always owned by the
-    authenticated user.
+     AUTHENTICATED: List the feedback items you own or that belong to your organizations, or create a new
+    one. Created items are always owned by the authenticated user.
 
     Args:
         page (int | Unset):
@@ -155,8 +155,8 @@ async def asyncio_detailed(
 ) -> Response[FeedbackItem | PaginatedFeedbackItemListList]:
     """List or create feedback items
 
-     AUTHENTICATED: List all feedback items or create a new one. Created items are always owned by the
-    authenticated user.
+     AUTHENTICATED: List the feedback items you own or that belong to your organizations, or create a new
+    one. Created items are always owned by the authenticated user.
 
     Args:
         page (int | Unset):
@@ -190,8 +190,8 @@ async def asyncio(
 ) -> FeedbackItem | PaginatedFeedbackItemListList | None:
     """List or create feedback items
 
-     AUTHENTICATED: List all feedback items or create a new one. Created items are always owned by the
-    authenticated user.
+     AUTHENTICATED: List the feedback items you own or that belong to your organizations, or create a new
+    one. Created items are always owned by the authenticated user.
 
     Args:
         page (int | Unset):

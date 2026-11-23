@@ -8,16 +8,16 @@ from ...client import AuthenticatedClient, Client
 from ...types import Response, UNSET
 from ... import errors
 
-from ...models.newsletter_subscriber import NewsletterSubscriber
-from ...models.newsletter_subscriber_request import NewsletterSubscriberRequest
+from ...models.public_newsletter_message import PublicNewsletterMessage
+from ...models.public_newsletter_subscribe_request import PublicNewsletterSubscribeRequest
 from typing import cast
 
 
 def _get_kwargs(
     *,
-    body: NewsletterSubscriberRequest
-    | NewsletterSubscriberRequest
-    | NewsletterSubscriberRequest
+    body: PublicNewsletterSubscribeRequest
+    | PublicNewsletterSubscribeRequest
+    | PublicNewsletterSubscribeRequest
     | Unset = UNSET,
 ) -> dict[str, Any]:
     headers: dict[str, Any] = {}
@@ -27,14 +27,14 @@ def _get_kwargs(
         "url": "/api/v1/public/discover/newsletter-subscribers/subscribe/",
     }
 
-    if isinstance(body, NewsletterSubscriberRequest):
+    if isinstance(body, PublicNewsletterSubscribeRequest):
         _kwargs["json"] = body.to_dict()
 
         headers["Content-Type"] = "application/json"
-    if isinstance(body, NewsletterSubscriberRequest):
+    if isinstance(body, PublicNewsletterSubscribeRequest):
         _kwargs["data"] = body.to_dict()
         headers["Content-Type"] = "application/x-www-form-urlencoded"
-    if isinstance(body, NewsletterSubscriberRequest):
+    if isinstance(body, PublicNewsletterSubscribeRequest):
         _kwargs["files"] = body.to_multipart()
 
     _kwargs["headers"] = headers
@@ -43,11 +43,11 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx2.Response
-) -> NewsletterSubscriber | None:
-    if response.status_code == 201:
-        response_201 = NewsletterSubscriber.from_dict(response.json())
+) -> PublicNewsletterMessage | None:
+    if response.status_code == 202:
+        response_202 = PublicNewsletterMessage.from_dict(response.json())
 
-        return response_201
+        return response_202
 
     if client.raise_on_unexpected_status:
         raise errors.UnexpectedStatus(response.status_code, response.content)
@@ -57,7 +57,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx2.Response
-) -> Response[NewsletterSubscriber]:
+) -> Response[PublicNewsletterMessage]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -69,24 +69,31 @@ def _build_response(
 def sync_detailed(
     *,
     client: AuthenticatedClient,
-    body: NewsletterSubscriberRequest
-    | NewsletterSubscriberRequest
-    | NewsletterSubscriberRequest
+    body: PublicNewsletterSubscribeRequest
+    | PublicNewsletterSubscribeRequest
+    | PublicNewsletterSubscribeRequest
     | Unset = UNSET,
-) -> Response[NewsletterSubscriber]:
-    """Subscribe to a newsletter (public)
+) -> Response[PublicNewsletterMessage]:
+    """Request a newsletter subscription (public)
+
+     PUBLIC: Starts a double opt-in subscription. A confirmation email is sent to the address and the
+    subscription only becomes active once the link in that email is confirmed. The response is identical
+    whether or not the address is already known.
 
     Args:
-        body (NewsletterSubscriberRequest):
-        body (NewsletterSubscriberRequest):
-        body (NewsletterSubscriberRequest):
+        body (PublicNewsletterSubscribeRequest): Anonymous subscribe request. Only the app and the
+            address are accepted; nothing else can be set.
+        body (PublicNewsletterSubscribeRequest): Anonymous subscribe request. Only the app and the
+            address are accepted; nothing else can be set.
+        body (PublicNewsletterSubscribeRequest): Anonymous subscribe request. Only the app and the
+            address are accepted; nothing else can be set.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[NewsletterSubscriber]
+        Response[PublicNewsletterMessage]
     """
 
     kwargs = _get_kwargs(
@@ -103,24 +110,31 @@ def sync_detailed(
 def sync(
     *,
     client: AuthenticatedClient,
-    body: NewsletterSubscriberRequest
-    | NewsletterSubscriberRequest
-    | NewsletterSubscriberRequest
+    body: PublicNewsletterSubscribeRequest
+    | PublicNewsletterSubscribeRequest
+    | PublicNewsletterSubscribeRequest
     | Unset = UNSET,
-) -> NewsletterSubscriber | None:
-    """Subscribe to a newsletter (public)
+) -> PublicNewsletterMessage | None:
+    """Request a newsletter subscription (public)
+
+     PUBLIC: Starts a double opt-in subscription. A confirmation email is sent to the address and the
+    subscription only becomes active once the link in that email is confirmed. The response is identical
+    whether or not the address is already known.
 
     Args:
-        body (NewsletterSubscriberRequest):
-        body (NewsletterSubscriberRequest):
-        body (NewsletterSubscriberRequest):
+        body (PublicNewsletterSubscribeRequest): Anonymous subscribe request. Only the app and the
+            address are accepted; nothing else can be set.
+        body (PublicNewsletterSubscribeRequest): Anonymous subscribe request. Only the app and the
+            address are accepted; nothing else can be set.
+        body (PublicNewsletterSubscribeRequest): Anonymous subscribe request. Only the app and the
+            address are accepted; nothing else can be set.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        NewsletterSubscriber
+        PublicNewsletterMessage
     """
 
     return sync_detailed(
@@ -132,24 +146,31 @@ def sync(
 async def asyncio_detailed(
     *,
     client: AuthenticatedClient,
-    body: NewsletterSubscriberRequest
-    | NewsletterSubscriberRequest
-    | NewsletterSubscriberRequest
+    body: PublicNewsletterSubscribeRequest
+    | PublicNewsletterSubscribeRequest
+    | PublicNewsletterSubscribeRequest
     | Unset = UNSET,
-) -> Response[NewsletterSubscriber]:
-    """Subscribe to a newsletter (public)
+) -> Response[PublicNewsletterMessage]:
+    """Request a newsletter subscription (public)
+
+     PUBLIC: Starts a double opt-in subscription. A confirmation email is sent to the address and the
+    subscription only becomes active once the link in that email is confirmed. The response is identical
+    whether or not the address is already known.
 
     Args:
-        body (NewsletterSubscriberRequest):
-        body (NewsletterSubscriberRequest):
-        body (NewsletterSubscriberRequest):
+        body (PublicNewsletterSubscribeRequest): Anonymous subscribe request. Only the app and the
+            address are accepted; nothing else can be set.
+        body (PublicNewsletterSubscribeRequest): Anonymous subscribe request. Only the app and the
+            address are accepted; nothing else can be set.
+        body (PublicNewsletterSubscribeRequest): Anonymous subscribe request. Only the app and the
+            address are accepted; nothing else can be set.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[NewsletterSubscriber]
+        Response[PublicNewsletterMessage]
     """
 
     kwargs = _get_kwargs(
@@ -164,24 +185,31 @@ async def asyncio_detailed(
 async def asyncio(
     *,
     client: AuthenticatedClient,
-    body: NewsletterSubscriberRequest
-    | NewsletterSubscriberRequest
-    | NewsletterSubscriberRequest
+    body: PublicNewsletterSubscribeRequest
+    | PublicNewsletterSubscribeRequest
+    | PublicNewsletterSubscribeRequest
     | Unset = UNSET,
-) -> NewsletterSubscriber | None:
-    """Subscribe to a newsletter (public)
+) -> PublicNewsletterMessage | None:
+    """Request a newsletter subscription (public)
+
+     PUBLIC: Starts a double opt-in subscription. A confirmation email is sent to the address and the
+    subscription only becomes active once the link in that email is confirmed. The response is identical
+    whether or not the address is already known.
 
     Args:
-        body (NewsletterSubscriberRequest):
-        body (NewsletterSubscriberRequest):
-        body (NewsletterSubscriberRequest):
+        body (PublicNewsletterSubscribeRequest): Anonymous subscribe request. Only the app and the
+            address are accepted; nothing else can be set.
+        body (PublicNewsletterSubscribeRequest): Anonymous subscribe request. Only the app and the
+            address are accepted; nothing else can be set.
+        body (PublicNewsletterSubscribeRequest): Anonymous subscribe request. Only the app and the
+            address are accepted; nothing else can be set.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        NewsletterSubscriber
+        PublicNewsletterMessage
     """
 
     return (

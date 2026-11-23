@@ -59,7 +59,8 @@ def sync_detailed(
 ) -> Response[FeedbackItem]:
     """Retrieve or delete a feedback item
 
-     AUTHENTICATED: Retrieve any feedback item. Delete only if you own the feedback item.
+     AUTHENTICATED: Retrieve a feedback item you own or that belongs to your organization. Delete only if
+    you own the feedback item.
 
     Args:
         id (UUID):
@@ -90,7 +91,8 @@ def sync(
 ) -> FeedbackItem | None:
     """Retrieve or delete a feedback item
 
-     AUTHENTICATED: Retrieve any feedback item. Delete only if you own the feedback item.
+     AUTHENTICATED: Retrieve a feedback item you own or that belongs to your organization. Delete only if
+    you own the feedback item.
 
     Args:
         id (UUID):
@@ -116,7 +118,8 @@ async def asyncio_detailed(
 ) -> Response[FeedbackItem]:
     """Retrieve or delete a feedback item
 
-     AUTHENTICATED: Retrieve any feedback item. Delete only if you own the feedback item.
+     AUTHENTICATED: Retrieve a feedback item you own or that belongs to your organization. Delete only if
+    you own the feedback item.
 
     Args:
         id (UUID):
@@ -145,7 +148,8 @@ async def asyncio(
 ) -> FeedbackItem | None:
     """Retrieve or delete a feedback item
 
-     AUTHENTICATED: Retrieve any feedback item. Delete only if you own the feedback item.
+     AUTHENTICATED: Retrieve a feedback item you own or that belongs to your organization. Delete only if
+    you own the feedback item.
 
     Args:
         id (UUID):

@@ -8,30 +8,33 @@ from ...client import AuthenticatedClient, Client
 from ...types import Response, UNSET
 from ... import errors
 
-from ...models.token_refresh import TokenRefresh
-from ...models.token_refresh_request import TokenRefreshRequest
+from ...models.public_newsletter_message import PublicNewsletterMessage
+from ...models.public_newsletter_token_request import PublicNewsletterTokenRequest
 from typing import cast
 
 
 def _get_kwargs(
     *,
-    body: TokenRefreshRequest | TokenRefreshRequest | TokenRefreshRequest | Unset = UNSET,
+    body: PublicNewsletterTokenRequest
+    | PublicNewsletterTokenRequest
+    | PublicNewsletterTokenRequest
+    | Unset = UNSET,
 ) -> dict[str, Any]:
     headers: dict[str, Any] = {}
 
     _kwargs: dict[str, Any] = {
         "method": "post",
-        "url": "/api/token/refresh",
+        "url": "/api/v1/public/discover/newsletter-subscribers/confirm/",
     }
 
-    if isinstance(body, TokenRefreshRequest):
+    if isinstance(body, PublicNewsletterTokenRequest):
         _kwargs["json"] = body.to_dict()
 
         headers["Content-Type"] = "application/json"
-    if isinstance(body, TokenRefreshRequest):
+    if isinstance(body, PublicNewsletterTokenRequest):
         _kwargs["data"] = body.to_dict()
         headers["Content-Type"] = "application/x-www-form-urlencoded"
-    if isinstance(body, TokenRefreshRequest):
+    if isinstance(body, PublicNewsletterTokenRequest):
         _kwargs["files"] = body.to_multipart()
 
     _kwargs["headers"] = headers
@@ -40,9 +43,9 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx2.Response
-) -> TokenRefresh | None:
+) -> PublicNewsletterMessage | None:
     if response.status_code == 200:
-        response_200 = TokenRefresh.from_dict(response.json())
+        response_200 = PublicNewsletterMessage.from_dict(response.json())
 
         return response_200
 
@@ -54,7 +57,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx2.Response
-) -> Response[TokenRefresh]:
+) -> Response[PublicNewsletterMessage]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -65,23 +68,27 @@ def _build_response(
 
 def sync_detailed(
     *,
-    client: AuthenticatedClient | Client,
-    body: TokenRefreshRequest | TokenRefreshRequest | TokenRefreshRequest | Unset = UNSET,
-) -> Response[TokenRefresh]:
-    """Takes a refresh type JSON web token and returns an access type JSON web
-    token if the refresh token is valid.
+    client: AuthenticatedClient,
+    body: PublicNewsletterTokenRequest
+    | PublicNewsletterTokenRequest
+    | PublicNewsletterTokenRequest
+    | Unset = UNSET,
+) -> Response[PublicNewsletterMessage]:
+    """Confirm a newsletter subscription (public)
+
+     PUBLIC: Confirms a double opt-in subscription using the signed token from the confirmation email.
 
     Args:
-        body (TokenRefreshRequest):
-        body (TokenRefreshRequest):
-        body (TokenRefreshRequest):
+        body (PublicNewsletterTokenRequest):
+        body (PublicNewsletterTokenRequest):
+        body (PublicNewsletterTokenRequest):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[TokenRefresh]
+        Response[PublicNewsletterMessage]
     """
 
     kwargs = _get_kwargs(
@@ -97,23 +104,27 @@ def sync_detailed(
 
 def sync(
     *,
-    client: AuthenticatedClient | Client,
-    body: TokenRefreshRequest | TokenRefreshRequest | TokenRefreshRequest | Unset = UNSET,
-) -> TokenRefresh | None:
-    """Takes a refresh type JSON web token and returns an access type JSON web
-    token if the refresh token is valid.
+    client: AuthenticatedClient,
+    body: PublicNewsletterTokenRequest
+    | PublicNewsletterTokenRequest
+    | PublicNewsletterTokenRequest
+    | Unset = UNSET,
+) -> PublicNewsletterMessage | None:
+    """Confirm a newsletter subscription (public)
+
+     PUBLIC: Confirms a double opt-in subscription using the signed token from the confirmation email.
 
     Args:
-        body (TokenRefreshRequest):
-        body (TokenRefreshRequest):
-        body (TokenRefreshRequest):
+        body (PublicNewsletterTokenRequest):
+        body (PublicNewsletterTokenRequest):
+        body (PublicNewsletterTokenRequest):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        TokenRefresh
+        PublicNewsletterMessage
     """
 
     return sync_detailed(
@@ -124,23 +135,27 @@ def sync(
 
 async def asyncio_detailed(
     *,
-    client: AuthenticatedClient | Client,
-    body: TokenRefreshRequest | TokenRefreshRequest | TokenRefreshRequest | Unset = UNSET,
-) -> Response[TokenRefresh]:
-    """Takes a refresh type JSON web token and returns an access type JSON web
-    token if the refresh token is valid.
+    client: AuthenticatedClient,
+    body: PublicNewsletterTokenRequest
+    | PublicNewsletterTokenRequest
+    | PublicNewsletterTokenRequest
+    | Unset = UNSET,
+) -> Response[PublicNewsletterMessage]:
+    """Confirm a newsletter subscription (public)
+
+     PUBLIC: Confirms a double opt-in subscription using the signed token from the confirmation email.
 
     Args:
-        body (TokenRefreshRequest):
-        body (TokenRefreshRequest):
-        body (TokenRefreshRequest):
+        body (PublicNewsletterTokenRequest):
+        body (PublicNewsletterTokenRequest):
+        body (PublicNewsletterTokenRequest):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[TokenRefresh]
+        Response[PublicNewsletterMessage]
     """
 
     kwargs = _get_kwargs(
@@ -154,23 +169,27 @@ async def asyncio_detailed(
 
 async def asyncio(
     *,
-    client: AuthenticatedClient | Client,
-    body: TokenRefreshRequest | TokenRefreshRequest | TokenRefreshRequest | Unset = UNSET,
-) -> TokenRefresh | None:
-    """Takes a refresh type JSON web token and returns an access type JSON web
-    token if the refresh token is valid.
+    client: AuthenticatedClient,
+    body: PublicNewsletterTokenRequest
+    | PublicNewsletterTokenRequest
+    | PublicNewsletterTokenRequest
+    | Unset = UNSET,
+) -> PublicNewsletterMessage | None:
+    """Confirm a newsletter subscription (public)
+
+     PUBLIC: Confirms a double opt-in subscription using the signed token from the confirmation email.
 
     Args:
-        body (TokenRefreshRequest):
-        body (TokenRefreshRequest):
-        body (TokenRefreshRequest):
+        body (PublicNewsletterTokenRequest):
+        body (PublicNewsletterTokenRequest):
+        body (PublicNewsletterTokenRequest):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        TokenRefresh
+        PublicNewsletterMessage
     """
 
     return (

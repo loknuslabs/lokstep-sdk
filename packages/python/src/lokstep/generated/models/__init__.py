@@ -317,6 +317,7 @@ from .patched_organization_request import PatchedOrganizationRequest
 from .patched_organization_subscription_request import PatchedOrganizationSubscriptionRequest
 from .patched_payment_product_request import PatchedPaymentProductRequest
 from .patched_payment_request import PatchedPaymentRequest
+from .patched_public_newsletter_token_request import PatchedPublicNewsletterTokenRequest
 from .patched_refund_request import PatchedRefundRequest
 from .patched_stripe_account_request import PatchedStripeAccountRequest
 from .patched_subscription_plan_request import PatchedSubscriptionPlanRequest
@@ -345,11 +346,15 @@ from .provider_enum import ProviderEnum
 from .public_app import PublicApp
 from .public_build_download import PublicBuildDownload
 from .public_git_hub_repository import PublicGitHubRepository
+from .public_newsletter_message import PublicNewsletterMessage
+from .public_newsletter_subscribe_request import PublicNewsletterSubscribeRequest
+from .public_newsletter_token_request import PublicNewsletterTokenRequest
 from .public_organization import PublicOrganization
 from .rating_enum import RatingEnum
 from .refund import Refund
 from .refund_request import RefundRequest
 from .refund_status_enum import RefundStatusEnum
+from .registration_accepted import RegistrationAccepted
 from .request_status_enum import RequestStatusEnum
 from .rich_text_format_enum import RichTextFormatEnum
 from .scope_enum import ScopeEnum
@@ -381,8 +386,6 @@ from .testimonial import Testimonial
 from .testimonial_list import TestimonialList
 from .testimonial_request import TestimonialRequest
 from .ticket_status_enum import TicketStatusEnum
-from .token_obtain_pair import TokenObtainPair
-from .token_obtain_pair_request import TokenObtainPairRequest
 from .token_pair_response import TokenPairResponse
 from .token_refresh import TokenRefresh
 from .token_refresh_request import TokenRefreshRequest
@@ -707,6 +710,7 @@ __all__ = (
     "PatchedOrganizationSubscriptionRequest",
     "PatchedPaymentProductRequest",
     "PatchedPaymentRequest",
+    "PatchedPublicNewsletterTokenRequest",
     "PatchedRefundRequest",
     "PatchedStripeAccountRequest",
     "PatchedSubscriptionPlanRequest",
@@ -735,11 +739,15 @@ __all__ = (
     "PublicApp",
     "PublicBuildDownload",
     "PublicGitHubRepository",
+    "PublicNewsletterMessage",
+    "PublicNewsletterSubscribeRequest",
+    "PublicNewsletterTokenRequest",
     "PublicOrganization",
     "RatingEnum",
     "Refund",
     "RefundRequest",
     "RefundStatusEnum",
+    "RegistrationAccepted",
     "RequestStatusEnum",
     "RichTextFormatEnum",
     "ScopeEnum",
@@ -771,8 +779,6 @@ __all__ = (
     "TestimonialList",
     "TestimonialRequest",
     "TicketStatusEnum",
-    "TokenObtainPair",
-    "TokenObtainPairRequest",
     "TokenPairResponse",
     "TokenRefresh",
     "TokenRefreshRequest",

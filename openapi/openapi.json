@@ -14,88 +14,6 @@
     }
   },
   "paths": {
-    "/api/token": {
-      "post": {
-        "operationId": "token_create",
-        "description": "Takes a set of user credentials and returns an access and refresh JSON web\ntoken pair to prove the authentication of those credentials.",
-        "tags": [
-          "token"
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/TokenObtainPairRequest"
-              }
-            },
-            "application/x-www-form-urlencoded": {
-              "schema": {
-                "$ref": "#/components/schemas/TokenObtainPairRequest"
-              }
-            },
-            "multipart/form-data": {
-              "schema": {
-                "$ref": "#/components/schemas/TokenObtainPairRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/TokenObtainPair"
-                }
-              }
-            },
-            "description": ""
-          }
-        }
-      }
-    },
-    "/api/token/refresh": {
-      "post": {
-        "operationId": "token_refresh_create",
-        "description": "Takes a refresh type JSON web token and returns an access type JSON web\ntoken if the refresh token is valid.",
-        "tags": [
-          "token"
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/TokenRefreshRequest"
-              }
-            },
-            "application/x-www-form-urlencoded": {
-              "schema": {
-                "$ref": "#/components/schemas/TokenRefreshRequest"
-              }
-            },
-            "multipart/form-data": {
-              "schema": {
-                "$ref": "#/components/schemas/TokenRefreshRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/TokenRefresh"
-                }
-              }
-            },
-            "description": ""
-          }
-        }
-      }
-    },
     "/api/v1/admin/users/all/": {
       "get": {
         "operationId": "v1_admin_users_all_list",
@@ -251,7 +169,7 @@
     "/api/v1/user/register/": {
       "post": {
         "operationId": "v1_user_register_create",
-        "description": "Register a user with the database",
+        "description": "Register a user. Anonymous callers always receive 202 with the same message, whether or not the address already has an account; a confirmation (or notice) is sent by email. Staff creating an account on someone's behalf receive 201 with the created user.",
         "summary": "Register user",
         "tags": [
           "User"
@@ -282,6 +200,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/User"
+                }
+              }
+            },
+            "description": ""
+          },
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegistrationAccepted"
                 }
               }
             },
@@ -900,7 +828,7 @@
     "/api/v1/organization-modules/": {
       "get": {
         "operationId": "v1_organization_modules_list",
-        "description": "NON-ADMIN: List or create organization module assignments where you have owner/admin membership.",
+        "description": "NON-ADMIN: List organization module assignments where you have owner/admin membership. Enabling a module is restricted to platform staff.",
         "summary": "List or create organization module assignments (non-admin)",
         "parameters": [
           {
@@ -949,7 +877,7 @@
       },
       "post": {
         "operationId": "v1_organization_modules_create",
-        "description": "NON-ADMIN: List or create organization module assignments where you have owner/admin membership.",
+        "description": "NON-ADMIN: List organization module assignments where you have owner/admin membership. Enabling a module is restricted to platform staff.",
         "summary": "List or create organization module assignments (non-admin)",
         "parameters": [
           {
@@ -4791,8 +4719,8 @@
           "400": {
             "description": "Invalid build checksum"
           },
-          "404": {
-            "description": "License Not Found"
+          "403": {
+            "description": "License is not valid (unknown, inactive, expired, or activation limit)"
           }
         }
       }
@@ -12621,6 +12549,40 @@
         }
       }
     },
+    "/api/v1/support-attachments/{id}/download/": {
+      "get": {
+        "operationId": "v1_support_attachments_download_retrieve",
+        "description": "AUTHENTICATED: Download an attachment of a support ticket, feedback item or feature request you can access. Files are always served as a download and never rendered in the browser.",
+        "summary": "Download a support attachment",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "Support Attachment"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
     "/api/v1/admin/organizations/{organization_id}/apps/{app_id}/feedback-items/": {
       "get": {
         "operationId": "v1_admin_organizations_apps_feedback_items_list",
@@ -12913,7 +12875,7 @@
     "/api/v1/feedback-items/": {
       "get": {
         "operationId": "v1_feedback_items_list",
-        "description": "AUTHENTICATED: List all feedback items or create a new one. Created items are always owned by the authenticated user.",
+        "description": "AUTHENTICATED: List the feedback items you own or that belong to your organizations, or create a new one. Created items are always owned by the authenticated user.",
         "summary": "List or create feedback items",
         "parameters": [
           {
@@ -12954,7 +12916,7 @@
       },
       "post": {
         "operationId": "v1_feedback_items_create",
-        "description": "AUTHENTICATED: List all feedback items or create a new one. Created items are always owned by the authenticated user.",
+        "description": "AUTHENTICATED: List the feedback items you own or that belong to your organizations, or create a new one. Created items are always owned by the authenticated user.",
         "summary": "List or create feedback items",
         "parameters": [
           {
@@ -13069,7 +13031,7 @@
     "/api/v1/feedback-items/{id}/": {
       "get": {
         "operationId": "v1_feedback_items_retrieve",
-        "description": "AUTHENTICATED: Retrieve any feedback item. Delete only if you own the feedback item.",
+        "description": "AUTHENTICATED: Retrieve a feedback item you own or that belongs to your organization. Delete only if you own the feedback item.",
         "summary": "Retrieve or delete a feedback item",
         "parameters": [
           {
@@ -13100,7 +13062,7 @@
       },
       "delete": {
         "operationId": "v1_feedback_items_destroy",
-        "description": "AUTHENTICATED: Retrieve any feedback item. Delete only if you own the feedback item.",
+        "description": "AUTHENTICATED: Retrieve a feedback item you own or that belongs to your organization. Delete only if you own the feedback item.",
         "summary": "Retrieve or delete a feedback item",
         "parameters": [
           {
@@ -13422,7 +13384,7 @@
     "/api/v1/support-tickets/": {
       "get": {
         "operationId": "v1_support_tickets_list",
-        "description": "AUTHENTICATED: List all support tickets or create a new one. Created tickets are always owned by the authenticated user.",
+        "description": "AUTHENTICATED: List the support tickets you own or that belong to your organizations, or create a new one. Created tickets are always owned by the authenticated user.",
         "summary": "List or create support tickets",
         "parameters": [
           {
@@ -13463,7 +13425,7 @@
       },
       "post": {
         "operationId": "v1_support_tickets_create",
-        "description": "AUTHENTICATED: List all support tickets or create a new one. Created tickets are always owned by the authenticated user.",
+        "description": "AUTHENTICATED: List the support tickets you own or that belong to your organizations, or create a new one. Created tickets are always owned by the authenticated user.",
         "summary": "List or create support tickets",
         "parameters": [
           {
@@ -13578,7 +13540,7 @@
     "/api/v1/support-tickets/{id}/": {
       "get": {
         "operationId": "v1_support_tickets_retrieve",
-        "description": "AUTHENTICATED: Retrieve any support ticket. Delete only if you own the ticket.",
+        "description": "AUTHENTICATED: Retrieve a support ticket you own or that belongs to your organization. Delete only if you own the ticket.",
         "summary": "Retrieve or delete a support ticket",
         "parameters": [
           {
@@ -13609,7 +13571,7 @@
       },
       "delete": {
         "operationId": "v1_support_tickets_destroy",
-        "description": "AUTHENTICATED: Retrieve any support ticket. Delete only if you own the ticket.",
+        "description": "AUTHENTICATED: Retrieve a support ticket you own or that belongs to your organization. Delete only if you own the ticket.",
         "summary": "Retrieve or delete a support ticket",
         "parameters": [
           {
@@ -13931,7 +13893,7 @@
     "/api/v1/feature-requests/": {
       "get": {
         "operationId": "v1_feature_requests_list",
-        "description": "AUTHENTICATED: List all feature requests or create a new one. Created requests are always owned by the authenticated user.",
+        "description": "AUTHENTICATED: List the feature requests you own or that belong to your organizations, or create a new one. Created requests are always owned by the authenticated user.",
         "summary": "List or create feature requests",
         "parameters": [
           {
@@ -13972,7 +13934,7 @@
       },
       "post": {
         "operationId": "v1_feature_requests_create",
-        "description": "AUTHENTICATED: List all feature requests or create a new one. Created requests are always owned by the authenticated user.",
+        "description": "AUTHENTICATED: List the feature requests you own or that belong to your organizations, or create a new one. Created requests are always owned by the authenticated user.",
         "summary": "List or create feature requests",
         "parameters": [
           {
@@ -14087,7 +14049,7 @@
     "/api/v1/feature-requests/{id}/": {
       "get": {
         "operationId": "v1_feature_requests_retrieve",
-        "description": "AUTHENTICATED: Retrieve any feature request. Delete only if you own the request.",
+        "description": "AUTHENTICATED: Retrieve a feature request you own or that belongs to your organization. Delete only if you own the request.",
         "summary": "Retrieve or delete a feature request",
         "parameters": [
           {
@@ -14118,7 +14080,7 @@
       },
       "delete": {
         "operationId": "v1_feature_requests_destroy",
-        "description": "AUTHENTICATED: Retrieve any feature request. Delete only if you own the request.",
+        "description": "AUTHENTICATED: Retrieve a feature request you own or that belongs to your organization. Delete only if you own the request.",
         "summary": "Retrieve or delete a feature request",
         "parameters": [
           {
@@ -27144,7 +27106,8 @@
     "/api/v1/public/discover/newsletter-subscribers/subscribe/": {
       "post": {
         "operationId": "v1_public_discover_newsletter_subscribers_subscribe_create",
-        "summary": "Subscribe to a newsletter (public)",
+        "description": "PUBLIC: Starts a double opt-in subscription. A confirmation email is sent to the address and the subscription only becomes active once the link in that email is confirmed. The response is identical whether or not the address is already known.",
+        "summary": "Request a newsletter subscription (public)",
         "tags": [
           "Discover Newsletter Subscriber"
         ],
@@ -27152,17 +27115,17 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/NewsletterSubscriberRequest"
+                "$ref": "#/components/schemas/PublicNewsletterSubscribeRequest"
               }
             },
             "application/x-www-form-urlencoded": {
               "schema": {
-                "$ref": "#/components/schemas/NewsletterSubscriberRequest"
+                "$ref": "#/components/schemas/PublicNewsletterSubscribeRequest"
               }
             },
             "multipart/form-data": {
               "schema": {
-                "$ref": "#/components/schemas/NewsletterSubscriberRequest"
+                "$ref": "#/components/schemas/PublicNewsletterSubscribeRequest"
               }
             }
           },
@@ -27172,11 +27135,56 @@
           {}
         ],
         "responses": {
-          "201": {
+          "202": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NewsletterSubscriber"
+                  "$ref": "#/components/schemas/PublicNewsletterMessage"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/public/discover/newsletter-subscribers/confirm/": {
+      "post": {
+        "operationId": "v1_public_discover_newsletter_subscribers_confirm_create",
+        "description": "PUBLIC: Confirms a double opt-in subscription using the signed token from the confirmation email.",
+        "summary": "Confirm a newsletter subscription (public)",
+        "tags": [
+          "Discover Newsletter Subscriber"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublicNewsletterTokenRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/PublicNewsletterTokenRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PublicNewsletterTokenRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {}
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicNewsletterMessage"
                 }
               }
             },
@@ -27188,6 +27196,7 @@
     "/api/v1/public/discover/newsletter-subscribers/unsubscribe/": {
       "patch": {
         "operationId": "v1_public_discover_newsletter_subscribers_unsubscribe_partial_update",
+        "description": "PUBLIC: One-click unsubscribe using the signed token that every newsletter email carries. The response never reveals whether an address was subscribed.",
         "summary": "Unsubscribe from a newsletter (public)",
         "tags": [
           "Discover Newsletter Subscriber"
@@ -27196,17 +27205,17 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/PatchedNewsletterSubscriberRequest"
+                "$ref": "#/components/schemas/PatchedPublicNewsletterTokenRequest"
               }
             },
             "application/x-www-form-urlencoded": {
               "schema": {
-                "$ref": "#/components/schemas/PatchedNewsletterSubscriberRequest"
+                "$ref": "#/components/schemas/PatchedPublicNewsletterTokenRequest"
               }
             },
             "multipart/form-data": {
               "schema": {
-                "$ref": "#/components/schemas/PatchedNewsletterSubscriberRequest"
+                "$ref": "#/components/schemas/PatchedPublicNewsletterTokenRequest"
               }
             }
           }
@@ -27219,7 +27228,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NewsletterSubscriber"
+                  "$ref": "#/components/schemas/PublicNewsletterMessage"
                 }
               }
             },
@@ -29711,7 +29720,7 @@
     },
     "/api/v1/apps/{app_id}/notifications/deliveries/{id}/": {
       "get": {
-        "operationId": "v1_apps_notifications_deliveries_retrieve_2",
+        "operationId": "v1_apps_notifications_deliveries_detail_retrieve",
         "description": "Shared behavior: app scoping, the loknotify actor and error translation.",
         "summary": "Retrieve a notification delivery",
         "parameters": [
@@ -30626,35 +30635,6 @@
       }
     },
     "/api/auth/api-keys": {
-      "get": {
-        "operationId": "auth_api_keys_retrieve",
-        "summary": "List API keys for the authenticated user",
-        "tags": [
-          "API Keys"
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiKeyListResponse"
-                }
-              }
-            },
-            "description": ""
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": ""
-          }
-        }
-      },
       "post": {
         "operationId": "auth_api_keys_create",
         "summary": "Create an API key",
@@ -30696,6 +30676,35 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "get": {
+        "operationId": "auth_api_keys_retrieve",
+        "summary": "List API keys for the authenticated user",
+        "tags": [
+          "API Keys"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiKeyListResponse"
                 }
               }
             },
@@ -34066,11 +34075,11 @@
           },
           "filename": {
             "type": "string",
-            "maxLength": 255
+            "readOnly": true
           },
           "content_type": {
             "type": "string",
-            "maxLength": 128
+            "readOnly": true
           },
           "uploaded_by": {
             "type": "integer",
@@ -34083,8 +34092,10 @@
           }
         },
         "required": [
+          "content_type",
           "created_at",
           "file",
+          "filename",
           "id"
         ]
       },
@@ -34109,14 +34120,6 @@
           "file": {
             "type": "string",
             "format": "binary"
-          },
-          "filename": {
-            "type": "string",
-            "maxLength": 255
-          },
-          "content_type": {
-            "type": "string",
-            "maxLength": 128
           },
           "uploaded_by": {
             "type": "integer",
@@ -39621,6 +39624,16 @@
           }
         }
       },
+      "PatchedPublicNewsletterTokenRequest": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          }
+        }
+      },
       "PatchedRefundRequest": {
         "type": "object",
         "properties": {
@@ -40808,6 +40821,50 @@
           "topics"
         ]
       },
+      "PublicNewsletterMessage": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "message"
+        ]
+      },
+      "PublicNewsletterSubscribeRequest": {
+        "type": "object",
+        "description": "Anonymous subscribe request. Only the app and the address are accepted; nothing else can be set.",
+        "properties": {
+          "app": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "minLength": 1,
+            "maxLength": 254
+          }
+        },
+        "required": [
+          "app",
+          "email"
+        ]
+      },
+      "PublicNewsletterTokenRequest": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          }
+        },
+        "required": [
+          "token"
+        ]
+      },
       "PublicOrganization": {
         "type": "object",
         "properties": {
@@ -40942,6 +40999,19 @@
         ],
         "type": "string",
         "description": "* `pending` - Pending\n* `succeeded` - Succeeded\n* `failed` - Failed\n* `cancelled` - Cancelled"
+      },
+      "RegistrationAccepted": {
+        "type": "object",
+        "description": "Uniform answer to an anonymous registration, identical whether or not the address already has an account.",
+        "properties": {
+          "message": {
+            "type": "string",
+            "readOnly": true
+          }
+        },
+        "required": [
+          "message"
+        ]
       },
       "RequestStatusEnum": {
         "enum": [
@@ -41997,42 +42067,6 @@
         ],
         "type": "string",
         "description": "* `open` - Open\n* `in_progress` - In Progress\n* `resolved` - Resolved\n* `rejected` - Rejected"
-      },
-      "TokenObtainPair": {
-        "type": "object",
-        "properties": {
-          "access": {
-            "type": "string",
-            "readOnly": true
-          },
-          "refresh": {
-            "type": "string",
-            "readOnly": true
-          }
-        },
-        "required": [
-          "access",
-          "refresh"
-        ]
-      },
-      "TokenObtainPairRequest": {
-        "type": "object",
-        "properties": {
-          "username": {
-            "type": "string",
-            "writeOnly": true,
-            "minLength": 1
-          },
-          "password": {
-            "type": "string",
-            "writeOnly": true,
-            "minLength": 1
-          }
-        },
-        "required": [
-          "password",
-          "username"
-        ]
       },
       "TokenPairResponse": {
         "type": "object",

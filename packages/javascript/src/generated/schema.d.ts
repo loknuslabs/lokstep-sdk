@@ -5,46 +5,6 @@
  */
 
 export interface paths {
-    "/api/token": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * @description Takes a set of user credentials and returns an access and refresh JSON web
-         *     token pair to prove the authentication of those credentials.
-         */
-        post: operations["token_create"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/token/refresh": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * @description Takes a refresh type JSON web token and returns an access type JSON web
-         *     token if the refresh token is valid.
-         */
-        post: operations["token_refresh_create"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/admin/users/all/": {
         parameters: {
             query?: never;
@@ -136,7 +96,7 @@ export interface paths {
         put?: never;
         /**
          * Register user
-         * @description Register a user with the database
+         * @description Register a user. Anonymous callers always receive 202 with the same message, whether or not the address already has an account; a confirmation (or notice) is sent by email. Staff creating an account on someone's behalf receive 201 with the created user.
          */
         post: operations["v1_user_register_create"];
         delete?: never;
@@ -390,13 +350,13 @@ export interface paths {
         };
         /**
          * List or create organization module assignments (non-admin)
-         * @description NON-ADMIN: List or create organization module assignments where you have owner/admin membership.
+         * @description NON-ADMIN: List organization module assignments where you have owner/admin membership. Enabling a module is restricted to platform staff.
          */
         get: operations["v1_organization_modules_list"];
         put?: never;
         /**
          * List or create organization module assignments (non-admin)
-         * @description NON-ADMIN: List or create organization module assignments where you have owner/admin membership.
+         * @description NON-ADMIN: List organization module assignments where you have owner/admin membership. Enabling a module is restricted to platform staff.
          */
         post: operations["v1_organization_modules_create"];
         delete?: never;
@@ -3191,6 +3151,26 @@ export interface paths {
         patch: operations["v1_admin_organizations_apps_app_subscriptions_partial_update"];
         trace?: never;
     };
+    "/api/v1/support-attachments/{id}/download/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Download a support attachment
+         * @description AUTHENTICATED: Download an attachment of a support ticket, feedback item or feature request you can access. Files are always served as a download and never rendered in the browser.
+         */
+        get: operations["v1_support_attachments_download_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/organizations/{organization_id}/apps/{app_id}/feedback-items/": {
         parameters: {
             query?: never;
@@ -3268,13 +3248,13 @@ export interface paths {
         };
         /**
          * List or create feedback items
-         * @description AUTHENTICATED: List all feedback items or create a new one. Created items are always owned by the authenticated user.
+         * @description AUTHENTICATED: List the feedback items you own or that belong to your organizations, or create a new one. Created items are always owned by the authenticated user.
          */
         get: operations["v1_feedback_items_list"];
         put?: never;
         /**
          * List or create feedback items
-         * @description AUTHENTICATED: List all feedback items or create a new one. Created items are always owned by the authenticated user.
+         * @description AUTHENTICATED: List the feedback items you own or that belong to your organizations, or create a new one. Created items are always owned by the authenticated user.
          */
         post: operations["v1_feedback_items_create"];
         delete?: never;
@@ -3312,14 +3292,14 @@ export interface paths {
         };
         /**
          * Retrieve or delete a feedback item
-         * @description AUTHENTICATED: Retrieve any feedback item. Delete only if you own the feedback item.
+         * @description AUTHENTICATED: Retrieve a feedback item you own or that belongs to your organization. Delete only if you own the feedback item.
          */
         get: operations["v1_feedback_items_retrieve"];
         put?: never;
         post?: never;
         /**
          * Retrieve or delete a feedback item
-         * @description AUTHENTICATED: Retrieve any feedback item. Delete only if you own the feedback item.
+         * @description AUTHENTICATED: Retrieve a feedback item you own or that belongs to your organization. Delete only if you own the feedback item.
          */
         delete: operations["v1_feedback_items_destroy"];
         options?: never;
@@ -3404,13 +3384,13 @@ export interface paths {
         };
         /**
          * List or create support tickets
-         * @description AUTHENTICATED: List all support tickets or create a new one. Created tickets are always owned by the authenticated user.
+         * @description AUTHENTICATED: List the support tickets you own or that belong to your organizations, or create a new one. Created tickets are always owned by the authenticated user.
          */
         get: operations["v1_support_tickets_list"];
         put?: never;
         /**
          * List or create support tickets
-         * @description AUTHENTICATED: List all support tickets or create a new one. Created tickets are always owned by the authenticated user.
+         * @description AUTHENTICATED: List the support tickets you own or that belong to your organizations, or create a new one. Created tickets are always owned by the authenticated user.
          */
         post: operations["v1_support_tickets_create"];
         delete?: never;
@@ -3448,14 +3428,14 @@ export interface paths {
         };
         /**
          * Retrieve or delete a support ticket
-         * @description AUTHENTICATED: Retrieve any support ticket. Delete only if you own the ticket.
+         * @description AUTHENTICATED: Retrieve a support ticket you own or that belongs to your organization. Delete only if you own the ticket.
          */
         get: operations["v1_support_tickets_retrieve"];
         put?: never;
         post?: never;
         /**
          * Retrieve or delete a support ticket
-         * @description AUTHENTICATED: Retrieve any support ticket. Delete only if you own the ticket.
+         * @description AUTHENTICATED: Retrieve a support ticket you own or that belongs to your organization. Delete only if you own the ticket.
          */
         delete: operations["v1_support_tickets_destroy"];
         options?: never;
@@ -3540,13 +3520,13 @@ export interface paths {
         };
         /**
          * List or create feature requests
-         * @description AUTHENTICATED: List all feature requests or create a new one. Created requests are always owned by the authenticated user.
+         * @description AUTHENTICATED: List the feature requests you own or that belong to your organizations, or create a new one. Created requests are always owned by the authenticated user.
          */
         get: operations["v1_feature_requests_list"];
         put?: never;
         /**
          * List or create feature requests
-         * @description AUTHENTICATED: List all feature requests or create a new one. Created requests are always owned by the authenticated user.
+         * @description AUTHENTICATED: List the feature requests you own or that belong to your organizations, or create a new one. Created requests are always owned by the authenticated user.
          */
         post: operations["v1_feature_requests_create"];
         delete?: never;
@@ -3584,14 +3564,14 @@ export interface paths {
         };
         /**
          * Retrieve or delete a feature request
-         * @description AUTHENTICATED: Retrieve any feature request. Delete only if you own the request.
+         * @description AUTHENTICATED: Retrieve a feature request you own or that belongs to your organization. Delete only if you own the request.
          */
         get: operations["v1_feature_requests_retrieve"];
         put?: never;
         post?: never;
         /**
          * Retrieve or delete a feature request
-         * @description AUTHENTICATED: Retrieve any feature request. Delete only if you own the request.
+         * @description AUTHENTICATED: Retrieve a feature request you own or that belongs to your organization. Delete only if you own the request.
          */
         delete: operations["v1_feature_requests_destroy"];
         options?: never;
@@ -6468,8 +6448,31 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Subscribe to a newsletter (public) */
+        /**
+         * Request a newsletter subscription (public)
+         * @description PUBLIC: Starts a double opt-in subscription. A confirmation email is sent to the address and the subscription only becomes active once the link in that email is confirmed. The response is identical whether or not the address is already known.
+         */
         post: operations["v1_public_discover_newsletter_subscribers_subscribe_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/discover/newsletter-subscribers/confirm/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Confirm a newsletter subscription (public)
+         * @description PUBLIC: Confirms a double opt-in subscription using the signed token from the confirmation email.
+         */
+        post: operations["v1_public_discover_newsletter_subscribers_confirm_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -6489,7 +6492,10 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        /** Unsubscribe from a newsletter (public) */
+        /**
+         * Unsubscribe from a newsletter (public)
+         * @description PUBLIC: One-click unsubscribe using the signed token that every newsletter email carries. The response never reveals whether an address was subscribed.
+         */
         patch: operations["v1_public_discover_newsletter_subscribers_unsubscribe_partial_update"];
         trace?: never;
     };
@@ -7221,7 +7227,7 @@ export interface paths {
          * Retrieve a notification delivery
          * @description Shared behavior: app scoping, the loknotify actor and error translation.
          */
-        get: operations["v1_apps_notifications_deliveries_retrieve_2"];
+        get: operations["v1_apps_notifications_deliveries_detail_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -8741,8 +8747,8 @@ export interface components {
             feature_request?: string | null;
             /** Format: uri */
             file: string;
-            filename?: string;
-            content_type?: string;
+            readonly filename: string;
+            readonly content_type: string;
             uploaded_by?: number | null;
             /** Format: date-time */
             readonly created_at: string;
@@ -8756,8 +8762,6 @@ export interface components {
             feature_request?: string | null;
             /** Format: binary */
             file: string;
-            filename?: string;
-            content_type?: string;
             uploaded_by?: number | null;
         };
         FeedbackItem: {
@@ -10733,6 +10737,9 @@ export interface components {
             currency?: string;
             payment_status?: components["schemas"]["PaymentStatusEnum"];
         };
+        PatchedPublicNewsletterTokenRequest: {
+            token?: string;
+        };
         PatchedRefundRequest: {
             /** Format: uuid */
             payment?: string;
@@ -11118,6 +11125,19 @@ export interface components {
             readonly pushed_at: string | null;
             readonly is_private: boolean;
         };
+        PublicNewsletterMessage: {
+            message: string;
+        };
+        /** @description Anonymous subscribe request. Only the app and the address are accepted; nothing else can be set. */
+        PublicNewsletterSubscribeRequest: {
+            /** Format: uuid */
+            app: string;
+            /** Format: email */
+            email: string;
+        };
+        PublicNewsletterTokenRequest: {
+            token: string;
+        };
         PublicOrganization: {
             name: string;
             slug: string;
@@ -11167,6 +11187,10 @@ export interface components {
          * @enum {string}
          */
         RefundStatusEnum: "pending" | "succeeded" | "failed" | "cancelled";
+        /** @description Uniform answer to an anonymous registration, identical whether or not the address already has an account. */
+        RegistrationAccepted: {
+            readonly message: string;
+        };
         /**
          * @description * `open` - Open
          *     * `under_review` - Under Review
@@ -11539,14 +11563,6 @@ export interface components {
          * @enum {string}
          */
         TicketStatusEnum: "open" | "in_progress" | "resolved" | "rejected";
-        TokenObtainPair: {
-            readonly access: string;
-            readonly refresh: string;
-        };
-        TokenObtainPairRequest: {
-            username: string;
-            password: string;
-        };
         TokenPairResponse: {
             access_token: string;
             refresh_token: string;
@@ -11692,56 +11708,6 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
-    token_create: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TokenObtainPairRequest"];
-                "application/x-www-form-urlencoded": components["schemas"]["TokenObtainPairRequest"];
-                "multipart/form-data": components["schemas"]["TokenObtainPairRequest"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TokenObtainPair"];
-                };
-            };
-        };
-    };
-    token_refresh_create: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TokenRefreshRequest"];
-                "application/x-www-form-urlencoded": components["schemas"]["TokenRefreshRequest"];
-                "multipart/form-data": components["schemas"]["TokenRefreshRequest"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TokenRefresh"];
-                };
-            };
-        };
-    };
     v1_admin_users_all_list: {
         parameters: {
             query?: {
@@ -11859,6 +11825,14 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["User"];
+                };
+            };
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RegistrationAccepted"];
                 };
             };
         };
@@ -14395,8 +14369,8 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description License Not Found */
-            404: {
+            /** @description License is not valid (unknown, inactive, expired, or activation limit) */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -18393,6 +18367,27 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AppSubscription"];
+                };
+            };
+        };
+    };
+    v1_support_attachments_download_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": string;
                 };
             };
         };
@@ -25839,18 +25834,43 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["NewsletterSubscriberRequest"];
-                "application/x-www-form-urlencoded": components["schemas"]["NewsletterSubscriberRequest"];
-                "multipart/form-data": components["schemas"]["NewsletterSubscriberRequest"];
+                "application/json": components["schemas"]["PublicNewsletterSubscribeRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PublicNewsletterSubscribeRequest"];
+                "multipart/form-data": components["schemas"]["PublicNewsletterSubscribeRequest"];
             };
         };
         responses: {
-            201: {
+            202: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["NewsletterSubscriber"];
+                    "application/json": components["schemas"]["PublicNewsletterMessage"];
+                };
+            };
+        };
+    };
+    v1_public_discover_newsletter_subscribers_confirm_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PublicNewsletterTokenRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PublicNewsletterTokenRequest"];
+                "multipart/form-data": components["schemas"]["PublicNewsletterTokenRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicNewsletterMessage"];
                 };
             };
         };
@@ -25864,9 +25884,9 @@ export interface operations {
         };
         requestBody?: {
             content: {
-                "application/json": components["schemas"]["PatchedNewsletterSubscriberRequest"];
-                "application/x-www-form-urlencoded": components["schemas"]["PatchedNewsletterSubscriberRequest"];
-                "multipart/form-data": components["schemas"]["PatchedNewsletterSubscriberRequest"];
+                "application/json": components["schemas"]["PatchedPublicNewsletterTokenRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedPublicNewsletterTokenRequest"];
+                "multipart/form-data": components["schemas"]["PatchedPublicNewsletterTokenRequest"];
             };
         };
         responses: {
@@ -25875,7 +25895,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["NewsletterSubscriber"];
+                    "application/json": components["schemas"]["PublicNewsletterMessage"];
                 };
             };
         };
@@ -27252,7 +27272,7 @@ export interface operations {
             };
         };
     };
-    v1_apps_notifications_deliveries_retrieve_2: {
+    v1_apps_notifications_deliveries_detail_retrieve: {
         parameters: {
             query?: never;
             header?: never;

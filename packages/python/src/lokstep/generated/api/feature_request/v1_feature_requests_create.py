@@ -86,8 +86,8 @@ def sync_detailed(
 ) -> Response[FeatureRequest | PaginatedFeatureRequestListList]:
     """List or create feature requests
 
-     AUTHENTICATED: List all feature requests or create a new one. Created requests are always owned by
-    the authenticated user.
+     AUTHENTICATED: List the feature requests you own or that belong to your organizations, or create a
+    new one. Created requests are always owned by the authenticated user.
 
     Args:
         page (int | Unset):
@@ -123,8 +123,8 @@ def sync(
 ) -> FeatureRequest | PaginatedFeatureRequestListList | None:
     """List or create feature requests
 
-     AUTHENTICATED: List all feature requests or create a new one. Created requests are always owned by
-    the authenticated user.
+     AUTHENTICATED: List the feature requests you own or that belong to your organizations, or create a
+    new one. Created requests are always owned by the authenticated user.
 
     Args:
         page (int | Unset):
@@ -155,8 +155,8 @@ async def asyncio_detailed(
 ) -> Response[FeatureRequest | PaginatedFeatureRequestListList]:
     """List or create feature requests
 
-     AUTHENTICATED: List all feature requests or create a new one. Created requests are always owned by
-    the authenticated user.
+     AUTHENTICATED: List the feature requests you own or that belong to your organizations, or create a
+    new one. Created requests are always owned by the authenticated user.
 
     Args:
         page (int | Unset):
@@ -190,8 +190,8 @@ async def asyncio(
 ) -> FeatureRequest | PaginatedFeatureRequestListList | None:
     """List or create feature requests
 
-     AUTHENTICATED: List all feature requests or create a new one. Created requests are always owned by
-    the authenticated user.
+     AUTHENTICATED: List the feature requests you own or that belong to your organizations, or create a
+    new one. Created requests are always owned by the authenticated user.
 
     Args:
         page (int | Unset):

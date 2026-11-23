@@ -54,8 +54,8 @@ src/main/java/io/loknus/lokstep/generated/api/PaymentsApi.java
 src/main/java/io/loknus/lokstep/generated/api/StatisticsApi.java
 src/main/java/io/loknus/lokstep/generated/api/StripeApi.java
 src/main/java/io/loknus/lokstep/generated/api/SubscriptionsApi.java
+src/main/java/io/loknus/lokstep/generated/api/SupportAttachmentApi.java
 src/main/java/io/loknus/lokstep/generated/api/SupportTicketApi.java
-src/main/java/io/loknus/lokstep/generated/api/TokenApi.java
 src/main/java/io/loknus/lokstep/generated/api/UserApi.java
 src/main/java/io/loknus/lokstep/generated/api/V1Api.java
 src/main/java/io/loknus/lokstep/generated/client/ApiCallback.java
@@ -340,6 +340,7 @@ src/main/java/io/loknus/lokstep/generated/model/PatchedOrganizationRequest.java
 src/main/java/io/loknus/lokstep/generated/model/PatchedOrganizationSubscriptionRequest.java
 src/main/java/io/loknus/lokstep/generated/model/PatchedPaymentProductRequest.java
 src/main/java/io/loknus/lokstep/generated/model/PatchedPaymentRequest.java
+src/main/java/io/loknus/lokstep/generated/model/PatchedPublicNewsletterTokenRequest.java
 src/main/java/io/loknus/lokstep/generated/model/PatchedRefundRequest.java
 src/main/java/io/loknus/lokstep/generated/model/PatchedStripeAccountRequest.java
 src/main/java/io/loknus/lokstep/generated/model/PatchedSubscriptionPlanRequest.java
@@ -368,11 +369,15 @@ src/main/java/io/loknus/lokstep/generated/model/ProviderEnum.java
 src/main/java/io/loknus/lokstep/generated/model/PublicApp.java
 src/main/java/io/loknus/lokstep/generated/model/PublicBuildDownload.java
 src/main/java/io/loknus/lokstep/generated/model/PublicGitHubRepository.java
+src/main/java/io/loknus/lokstep/generated/model/PublicNewsletterMessage.java
+src/main/java/io/loknus/lokstep/generated/model/PublicNewsletterSubscribeRequest.java
+src/main/java/io/loknus/lokstep/generated/model/PublicNewsletterTokenRequest.java
 src/main/java/io/loknus/lokstep/generated/model/PublicOrganization.java
 src/main/java/io/loknus/lokstep/generated/model/RatingEnum.java
 src/main/java/io/loknus/lokstep/generated/model/Refund.java
 src/main/java/io/loknus/lokstep/generated/model/RefundRequest.java
 src/main/java/io/loknus/lokstep/generated/model/RefundStatusEnum.java
+src/main/java/io/loknus/lokstep/generated/model/RegistrationAccepted.java
 src/main/java/io/loknus/lokstep/generated/model/RequestStatusEnum.java
 src/main/java/io/loknus/lokstep/generated/model/RichTextFormatEnum.java
 src/main/java/io/loknus/lokstep/generated/model/ScopeEnum.java
@@ -401,8 +406,6 @@ src/main/java/io/loknus/lokstep/generated/model/Testimonial.java
 src/main/java/io/loknus/lokstep/generated/model/TestimonialList.java
 src/main/java/io/loknus/lokstep/generated/model/TestimonialRequest.java
 src/main/java/io/loknus/lokstep/generated/model/TicketStatusEnum.java
-src/main/java/io/loknus/lokstep/generated/model/TokenObtainPair.java
-src/main/java/io/loknus/lokstep/generated/model/TokenObtainPairRequest.java
 src/main/java/io/loknus/lokstep/generated/model/TokenPairResponse.java
 src/main/java/io/loknus/lokstep/generated/model/TokenRefresh.java
 src/main/java/io/loknus/lokstep/generated/model/TokenRefreshRequest.java
