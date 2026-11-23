@@ -1,6 +1,6 @@
 # Releasing an SDK
 
-Generation and publishing are separate. `generate-sdk.yml` never publishes. `publish-sdk.yml` publishes one SDK when someone runs it manually.
+Generation and publishing are separate. `generate-sdk.yml` never publishes. `publish-sdk.yml` publishes one SDK, or all three, when someone runs it manually.
 
 ## Before a release
 
@@ -38,10 +38,14 @@ GitHub Packages has no PyPI index. The Python job publishes the wheel and sdist 
 
 ## What the workflow does
 
-1. Check out the repository, including tags.
-2. Reject the run when the selected version is already tagged.
-3. Format-check, test, and build that SDK.
-4. Publish it.
-5. Create the git tag and GitHub Release.
+Run **Publish SDK** and choose `typescript`, `python`, `java`, or `all`. It runs three stages:
+
+1. **Check versions.** Every selected SDK must have a semantic version, a changelog heading, and no existing release tag. One failure stops the run before anything is built.
+2. **Verify.** Each selected SDK is format-checked, tested, and built in its own job. Nothing is published until every one of them passes.
+3. **Publish.** Each SDK builds again, publishes, and then gets its git tag and GitHub Release, all in its own job.
+
+With `all`, the three publishes run in parallel and are independent: the registries differ, so one failing publish does not cancel the others. If one fails, the others are already out. Fix the problem and run the workflow again with only the failed SDK selected. The SDKs that succeeded are tagged, so selecting `all` again would be refused at the first stage.
+
+Only one run of the workflow executes at a time.
 
 Do not point the generation workflow at the publish workflow.
