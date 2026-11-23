@@ -3128,12 +3128,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/PaginatedLicenseKeyList"
           description: ""
-        "201":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedLicenseKeyList"
-          description: ""
       summary: List or create license keys (non-admin)
       tags:
       - License Key
@@ -3161,14 +3155,6 @@ paths:
         schema:
           type: string
         style: form
-      - description: A page number within the paginated result set.
-        explode: true
-        in: query
-        name: page
-        required: false
-        schema:
-          type: integer
-        style: form
       requestBody:
         content:
           application/json:
@@ -3182,12 +3168,6 @@ paths:
               $ref: "#/components/schemas/LicenseKeyRequest"
         required: true
       responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedLicenseKeyList"
-          description: ""
         "201":
           content:
             application/json:
@@ -3208,10 +3188,12 @@ paths:
         \ less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple\
         \ properties within one filter are ORed. Allowed properties for this endpoint:\
         \ `checksum_policy` (string), `created_at` (datetime), `expires_at` (datetime),\
-        \ `is_active` (boolean), `key` (string), `last_validated` (datetime), `max_activations`\
-        \ (int), `user__email` (string). Optional `ordering` is one of `key`, `user__email`,\
-        \ `max_activations`, `checksum_policy`, `is_active`, `created_at`, `expires_at`,\
-        \ `last_validated`, with an optional leading `-`."
+        \ `is_active` (boolean), `key` (string), `last_validated` (datetime), `license_type`\
+        \ (string), `max_activations` (int), `note` (string), `recipient_email` (string),\
+        \ `user__email` (string). Optional `ordering` is one of `key`, `user__email`,\
+        \ `recipient_email`, `license_type`, `note`, `max_activations`, `checksum_policy`,\
+        \ `is_active`, `created_at`, `expires_at`, `last_validated`, with an optional\
+        \ leading `-`."
       operationId: v1_licenses_query_create
       parameters:
       - description: A page number within the paginated result set.
@@ -3241,6 +3223,204 @@ paths:
                 $ref: "#/components/schemas/PaginatedLicenseKeyList"
           description: ""
       summary: Query license keys (non-admin)
+      tags:
+      - License Key
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /api/v1/licenses/bulk/:
+    post:
+      description: "NON-ADMIN: Issue several licenses without a payment for an application\
+        \ in an organization you own or administer, either to a list of email addresses\
+        \ (`recipients`) or as unassigned keys (`count`). `app` is required."
+      operationId: v1_licenses_bulk_create
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LicenseBulkIssueRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/LicenseBulkIssueRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/LicenseBulkIssueRequest"
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LicenseBulkIssueResponse"
+          description: ""
+      summary: Bulk issue license keys (non-admin)
+      tags:
+      - License Key
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /api/v1/licenses/claim/:
+    post:
+      description: Attach a license that was issued to your email address before you
+        had an account. The key must be unclaimed and issued to the email address
+        of the signed-in user.
+      operationId: v1_licenses_claim_create
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LicenseClaimRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/LicenseClaimRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/LicenseClaimRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LicenseKey"
+          description: ""
+        "404":
+          description: No claimable license for this key
+      summary: Claim a license key
+      tags:
+      - License Key
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /api/v1/licenses/trial/:
+    post:
+      description: "Create a free trial license for the signed-in user. Available\
+        \ only when the application's license rules enable `allow_free_trial`, and\
+        \ only once per user and application."
+      operationId: v1_licenses_trial_create
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LicenseTrialRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/LicenseTrialRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/LicenseTrialRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LicenseKey"
+          description: ""
+        "400":
+          description: Free trials are not offered for this application
+        "409":
+          description: The user already has a license for this application
+      summary: Start a free trial license
+      tags:
+      - License Key
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /api/v1/apps/{app_id}/license-rules/:
+    get:
+      description: "NON-ADMIN: Read or change the license policy, including free-trial\
+        \ settings, of an application in an organization you own or administer."
+      operationId: v1_apps_license_rules_retrieve
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LicenseRules"
+          description: ""
+      summary: Retrieve or update application license rules (non-admin)
+      tags:
+      - License Key
+      x-accepts:
+      - application/json
+    patch:
+      description: "NON-ADMIN: Read or change the license policy, including free-trial\
+        \ settings, of an application in an organization you own or administer."
+      operationId: v1_apps_license_rules_partial_update
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PatchedLicenseRulesRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/PatchedLicenseRulesRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/PatchedLicenseRulesRequest"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LicenseRules"
+          description: ""
+      summary: Retrieve or update application license rules (non-admin)
+      tags:
+      - License Key
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+    put:
+      description: "NON-ADMIN: Read or change the license policy, including free-trial\
+        \ settings, of an application in an organization you own or administer."
+      operationId: v1_apps_license_rules_update
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LicenseRulesRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/LicenseRulesRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/LicenseRulesRequest"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LicenseRules"
+          description: ""
+      summary: Retrieve or update application license rules (non-admin)
       tags:
       - License Key
       x-content-type: application/json
@@ -3529,6 +3709,41 @@ paths:
       x-content-type: application/json
       x-accepts:
       - application/json
+  /api/v1/builds/release-notes/:
+    patch:
+      description: "NON-ADMIN: Update the release notes of every build for an application\
+        \ in an organization you own or administer that matches the version number\
+        \ and component. `app` is required. Pass `track` to limit the update to one\
+        \ release track."
+      operationId: v1_builds_release_notes_partial_update
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PatchedBuildReleaseNotesUpdateRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/PatchedBuildReleaseNotesUpdateRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/PatchedBuildReleaseNotesUpdateRequest"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: "#/components/schemas/Build"
+                type: array
+          description: ""
+        "404":
+          description: No matching builds
+      summary: Update release notes by version (non-admin)
+      tags:
+      - Builds
+      x-content-type: application/json
+      x-accepts:
+      - application/json
   /api/v1/builds/{id}/:
     delete:
       description: "NON-ADMIN: Retrieve, update, or delete a build for an app in an\
@@ -3765,6 +3980,108 @@ paths:
       - Build Version Compatibility
       x-accepts:
       - application/json
+  /api/v1/public/builds/:
+    get:
+      description: "Stable builds of a publicly listed application, newest first,\
+        \ with release notes and download links. Use `latest=true` to keep only the\
+        \ newest build for each component and platform."
+      operationId: v1_public_builds_list
+      parameters:
+      - description: Public application id
+        explode: true
+        in: query
+        name: app
+        required: true
+        schema:
+          type: string
+        style: form
+      - explode: true
+        in: query
+        name: component
+        required: false
+        schema:
+          type: string
+        style: form
+      - explode: true
+        in: query
+        name: latest
+        required: false
+        schema:
+          type: boolean
+        style: form
+      - description: A page number within the paginated result set.
+        explode: true
+        in: query
+        name: page
+        required: false
+        schema:
+          type: integer
+        style: form
+      - description: Number of results to return per page.
+        explode: true
+        in: query
+        name: page_size
+        required: false
+        schema:
+          type: integer
+        style: form
+      - explode: true
+        in: query
+        name: platform
+        required: false
+        schema:
+          type: string
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedPublicBuildDownloadList"
+          description: ""
+      security:
+      - {}
+      summary: List public release history
+      tags:
+      - Builds
+      x-accepts:
+      - application/json
+  /api/v1/public/builds/{id}/:
+    get:
+      description: "A stable build of a publicly listed application, addressed by\
+        \ build id and `app`."
+      operationId: v1_public_builds_retrieve
+      parameters:
+      - description: Public application id
+        explode: true
+        in: query
+        name: app
+        required: true
+        schema:
+          type: string
+        style: form
+      - explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PublicBuildDownload"
+          description: ""
+      security:
+      - {}
+      summary: Retrieve a public build
+      tags:
+      - Builds
+      x-accepts:
+      - application/json
   /api/v1/public/build-version-compatibility/:
     post:
       description: Retrieve compatibility data filtered by client platform and application.
@@ -3832,12 +4149,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/PaginatedLicenseKeyList"
           description: ""
-        "201":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedLicenseKeyList"
-          description: ""
       summary: List or create license keys (admin only)
       tags:
       - License Key
@@ -3863,14 +4174,6 @@ paths:
           format: uuid
           type: string
         style: simple
-      - description: A page number within the paginated result set.
-        explode: true
-        in: query
-        name: page
-        required: false
-        schema:
-          type: integer
-        style: form
       requestBody:
         content:
           application/json:
@@ -3884,12 +4187,6 @@ paths:
               $ref: "#/components/schemas/LicenseKeyRequest"
         required: true
       responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedLicenseKeyList"
-          description: ""
         "201":
           content:
             application/json:
@@ -3897,6 +4194,178 @@ paths:
                 $ref: "#/components/schemas/LicenseKey"
           description: ""
       summary: List or create license keys (admin only)
+      tags:
+      - License Key
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /api/v1/admin/organizations/{organization_id}/apps/{app_id}/licenses/bulk/:
+    post:
+      description: "ADMIN ONLY: Issue several licenses without a payment for the selected\
+        \ application, either to a list of email addresses (`recipients`) or as unassigned\
+        \ keys (`count`). Addresses without an account receive an unclaimed key. At\
+        \ most `LICENSE_BULK_MAX` keys per request."
+      operationId: v1_admin_organizations_apps_licenses_bulk_create
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: organization_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LicenseBulkIssueRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/LicenseBulkIssueRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/LicenseBulkIssueRequest"
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LicenseBulkIssueResponse"
+          description: ""
+      summary: Bulk issue license keys (admin only)
+      tags:
+      - License Key
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /api/v1/admin/organizations/{organization_id}/apps/{app_id}/license-rules/:
+    get:
+      description: "ADMIN ONLY: Read or change the license policy, including free-trial\
+        \ settings, of the selected app."
+      operationId: v1_admin_organizations_apps_license_rules_retrieve
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: organization_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LicenseRules"
+          description: ""
+      summary: Retrieve or update application license rules (admin only)
+      tags:
+      - License Key
+      x-accepts:
+      - application/json
+    patch:
+      description: "ADMIN ONLY: Read or change the license policy, including free-trial\
+        \ settings, of the selected app."
+      operationId: v1_admin_organizations_apps_license_rules_partial_update
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: organization_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PatchedLicenseRulesRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/PatchedLicenseRulesRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/PatchedLicenseRulesRequest"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LicenseRules"
+          description: ""
+      summary: Retrieve or update application license rules (admin only)
+      tags:
+      - License Key
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+    put:
+      description: "ADMIN ONLY: Read or change the license policy, including free-trial\
+        \ settings, of the selected app."
+      operationId: v1_admin_organizations_apps_license_rules_update
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: organization_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LicenseRulesRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/LicenseRulesRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/LicenseRulesRequest"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LicenseRules"
+          description: ""
+      summary: Retrieve or update application license rules (admin only)
       tags:
       - License Key
       x-content-type: application/json
@@ -3910,10 +4379,12 @@ paths:
         \ less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple\
         \ properties within one filter are ORed. Allowed properties for this endpoint:\
         \ `checksum_policy` (string), `created_at` (datetime), `expires_at` (datetime),\
-        \ `is_active` (boolean), `key` (string), `last_validated` (datetime), `max_activations`\
-        \ (int), `user__email` (string). Optional `ordering` is one of `key`, `user__email`,\
-        \ `max_activations`, `checksum_policy`, `is_active`, `created_at`, `expires_at`,\
-        \ `last_validated`, with an optional leading `-`."
+        \ `is_active` (boolean), `key` (string), `last_validated` (datetime), `license_type`\
+        \ (string), `max_activations` (int), `note` (string), `recipient_email` (string),\
+        \ `user__email` (string). Optional `ordering` is one of `key`, `user__email`,\
+        \ `recipient_email`, `license_type`, `note`, `max_activations`, `checksum_policy`,\
+        \ `is_active`, `created_at`, `expires_at`, `last_validated`, with an optional\
+        \ leading `-`."
       operationId: v1_admin_organizations_apps_licenses_query_create
       parameters:
       - explode: false
@@ -4151,6 +4622,57 @@ paths:
       summary: "Retrieve, update, or delete a license key (admin only)"
       tags:
       - License Key
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /api/v1/admin/organizations/{organization_id}/apps/{app_id}/builds/release-notes/:
+    patch:
+      description: "ADMIN ONLY: Update the release notes of every build in the selected\
+        \ application that matches the version number and component. Pass `track`\
+        \ to limit the update to one release track."
+      operationId: v1_admin_organizations_apps_builds_release_notes_partial_update
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: organization_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PatchedBuildReleaseNotesUpdateRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/PatchedBuildReleaseNotesUpdateRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/PatchedBuildReleaseNotesUpdateRequest"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: "#/components/schemas/Build"
+                type: array
+          description: ""
+        "404":
+          description: No matching builds
+      summary: Update release notes by version (admin only)
+      tags:
+      - Builds
       x-content-type: application/json
       x-accepts:
       - application/json
@@ -25846,8 +26368,10 @@ components:
         allow_bug_reports: true
         allow_task_submissions: true
         require_task_completion: true
+        issue_license_on_join: true
+        license_days: 1
         is_active: true
-        created_by: 6
+        created_by: 1
         created_at: 2000-01-23T04:56:07.000+00:00
         updated_at: 2000-01-23T04:56:07.000+00:00
       properties:
@@ -25901,6 +26425,14 @@ components:
           type: boolean
         require_task_completion:
           type: boolean
+        issue_license_on_join:
+          description: "Issue a beta license key to each tester who joins, so the\
+            \ program needs no payment."
+          type: boolean
+        license_days:
+          minimum: 1
+          nullable: true
+          type: integer
         is_active:
           type: boolean
         created_by:
@@ -26059,6 +26591,8 @@ components:
         allow_bug_reports: true
         allow_task_submissions: true
         require_task_completion: true
+        issue_license_on_join: true
+        license_days: 1
         is_active: true
       properties:
         app:
@@ -26095,6 +26629,14 @@ components:
           type: boolean
         require_task_completion:
           type: boolean
+        issue_license_on_join:
+          description: "Issue a beta license key to each tester who joins, so the\
+            \ program needs no payment."
+          type: boolean
+        license_days:
+          minimum: 1
+          nullable: true
+          type: integer
         is_active:
           type: boolean
       required:
@@ -27519,6 +28061,16 @@ components:
       - status_synced
       - repository_refreshed
       - repository_failed
+      type: string
+    ExpirationPolicyEnum:
+      description: |-
+        * `never` - Never expires
+        * `fixed_days` - Expires after a fixed number of days from creation
+        * `per_license` - Expiration set individually on each license
+      enum:
+      - never
+      - fixed_days
+      - per_license
       type: string
     ExternalSystemLink:
       example:
@@ -29242,11 +29794,145 @@ components:
       required:
       - machine_id
       type: object
+    LicenseBulkIssueRequest:
+      description: "Issue several complimentary licenses in one request, either to\
+        \ listed emails or as unassigned keys."
+      example:
+        app: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        license_type: ""
+        recipients:
+        - recipients
+        - recipients
+        count: 1
+        expires_at: 2000-01-23T04:56:07.000+00:00
+        max_activations: 1
+        checksum_policy: strict
+        note: note
+        send_email: true
+      properties:
+        app:
+          format: uuid
+          type: string
+        license_type:
+          allOf:
+          - $ref: "#/components/schemas/LicenseTypeEnum"
+          default: beta
+        recipients:
+          items:
+            format: email
+            minLength: 1
+            type: string
+          type: array
+        count:
+          minimum: 1
+          type: integer
+        expires_at:
+          format: date-time
+          nullable: true
+          type: string
+        max_activations:
+          minimum: 1
+          nullable: true
+          type: integer
+        checksum_policy:
+          enum:
+          - strict
+          - allow_any
+          - null
+          nullable: true
+          type: string
+        note:
+          type: string
+        send_email:
+          default: true
+          type: boolean
+      type: object
+    LicenseBulkIssueResponse:
+      example:
+        count: 0
+        results:
+        - key: key
+          app: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          user: 0
+          recipient_email: recipient_email
+          is_unclaimed: true
+          license_type: paid
+          note: note
+          max_activations: 5559347081229897728
+          effective_max_activations: 1
+          checksum_policy: strict
+          effective_checksum_policy: effective_checksum_policy
+          is_active: true
+          created_at: 2000-01-23T04:56:07.000+00:00
+          expires_at: 2000-01-23T04:56:07.000+00:00
+          last_validated: 2000-01-23T04:56:07.000+00:00
+          activations:
+          - machine_id: machine_id
+            last_accepted_build: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            is_active: true
+            activated_at: 2000-01-23T04:56:07.000+00:00
+            last_seen: 2000-01-23T04:56:07.000+00:00
+          - machine_id: machine_id
+            last_accepted_build: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            is_active: true
+            activated_at: 2000-01-23T04:56:07.000+00:00
+            last_seen: 2000-01-23T04:56:07.000+00:00
+        - key: key
+          app: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          user: 0
+          recipient_email: recipient_email
+          is_unclaimed: true
+          license_type: paid
+          note: note
+          max_activations: 5559347081229897728
+          effective_max_activations: 1
+          checksum_policy: strict
+          effective_checksum_policy: effective_checksum_policy
+          is_active: true
+          created_at: 2000-01-23T04:56:07.000+00:00
+          expires_at: 2000-01-23T04:56:07.000+00:00
+          last_validated: 2000-01-23T04:56:07.000+00:00
+          activations:
+          - machine_id: machine_id
+            last_accepted_build: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            is_active: true
+            activated_at: 2000-01-23T04:56:07.000+00:00
+            last_seen: 2000-01-23T04:56:07.000+00:00
+          - machine_id: machine_id
+            last_accepted_build: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            is_active: true
+            activated_at: 2000-01-23T04:56:07.000+00:00
+            last_seen: 2000-01-23T04:56:07.000+00:00
+      properties:
+        count:
+          type: integer
+        results:
+          items:
+            $ref: "#/components/schemas/LicenseKey"
+          type: array
+      required:
+      - count
+      - results
+      type: object
+    LicenseClaimRequest:
+      example:
+        key: key
+      properties:
+        key:
+          minLength: 1
+          type: string
+      required:
+      - key
+      type: object
     LicenseKey:
       example:
         key: key
         app: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
         user: 0
+        recipient_email: recipient_email
+        is_unclaimed: true
+        license_type: paid
+        note: note
         max_activations: 5559347081229897728
         effective_max_activations: 1
         checksum_policy: strict
@@ -29274,7 +29960,18 @@ components:
           format: uuid
           type: string
         user:
+          nullable: true
           type: integer
+        recipient_email:
+          format: email
+          type: string
+        is_unclaimed:
+          readOnly: true
+          type: boolean
+        license_type:
+          $ref: "#/components/schemas/LicenseTypeEnum"
+        note:
+          type: string
         max_activations:
           format: int64
           maximum: 9223372036854775807
@@ -29320,13 +30017,16 @@ components:
       - created_at
       - effective_checksum_policy
       - effective_max_activations
+      - is_unclaimed
       - key
-      - user
       type: object
     LicenseKeyRequest:
       example:
         app: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
         user: 0
+        recipient_email: recipient_email
+        license_type: paid
+        note: note
         max_activations: 5559347081229897728
         checksum_policy: strict
         is_active: true
@@ -29337,7 +30037,15 @@ components:
           format: uuid
           type: string
         user:
+          nullable: true
           type: integer
+        recipient_email:
+          format: email
+          type: string
+        license_type:
+          $ref: "#/components/schemas/LicenseTypeEnum"
+        note:
+          type: string
         max_activations:
           format: int64
           maximum: 9223372036854775807
@@ -29364,8 +30072,124 @@ components:
           type: string
       required:
       - app
-      - user
       type: object
+    LicenseRules:
+      example:
+        id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        app: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        max_activations: 1
+        expiration_policy: never
+        default_expiration_days: 5559347081229897728
+        checksum_policy: strict
+        allow_free_trial: true
+        trial_days: 1
+        is_active: true
+        created_at: 2000-01-23T04:56:07.000+00:00
+        updated_at: 2000-01-23T04:56:07.000+00:00
+      properties:
+        id:
+          format: uuid
+          readOnly: true
+          type: string
+        app:
+          format: uuid
+          readOnly: true
+          type: string
+        max_activations:
+          minimum: 1
+          type: integer
+        expiration_policy:
+          $ref: "#/components/schemas/ExpirationPolicyEnum"
+        default_expiration_days:
+          description: Used when expiration_policy is fixed_days.
+          format: int64
+          maximum: 9223372036854775807
+          minimum: 0
+          nullable: true
+          type: integer
+        checksum_policy:
+          $ref: "#/components/schemas/ChecksumPolicyEnum"
+        allow_free_trial:
+          description: Let signed-in users start one self-service free trial license
+            for this application.
+          type: boolean
+        trial_days:
+          minimum: 1
+          type: integer
+        is_active:
+          type: boolean
+        created_at:
+          format: date-time
+          readOnly: true
+          type: string
+        updated_at:
+          format: date-time
+          readOnly: true
+          type: string
+      required:
+      - app
+      - created_at
+      - id
+      - updated_at
+      type: object
+    LicenseRulesRequest:
+      example:
+        max_activations: 1
+        expiration_policy: never
+        default_expiration_days: 5559347081229897728
+        checksum_policy: strict
+        allow_free_trial: true
+        trial_days: 1
+        is_active: true
+      properties:
+        max_activations:
+          minimum: 1
+          type: integer
+        expiration_policy:
+          $ref: "#/components/schemas/ExpirationPolicyEnum"
+        default_expiration_days:
+          description: Used when expiration_policy is fixed_days.
+          format: int64
+          maximum: 9223372036854775807
+          minimum: 0
+          nullable: true
+          type: integer
+        checksum_policy:
+          $ref: "#/components/schemas/ChecksumPolicyEnum"
+        allow_free_trial:
+          description: Let signed-in users start one self-service free trial license
+            for this application.
+          type: boolean
+        trial_days:
+          minimum: 1
+          type: integer
+        is_active:
+          type: boolean
+      type: object
+    LicenseTrialRequest:
+      example:
+        app: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+      properties:
+        app:
+          format: uuid
+          type: string
+      required:
+      - app
+      type: object
+    LicenseTypeEnum:
+      description: |-
+        * `paid` - Paid
+        * `trial` - Free trial
+        * `complimentary` - Complimentary
+        * `beta` - Beta tester
+        * `development` - Development
+      enum:
+      - paid
+      - trial
+      - complimentary
+      - beta
+      - development
+      type: string
     ListFilterItemRequest:
       example:
         value: ""
@@ -31497,8 +32321,10 @@ components:
           allow_bug_reports: true
           allow_task_submissions: true
           require_task_completion: true
+          issue_license_on_join: true
+          license_days: 1
           is_active: true
-          created_by: 6
+          created_by: 1
           created_at: 2000-01-23T04:56:07.000+00:00
           updated_at: 2000-01-23T04:56:07.000+00:00
         - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
@@ -31517,8 +32343,10 @@ components:
           allow_bug_reports: true
           allow_task_submissions: true
           require_task_completion: true
+          issue_license_on_join: true
+          license_days: 1
           is_active: true
-          created_by: 6
+          created_by: 1
           created_at: 2000-01-23T04:56:07.000+00:00
           updated_at: 2000-01-23T04:56:07.000+00:00
       properties:
@@ -32458,6 +33286,10 @@ components:
         - key: key
           app: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
           user: 0
+          recipient_email: recipient_email
+          is_unclaimed: true
+          license_type: paid
+          note: note
           max_activations: 5559347081229897728
           effective_max_activations: 1
           checksum_policy: strict
@@ -32480,6 +33312,10 @@ components:
         - key: key
           app: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
           user: 0
+          recipient_email: recipient_email
+          is_unclaimed: true
+          license_type: paid
+          note: note
           max_activations: 5559347081229897728
           effective_max_activations: 1
           checksum_policy: strict
@@ -33289,6 +34125,7 @@ components:
             released_at: 2000-01-23T04:56:07.000+00:00
             download_links: ""
             checksum: checksum
+          free_trial_days: 0
           organization: ""
         - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
           name: name
@@ -33332,6 +34169,7 @@ components:
             released_at: 2000-01-23T04:56:07.000+00:00
             download_links: ""
             checksum: checksum
+          free_trial_days: 0
           organization: ""
       properties:
         count:
@@ -33350,6 +34188,54 @@ components:
         results:
           items:
             $ref: "#/components/schemas/PublicApp"
+          type: array
+      required:
+      - count
+      - results
+      type: object
+    PaginatedPublicBuildDownloadList:
+      example:
+        count: 123
+        next: http://api.example.org/accounts/?page=4
+        previous: http://api.example.org/accounts/?page=2
+        results:
+        - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          version_number: version_number
+          release_notes: release_notes
+          release_link: https://openapi-generator.tech
+          platform: ""
+          deployment_type: ""
+          component: ""
+          released_at: 2000-01-23T04:56:07.000+00:00
+          download_links: ""
+          checksum: checksum
+        - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          version_number: version_number
+          release_notes: release_notes
+          release_link: https://openapi-generator.tech
+          platform: ""
+          deployment_type: ""
+          component: ""
+          released_at: 2000-01-23T04:56:07.000+00:00
+          download_links: ""
+          checksum: checksum
+      properties:
+        count:
+          example: 123
+          type: integer
+        next:
+          example: http://api.example.org/accounts/?page=4
+          format: uri
+          nullable: true
+          type: string
+        previous:
+          example: http://api.example.org/accounts/?page=2
+          format: uri
+          nullable: true
+          type: string
+        results:
+          items:
+            $ref: "#/components/schemas/PublicBuildDownload"
           type: array
       required:
       - count
@@ -34170,6 +35056,8 @@ components:
         allow_bug_reports: true
         allow_task_submissions: true
         require_task_completion: true
+        issue_license_on_join: true
+        license_days: 1
         is_active: true
       properties:
         app:
@@ -34206,6 +35094,14 @@ components:
           type: boolean
         require_task_completion:
           type: boolean
+        issue_license_on_join:
+          description: "Issue a beta license key to each tester who joins, so the\
+            \ program needs no payment."
+          type: boolean
+        license_days:
+          minimum: 1
+          nullable: true
+          type: integer
         is_active:
           type: boolean
       type: object
@@ -34351,6 +35247,30 @@ components:
           type: integer
         blog_status:
           $ref: "#/components/schemas/BlogStatusEnum"
+      type: object
+    PatchedBuildReleaseNotesUpdateRequest:
+      description: Update the release notes of every build sharing a version and component
+        within one app.
+      example:
+        app: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        version_number: version_number
+        component: server
+        track: stable
+        release_notes: release_notes
+      properties:
+        app:
+          format: uuid
+          type: string
+        version_number:
+          maxLength: 10
+          minLength: 1
+          type: string
+        component:
+          $ref: "#/components/schemas/ComponentEnum"
+        track:
+          $ref: "#/components/schemas/TrackEnum"
+        release_notes:
+          type: string
       type: object
     PatchedBuildRequest:
       example:
@@ -34705,6 +35625,9 @@ components:
       example:
         app: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
         user: 0
+        recipient_email: recipient_email
+        license_type: paid
+        note: note
         max_activations: 5559347081229897728
         checksum_policy: strict
         is_active: true
@@ -34715,7 +35638,15 @@ components:
           format: uuid
           type: string
         user:
+          nullable: true
           type: integer
+        recipient_email:
+          format: email
+          type: string
+        license_type:
+          $ref: "#/components/schemas/LicenseTypeEnum"
+        note:
+          type: string
         max_activations:
           format: int64
           maximum: 9223372036854775807
@@ -34740,6 +35671,40 @@ components:
           format: date-time
           nullable: true
           type: string
+      type: object
+    PatchedLicenseRulesRequest:
+      example:
+        max_activations: 1
+        expiration_policy: never
+        default_expiration_days: 5559347081229897728
+        checksum_policy: strict
+        allow_free_trial: true
+        trial_days: 1
+        is_active: true
+      properties:
+        max_activations:
+          minimum: 1
+          type: integer
+        expiration_policy:
+          $ref: "#/components/schemas/ExpirationPolicyEnum"
+        default_expiration_days:
+          description: Used when expiration_policy is fixed_days.
+          format: int64
+          maximum: 9223372036854775807
+          minimum: 0
+          nullable: true
+          type: integer
+        checksum_policy:
+          $ref: "#/components/schemas/ChecksumPolicyEnum"
+        allow_free_trial:
+          description: Let signed-in users start one self-service free trial license
+            for this application.
+          type: boolean
+        trial_days:
+          minimum: 1
+          type: integer
+        is_active:
+          type: boolean
       type: object
     PatchedModuleRequest:
       example:
@@ -36081,6 +37046,7 @@ components:
           released_at: 2000-01-23T04:56:07.000+00:00
           download_links: ""
           checksum: checksum
+        free_trial_days: 0
         organization: ""
       properties:
         id:
@@ -36134,6 +37100,10 @@ components:
             $ref: "#/components/schemas/PublicBuildDownload"
           readOnly: true
           type: array
+        free_trial_days:
+          nullable: true
+          readOnly: true
+          type: integer
         organization:
           allOf:
           - $ref: "#/components/schemas/PublicOrganization"
@@ -36142,6 +37112,7 @@ components:
       - category
       - description
       - downloads
+      - free_trial_days
       - id
       - links
       - logo_url

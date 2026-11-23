@@ -25,7 +25,9 @@ const testimonials = await lokstep.public.testimonials.list();
 const pricing = await lokstep.public.pricing.list();
 ```
 
-`pricing`, `features`, `changelog`, `announcements`, and `downloads` raise `LokSTEPError` with code `unsupported` because those operations are not in the OpenAPI contract. `products`, `testimonials`, `blog`, `faq`, and `newsletters` call the generated public endpoints.
+`pricing`, `features`, and `announcements` raise `LokSTEPError` with code `unsupported` because those operations are not in the OpenAPI contract. `products`, `testimonials`, `blog`, `faq`, `newsletters`, `downloads`, and `changelog` call the generated public endpoints. `downloads.list()` returns the newest stable build per component and platform, `changelog.list()` the whole stable release history with release notes; both accept `component`, `platform`, `page`, and `pageSize`.
+
+Licensing without a payment (org owners and admins): `licensing.issue(body)`, `licensing.issueBulk({ recipients | count, license_type })`. A signed-in user can `licensing.startTrial()` when the app offers a free trial and `licensing.claim(key)` for a key issued to their email. Owners manage trial settings with `licensing.getRules()` and `licensing.updateRules({ allow_free_trial, trial_days })`. `builds.updateReleaseNotes({ versionNumber, component, releaseNotes })` rewrites the notes of every platform build of a version.
 
 Public requests do not send `Authorization`. `apiKey` is sent as `Authorization: Api-Key ...` and is preferred over `accessToken` (`Authorization: Bearer ...`). Authenticated modules are `licensing`, `builds`, `payments`, `beta`, `feedback`, and `analytics`. `lokstep.raw` is the `openapi-fetch` client typed by the generated schema.
 

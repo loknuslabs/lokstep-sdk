@@ -38,6 +38,9 @@ class BetaProgramRequest:
         allow_bug_reports (bool | Unset):
         allow_task_submissions (bool | Unset):
         require_task_completion (bool | Unset):
+        issue_license_on_join (bool | Unset): Issue a beta license key to each tester who joins, so the program needs no
+            payment.
+        license_days (int | None | Unset):
         is_active (bool | Unset):
     """
 
@@ -53,6 +56,8 @@ class BetaProgramRequest:
     allow_bug_reports: bool | Unset = UNSET
     allow_task_submissions: bool | Unset = UNSET
     require_task_completion: bool | Unset = UNSET
+    issue_license_on_join: bool | Unset = UNSET
+    license_days: int | None | Unset = UNSET
     is_active: bool | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
@@ -95,6 +100,14 @@ class BetaProgramRequest:
 
         require_task_completion = self.require_task_completion
 
+        issue_license_on_join = self.issue_license_on_join
+
+        license_days: int | None | Unset
+        if isinstance(self.license_days, Unset):
+            license_days = UNSET
+        else:
+            license_days = self.license_days
+
         is_active = self.is_active
 
         field_dict: dict[str, Any] = {}
@@ -125,6 +138,10 @@ class BetaProgramRequest:
             field_dict["allow_task_submissions"] = allow_task_submissions
         if require_task_completion is not UNSET:
             field_dict["require_task_completion"] = require_task_completion
+        if issue_license_on_join is not UNSET:
+            field_dict["issue_license_on_join"] = issue_license_on_join
+        if license_days is not UNSET:
+            field_dict["license_days"] = license_days
         if is_active is not UNSET:
             field_dict["is_active"] = is_active
 
@@ -188,6 +205,24 @@ class BetaProgramRequest:
                     (None, str(self.require_task_completion).encode(), "text/plain"),
                 )
             )
+
+        if not isinstance(self.issue_license_on_join, Unset):
+            files.append(
+                (
+                    "issue_license_on_join",
+                    (None, str(self.issue_license_on_join).encode(), "text/plain"),
+                )
+            )
+
+        if not isinstance(self.license_days, Unset):
+            if isinstance(self.license_days, int):
+                files.append(
+                    ("license_days", (None, str(self.license_days).encode(), "text/plain"))
+                )
+            else:
+                files.append(
+                    ("license_days", (None, str(self.license_days).encode(), "text/plain"))
+                )
 
         if not isinstance(self.is_active, Unset):
             files.append(("is_active", (None, str(self.is_active).encode(), "text/plain")))
@@ -259,6 +294,17 @@ class BetaProgramRequest:
 
         require_task_completion = d.pop("require_task_completion", UNSET)
 
+        issue_license_on_join = d.pop("issue_license_on_join", UNSET)
+
+        def _parse_license_days(data: object) -> int | None | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(int | None | Unset, data)
+
+        license_days = _parse_license_days(d.pop("license_days", UNSET))
+
         is_active = d.pop("is_active", UNSET)
 
         beta_program_request = cls(
@@ -274,6 +320,8 @@ class BetaProgramRequest:
             allow_bug_reports=allow_bug_reports,
             allow_task_submissions=allow_task_submissions,
             require_task_completion=require_task_completion,
+            issue_license_on_join=issue_license_on_join,
+            license_days=license_days,
             is_active=is_active,
         )
 

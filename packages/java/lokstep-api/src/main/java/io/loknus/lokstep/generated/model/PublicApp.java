@@ -180,6 +180,11 @@ public class PublicApp {
   @javax.annotation.Nonnull
   private List<PublicBuildDownload> downloads = new ArrayList<>();
 
+  public static final String SERIALIZED_NAME_FREE_TRIAL_DAYS = "free_trial_days";
+  @SerializedName(SERIALIZED_NAME_FREE_TRIAL_DAYS)
+  @javax.annotation.Nullable
+  private Integer freeTrialDays;
+
   public static final String SERIALIZED_NAME_ORGANIZATION = "organization";
   @SerializedName(SERIALIZED_NAME_ORGANIZATION)
   @javax.annotation.Nonnull
@@ -199,6 +204,7 @@ public class PublicApp {
      CategoryEnum category, 
      List<AppLink> links, 
      List<PublicBuildDownload> downloads, 
+     Integer freeTrialDays, 
      PublicOrganization organization
   ) {
     this();
@@ -212,6 +218,7 @@ public class PublicApp {
     this.category = category;
     this.links = links;
     this.downloads = downloads;
+    this.freeTrialDays = freeTrialDays;
     this.organization = organization;
   }
 
@@ -326,6 +333,17 @@ public class PublicApp {
 
 
   /**
+   * Get freeTrialDays
+   * @return freeTrialDays
+   */
+  @javax.annotation.Nullable
+  public Integer getFreeTrialDays() {
+    return freeTrialDays;
+  }
+
+
+
+  /**
    * Get organization
    * @return organization
    */
@@ -356,12 +374,13 @@ public class PublicApp {
         Objects.equals(this.category, publicApp.category) &&
         Objects.equals(this.links, publicApp.links) &&
         Objects.equals(this.downloads, publicApp.downloads) &&
+        Objects.equals(this.freeTrialDays, publicApp.freeTrialDays) &&
         Objects.equals(this.organization, publicApp.organization);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(id, name, slug, tagline, description, logoUrl, websiteUrl, category, links, downloads, organization);
+    return Objects.hash(id, name, slug, tagline, description, logoUrl, websiteUrl, category, links, downloads, freeTrialDays, organization);
   }
 
   @Override
@@ -378,6 +397,7 @@ public class PublicApp {
     sb.append("    category: ").append(toIndentedString(category)).append("\n");
     sb.append("    links: ").append(toIndentedString(links)).append("\n");
     sb.append("    downloads: ").append(toIndentedString(downloads)).append("\n");
+    sb.append("    freeTrialDays: ").append(toIndentedString(freeTrialDays)).append("\n");
     sb.append("    organization: ").append(toIndentedString(organization)).append("\n");
     sb.append("}");
     return sb.toString();
@@ -397,10 +417,10 @@ public class PublicApp {
 
   static {
     // a set of all properties/fields (JSON key names)
-    openapiFields = new HashSet<String>(Arrays.asList("id", "name", "slug", "tagline", "description", "logo_url", "website_url", "category", "links", "downloads", "organization"));
+    openapiFields = new HashSet<String>(Arrays.asList("id", "name", "slug", "tagline", "description", "logo_url", "website_url", "category", "links", "downloads", "free_trial_days", "organization"));
 
     // a set of required properties/fields (JSON key names)
-    openapiRequiredFields = new HashSet<String>(Arrays.asList("id", "name", "slug", "tagline", "description", "logo_url", "website_url", "category", "links", "downloads", "organization"));
+    openapiRequiredFields = new HashSet<String>(Arrays.asList("id", "name", "slug", "tagline", "description", "logo_url", "website_url", "category", "links", "downloads", "free_trial_days", "organization"));
   }
 
   /**

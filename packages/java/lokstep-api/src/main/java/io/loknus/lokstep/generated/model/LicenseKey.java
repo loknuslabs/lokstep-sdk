@@ -20,6 +20,7 @@ import com.google.gson.annotations.SerializedName;
 import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonWriter;
 import io.loknus.lokstep.generated.model.LicenseActivation;
+import io.loknus.lokstep.generated.model.LicenseTypeEnum;
 import java.io.IOException;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
@@ -68,8 +69,28 @@ public class LicenseKey {
 
   public static final String SERIALIZED_NAME_USER = "user";
   @SerializedName(SERIALIZED_NAME_USER)
-  @javax.annotation.Nonnull
+  @javax.annotation.Nullable
   private Integer user;
+
+  public static final String SERIALIZED_NAME_RECIPIENT_EMAIL = "recipient_email";
+  @SerializedName(SERIALIZED_NAME_RECIPIENT_EMAIL)
+  @javax.annotation.Nullable
+  private String recipientEmail;
+
+  public static final String SERIALIZED_NAME_IS_UNCLAIMED = "is_unclaimed";
+  @SerializedName(SERIALIZED_NAME_IS_UNCLAIMED)
+  @javax.annotation.Nonnull
+  private Boolean isUnclaimed;
+
+  public static final String SERIALIZED_NAME_LICENSE_TYPE = "license_type";
+  @SerializedName(SERIALIZED_NAME_LICENSE_TYPE)
+  @javax.annotation.Nullable
+  private LicenseTypeEnum licenseType;
+
+  public static final String SERIALIZED_NAME_NOTE = "note";
+  @SerializedName(SERIALIZED_NAME_NOTE)
+  @javax.annotation.Nullable
+  private String note;
 
   public static final String SERIALIZED_NAME_MAX_ACTIVATIONS = "max_activations";
   @SerializedName(SERIALIZED_NAME_MAX_ACTIVATIONS)
@@ -175,6 +196,7 @@ public class LicenseKey {
 
   public LicenseKey(
      String key, 
+     Boolean isUnclaimed, 
      Integer effectiveMaxActivations, 
      String effectiveChecksumPolicy, 
      OffsetDateTime createdAt, 
@@ -182,6 +204,7 @@ public class LicenseKey {
   ) {
     this();
     this.key = key;
+    this.isUnclaimed = isUnclaimed;
     this.effectiveMaxActivations = effectiveMaxActivations;
     this.effectiveChecksumPolicy = effectiveChecksumPolicy;
     this.createdAt = createdAt;
@@ -218,7 +241,7 @@ public class LicenseKey {
   }
 
 
-  public LicenseKey user(@javax.annotation.Nonnull Integer user) {
+  public LicenseKey user(@javax.annotation.Nullable Integer user) {
     this.user = user;
     return this;
   }
@@ -227,13 +250,81 @@ public class LicenseKey {
    * Get user
    * @return user
    */
-  @javax.annotation.Nonnull
+  @javax.annotation.Nullable
   public Integer getUser() {
     return user;
   }
 
-  public void setUser(@javax.annotation.Nonnull Integer user) {
+  public void setUser(@javax.annotation.Nullable Integer user) {
     this.user = user;
+  }
+
+
+  public LicenseKey recipientEmail(@javax.annotation.Nullable String recipientEmail) {
+    this.recipientEmail = recipientEmail;
+    return this;
+  }
+
+  /**
+   * Get recipientEmail
+   * @return recipientEmail
+   */
+  @javax.annotation.Nullable
+  public String getRecipientEmail() {
+    return recipientEmail;
+  }
+
+  public void setRecipientEmail(@javax.annotation.Nullable String recipientEmail) {
+    this.recipientEmail = recipientEmail;
+  }
+
+
+  /**
+   * Get isUnclaimed
+   * @return isUnclaimed
+   */
+  @javax.annotation.Nonnull
+  public Boolean getIsUnclaimed() {
+    return isUnclaimed;
+  }
+
+
+
+  public LicenseKey licenseType(@javax.annotation.Nullable LicenseTypeEnum licenseType) {
+    this.licenseType = licenseType;
+    return this;
+  }
+
+  /**
+   * Get licenseType
+   * @return licenseType
+   */
+  @javax.annotation.Nullable
+  public LicenseTypeEnum getLicenseType() {
+    return licenseType;
+  }
+
+  public void setLicenseType(@javax.annotation.Nullable LicenseTypeEnum licenseType) {
+    this.licenseType = licenseType;
+  }
+
+
+  public LicenseKey note(@javax.annotation.Nullable String note) {
+    this.note = note;
+    return this;
+  }
+
+  /**
+   * Get note
+   * @return note
+   */
+  @javax.annotation.Nullable
+  public String getNote() {
+    return note;
+  }
+
+  public void setNote(@javax.annotation.Nullable String note) {
+    this.note = note;
   }
 
 
@@ -391,6 +482,10 @@ public class LicenseKey {
     return Objects.equals(this.key, licenseKey.key) &&
         Objects.equals(this.app, licenseKey.app) &&
         Objects.equals(this.user, licenseKey.user) &&
+        Objects.equals(this.recipientEmail, licenseKey.recipientEmail) &&
+        Objects.equals(this.isUnclaimed, licenseKey.isUnclaimed) &&
+        Objects.equals(this.licenseType, licenseKey.licenseType) &&
+        Objects.equals(this.note, licenseKey.note) &&
         Objects.equals(this.maxActivations, licenseKey.maxActivations) &&
         Objects.equals(this.effectiveMaxActivations, licenseKey.effectiveMaxActivations) &&
         Objects.equals(this.checksumPolicy, licenseKey.checksumPolicy) &&
@@ -404,7 +499,7 @@ public class LicenseKey {
 
   @Override
   public int hashCode() {
-    return Objects.hash(key, app, user, maxActivations, effectiveMaxActivations, checksumPolicy, effectiveChecksumPolicy, isActive, createdAt, expiresAt, lastValidated, activations);
+    return Objects.hash(key, app, user, recipientEmail, isUnclaimed, licenseType, note, maxActivations, effectiveMaxActivations, checksumPolicy, effectiveChecksumPolicy, isActive, createdAt, expiresAt, lastValidated, activations);
   }
 
   @Override
@@ -414,6 +509,10 @@ public class LicenseKey {
     sb.append("    key: ").append(toIndentedString(key)).append("\n");
     sb.append("    app: ").append(toIndentedString(app)).append("\n");
     sb.append("    user: ").append(toIndentedString(user)).append("\n");
+    sb.append("    recipientEmail: ").append(toIndentedString(recipientEmail)).append("\n");
+    sb.append("    isUnclaimed: ").append(toIndentedString(isUnclaimed)).append("\n");
+    sb.append("    licenseType: ").append(toIndentedString(licenseType)).append("\n");
+    sb.append("    note: ").append(toIndentedString(note)).append("\n");
     sb.append("    maxActivations: ").append(toIndentedString(maxActivations)).append("\n");
     sb.append("    effectiveMaxActivations: ").append(toIndentedString(effectiveMaxActivations)).append("\n");
     sb.append("    checksumPolicy: ").append(toIndentedString(checksumPolicy)).append("\n");
@@ -441,10 +540,10 @@ public class LicenseKey {
 
   static {
     // a set of all properties/fields (JSON key names)
-    openapiFields = new HashSet<String>(Arrays.asList("key", "app", "user", "max_activations", "effective_max_activations", "checksum_policy", "effective_checksum_policy", "is_active", "created_at", "expires_at", "last_validated", "activations"));
+    openapiFields = new HashSet<String>(Arrays.asList("key", "app", "user", "recipient_email", "is_unclaimed", "license_type", "note", "max_activations", "effective_max_activations", "checksum_policy", "effective_checksum_policy", "is_active", "created_at", "expires_at", "last_validated", "activations"));
 
     // a set of required properties/fields (JSON key names)
-    openapiRequiredFields = new HashSet<String>(Arrays.asList("key", "app", "user", "effective_max_activations", "effective_checksum_policy", "created_at", "activations"));
+    openapiRequiredFields = new HashSet<String>(Arrays.asList("key", "app", "is_unclaimed", "effective_max_activations", "effective_checksum_policy", "created_at", "activations"));
   }
 
   /**
@@ -480,6 +579,16 @@ public class LicenseKey {
       }
       if (!jsonObj.get("app").isJsonPrimitive()) {
         throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `app` to be a primitive type in the JSON string but got `%s`", jsonObj.get("app").toString()));
+      }
+      if ((jsonObj.get("recipient_email") != null && !jsonObj.get("recipient_email").isJsonNull()) && !jsonObj.get("recipient_email").isJsonPrimitive()) {
+        throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `recipient_email` to be a primitive type in the JSON string but got `%s`", jsonObj.get("recipient_email").toString()));
+      }
+      // validate the optional field `license_type`
+      if (jsonObj.get("license_type") != null && !jsonObj.get("license_type").isJsonNull()) {
+        LicenseTypeEnum.validateJsonElement(jsonObj.get("license_type"));
+      }
+      if ((jsonObj.get("note") != null && !jsonObj.get("note").isJsonNull()) && !jsonObj.get("note").isJsonPrimitive()) {
+        throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `note` to be a primitive type in the JSON string but got `%s`", jsonObj.get("note").toString()));
       }
       if ((jsonObj.get("checksum_policy") != null && !jsonObj.get("checksum_policy").isJsonNull()) && !jsonObj.get("checksum_policy").isJsonPrimitive()) {
         throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `checksum_policy` to be a primitive type in the JSON string but got `%s`", jsonObj.get("checksum_policy").toString()));

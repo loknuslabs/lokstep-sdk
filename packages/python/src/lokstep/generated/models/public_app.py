@@ -38,6 +38,7 @@ class PublicApp:
         category (BlankEnum | CategoryEnum):
         links (list[AppLink]):
         downloads (list[PublicBuildDownload]):
+        free_trial_days (int | None):
         organization (PublicOrganization):
     """
 
@@ -51,6 +52,7 @@ class PublicApp:
     category: BlankEnum | CategoryEnum
     links: list[AppLink]
     downloads: list[PublicBuildDownload]
+    free_trial_days: int | None
     organization: PublicOrganization
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
@@ -89,6 +91,9 @@ class PublicApp:
             downloads_item = downloads_item_data.to_dict()
             downloads.append(downloads_item)
 
+        free_trial_days: int | None
+        free_trial_days = self.free_trial_days
+
         organization = self.organization.to_dict()
 
         field_dict: dict[str, Any] = {}
@@ -105,6 +110,7 @@ class PublicApp:
                 "category": category,
                 "links": links,
                 "downloads": downloads,
+                "free_trial_days": free_trial_days,
                 "organization": organization,
             }
         )
@@ -163,6 +169,13 @@ class PublicApp:
 
             downloads.append(downloads_item)
 
+        def _parse_free_trial_days(data: object) -> int | None:
+            if data is None:
+                return data
+            return cast(int | None, data)
+
+        free_trial_days = _parse_free_trial_days(d.pop("free_trial_days"))
+
         organization = PublicOrganization.from_dict(d.pop("organization"))
 
         public_app = cls(
@@ -176,6 +189,7 @@ class PublicApp:
             category=category,
             links=links,
             downloads=downloads,
+            free_trial_days=free_trial_days,
             organization=organization,
         )
 

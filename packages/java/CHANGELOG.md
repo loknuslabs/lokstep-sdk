@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- `publicApi().downloads()` and `publicApi().changelog()` are implemented (`GET /api/v1/public/builds/`) instead of raising `unsupported`.
+- New `licensing().issue`, `issueBulk`, `startTrial`, `claim`, `getRules`, and `updateRules`, and `builds().updateReleaseNotes`.
+- Regenerated for license types, unclaimed license keys, free-trial rules, beta program license issuing, and `PublicApp.free_trial_days`.
+- `LicensingModule` and `BuildsModule` now take the SDK configuration so the application id can default.
+
 Regenerated from the hardened API schema. Breaking changes in the generated clients:
 
 - The duplicate simplejwt endpoints `/api/token` and `/api/token/refresh` are gone. Use `/api/auth/token` and `/api/auth/token/refresh` (`auth_token_*`).

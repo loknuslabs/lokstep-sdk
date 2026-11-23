@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- `public.downloads` and `public.changelog` are implemented (`GET /api/v1/public/builds/`) instead of raising `unsupported`.
+- New `licensing.issue`, `issue_bulk`, `start_trial`, `claim`, `get_rules`, and `update_rules`, and `builds.update_release_notes`.
+- Regenerated for license types, unclaimed license keys, free-trial rules, beta program license issuing, and `PublicApp.free_trial_days`.
+- Generation now keeps only the JSON request body and imports `Unset` where the generator forgot it, so operations with a required body import and send JSON.
+
 Regenerated from the hardened API schema. Breaking changes in the generated clients:
 
 - The duplicate simplejwt endpoints `/api/token` and `/api/token/refresh` are gone. Use `/api/auth/token` and `/api/auth/token/refresh` (`auth_token_*`).

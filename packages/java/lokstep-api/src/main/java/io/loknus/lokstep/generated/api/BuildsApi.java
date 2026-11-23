@@ -32,7 +32,10 @@ import io.loknus.lokstep.generated.model.BuildPromotionByVersionResponse;
 import io.loknus.lokstep.generated.model.BuildRequest;
 import io.loknus.lokstep.generated.model.ListQueryRequestRequest;
 import io.loknus.lokstep.generated.model.PaginatedBuildList;
+import io.loknus.lokstep.generated.model.PaginatedPublicBuildDownloadList;
+import io.loknus.lokstep.generated.model.PatchedBuildReleaseNotesUpdateRequest;
 import io.loknus.lokstep.generated.model.PatchedBuildRequest;
+import io.loknus.lokstep.generated.model.PublicBuildDownload;
 import java.util.UUID;
 
 import java.lang.reflect.Type;
@@ -971,6 +974,154 @@ public class BuildsApi {
 
         okhttp3.Call localVarCall = v1AdminOrganizationsAppsBuildsQueryCreateValidateBeforeCall(appId, organizationId, page, listQueryRequestRequest, _callback);
         Type localVarReturnType = new TypeToken<PaginatedBuildList>(){}.getType();
+        localVarApiClient.executeAsync(localVarCall, localVarReturnType, _callback);
+        return localVarCall;
+    }
+    /**
+     * Build call for v1AdminOrganizationsAppsBuildsReleaseNotesPartialUpdate
+     * @param appId  (required)
+     * @param organizationId  (required)
+     * @param patchedBuildReleaseNotesUpdateRequest  (optional)
+     * @param _callback Callback for upload/download progress
+     * @return Call to execute
+     * @throws ApiException If fail to serialize the request body object
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 200 </td><td>  </td><td>  -  </td></tr>
+        <tr><td> 404 </td><td> No matching builds </td><td>  -  </td></tr>
+     </table>
+     */
+    public okhttp3.Call v1AdminOrganizationsAppsBuildsReleaseNotesPartialUpdateCall(@javax.annotation.Nonnull UUID appId, @javax.annotation.Nonnull UUID organizationId, @javax.annotation.Nullable PatchedBuildReleaseNotesUpdateRequest patchedBuildReleaseNotesUpdateRequest, final ApiCallback _callback) throws ApiException {
+        String basePath = null;
+        // Operation Servers
+        String[] localBasePaths = new String[] {  };
+
+        // Determine Base Path to Use
+        if (localCustomBaseUrl != null){
+            basePath = localCustomBaseUrl;
+        } else if ( localBasePaths.length > 0 ) {
+            basePath = localBasePaths[localHostIndex];
+        } else {
+            basePath = null;
+        }
+
+        Object localVarPostBody = patchedBuildReleaseNotesUpdateRequest;
+
+        // create path and map variables
+        String localVarPath = "/api/v1/admin/organizations/{organization_id}/apps/{app_id}/builds/release-notes/"
+            .replace("{" + "app_id" + "}", localVarApiClient.escapeString(appId.toString()))
+            .replace("{" + "organization_id" + "}", localVarApiClient.escapeString(organizationId.toString()));
+
+        List<Pair> localVarQueryParams = new ArrayList<Pair>();
+        List<Pair> localVarCollectionQueryParams = new ArrayList<Pair>();
+        Map<String, String> localVarHeaderParams = new HashMap<String, String>();
+        Map<String, String> localVarCookieParams = new HashMap<String, String>();
+        Map<String, Object> localVarFormParams = new HashMap<String, Object>();
+
+        final String[] localVarAccepts = {
+            "application/json"
+        };
+        final String localVarAccept = localVarApiClient.selectHeaderAccept(localVarAccepts);
+        if (localVarAccept != null) {
+            localVarHeaderParams.put("Accept", localVarAccept);
+        }
+
+        final String[] localVarContentTypes = {
+            "application/json",
+            "application/x-www-form-urlencoded",
+            "multipart/form-data"
+        };
+        final String localVarContentType = localVarApiClient.selectHeaderContentType(localVarContentTypes);
+        if (localVarContentType != null) {
+            localVarHeaderParams.put("Content-Type", localVarContentType);
+        }
+
+        String[] localVarAuthNames = new String[] {  };
+        return localVarApiClient.buildCall(basePath, localVarPath, "PATCH", localVarQueryParams, localVarCollectionQueryParams, localVarPostBody, localVarHeaderParams, localVarCookieParams, localVarFormParams, localVarAuthNames, _callback);
+    }
+
+    @SuppressWarnings("rawtypes")
+    private okhttp3.Call v1AdminOrganizationsAppsBuildsReleaseNotesPartialUpdateValidateBeforeCall(@javax.annotation.Nonnull UUID appId, @javax.annotation.Nonnull UUID organizationId, @javax.annotation.Nullable PatchedBuildReleaseNotesUpdateRequest patchedBuildReleaseNotesUpdateRequest, final ApiCallback _callback) throws ApiException {
+        // verify the required parameter 'appId' is set
+        if (appId == null) {
+            throw new ApiException("Missing the required parameter 'appId' when calling v1AdminOrganizationsAppsBuildsReleaseNotesPartialUpdate(Async)");
+        }
+
+        // verify the required parameter 'organizationId' is set
+        if (organizationId == null) {
+            throw new ApiException("Missing the required parameter 'organizationId' when calling v1AdminOrganizationsAppsBuildsReleaseNotesPartialUpdate(Async)");
+        }
+
+        return v1AdminOrganizationsAppsBuildsReleaseNotesPartialUpdateCall(appId, organizationId, patchedBuildReleaseNotesUpdateRequest, _callback);
+
+    }
+
+    /**
+     * Update release notes by version (admin only)
+     * ADMIN ONLY: Update the release notes of every build in the selected application that matches the version number and component. Pass &#x60;track&#x60; to limit the update to one release track.
+     * @param appId  (required)
+     * @param organizationId  (required)
+     * @param patchedBuildReleaseNotesUpdateRequest  (optional)
+     * @return List&lt;Build&gt;
+     * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 200 </td><td>  </td><td>  -  </td></tr>
+        <tr><td> 404 </td><td> No matching builds </td><td>  -  </td></tr>
+     </table>
+     */
+    public List<Build> v1AdminOrganizationsAppsBuildsReleaseNotesPartialUpdate(@javax.annotation.Nonnull UUID appId, @javax.annotation.Nonnull UUID organizationId, @javax.annotation.Nullable PatchedBuildReleaseNotesUpdateRequest patchedBuildReleaseNotesUpdateRequest) throws ApiException {
+        ApiResponse<List<Build>> localVarResp = v1AdminOrganizationsAppsBuildsReleaseNotesPartialUpdateWithHttpInfo(appId, organizationId, patchedBuildReleaseNotesUpdateRequest);
+        return localVarResp.getData();
+    }
+
+    /**
+     * Update release notes by version (admin only)
+     * ADMIN ONLY: Update the release notes of every build in the selected application that matches the version number and component. Pass &#x60;track&#x60; to limit the update to one release track.
+     * @param appId  (required)
+     * @param organizationId  (required)
+     * @param patchedBuildReleaseNotesUpdateRequest  (optional)
+     * @return ApiResponse&lt;List&lt;Build&gt;&gt;
+     * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 200 </td><td>  </td><td>  -  </td></tr>
+        <tr><td> 404 </td><td> No matching builds </td><td>  -  </td></tr>
+     </table>
+     */
+    public ApiResponse<List<Build>> v1AdminOrganizationsAppsBuildsReleaseNotesPartialUpdateWithHttpInfo(@javax.annotation.Nonnull UUID appId, @javax.annotation.Nonnull UUID organizationId, @javax.annotation.Nullable PatchedBuildReleaseNotesUpdateRequest patchedBuildReleaseNotesUpdateRequest) throws ApiException {
+        okhttp3.Call localVarCall = v1AdminOrganizationsAppsBuildsReleaseNotesPartialUpdateValidateBeforeCall(appId, organizationId, patchedBuildReleaseNotesUpdateRequest, null);
+        Type localVarReturnType = new TypeToken<List<Build>>(){}.getType();
+        return localVarApiClient.execute(localVarCall, localVarReturnType);
+    }
+
+    /**
+     * Update release notes by version (admin only) (asynchronously)
+     * ADMIN ONLY: Update the release notes of every build in the selected application that matches the version number and component. Pass &#x60;track&#x60; to limit the update to one release track.
+     * @param appId  (required)
+     * @param organizationId  (required)
+     * @param patchedBuildReleaseNotesUpdateRequest  (optional)
+     * @param _callback The callback to be executed when the API call finishes
+     * @return The request call
+     * @throws ApiException If fail to process the API call, e.g. serializing the request body object
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 200 </td><td>  </td><td>  -  </td></tr>
+        <tr><td> 404 </td><td> No matching builds </td><td>  -  </td></tr>
+     </table>
+     */
+    public okhttp3.Call v1AdminOrganizationsAppsBuildsReleaseNotesPartialUpdateAsync(@javax.annotation.Nonnull UUID appId, @javax.annotation.Nonnull UUID organizationId, @javax.annotation.Nullable PatchedBuildReleaseNotesUpdateRequest patchedBuildReleaseNotesUpdateRequest, final ApiCallback<List<Build>> _callback) throws ApiException {
+
+        okhttp3.Call localVarCall = v1AdminOrganizationsAppsBuildsReleaseNotesPartialUpdateValidateBeforeCall(appId, organizationId, patchedBuildReleaseNotesUpdateRequest, _callback);
+        Type localVarReturnType = new TypeToken<List<Build>>(){}.getType();
         localVarApiClient.executeAsync(localVarCall, localVarReturnType, _callback);
         return localVarCall;
     }
@@ -1976,6 +2127,134 @@ public class BuildsApi {
         return localVarCall;
     }
     /**
+     * Build call for v1BuildsReleaseNotesPartialUpdate
+     * @param patchedBuildReleaseNotesUpdateRequest  (optional)
+     * @param _callback Callback for upload/download progress
+     * @return Call to execute
+     * @throws ApiException If fail to serialize the request body object
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 200 </td><td>  </td><td>  -  </td></tr>
+        <tr><td> 404 </td><td> No matching builds </td><td>  -  </td></tr>
+     </table>
+     */
+    public okhttp3.Call v1BuildsReleaseNotesPartialUpdateCall(@javax.annotation.Nullable PatchedBuildReleaseNotesUpdateRequest patchedBuildReleaseNotesUpdateRequest, final ApiCallback _callback) throws ApiException {
+        String basePath = null;
+        // Operation Servers
+        String[] localBasePaths = new String[] {  };
+
+        // Determine Base Path to Use
+        if (localCustomBaseUrl != null){
+            basePath = localCustomBaseUrl;
+        } else if ( localBasePaths.length > 0 ) {
+            basePath = localBasePaths[localHostIndex];
+        } else {
+            basePath = null;
+        }
+
+        Object localVarPostBody = patchedBuildReleaseNotesUpdateRequest;
+
+        // create path and map variables
+        String localVarPath = "/api/v1/builds/release-notes/";
+
+        List<Pair> localVarQueryParams = new ArrayList<Pair>();
+        List<Pair> localVarCollectionQueryParams = new ArrayList<Pair>();
+        Map<String, String> localVarHeaderParams = new HashMap<String, String>();
+        Map<String, String> localVarCookieParams = new HashMap<String, String>();
+        Map<String, Object> localVarFormParams = new HashMap<String, Object>();
+
+        final String[] localVarAccepts = {
+            "application/json"
+        };
+        final String localVarAccept = localVarApiClient.selectHeaderAccept(localVarAccepts);
+        if (localVarAccept != null) {
+            localVarHeaderParams.put("Accept", localVarAccept);
+        }
+
+        final String[] localVarContentTypes = {
+            "application/json",
+            "application/x-www-form-urlencoded",
+            "multipart/form-data"
+        };
+        final String localVarContentType = localVarApiClient.selectHeaderContentType(localVarContentTypes);
+        if (localVarContentType != null) {
+            localVarHeaderParams.put("Content-Type", localVarContentType);
+        }
+
+        String[] localVarAuthNames = new String[] {  };
+        return localVarApiClient.buildCall(basePath, localVarPath, "PATCH", localVarQueryParams, localVarCollectionQueryParams, localVarPostBody, localVarHeaderParams, localVarCookieParams, localVarFormParams, localVarAuthNames, _callback);
+    }
+
+    @SuppressWarnings("rawtypes")
+    private okhttp3.Call v1BuildsReleaseNotesPartialUpdateValidateBeforeCall(@javax.annotation.Nullable PatchedBuildReleaseNotesUpdateRequest patchedBuildReleaseNotesUpdateRequest, final ApiCallback _callback) throws ApiException {
+        return v1BuildsReleaseNotesPartialUpdateCall(patchedBuildReleaseNotesUpdateRequest, _callback);
+
+    }
+
+    /**
+     * Update release notes by version (non-admin)
+     * NON-ADMIN: Update the release notes of every build for an application in an organization you own or administer that matches the version number and component. &#x60;app&#x60; is required. Pass &#x60;track&#x60; to limit the update to one release track.
+     * @param patchedBuildReleaseNotesUpdateRequest  (optional)
+     * @return List&lt;Build&gt;
+     * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 200 </td><td>  </td><td>  -  </td></tr>
+        <tr><td> 404 </td><td> No matching builds </td><td>  -  </td></tr>
+     </table>
+     */
+    public List<Build> v1BuildsReleaseNotesPartialUpdate(@javax.annotation.Nullable PatchedBuildReleaseNotesUpdateRequest patchedBuildReleaseNotesUpdateRequest) throws ApiException {
+        ApiResponse<List<Build>> localVarResp = v1BuildsReleaseNotesPartialUpdateWithHttpInfo(patchedBuildReleaseNotesUpdateRequest);
+        return localVarResp.getData();
+    }
+
+    /**
+     * Update release notes by version (non-admin)
+     * NON-ADMIN: Update the release notes of every build for an application in an organization you own or administer that matches the version number and component. &#x60;app&#x60; is required. Pass &#x60;track&#x60; to limit the update to one release track.
+     * @param patchedBuildReleaseNotesUpdateRequest  (optional)
+     * @return ApiResponse&lt;List&lt;Build&gt;&gt;
+     * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 200 </td><td>  </td><td>  -  </td></tr>
+        <tr><td> 404 </td><td> No matching builds </td><td>  -  </td></tr>
+     </table>
+     */
+    public ApiResponse<List<Build>> v1BuildsReleaseNotesPartialUpdateWithHttpInfo(@javax.annotation.Nullable PatchedBuildReleaseNotesUpdateRequest patchedBuildReleaseNotesUpdateRequest) throws ApiException {
+        okhttp3.Call localVarCall = v1BuildsReleaseNotesPartialUpdateValidateBeforeCall(patchedBuildReleaseNotesUpdateRequest, null);
+        Type localVarReturnType = new TypeToken<List<Build>>(){}.getType();
+        return localVarApiClient.execute(localVarCall, localVarReturnType);
+    }
+
+    /**
+     * Update release notes by version (non-admin) (asynchronously)
+     * NON-ADMIN: Update the release notes of every build for an application in an organization you own or administer that matches the version number and component. &#x60;app&#x60; is required. Pass &#x60;track&#x60; to limit the update to one release track.
+     * @param patchedBuildReleaseNotesUpdateRequest  (optional)
+     * @param _callback The callback to be executed when the API call finishes
+     * @return The request call
+     * @throws ApiException If fail to process the API call, e.g. serializing the request body object
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 200 </td><td>  </td><td>  -  </td></tr>
+        <tr><td> 404 </td><td> No matching builds </td><td>  -  </td></tr>
+     </table>
+     */
+    public okhttp3.Call v1BuildsReleaseNotesPartialUpdateAsync(@javax.annotation.Nullable PatchedBuildReleaseNotesUpdateRequest patchedBuildReleaseNotesUpdateRequest, final ApiCallback<List<Build>> _callback) throws ApiException {
+
+        okhttp3.Call localVarCall = v1BuildsReleaseNotesPartialUpdateValidateBeforeCall(patchedBuildReleaseNotesUpdateRequest, _callback);
+        Type localVarReturnType = new TypeToken<List<Build>>(){}.getType();
+        localVarApiClient.executeAsync(localVarCall, localVarReturnType, _callback);
+        return localVarCall;
+    }
+    /**
      * Build call for v1BuildsRetrieve
      * @param id  (required)
      * @param _callback Callback for upload/download progress
@@ -2367,6 +2646,316 @@ public class BuildsApi {
 
         okhttp3.Call localVarCall = v1GithubBuildsCreateValidateBeforeCall(buildRequest, _callback);
         Type localVarReturnType = new TypeToken<Build>(){}.getType();
+        localVarApiClient.executeAsync(localVarCall, localVarReturnType, _callback);
+        return localVarCall;
+    }
+    /**
+     * Build call for v1PublicBuildsList
+     * @param app Public application id (required)
+     * @param component  (optional)
+     * @param latest  (optional)
+     * @param page A page number within the paginated result set. (optional)
+     * @param pageSize Number of results to return per page. (optional)
+     * @param platform  (optional)
+     * @param _callback Callback for upload/download progress
+     * @return Call to execute
+     * @throws ApiException If fail to serialize the request body object
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 200 </td><td>  </td><td>  -  </td></tr>
+     </table>
+     */
+    public okhttp3.Call v1PublicBuildsListCall(@javax.annotation.Nonnull String app, @javax.annotation.Nullable String component, @javax.annotation.Nullable Boolean latest, @javax.annotation.Nullable Integer page, @javax.annotation.Nullable Integer pageSize, @javax.annotation.Nullable String platform, final ApiCallback _callback) throws ApiException {
+        String basePath = null;
+        // Operation Servers
+        String[] localBasePaths = new String[] {  };
+
+        // Determine Base Path to Use
+        if (localCustomBaseUrl != null){
+            basePath = localCustomBaseUrl;
+        } else if ( localBasePaths.length > 0 ) {
+            basePath = localBasePaths[localHostIndex];
+        } else {
+            basePath = null;
+        }
+
+        Object localVarPostBody = null;
+
+        // create path and map variables
+        String localVarPath = "/api/v1/public/builds/";
+
+        List<Pair> localVarQueryParams = new ArrayList<Pair>();
+        List<Pair> localVarCollectionQueryParams = new ArrayList<Pair>();
+        Map<String, String> localVarHeaderParams = new HashMap<String, String>();
+        Map<String, String> localVarCookieParams = new HashMap<String, String>();
+        Map<String, Object> localVarFormParams = new HashMap<String, Object>();
+
+        if (app != null) {
+            localVarQueryParams.addAll(localVarApiClient.parameterToPair("app", app));
+        }
+
+        if (component != null) {
+            localVarQueryParams.addAll(localVarApiClient.parameterToPair("component", component));
+        }
+
+        if (latest != null) {
+            localVarQueryParams.addAll(localVarApiClient.parameterToPair("latest", latest));
+        }
+
+        if (page != null) {
+            localVarQueryParams.addAll(localVarApiClient.parameterToPair("page", page));
+        }
+
+        if (pageSize != null) {
+            localVarQueryParams.addAll(localVarApiClient.parameterToPair("page_size", pageSize));
+        }
+
+        if (platform != null) {
+            localVarQueryParams.addAll(localVarApiClient.parameterToPair("platform", platform));
+        }
+
+        final String[] localVarAccepts = {
+            "application/json"
+        };
+        final String localVarAccept = localVarApiClient.selectHeaderAccept(localVarAccepts);
+        if (localVarAccept != null) {
+            localVarHeaderParams.put("Accept", localVarAccept);
+        }
+
+        final String[] localVarContentTypes = {
+        };
+        final String localVarContentType = localVarApiClient.selectHeaderContentType(localVarContentTypes);
+        if (localVarContentType != null) {
+            localVarHeaderParams.put("Content-Type", localVarContentType);
+        }
+
+        String[] localVarAuthNames = new String[] {  };
+        return localVarApiClient.buildCall(basePath, localVarPath, "GET", localVarQueryParams, localVarCollectionQueryParams, localVarPostBody, localVarHeaderParams, localVarCookieParams, localVarFormParams, localVarAuthNames, _callback);
+    }
+
+    @SuppressWarnings("rawtypes")
+    private okhttp3.Call v1PublicBuildsListValidateBeforeCall(@javax.annotation.Nonnull String app, @javax.annotation.Nullable String component, @javax.annotation.Nullable Boolean latest, @javax.annotation.Nullable Integer page, @javax.annotation.Nullable Integer pageSize, @javax.annotation.Nullable String platform, final ApiCallback _callback) throws ApiException {
+        // verify the required parameter 'app' is set
+        if (app == null) {
+            throw new ApiException("Missing the required parameter 'app' when calling v1PublicBuildsList(Async)");
+        }
+
+        return v1PublicBuildsListCall(app, component, latest, page, pageSize, platform, _callback);
+
+    }
+
+    /**
+     * List public release history
+     * Stable builds of a publicly listed application, newest first, with release notes and download links. Use &#x60;latest&#x3D;true&#x60; to keep only the newest build for each component and platform.
+     * @param app Public application id (required)
+     * @param component  (optional)
+     * @param latest  (optional)
+     * @param page A page number within the paginated result set. (optional)
+     * @param pageSize Number of results to return per page. (optional)
+     * @param platform  (optional)
+     * @return PaginatedPublicBuildDownloadList
+     * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 200 </td><td>  </td><td>  -  </td></tr>
+     </table>
+     */
+    public PaginatedPublicBuildDownloadList v1PublicBuildsList(@javax.annotation.Nonnull String app, @javax.annotation.Nullable String component, @javax.annotation.Nullable Boolean latest, @javax.annotation.Nullable Integer page, @javax.annotation.Nullable Integer pageSize, @javax.annotation.Nullable String platform) throws ApiException {
+        ApiResponse<PaginatedPublicBuildDownloadList> localVarResp = v1PublicBuildsListWithHttpInfo(app, component, latest, page, pageSize, platform);
+        return localVarResp.getData();
+    }
+
+    /**
+     * List public release history
+     * Stable builds of a publicly listed application, newest first, with release notes and download links. Use &#x60;latest&#x3D;true&#x60; to keep only the newest build for each component and platform.
+     * @param app Public application id (required)
+     * @param component  (optional)
+     * @param latest  (optional)
+     * @param page A page number within the paginated result set. (optional)
+     * @param pageSize Number of results to return per page. (optional)
+     * @param platform  (optional)
+     * @return ApiResponse&lt;PaginatedPublicBuildDownloadList&gt;
+     * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 200 </td><td>  </td><td>  -  </td></tr>
+     </table>
+     */
+    public ApiResponse<PaginatedPublicBuildDownloadList> v1PublicBuildsListWithHttpInfo(@javax.annotation.Nonnull String app, @javax.annotation.Nullable String component, @javax.annotation.Nullable Boolean latest, @javax.annotation.Nullable Integer page, @javax.annotation.Nullable Integer pageSize, @javax.annotation.Nullable String platform) throws ApiException {
+        okhttp3.Call localVarCall = v1PublicBuildsListValidateBeforeCall(app, component, latest, page, pageSize, platform, null);
+        Type localVarReturnType = new TypeToken<PaginatedPublicBuildDownloadList>(){}.getType();
+        return localVarApiClient.execute(localVarCall, localVarReturnType);
+    }
+
+    /**
+     * List public release history (asynchronously)
+     * Stable builds of a publicly listed application, newest first, with release notes and download links. Use &#x60;latest&#x3D;true&#x60; to keep only the newest build for each component and platform.
+     * @param app Public application id (required)
+     * @param component  (optional)
+     * @param latest  (optional)
+     * @param page A page number within the paginated result set. (optional)
+     * @param pageSize Number of results to return per page. (optional)
+     * @param platform  (optional)
+     * @param _callback The callback to be executed when the API call finishes
+     * @return The request call
+     * @throws ApiException If fail to process the API call, e.g. serializing the request body object
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 200 </td><td>  </td><td>  -  </td></tr>
+     </table>
+     */
+    public okhttp3.Call v1PublicBuildsListAsync(@javax.annotation.Nonnull String app, @javax.annotation.Nullable String component, @javax.annotation.Nullable Boolean latest, @javax.annotation.Nullable Integer page, @javax.annotation.Nullable Integer pageSize, @javax.annotation.Nullable String platform, final ApiCallback<PaginatedPublicBuildDownloadList> _callback) throws ApiException {
+
+        okhttp3.Call localVarCall = v1PublicBuildsListValidateBeforeCall(app, component, latest, page, pageSize, platform, _callback);
+        Type localVarReturnType = new TypeToken<PaginatedPublicBuildDownloadList>(){}.getType();
+        localVarApiClient.executeAsync(localVarCall, localVarReturnType, _callback);
+        return localVarCall;
+    }
+    /**
+     * Build call for v1PublicBuildsRetrieve
+     * @param app Public application id (required)
+     * @param id  (required)
+     * @param _callback Callback for upload/download progress
+     * @return Call to execute
+     * @throws ApiException If fail to serialize the request body object
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 200 </td><td>  </td><td>  -  </td></tr>
+     </table>
+     */
+    public okhttp3.Call v1PublicBuildsRetrieveCall(@javax.annotation.Nonnull String app, @javax.annotation.Nonnull UUID id, final ApiCallback _callback) throws ApiException {
+        String basePath = null;
+        // Operation Servers
+        String[] localBasePaths = new String[] {  };
+
+        // Determine Base Path to Use
+        if (localCustomBaseUrl != null){
+            basePath = localCustomBaseUrl;
+        } else if ( localBasePaths.length > 0 ) {
+            basePath = localBasePaths[localHostIndex];
+        } else {
+            basePath = null;
+        }
+
+        Object localVarPostBody = null;
+
+        // create path and map variables
+        String localVarPath = "/api/v1/public/builds/{id}/"
+            .replace("{" + "id" + "}", localVarApiClient.escapeString(id.toString()));
+
+        List<Pair> localVarQueryParams = new ArrayList<Pair>();
+        List<Pair> localVarCollectionQueryParams = new ArrayList<Pair>();
+        Map<String, String> localVarHeaderParams = new HashMap<String, String>();
+        Map<String, String> localVarCookieParams = new HashMap<String, String>();
+        Map<String, Object> localVarFormParams = new HashMap<String, Object>();
+
+        if (app != null) {
+            localVarQueryParams.addAll(localVarApiClient.parameterToPair("app", app));
+        }
+
+        final String[] localVarAccepts = {
+            "application/json"
+        };
+        final String localVarAccept = localVarApiClient.selectHeaderAccept(localVarAccepts);
+        if (localVarAccept != null) {
+            localVarHeaderParams.put("Accept", localVarAccept);
+        }
+
+        final String[] localVarContentTypes = {
+        };
+        final String localVarContentType = localVarApiClient.selectHeaderContentType(localVarContentTypes);
+        if (localVarContentType != null) {
+            localVarHeaderParams.put("Content-Type", localVarContentType);
+        }
+
+        String[] localVarAuthNames = new String[] {  };
+        return localVarApiClient.buildCall(basePath, localVarPath, "GET", localVarQueryParams, localVarCollectionQueryParams, localVarPostBody, localVarHeaderParams, localVarCookieParams, localVarFormParams, localVarAuthNames, _callback);
+    }
+
+    @SuppressWarnings("rawtypes")
+    private okhttp3.Call v1PublicBuildsRetrieveValidateBeforeCall(@javax.annotation.Nonnull String app, @javax.annotation.Nonnull UUID id, final ApiCallback _callback) throws ApiException {
+        // verify the required parameter 'app' is set
+        if (app == null) {
+            throw new ApiException("Missing the required parameter 'app' when calling v1PublicBuildsRetrieve(Async)");
+        }
+
+        // verify the required parameter 'id' is set
+        if (id == null) {
+            throw new ApiException("Missing the required parameter 'id' when calling v1PublicBuildsRetrieve(Async)");
+        }
+
+        return v1PublicBuildsRetrieveCall(app, id, _callback);
+
+    }
+
+    /**
+     * Retrieve a public build
+     * A stable build of a publicly listed application, addressed by build id and &#x60;app&#x60;.
+     * @param app Public application id (required)
+     * @param id  (required)
+     * @return PublicBuildDownload
+     * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 200 </td><td>  </td><td>  -  </td></tr>
+     </table>
+     */
+    public PublicBuildDownload v1PublicBuildsRetrieve(@javax.annotation.Nonnull String app, @javax.annotation.Nonnull UUID id) throws ApiException {
+        ApiResponse<PublicBuildDownload> localVarResp = v1PublicBuildsRetrieveWithHttpInfo(app, id);
+        return localVarResp.getData();
+    }
+
+    /**
+     * Retrieve a public build
+     * A stable build of a publicly listed application, addressed by build id and &#x60;app&#x60;.
+     * @param app Public application id (required)
+     * @param id  (required)
+     * @return ApiResponse&lt;PublicBuildDownload&gt;
+     * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 200 </td><td>  </td><td>  -  </td></tr>
+     </table>
+     */
+    public ApiResponse<PublicBuildDownload> v1PublicBuildsRetrieveWithHttpInfo(@javax.annotation.Nonnull String app, @javax.annotation.Nonnull UUID id) throws ApiException {
+        okhttp3.Call localVarCall = v1PublicBuildsRetrieveValidateBeforeCall(app, id, null);
+        Type localVarReturnType = new TypeToken<PublicBuildDownload>(){}.getType();
+        return localVarApiClient.execute(localVarCall, localVarReturnType);
+    }
+
+    /**
+     * Retrieve a public build (asynchronously)
+     * A stable build of a publicly listed application, addressed by build id and &#x60;app&#x60;.
+     * @param app Public application id (required)
+     * @param id  (required)
+     * @param _callback The callback to be executed when the API call finishes
+     * @return The request call
+     * @throws ApiException If fail to process the API call, e.g. serializing the request body object
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 200 </td><td>  </td><td>  -  </td></tr>
+     </table>
+     */
+    public okhttp3.Call v1PublicBuildsRetrieveAsync(@javax.annotation.Nonnull String app, @javax.annotation.Nonnull UUID id, final ApiCallback<PublicBuildDownload> _callback) throws ApiException {
+
+        okhttp3.Call localVarCall = v1PublicBuildsRetrieveValidateBeforeCall(app, id, _callback);
+        Type localVarReturnType = new TypeToken<PublicBuildDownload>(){}.getType();
         localVarApiClient.executeAsync(localVarCall, localVarReturnType, _callback);
         return localVarCall;
     }

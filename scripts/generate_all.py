@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -326,6 +327,45 @@ def generate_typescript(spec: Path, output: Path) -> None:
     output.write_text(TS_HEADER + text.replace("\r\n", "\n"), encoding="utf-8", newline="\n")
 
 
+def add_missing_unset_imports(output: Path) -> None:
+    """openapi-python-client annotates a required multi-content-type request body with ``Unset`` but only
+    imports ``UNSET``, so those operation modules fail with NameError on import. Add the missing import."""
+    pattern = re.compile(r"^from \.\.\.types import ([^\n]+)$", re.MULTILINE)
+    for path in (output / "api").rglob("*.py"):
+        text = path.read_text(encoding="utf-8")
+        if "| Unset" not in text or re.search(r"import[^\n]*\bUnset\b", text):
+            continue
+        match = pattern.search(text)
+        if match is None:
+            continue
+        text = text[: match.start()] + f"from ...types import {match.group(1)}, Unset" + text[match.end() :]
+        path.write_text(text, encoding="utf-8")
+
+
+FORM_BODY = re.compile(
+    r"    if isinstance\(body, \w+\):\n"
+    r"(?:        if not isinstance\(body, Unset\):\n    )?"
+    r"        _kwargs\[\"data\"\] = body\.to_dict\(\)\n"
+    r"        headers\[\"Content-Type\"\] = \"application/x-www-form-urlencoded\"\n"
+)
+MULTIPART_BODY = re.compile(
+    r"    if isinstance\(body, \w+\):\n"
+    r"(?:        if not isinstance\(body, Unset\):\n    )?"
+    r"        _kwargs\[\"files\"\] = body\.to_multipart\(\)\n"
+)
+
+
+def keep_json_request_bodies(output: Path) -> None:
+    """The schema lists JSON, form and multipart bodies with the same model. openapi-python-client then emits
+    three ``isinstance`` branches that all match, so the multipart one wins and ``json=`` is sent together with
+    ``files=``. Lists such as ``recipients`` do not survive that. Keep only the JSON branch."""
+    for path in (output / "api").rglob("*.py"):
+        text = path.read_text(encoding="utf-8")
+        updated = MULTIPART_BODY.sub("", FORM_BODY.sub("", text))
+        if updated != text:
+            path.write_text(updated, encoding="utf-8")
+
+
 def generate_python(python: Path, spec: Path, output: Path) -> None:
     if output.exists():
         shutil.rmtree(output)
@@ -347,6 +387,8 @@ def generate_python(python: Path, spec: Path, output: Path) -> None:
             "--overwrite",
         ]
     )
+    add_missing_unset_imports(output)
+    keep_json_request_bodies(output)
     # --isolated so a temp output directory is formatted the same way as the
     # package tree. The package ruff config excludes generated sources.
     run(

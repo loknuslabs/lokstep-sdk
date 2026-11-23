@@ -5,7 +5,7 @@ from urllib.parse import quote
 import httpx2
 
 from ...client import AuthenticatedClient, Client
-from ...types import Response, UNSET
+from ...types import Response, UNSET, Unset
 from ... import errors
 
 from ...models.passkey_auth_options_request_request import PasskeyAuthOptionsRequestRequest
@@ -31,11 +31,6 @@ def _get_kwargs(
         _kwargs["json"] = body.to_dict()
 
         headers["Content-Type"] = "application/json"
-    if isinstance(body, PasskeyAuthOptionsRequestRequest):
-        _kwargs["data"] = body.to_dict()
-        headers["Content-Type"] = "application/x-www-form-urlencoded"
-    if isinstance(body, PasskeyAuthOptionsRequestRequest):
-        _kwargs["files"] = body.to_multipart()
 
     _kwargs["headers"] = headers
     return _kwargs

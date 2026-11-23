@@ -35,7 +35,9 @@ try (LokSTEP lokstep = new LokSTEP(LokSTEPConfig.builder("your-application-id")
 
 Public calls do not send credentials. `apiKey` is sent as `Authorization: Api-Key ...` and is preferred over `accessToken`. Authenticated modules are `licensing()`, `builds()`, `payments()`, `beta()`, `feedback()`, and `analytics()`. `raw()` is the generated `ApiClient`. Pass `httpClient` to start from your own `OkHttpClient`; the SDK still adds its interceptor.
 
-`pricing`, `features`, `changelog`, `announcements`, and `downloads` throw `LokSTEPException` with code `unsupported`.
+`pricing`, `features`, and `announcements` throw `LokSTEPException` with code `unsupported`. `publicApi().downloads()` returns the newest stable build per component and platform and `publicApi().changelog()` the whole stable release history with release notes.
+
+Licensing without a payment (org owners and admins): `licensing().issue(request)` and `licensing().issueBulk(request)`. A signed-in user can `licensing().startTrial(null)` when the app offers a free trial and `licensing().claim(key)` for a key issued to their email. Owners manage trial settings with `getRules` and `updateRules`. `builds().updateReleaseNotes(...)` rewrites the notes of every platform build of a version.
 
 ## Errors
 

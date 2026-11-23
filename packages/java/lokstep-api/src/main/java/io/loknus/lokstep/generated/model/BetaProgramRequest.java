@@ -114,6 +114,16 @@ public class BetaProgramRequest {
   @javax.annotation.Nullable
   private Boolean requireTaskCompletion;
 
+  public static final String SERIALIZED_NAME_ISSUE_LICENSE_ON_JOIN = "issue_license_on_join";
+  @SerializedName(SERIALIZED_NAME_ISSUE_LICENSE_ON_JOIN)
+  @javax.annotation.Nullable
+  private Boolean issueLicenseOnJoin;
+
+  public static final String SERIALIZED_NAME_LICENSE_DAYS = "license_days";
+  @SerializedName(SERIALIZED_NAME_LICENSE_DAYS)
+  @javax.annotation.Nullable
+  private Integer licenseDays;
+
   public static final String SERIALIZED_NAME_IS_ACTIVE = "is_active";
   @SerializedName(SERIALIZED_NAME_IS_ACTIVE)
   @javax.annotation.Nullable
@@ -352,6 +362,45 @@ public class BetaProgramRequest {
   }
 
 
+  public BetaProgramRequest issueLicenseOnJoin(@javax.annotation.Nullable Boolean issueLicenseOnJoin) {
+    this.issueLicenseOnJoin = issueLicenseOnJoin;
+    return this;
+  }
+
+  /**
+   * Issue a beta license key to each tester who joins, so the program needs no payment.
+   * @return issueLicenseOnJoin
+   */
+  @javax.annotation.Nullable
+  public Boolean getIssueLicenseOnJoin() {
+    return issueLicenseOnJoin;
+  }
+
+  public void setIssueLicenseOnJoin(@javax.annotation.Nullable Boolean issueLicenseOnJoin) {
+    this.issueLicenseOnJoin = issueLicenseOnJoin;
+  }
+
+
+  public BetaProgramRequest licenseDays(@javax.annotation.Nullable Integer licenseDays) {
+    this.licenseDays = licenseDays;
+    return this;
+  }
+
+  /**
+   * Get licenseDays
+   * minimum: 1
+   * @return licenseDays
+   */
+  @javax.annotation.Nullable
+  public Integer getLicenseDays() {
+    return licenseDays;
+  }
+
+  public void setLicenseDays(@javax.annotation.Nullable Integer licenseDays) {
+    this.licenseDays = licenseDays;
+  }
+
+
   public BetaProgramRequest isActive(@javax.annotation.Nullable Boolean isActive) {
     this.isActive = isActive;
     return this;
@@ -393,12 +442,14 @@ public class BetaProgramRequest {
         Objects.equals(this.allowBugReports, betaProgramRequest.allowBugReports) &&
         Objects.equals(this.allowTaskSubmissions, betaProgramRequest.allowTaskSubmissions) &&
         Objects.equals(this.requireTaskCompletion, betaProgramRequest.requireTaskCompletion) &&
+        Objects.equals(this.issueLicenseOnJoin, betaProgramRequest.issueLicenseOnJoin) &&
+        Objects.equals(this.licenseDays, betaProgramRequest.licenseDays) &&
         Objects.equals(this.isActive, betaProgramRequest.isActive);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(app, name, description, objectives, visibility, startDate, endDate, maxTesters, allowFeedback, allowBugReports, allowTaskSubmissions, requireTaskCompletion, isActive);
+    return Objects.hash(app, name, description, objectives, visibility, startDate, endDate, maxTesters, allowFeedback, allowBugReports, allowTaskSubmissions, requireTaskCompletion, issueLicenseOnJoin, licenseDays, isActive);
   }
 
   @Override
@@ -417,6 +468,8 @@ public class BetaProgramRequest {
     sb.append("    allowBugReports: ").append(toIndentedString(allowBugReports)).append("\n");
     sb.append("    allowTaskSubmissions: ").append(toIndentedString(allowTaskSubmissions)).append("\n");
     sb.append("    requireTaskCompletion: ").append(toIndentedString(requireTaskCompletion)).append("\n");
+    sb.append("    issueLicenseOnJoin: ").append(toIndentedString(issueLicenseOnJoin)).append("\n");
+    sb.append("    licenseDays: ").append(toIndentedString(licenseDays)).append("\n");
     sb.append("    isActive: ").append(toIndentedString(isActive)).append("\n");
     sb.append("}");
     return sb.toString();
@@ -436,7 +489,7 @@ public class BetaProgramRequest {
 
   static {
     // a set of all properties/fields (JSON key names)
-    openapiFields = new HashSet<String>(Arrays.asList("app", "name", "description", "objectives", "visibility", "start_date", "end_date", "max_testers", "allow_feedback", "allow_bug_reports", "allow_task_submissions", "require_task_completion", "is_active"));
+    openapiFields = new HashSet<String>(Arrays.asList("app", "name", "description", "objectives", "visibility", "start_date", "end_date", "max_testers", "allow_feedback", "allow_bug_reports", "allow_task_submissions", "require_task_completion", "issue_license_on_join", "license_days", "is_active"));
 
     // a set of required properties/fields (JSON key names)
     openapiRequiredFields = new HashSet<String>(Arrays.asList("app", "name"));

@@ -5,13 +5,11 @@ from urllib.parse import quote
 import httpx2
 
 from ...client import AuthenticatedClient, Client
-from ...types import Response, UNSET
+from ...types import Response, UNSET, Unset
 from ... import errors
 
 from ...models.license_key import LicenseKey
 from ...models.license_key_request import LicenseKeyRequest
-from ...models.paginated_license_key_list import PaginatedLicenseKeyList
-from ...types import UNSET, Unset
 from typing import cast
 from uuid import UUID
 
@@ -21,15 +19,8 @@ def _get_kwargs(
     app_id: UUID,
     *,
     body: LicenseKeyRequest | LicenseKeyRequest | LicenseKeyRequest | Unset = UNSET,
-    page: int | Unset = UNSET,
 ) -> dict[str, Any]:
     headers: dict[str, Any] = {}
-
-    params: dict[str, Any] = {}
-
-    params["page"] = page
-
-    params = {k: v for k, v in params.items() if v is not UNSET and v is not None}
 
     _kwargs: dict[str, Any] = {
         "method": "post",
@@ -37,18 +28,12 @@ def _get_kwargs(
             organization_id=quote(str(organization_id), safe=""),
             app_id=quote(str(app_id), safe=""),
         ),
-        "params": params,
     }
 
     if isinstance(body, LicenseKeyRequest):
         _kwargs["json"] = body.to_dict()
 
         headers["Content-Type"] = "application/json"
-    if isinstance(body, LicenseKeyRequest):
-        _kwargs["data"] = body.to_dict()
-        headers["Content-Type"] = "application/x-www-form-urlencoded"
-    if isinstance(body, LicenseKeyRequest):
-        _kwargs["files"] = body.to_multipart()
 
     _kwargs["headers"] = headers
     return _kwargs
@@ -56,12 +41,7 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx2.Response
-) -> LicenseKey | PaginatedLicenseKeyList | None:
-    if response.status_code == 200:
-        response_200 = PaginatedLicenseKeyList.from_dict(response.json())
-
-        return response_200
-
+) -> LicenseKey | None:
     if response.status_code == 201:
         response_201 = LicenseKey.from_dict(response.json())
 
@@ -75,7 +55,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx2.Response
-) -> Response[LicenseKey | PaginatedLicenseKeyList]:
+) -> Response[LicenseKey]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -90,8 +70,7 @@ def sync_detailed(
     *,
     client: AuthenticatedClient | Client,
     body: LicenseKeyRequest | LicenseKeyRequest | LicenseKeyRequest | Unset = UNSET,
-    page: int | Unset = UNSET,
-) -> Response[LicenseKey | PaginatedLicenseKeyList]:
+) -> Response[LicenseKey]:
     """List or create license keys (admin only)
 
      ADMIN ONLY: List or create license keys for the selected application.
@@ -99,7 +78,6 @@ def sync_detailed(
     Args:
         organization_id (UUID):
         app_id (UUID):
-        page (int | Unset):
         body (LicenseKeyRequest):
         body (LicenseKeyRequest):
         body (LicenseKeyRequest):
@@ -109,14 +87,13 @@ def sync_detailed(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[LicenseKey | PaginatedLicenseKeyList]
+        Response[LicenseKey]
     """
 
     kwargs = _get_kwargs(
         organization_id=organization_id,
         app_id=app_id,
         body=body,
-        page=page,
     )
 
     response = client.get_httpx_client().request(
@@ -132,8 +109,7 @@ def sync(
     *,
     client: AuthenticatedClient | Client,
     body: LicenseKeyRequest | LicenseKeyRequest | LicenseKeyRequest | Unset = UNSET,
-    page: int | Unset = UNSET,
-) -> LicenseKey | PaginatedLicenseKeyList | None:
+) -> LicenseKey | None:
     """List or create license keys (admin only)
 
      ADMIN ONLY: List or create license keys for the selected application.
@@ -141,7 +117,6 @@ def sync(
     Args:
         organization_id (UUID):
         app_id (UUID):
-        page (int | Unset):
         body (LicenseKeyRequest):
         body (LicenseKeyRequest):
         body (LicenseKeyRequest):
@@ -151,7 +126,7 @@ def sync(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        LicenseKey | PaginatedLicenseKeyList
+        LicenseKey
     """
 
     return sync_detailed(
@@ -159,7 +134,6 @@ def sync(
         app_id=app_id,
         client=client,
         body=body,
-        page=page,
     ).parsed
 
 
@@ -169,8 +143,7 @@ async def asyncio_detailed(
     *,
     client: AuthenticatedClient | Client,
     body: LicenseKeyRequest | LicenseKeyRequest | LicenseKeyRequest | Unset = UNSET,
-    page: int | Unset = UNSET,
-) -> Response[LicenseKey | PaginatedLicenseKeyList]:
+) -> Response[LicenseKey]:
     """List or create license keys (admin only)
 
      ADMIN ONLY: List or create license keys for the selected application.
@@ -178,7 +151,6 @@ async def asyncio_detailed(
     Args:
         organization_id (UUID):
         app_id (UUID):
-        page (int | Unset):
         body (LicenseKeyRequest):
         body (LicenseKeyRequest):
         body (LicenseKeyRequest):
@@ -188,14 +160,13 @@ async def asyncio_detailed(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[LicenseKey | PaginatedLicenseKeyList]
+        Response[LicenseKey]
     """
 
     kwargs = _get_kwargs(
         organization_id=organization_id,
         app_id=app_id,
         body=body,
-        page=page,
     )
 
     response = await client.get_async_httpx_client().request(**kwargs)
@@ -209,8 +180,7 @@ async def asyncio(
     *,
     client: AuthenticatedClient | Client,
     body: LicenseKeyRequest | LicenseKeyRequest | LicenseKeyRequest | Unset = UNSET,
-    page: int | Unset = UNSET,
-) -> LicenseKey | PaginatedLicenseKeyList | None:
+) -> LicenseKey | None:
     """List or create license keys (admin only)
 
      ADMIN ONLY: List or create license keys for the selected application.
@@ -218,7 +188,6 @@ async def asyncio(
     Args:
         organization_id (UUID):
         app_id (UUID):
-        page (int | Unset):
         body (LicenseKeyRequest):
         body (LicenseKeyRequest):
         body (LicenseKeyRequest):
@@ -228,7 +197,7 @@ async def asyncio(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        LicenseKey | PaginatedLicenseKeyList
+        LicenseKey
     """
 
     return (
@@ -237,6 +206,5 @@ async def asyncio(
             app_id=app_id,
             client=client,
             body=body,
-            page=page,
         )
     ).parsed

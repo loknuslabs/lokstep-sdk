@@ -1124,13 +1124,101 @@ export interface paths {
         put?: never;
         /**
          * Query license keys (non-admin)
-         * @description Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `checksum_policy` (string), `created_at` (datetime), `expires_at` (datetime), `is_active` (boolean), `key` (string), `last_validated` (datetime), `max_activations` (int), `user__email` (string). Optional `ordering` is one of `key`, `user__email`, `max_activations`, `checksum_policy`, `is_active`, `created_at`, `expires_at`, `last_validated`, with an optional leading `-`.
+         * @description Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `checksum_policy` (string), `created_at` (datetime), `expires_at` (datetime), `is_active` (boolean), `key` (string), `last_validated` (datetime), `license_type` (string), `max_activations` (int), `note` (string), `recipient_email` (string), `user__email` (string). Optional `ordering` is one of `key`, `user__email`, `recipient_email`, `license_type`, `note`, `max_activations`, `checksum_policy`, `is_active`, `created_at`, `expires_at`, `last_validated`, with an optional leading `-`.
          */
         post: operations["v1_licenses_query_create"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/v1/licenses/bulk/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Bulk issue license keys (non-admin)
+         * @description NON-ADMIN: Issue several licenses without a payment for an application in an organization you own or administer, either to a list of email addresses (`recipients`) or as unassigned keys (`count`). `app` is required.
+         */
+        post: operations["v1_licenses_bulk_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/licenses/claim/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Claim a license key
+         * @description Attach a license that was issued to your email address before you had an account. The key must be unclaimed and issued to the email address of the signed-in user.
+         */
+        post: operations["v1_licenses_claim_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/licenses/trial/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start a free trial license
+         * @description Create a free trial license for the signed-in user. Available only when the application's license rules enable `allow_free_trial`, and only once per user and application.
+         */
+        post: operations["v1_licenses_trial_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/apps/{app_id}/license-rules/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Retrieve or update application license rules (non-admin)
+         * @description NON-ADMIN: Read or change the license policy, including free-trial settings, of an application in an organization you own or administer.
+         */
+        get: operations["v1_apps_license_rules_retrieve"];
+        /**
+         * Retrieve or update application license rules (non-admin)
+         * @description NON-ADMIN: Read or change the license policy, including free-trial settings, of an application in an organization you own or administer.
+         */
+        put: operations["v1_apps_license_rules_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Retrieve or update application license rules (non-admin)
+         * @description NON-ADMIN: Read or change the license policy, including free-trial settings, of an application in an organization you own or administer.
+         */
+        patch: operations["v1_apps_license_rules_partial_update"];
         trace?: never;
     };
     "/api/v1/licenses/{key}/": {
@@ -1207,6 +1295,26 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/v1/builds/release-notes/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Update release notes by version (non-admin)
+         * @description NON-ADMIN: Update the release notes of every build for an application in an organization you own or administer that matches the version number and component. `app` is required. Pass `track` to limit the update to one release track.
+         */
+        patch: operations["v1_builds_release_notes_partial_update"];
         trace?: never;
     };
     "/api/v1/builds/{id}/": {
@@ -1321,6 +1429,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/public/builds/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List public release history
+         * @description Stable builds of a publicly listed application, newest first, with release notes and download links. Use `latest=true` to keep only the newest build for each component and platform.
+         */
+        get: operations["v1_public_builds_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/builds/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Retrieve a public build
+         * @description A stable build of a publicly listed application, addressed by build id and `app`.
+         */
+        get: operations["v1_public_builds_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/public/build-version-compatibility/": {
         parameters: {
             query?: never;
@@ -1365,6 +1513,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/organizations/{organization_id}/apps/{app_id}/licenses/bulk/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Bulk issue license keys (admin only)
+         * @description ADMIN ONLY: Issue several licenses without a payment for the selected application, either to a list of email addresses (`recipients`) or as unassigned keys (`count`). Addresses without an account receive an unclaimed key. At most `LICENSE_BULK_MAX` keys per request.
+         */
+        post: operations["v1_admin_organizations_apps_licenses_bulk_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/organizations/{organization_id}/apps/{app_id}/license-rules/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Retrieve or update application license rules (admin only)
+         * @description ADMIN ONLY: Read or change the license policy, including free-trial settings, of the selected app.
+         */
+        get: operations["v1_admin_organizations_apps_license_rules_retrieve"];
+        /**
+         * Retrieve or update application license rules (admin only)
+         * @description ADMIN ONLY: Read or change the license policy, including free-trial settings, of the selected app.
+         */
+        put: operations["v1_admin_organizations_apps_license_rules_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Retrieve or update application license rules (admin only)
+         * @description ADMIN ONLY: Read or change the license policy, including free-trial settings, of the selected app.
+         */
+        patch: operations["v1_admin_organizations_apps_license_rules_partial_update"];
+        trace?: never;
+    };
     "/api/v1/admin/organizations/{organization_id}/apps/{app_id}/licenses/query/": {
         parameters: {
             query?: never;
@@ -1376,7 +1572,7 @@ export interface paths {
         put?: never;
         /**
          * Query license keys (admin only)
-         * @description Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `checksum_policy` (string), `created_at` (datetime), `expires_at` (datetime), `is_active` (boolean), `key` (string), `last_validated` (datetime), `max_activations` (int), `user__email` (string). Optional `ordering` is one of `key`, `user__email`, `max_activations`, `checksum_policy`, `is_active`, `created_at`, `expires_at`, `last_validated`, with an optional leading `-`.
+         * @description Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `checksum_policy` (string), `created_at` (datetime), `expires_at` (datetime), `is_active` (boolean), `key` (string), `last_validated` (datetime), `license_type` (string), `max_activations` (int), `note` (string), `recipient_email` (string), `user__email` (string). Optional `ordering` is one of `key`, `user__email`, `recipient_email`, `license_type`, `note`, `max_activations`, `checksum_policy`, `is_active`, `created_at`, `expires_at`, `last_validated`, with an optional leading `-`.
          */
         post: operations["v1_admin_organizations_apps_licenses_query_create"];
         delete?: never;
@@ -1415,6 +1611,26 @@ export interface paths {
          * @description ADMIN ONLY: Retrieve, update, or delete a license key within the selected application. Admins may clear activation records with 'clear_activations': true and optional 'activation_machine_ids': [..].
          */
         patch: operations["v1_admin_organizations_apps_licenses_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/admin/organizations/{organization_id}/apps/{app_id}/builds/release-notes/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Update release notes by version (admin only)
+         * @description ADMIN ONLY: Update the release notes of every build in the selected application that matches the version number and component. Pass `track` to limit the update to one release track.
+         */
+        patch: operations["v1_admin_organizations_apps_builds_release_notes_partial_update"];
         trace?: never;
     };
     "/api/v1/admin/organizations/{organization_id}/apps/{app_id}/builds/promote/version/": {
@@ -8079,6 +8295,9 @@ export interface components {
             allow_bug_reports?: boolean;
             allow_task_submissions?: boolean;
             require_task_completion?: boolean;
+            /** @description Issue a beta license key to each tester who joins, so the program needs no payment. */
+            issue_license_on_join?: boolean;
+            license_days?: number | null;
             is_active?: boolean;
             readonly created_by: number | null;
             /** Format: date-time */
@@ -8141,6 +8360,9 @@ export interface components {
             allow_bug_reports?: boolean;
             allow_task_submissions?: boolean;
             require_task_completion?: boolean;
+            /** @description Issue a beta license key to each tester who joins, so the program needs no payment. */
+            issue_license_on_join?: boolean;
+            license_days?: number | null;
             is_active?: boolean;
         };
         /**
@@ -8612,6 +8834,13 @@ export interface components {
          * @enum {string}
          */
         EventTypeEnum: "issue_created" | "issue_failed" | "issue_skipped" | "status_synced" | "repository_refreshed" | "repository_failed";
+        /**
+         * @description * `never` - Never expires
+         *     * `fixed_days` - Expires after a fixed number of days from creation
+         *     * `per_license` - Expiration set individually on each license
+         * @enum {string}
+         */
+        ExpirationPolicyEnum: "never" | "fixed_days" | "per_license";
         ExternalSystemLink: {
             /** Format: uuid */
             readonly id: string;
@@ -9079,11 +9308,39 @@ export interface components {
             last_accepted_build?: string | null;
             is_active?: boolean;
         };
+        /** @description Issue several complimentary licenses in one request, either to listed emails or as unassigned keys. */
+        LicenseBulkIssueRequest: {
+            /** Format: uuid */
+            app?: string;
+            /** @default beta */
+            license_type: components["schemas"]["LicenseTypeEnum"];
+            recipients?: string[];
+            count?: number;
+            /** Format: date-time */
+            expires_at?: string | null;
+            max_activations?: number | null;
+            checksum_policy?: (components["schemas"]["ChecksumPolicyEnum"] | components["schemas"]["NullEnum"]) | null;
+            note?: string;
+            /** @default true */
+            send_email: boolean;
+        };
+        LicenseBulkIssueResponse: {
+            count: number;
+            results: components["schemas"]["LicenseKey"][];
+        };
+        LicenseClaimRequest: {
+            key: string;
+        };
         LicenseKey: {
             readonly key: string;
             /** Format: uuid */
             app: string;
-            user: number;
+            user?: number | null;
+            /** Format: email */
+            recipient_email?: string;
+            readonly is_unclaimed: boolean;
+            license_type?: components["schemas"]["LicenseTypeEnum"];
+            note?: string;
             /** Format: int64 */
             max_activations?: number | null;
             readonly effective_max_activations: number;
@@ -9101,7 +9358,11 @@ export interface components {
         LicenseKeyRequest: {
             /** Format: uuid */
             app: string;
-            user: number;
+            user?: number | null;
+            /** Format: email */
+            recipient_email?: string;
+            license_type?: components["schemas"]["LicenseTypeEnum"];
+            note?: string;
             /** Format: int64 */
             max_activations?: number | null;
             checksum_policy?: (components["schemas"]["ChecksumPolicyEnum"] | components["schemas"]["BlankEnum"] | components["schemas"]["NullEnum"]) | null;
@@ -9111,6 +9372,55 @@ export interface components {
             /** Format: date-time */
             last_validated?: string | null;
         };
+        LicenseRules: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            readonly app: string;
+            max_activations?: number;
+            expiration_policy?: components["schemas"]["ExpirationPolicyEnum"];
+            /**
+             * Format: int64
+             * @description Used when expiration_policy is fixed_days.
+             */
+            default_expiration_days?: number | null;
+            checksum_policy?: components["schemas"]["ChecksumPolicyEnum"];
+            /** @description Let signed-in users start one self-service free trial license for this application. */
+            allow_free_trial?: boolean;
+            trial_days?: number;
+            is_active?: boolean;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly updated_at: string;
+        };
+        LicenseRulesRequest: {
+            max_activations?: number;
+            expiration_policy?: components["schemas"]["ExpirationPolicyEnum"];
+            /**
+             * Format: int64
+             * @description Used when expiration_policy is fixed_days.
+             */
+            default_expiration_days?: number | null;
+            checksum_policy?: components["schemas"]["ChecksumPolicyEnum"];
+            /** @description Let signed-in users start one self-service free trial license for this application. */
+            allow_free_trial?: boolean;
+            trial_days?: number;
+            is_active?: boolean;
+        };
+        LicenseTrialRequest: {
+            /** Format: uuid */
+            app: string;
+        };
+        /**
+         * @description * `paid` - Paid
+         *     * `trial` - Free trial
+         *     * `complimentary` - Complimentary
+         *     * `beta` - Beta tester
+         *     * `development` - Development
+         * @enum {string}
+         */
+        LicenseTypeEnum: "paid" | "trial" | "complimentary" | "beta" | "development";
         ListFilterItemRequest: {
             value: unknown;
             filter_type: components["schemas"]["FilterTypeEnum"];
@@ -10212,6 +10522,21 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["PublicApp"][];
         };
+        PaginatedPublicBuildDownloadList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["PublicBuildDownload"][];
+        };
         PaginatedRefundList: {
             /** @example 123 */
             count: number;
@@ -10469,6 +10794,9 @@ export interface components {
             allow_bug_reports?: boolean;
             allow_task_submissions?: boolean;
             require_task_completion?: boolean;
+            /** @description Issue a beta license key to each tester who joins, so the program needs no payment. */
+            issue_license_on_join?: boolean;
+            license_days?: number | null;
             is_active?: boolean;
         };
         PatchedBetaTaskAssignmentRequest: {
@@ -10522,6 +10850,15 @@ export interface components {
             image_link?: string | null;
             author?: number | null;
             blog_status?: components["schemas"]["BlogStatusEnum"];
+        };
+        /** @description Update the release notes of every build sharing a version and component within one app. */
+        PatchedBuildReleaseNotesUpdateRequest: {
+            /** Format: uuid */
+            app?: string;
+            version_number?: string;
+            component?: components["schemas"]["ComponentEnum"];
+            track?: components["schemas"]["TrackEnum"];
+            release_notes?: string;
         };
         PatchedBuildRequest: {
             /** Format: uuid */
@@ -10621,7 +10958,11 @@ export interface components {
         PatchedLicenseKeyRequest: {
             /** Format: uuid */
             app?: string;
-            user?: number;
+            user?: number | null;
+            /** Format: email */
+            recipient_email?: string;
+            license_type?: components["schemas"]["LicenseTypeEnum"];
+            note?: string;
             /** Format: int64 */
             max_activations?: number | null;
             checksum_policy?: (components["schemas"]["ChecksumPolicyEnum"] | components["schemas"]["BlankEnum"] | components["schemas"]["NullEnum"]) | null;
@@ -10630,6 +10971,20 @@ export interface components {
             expires_at?: string | null;
             /** Format: date-time */
             last_validated?: string | null;
+        };
+        PatchedLicenseRulesRequest: {
+            max_activations?: number;
+            expiration_policy?: components["schemas"]["ExpirationPolicyEnum"];
+            /**
+             * Format: int64
+             * @description Used when expiration_policy is fixed_days.
+             */
+            default_expiration_days?: number | null;
+            checksum_policy?: components["schemas"]["ChecksumPolicyEnum"];
+            /** @description Let signed-in users start one self-service free trial license for this application. */
+            allow_free_trial?: boolean;
+            trial_days?: number;
+            is_active?: boolean;
         };
         PatchedModuleRequest: {
             key?: components["schemas"]["KeyEnum"];
@@ -11084,6 +11439,7 @@ export interface components {
             readonly category: components["schemas"]["CategoryEnum"] | components["schemas"]["BlankEnum"];
             readonly links: components["schemas"]["AppLink"][];
             readonly downloads: components["schemas"]["PublicBuildDownload"][];
+            readonly free_trial_days: number | null;
             readonly organization: components["schemas"]["PublicOrganization"];
         };
         PublicBuildDownload: {
@@ -13943,14 +14299,6 @@ export interface operations {
                     "application/json": components["schemas"]["PaginatedLicenseKeyList"];
                 };
             };
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedLicenseKeyList"];
-                };
-            };
         };
     };
     v1_licenses_create: {
@@ -13960,8 +14308,6 @@ export interface operations {
                 app?: string;
                 /** @description Filter license keys by organization UUID */
                 organization?: string;
-                /** @description A page number within the paginated result set. */
-                page?: number;
             };
             header?: never;
             path?: never;
@@ -13975,14 +14321,6 @@ export interface operations {
             };
         };
         responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedLicenseKeyList"];
-                };
-            };
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -14017,6 +14355,177 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PaginatedLicenseKeyList"];
+                };
+            };
+        };
+    };
+    v1_licenses_bulk_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["LicenseBulkIssueRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["LicenseBulkIssueRequest"];
+                "multipart/form-data": components["schemas"]["LicenseBulkIssueRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LicenseBulkIssueResponse"];
+                };
+            };
+        };
+    };
+    v1_licenses_claim_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LicenseClaimRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["LicenseClaimRequest"];
+                "multipart/form-data": components["schemas"]["LicenseClaimRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LicenseKey"];
+                };
+            };
+            /** @description No claimable license for this key */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    v1_licenses_trial_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LicenseTrialRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["LicenseTrialRequest"];
+                "multipart/form-data": components["schemas"]["LicenseTrialRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LicenseKey"];
+                };
+            };
+            /** @description Free trials are not offered for this application */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The user already has a license for this application */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    v1_apps_license_rules_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                app_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LicenseRules"];
+                };
+            };
+        };
+    };
+    v1_apps_license_rules_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                app_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["LicenseRulesRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["LicenseRulesRequest"];
+                "multipart/form-data": components["schemas"]["LicenseRulesRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LicenseRules"];
+                };
+            };
+        };
+    };
+    v1_apps_license_rules_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                app_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedLicenseRulesRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedLicenseRulesRequest"];
+                "multipart/form-data": components["schemas"]["PatchedLicenseRulesRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LicenseRules"];
                 };
             };
         };
@@ -14216,6 +14725,38 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["PaginatedBuildList"];
                 };
+            };
+        };
+    };
+    v1_builds_release_notes_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedBuildReleaseNotesUpdateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedBuildReleaseNotesUpdateRequest"];
+                "multipart/form-data": components["schemas"]["PatchedBuildReleaseNotesUpdateRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Build"][];
+                };
+            };
+            /** @description No matching builds */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -14424,6 +14965,59 @@ export interface operations {
             };
         };
     };
+    v1_public_builds_list: {
+        parameters: {
+            query: {
+                /** @description Public application id */
+                app: string;
+                component?: string;
+                latest?: boolean;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                platform?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedPublicBuildDownloadList"];
+                };
+            };
+        };
+    };
+    v1_public_builds_retrieve: {
+        parameters: {
+            query: {
+                /** @description Public application id */
+                app: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicBuildDownload"];
+                };
+            };
+        };
+    };
     v1_public_build_version_compatibility_create: {
         parameters: {
             query?: never;
@@ -14472,22 +15066,11 @@ export interface operations {
                     "application/json": components["schemas"]["PaginatedLicenseKeyList"];
                 };
             };
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedLicenseKeyList"];
-                };
-            };
         };
     };
     v1_admin_organizations_apps_licenses_create: {
         parameters: {
-            query?: {
-                /** @description A page number within the paginated result set. */
-                page?: number;
-            };
+            query?: never;
             header?: never;
             path: {
                 app_id: string;
@@ -14503,20 +15086,118 @@ export interface operations {
             };
         };
         responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedLicenseKeyList"];
-                };
-            };
             201: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["LicenseKey"];
+                };
+            };
+        };
+    };
+    v1_admin_organizations_apps_licenses_bulk_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                app_id: string;
+                organization_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["LicenseBulkIssueRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["LicenseBulkIssueRequest"];
+                "multipart/form-data": components["schemas"]["LicenseBulkIssueRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LicenseBulkIssueResponse"];
+                };
+            };
+        };
+    };
+    v1_admin_organizations_apps_license_rules_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                app_id: string;
+                organization_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LicenseRules"];
+                };
+            };
+        };
+    };
+    v1_admin_organizations_apps_license_rules_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                app_id: string;
+                organization_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["LicenseRulesRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["LicenseRulesRequest"];
+                "multipart/form-data": components["schemas"]["LicenseRulesRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LicenseRules"];
+                };
+            };
+        };
+    };
+    v1_admin_organizations_apps_license_rules_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                app_id: string;
+                organization_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedLicenseRulesRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedLicenseRulesRequest"];
+                "multipart/form-data": components["schemas"]["PatchedLicenseRulesRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LicenseRules"];
                 };
             };
         };
@@ -14653,6 +15334,41 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["LicenseKey"];
                 };
+            };
+        };
+    };
+    v1_admin_organizations_apps_builds_release_notes_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                app_id: string;
+                organization_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedBuildReleaseNotesUpdateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedBuildReleaseNotesUpdateRequest"];
+                "multipart/form-data": components["schemas"]["PatchedBuildReleaseNotesUpdateRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Build"][];
+                };
+            };
+            /** @description No matching builds */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

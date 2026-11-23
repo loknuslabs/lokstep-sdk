@@ -2,13 +2,19 @@
 
 from __future__ import annotations
 
+import datetime
 from uuid import UUID
 
 from lokstep.config import LokSTEPConfig
 from lokstep.errors import LokSTEPError, unsupported
 from lokstep.generated.api.applications import v1_public_apps_list, v1_public_apps_retrieve
 from lokstep.generated.api.beta_program import v1_beta_programs_list
-from lokstep.generated.api.builds import v1_builds_list
+from lokstep.generated.api.builds import (
+    v1_builds_list,
+    v1_builds_release_notes_partial_update,
+    v1_public_builds_list,
+    v1_public_builds_retrieve,
+)
 from lokstep.generated.api.discover_blog_post import (
     v1_public_discover_blog_posts_list,
     v1_public_discover_blog_posts_retrieve,
@@ -27,13 +33,29 @@ from lokstep.generated.api.discover_testimonial import (
 )
 from lokstep.generated.api.feedback_item import v1_feedback_items_list
 from lokstep.generated.api.license_ import v1_license_validate_partial_update
-from lokstep.generated.api.license_key import v1_licenses_list
+from lokstep.generated.api.license_key import (
+    v1_apps_license_rules_partial_update,
+    v1_apps_license_rules_retrieve,
+    v1_licenses_bulk_create,
+    v1_licenses_claim_create,
+    v1_licenses_create,
+    v1_licenses_list,
+    v1_licenses_trial_create,
+)
 from lokstep.generated.api.payments import v1_payments_list
 from lokstep.generated.api.statistics import v1_admin_organizations_statistics_retrieve
 from lokstep.generated.client import AuthenticatedClient
+from lokstep.generated.models.license_bulk_issue_request import LicenseBulkIssueRequest
+from lokstep.generated.models.license_claim_request import LicenseClaimRequest
+from lokstep.generated.models.license_key_request import LicenseKeyRequest
+from lokstep.generated.models.license_trial_request import LicenseTrialRequest
+from lokstep.generated.models.patched_build_release_notes_update_request import (
+    PatchedBuildReleaseNotesUpdateRequest,
+)
 from lokstep.generated.models.patched_license_key_and_checksum_validate_request import (
     PatchedLicenseKeyAndChecksumValidateRequest,
 )
+from lokstep.generated.models.patched_license_rules_request import PatchedLicenseRulesRequest
 from lokstep.generated.types import UNSET, Unset
 
 
@@ -81,6 +103,49 @@ class _Resource:
         )
 
 
+class PublicBuilds:
+    """Stable builds of a public app.
+
+    With ``latest`` set, one build per component and platform (the download list).
+    Otherwise the whole release history, newest first, including release notes.
+    """
+
+    def __init__(self, client: AuthenticatedClient, config: LokSTEPConfig, *, latest: bool) -> None:
+        self._client = client
+        self._config = config
+        self._latest = latest
+
+    def list(
+        self,
+        *,
+        app: str | None = None,
+        component: str | None = None,
+        platform: str | None = None,
+        page: int | None = None,
+        page_size: int | None = None,
+    ):
+        return _parsed(
+            v1_public_builds_list.sync_detailed(
+                client=self._client,
+                app=app or self._config.application_id,
+                component=_optional_str(component),
+                platform=_optional_str(platform),
+                latest=True if self._latest else UNSET,
+                page=_optional_int(page),
+                page_size=_optional_int(page_size),
+            )
+        )
+
+    def get(self, build_id: str, *, app: str | None = None):
+        return _parsed(
+            v1_public_builds_retrieve.sync_detailed(
+                UUID(build_id),
+                client=self._client,
+                app=app or self._config.application_id,
+            )
+        )
+
+
 class UnsupportedResource:
     def __init__(self, name: str) -> None:
         self._name = name
@@ -118,9 +183,9 @@ class PublicNamespace:
         self.products = Products(client)
         self.pricing = UnsupportedResource("pricing")
         self.features = UnsupportedResource("features")
-        self.changelog = UnsupportedResource("changelog")
+        self.changelog = PublicBuilds(client, config, latest=False)
         self.announcements = UnsupportedResource("announcements")
-        self.downloads = UnsupportedResource("downloads")
+        self.downloads = PublicBuilds(client, config, latest=True)
 
 
 class Products:
@@ -159,6 +224,96 @@ class LicensingModule:
             )
         )
 
+    def issue(
+        self,
+        *,
+        app: str | None = None,
+        user: int | None = None,
+        recipient_email: str | None = None,
+        license_type: str | None = None,
+        note: str | None = None,
+        max_activations: int | None = None,
+        expires_at: datetime.datetime | None = None,
+    ):
+        """Create one license without a payment. Needs ``user`` or ``recipient_email``."""
+        body = LicenseKeyRequest(
+            app=UUID(app or self._config.application_id),
+            user=UNSET if user is None else user,
+            recipient_email=_optional_str(recipient_email),
+            license_type=UNSET if license_type is None else license_type,  # type: ignore[arg-type]
+            note=_optional_str(note),
+            max_activations=UNSET if max_activations is None else max_activations,
+            expires_at=UNSET if expires_at is None else expires_at,
+        )
+        return _parsed(v1_licenses_create.sync_detailed(client=self.raw, body=body))
+
+    def issue_bulk(
+        self,
+        *,
+        app: str | None = None,
+        recipients: list[str] | None = None,
+        count: int | None = None,
+        license_type: str = "beta",
+        expires_at: datetime.datetime | None = None,
+        max_activations: int | None = None,
+        note: str | None = None,
+        send_email: bool = True,
+    ):
+        """Issue many licenses without a payment (``recipients`` or ``count`` unassigned)."""
+        body = LicenseBulkIssueRequest(
+            app=UUID(app or self._config.application_id),
+            license_type=license_type,  # type: ignore[arg-type]
+            recipients=UNSET if recipients is None else recipients,
+            count=_optional_int(count),
+            expires_at=UNSET if expires_at is None else expires_at,
+            max_activations=UNSET if max_activations is None else max_activations,
+            note=_optional_str(note),
+            send_email=send_email,
+        )
+        return _parsed(v1_licenses_bulk_create.sync_detailed(client=self.raw, body=body))
+
+    def claim(self, key: str):
+        """Attach a key that was issued to your email address before you had an account."""
+        return _parsed(
+            v1_licenses_claim_create.sync_detailed(
+                client=self.raw, body=LicenseClaimRequest(key=key)
+            )
+        )
+
+    def start_trial(self, *, app: str | None = None):
+        """Start the self-service free trial of an app."""
+        body = LicenseTrialRequest(app=UUID(app or self._config.application_id))
+        return _parsed(v1_licenses_trial_create.sync_detailed(client=self.raw, body=body))
+
+    def get_rules(self, *, app: str | None = None):
+        """Read the license rules, including free-trial settings, of an app."""
+        return _parsed(
+            v1_apps_license_rules_retrieve.sync_detailed(
+                UUID(app or self._config.application_id), client=self.raw
+            )
+        )
+
+    def update_rules(
+        self,
+        *,
+        app: str | None = None,
+        allow_free_trial: bool | None = None,
+        trial_days: int | None = None,
+        max_activations: int | None = None,
+        is_active: bool | None = None,
+    ):
+        body = PatchedLicenseRulesRequest(
+            allow_free_trial=UNSET if allow_free_trial is None else allow_free_trial,
+            trial_days=_optional_int(trial_days),
+            max_activations=_optional_int(max_activations),
+            is_active=UNSET if is_active is None else is_active,
+        )
+        return _parsed(
+            v1_apps_license_rules_partial_update.sync_detailed(
+                UUID(app or self._config.application_id), client=self.raw, body=body
+            )
+        )
+
     def validate(
         self,
         *,
@@ -178,6 +333,27 @@ class BuildsModule:
     def __init__(self, client: AuthenticatedClient, config: LokSTEPConfig) -> None:
         self.raw = client
         self._config = config
+
+    def update_release_notes(
+        self,
+        *,
+        version_number: str,
+        component: str,
+        release_notes: str,
+        app: str | None = None,
+        track: str | None = None,
+    ):
+        """Replace the release notes of every platform build of one version and component."""
+        body = PatchedBuildReleaseNotesUpdateRequest(
+            app=UUID(app or self._config.application_id),
+            version_number=version_number,
+            component=component,  # type: ignore[arg-type]
+            release_notes=release_notes,
+            track=UNSET if track is None else track,  # type: ignore[arg-type]
+        )
+        return _parsed(
+            v1_builds_release_notes_partial_update.sync_detailed(client=self.raw, body=body)
+        )
 
     def list(
         self, *, app: str | None = None, organization: str | None = None, page: int | None = None

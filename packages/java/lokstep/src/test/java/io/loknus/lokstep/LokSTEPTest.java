@@ -133,9 +133,7 @@ class LokSTEPTest {
     assertEquals("unsupported", unsupported.getCode());
     assertTrue(unsupported.getMessage().contains("OpenAPI contract"));
     assertThrows(LokSTEPException.class, () -> offline.publicApi().features().get());
-    assertThrows(LokSTEPException.class, () -> offline.publicApi().changelog().list());
     assertThrows(LokSTEPException.class, () -> offline.publicApi().announcements().list());
-    assertThrows(LokSTEPException.class, () -> offline.publicApi().downloads().list());
     offline.close();
 
     List<String> lines = new ArrayList<>();
@@ -176,6 +174,98 @@ class LokSTEPTest {
         assertEquals("timeout", error.getCode());
         assertTrue(error.isRetryable());
       }
+    }
+  }
+
+  private static final String LICENSE_JSON =
+      "{\"key\":\"k\",\"app\":\""
+          + APP_ID
+          + "\",\"is_unclaimed\":false,"
+          + "\"effective_max_activations\":1,\"effective_checksum_policy\":\"strict\","
+          + "\"created_at\":\"2026-01-01T00:00:00Z\",\"activations\":[]}";
+
+  @Test
+  void publicDownloadsRequestLatestBuildsWithoutCredentials() throws Exception {
+    try (MockWebServer server = new MockWebServer()) {
+      server.enqueue(json("{\"count\":0,\"results\":[]}"));
+      server.enqueue(json("{\"count\":0,\"results\":[]}"));
+      server.start();
+      try (LokSTEP lokstep = client(server, LokSTEPConfig.builder(APP_ID).accessToken("jwt"))) {
+        lokstep.publicApi().downloads().list(null, "windows", null, null);
+        lokstep.publicApi().changelog().list("client", null, null, 5);
+      }
+      okhttp3.mockwebserver.RecordedRequest downloads = server.takeRequest();
+      assertTrue(downloads.getPath().startsWith("/api/v1/public/builds/?"));
+      assertTrue(downloads.getPath().contains("app=" + APP_ID));
+      assertTrue(downloads.getPath().contains("latest=true"));
+      assertTrue(downloads.getPath().contains("platform=windows"));
+      assertNull(downloads.getHeader("Authorization"));
+      okhttp3.mockwebserver.RecordedRequest changelog = server.takeRequest();
+      assertTrue(!changelog.getPath().contains("latest"));
+      assertTrue(changelog.getPath().contains("component=client"));
+      assertTrue(changelog.getPath().contains("page_size=5"));
+    }
+  }
+
+  @Test
+  void startTrialPostsTheConfiguredApp() throws Exception {
+    try (MockWebServer server = new MockWebServer()) {
+      server.enqueue(json(LICENSE_JSON).setResponseCode(201));
+      server.start();
+      try (LokSTEP lokstep = client(server, LokSTEPConfig.builder(APP_ID).accessToken("jwt"))) {
+        lokstep.licensing().startTrial(null);
+      }
+      okhttp3.mockwebserver.RecordedRequest request = server.takeRequest();
+      assertEquals("POST", request.getMethod());
+      assertEquals("/api/v1/licenses/trial/", request.getPath());
+      assertTrue(request.getBody().readUtf8().contains(APP_ID));
+      assertEquals("Bearer jwt", request.getHeader("Authorization"));
+    }
+  }
+
+  @Test
+  void bulkIssueDefaultsToTheConfiguredApp() throws Exception {
+    try (MockWebServer server = new MockWebServer()) {
+      server.enqueue(json("{\"count\":0,\"results\":[]}").setResponseCode(201));
+      server.start();
+      try (LokSTEP lokstep = client(server, LokSTEPConfig.builder(APP_ID).accessToken("jwt"))) {
+        lokstep
+            .licensing()
+            .issueBulk(
+                new io.loknus.lokstep.generated.model.LicenseBulkIssueRequest()
+                    .licenseType(io.loknus.lokstep.generated.model.LicenseTypeEnum.BETA)
+                    .addRecipientsItem("a@example.com"));
+      }
+      okhttp3.mockwebserver.RecordedRequest request = server.takeRequest();
+      assertEquals("/api/v1/licenses/bulk/", request.getPath());
+      String body = request.getBody().readUtf8();
+      assertTrue(body.contains(APP_ID));
+      assertTrue(body.contains("a@example.com"));
+      assertTrue(body.contains("\"beta\""));
+    }
+  }
+
+  @Test
+  void updateReleaseNotesPatchesByVersion() throws Exception {
+    try (MockWebServer server = new MockWebServer()) {
+      server.enqueue(json("[]"));
+      server.start();
+      try (LokSTEP lokstep = client(server, LokSTEPConfig.builder(APP_ID).accessToken("jwt"))) {
+        lokstep
+            .builds()
+            .updateReleaseNotes(
+                null,
+                "2.0.0",
+                io.loknus.lokstep.generated.model.ComponentEnum.CLIENT,
+                "Fixes",
+                null);
+      }
+      okhttp3.mockwebserver.RecordedRequest request = server.takeRequest();
+      assertEquals("PATCH", request.getMethod());
+      assertEquals("/api/v1/builds/release-notes/", request.getPath());
+      String body = request.getBody().readUtf8();
+      assertTrue(body.contains("\"version_number\":\"2.0.0\""));
+      assertTrue(body.contains("\"release_notes\":\"Fixes\""));
     }
   }
 

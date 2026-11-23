@@ -42,8 +42,8 @@ public final class LokSTEP implements AutoCloseable {
     this.apiClient = new ApiClient(http.build());
     this.apiClient.setBasePath(config.getBaseUrl());
     this.publicApi = new PublicApi(apiClient, config);
-    this.licensing = new LicensingModule(apiClient);
-    this.builds = new BuildsModule(apiClient);
+    this.licensing = new LicensingModule(apiClient, config);
+    this.builds = new BuildsModule(apiClient, config);
     this.payments = new PaymentsModule(apiClient);
     this.beta = new BetaModule(apiClient);
     this.feedback = new FeedbackModule(apiClient);

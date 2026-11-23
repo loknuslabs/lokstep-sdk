@@ -3,6 +3,7 @@ package io.loknus.lokstep.modules;
 import io.loknus.lokstep.core.LokSTEPConfig;
 import io.loknus.lokstep.core.LokSTEPException;
 import io.loknus.lokstep.generated.api.ApplicationsApi;
+import io.loknus.lokstep.generated.api.BuildsApi;
 import io.loknus.lokstep.generated.api.DiscoverBlogPostApi;
 import io.loknus.lokstep.generated.api.DiscoverFaqApi;
 import io.loknus.lokstep.generated.api.DiscoverNewsletterApi;
@@ -13,8 +14,10 @@ import io.loknus.lokstep.generated.model.PaginatedBlogPostListList;
 import io.loknus.lokstep.generated.model.PaginatedFAQList;
 import io.loknus.lokstep.generated.model.PaginatedNewsletterListList;
 import io.loknus.lokstep.generated.model.PaginatedPublicAppList;
+import io.loknus.lokstep.generated.model.PaginatedPublicBuildDownloadList;
 import io.loknus.lokstep.generated.model.PaginatedTestimonialListList;
 import io.loknus.lokstep.generated.model.PublicApp;
+import io.loknus.lokstep.generated.model.PublicBuildDownload;
 import java.util.UUID;
 
 /** Read-only public content. Operations missing from OpenAPI raise {@link LokSTEPException}. */
@@ -24,6 +27,7 @@ public final class PublicApi {
   private final DiscoverFaqApi faq;
   private final DiscoverNewsletterApi newsletters;
   private final ApplicationsApi applications;
+  private final BuildsApi builds;
   private final String applicationId;
 
   public PublicApi(ApiClient client, LokSTEPConfig config) {
@@ -32,6 +36,7 @@ public final class PublicApi {
     this.faq = new DiscoverFaqApi(client);
     this.newsletters = new DiscoverNewsletterApi(client);
     this.applications = new ApplicationsApi(client);
+    this.builds = new BuildsApi(client);
     this.applicationId = config.getApplicationId();
   }
 
@@ -63,16 +68,18 @@ public final class PublicApi {
     return new Unsupported("features");
   }
 
-  public Unsupported changelog() {
-    return new Unsupported("changelog");
+  /** The whole stable release history, newest first, with release notes. */
+  public PublicBuilds changelog() {
+    return new PublicBuilds(false);
   }
 
   public Unsupported announcements() {
     return new Unsupported("announcements");
   }
 
-  public Unsupported downloads() {
-    return new Unsupported("downloads");
+  /** The newest stable build for each component and platform. */
+  public PublicBuilds downloads() {
+    return new PublicBuilds(true);
   }
 
   /** Public accessor for a resource that is not in the OpenAPI contract. */
@@ -98,6 +105,25 @@ public final class PublicApi {
           "unsupported",
           null,
           false);
+    }
+  }
+
+  public final class PublicBuilds {
+    private final boolean latest;
+
+    PublicBuilds(boolean latest) {
+      this.latest = latest;
+    }
+
+    /** Any filter may be {@code null}. */
+    public PaginatedPublicBuildDownloadList list(
+        String component, String platform, Integer page, Integer pageSize) throws ApiException {
+      return builds.v1PublicBuildsList(
+          applicationId, component, latest ? Boolean.TRUE : null, page, pageSize, platform);
+    }
+
+    public PublicBuildDownload get(String id) throws ApiException {
+      return builds.v1PublicBuildsRetrieve(applicationId, UUID.fromString(id));
     }
   }
 
@@ -143,7 +169,7 @@ public final class PublicApi {
 
   public final class Products {
     public PaginatedPublicAppList list(Integer page, String search) throws ApiException {
-      return applications.v1PublicAppsList(page, search);
+      return applications.v1PublicAppsList(null, page, search);
     }
 
     public PublicApp get(String orgSlug, String appSlug) throws ApiException {

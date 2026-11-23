@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import json
+
 import httpx2
 import pytest
 
@@ -70,16 +72,112 @@ def test_unsupported_public_modules() -> None:
     with pytest.raises(LokSTEPError, match="OpenAPI contract") as caught:
         lokstep.public.pricing.list()
     assert caught.value.code == "unsupported"
-    for resource in (
-        lokstep.public.features,
-        lokstep.public.changelog,
-        lokstep.public.announcements,
-        lokstep.public.downloads,
-    ):
+    for resource in (lokstep.public.features, lokstep.public.announcements):
         with pytest.raises(LokSTEPError) as error:
             resource.list()
         assert error.value.code == "unsupported"
     lokstep.close()
+
+
+def _recording_client(response_body: dict, status: int = 200, **kwargs):
+    calls: list[httpx2.Request] = []
+
+    def handler(request: httpx2.Request) -> httpx2.Response:
+        calls.append(request)
+        return _json(response_body, status)
+
+    client = LokSTEP(
+        APP_ID,
+        base_url="https://api.example.com",
+        retries=0,
+        transport=httpx2.MockTransport(handler),
+        **kwargs,
+    )
+    return client, calls
+
+
+def test_public_downloads_request_latest_builds() -> None:
+    client, calls = _recording_client({"count": 0, "results": []})
+    with client:
+        client.public.downloads.list(platform="windows")
+    assert calls[0].url.path == "/api/v1/public/builds/"
+    assert calls[0].url.params["app"] == APP_ID
+    assert calls[0].url.params["latest"] == "true"
+    assert calls[0].url.params["platform"] == "windows"
+    assert "authorization" not in calls[0].headers
+
+
+def test_public_changelog_requests_full_history() -> None:
+    client, calls = _recording_client({"count": 0, "results": []})
+    with client:
+        client.public.changelog.list(component="client", page_size=5)
+    assert "latest" not in calls[0].url.params
+    assert calls[0].url.params["component"] == "client"
+    assert calls[0].url.params["page_size"] == "5"
+
+
+def test_start_trial_posts_the_configured_app() -> None:
+    license_body = {
+        "key": "k",
+        "app": APP_ID,
+        "is_unclaimed": False,
+        "effective_max_activations": 1,
+        "effective_checksum_policy": "strict",
+        "created_at": "2026-01-01T00:00:00Z",
+        "activations": [],
+    }
+    client, calls = _recording_client(license_body, 201, access_token="jwt-token")
+    with client:
+        client.licensing.start_trial()
+    assert calls[0].method == "POST"
+    assert calls[0].url.path == "/api/v1/licenses/trial/"
+    assert json.loads(calls[0].content) == {"app": APP_ID}
+    assert calls[0].headers["authorization"] == "Bearer jwt-token"
+
+
+def test_issue_bulk_defaults_to_beta_keys() -> None:
+    client, calls = _recording_client({"count": 0, "results": []}, 201, access_token="jwt-token")
+    with client:
+        client.licensing.issue_bulk(recipients=["a@example.com"])
+    body = json.loads(calls[0].content)
+    assert calls[0].url.path == "/api/v1/licenses/bulk/"
+    assert body["license_type"] == "beta"
+    assert body["send_email"] is True
+    assert body["recipients"] == ["a@example.com"]
+    assert body["app"] == APP_ID
+
+
+def test_claim_posts_the_key() -> None:
+    license_body = {
+        "key": "abc",
+        "app": APP_ID,
+        "is_unclaimed": False,
+        "effective_max_activations": 1,
+        "effective_checksum_policy": "strict",
+        "created_at": "2026-01-01T00:00:00Z",
+        "activations": [],
+    }
+    client, calls = _recording_client(license_body, access_token="jwt-token")
+    with client:
+        client.licensing.claim("abc")
+    assert calls[0].url.path == "/api/v1/licenses/claim/"
+    assert json.loads(calls[0].content) == {"key": "abc"}
+
+
+def test_update_release_notes_patches_by_version() -> None:
+    client, calls = _recording_client([], access_token="jwt-token")
+    with client:
+        client.builds.update_release_notes(
+            version_number="2.0.0", component="client", release_notes="Fixes"
+        )
+    assert calls[0].method == "PATCH"
+    assert calls[0].url.path == "/api/v1/builds/release-notes/"
+    assert json.loads(calls[0].content) == {
+        "app": APP_ID,
+        "version_number": "2.0.0",
+        "component": "client",
+        "release_notes": "Fixes",
+    }
 
 
 def test_api_key_is_preferred_over_bearer_token() -> None:

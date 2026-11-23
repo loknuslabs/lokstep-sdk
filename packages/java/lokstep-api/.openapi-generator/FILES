@@ -165,6 +165,7 @@ src/main/java/io/loknus/lokstep/generated/model/EnabledSourcesEnum.java
 src/main/java/io/loknus/lokstep/generated/model/EntitlementAccess.java
 src/main/java/io/loknus/lokstep/generated/model/ErrorResponse.java
 src/main/java/io/loknus/lokstep/generated/model/EventTypeEnum.java
+src/main/java/io/loknus/lokstep/generated/model/ExpirationPolicyEnum.java
 src/main/java/io/loknus/lokstep/generated/model/ExternalSystemLink.java
 src/main/java/io/loknus/lokstep/generated/model/ExternalSystemLinkRequest.java
 src/main/java/io/loknus/lokstep/generated/model/FAQ.java
@@ -200,8 +201,15 @@ src/main/java/io/loknus/lokstep/generated/model/KeyEnum.java
 src/main/java/io/loknus/lokstep/generated/model/KindEnum.java
 src/main/java/io/loknus/lokstep/generated/model/LicenseActivation.java
 src/main/java/io/loknus/lokstep/generated/model/LicenseActivationRequest.java
+src/main/java/io/loknus/lokstep/generated/model/LicenseBulkIssueRequest.java
+src/main/java/io/loknus/lokstep/generated/model/LicenseBulkIssueResponse.java
+src/main/java/io/loknus/lokstep/generated/model/LicenseClaimRequest.java
 src/main/java/io/loknus/lokstep/generated/model/LicenseKey.java
 src/main/java/io/loknus/lokstep/generated/model/LicenseKeyRequest.java
+src/main/java/io/loknus/lokstep/generated/model/LicenseRules.java
+src/main/java/io/loknus/lokstep/generated/model/LicenseRulesRequest.java
+src/main/java/io/loknus/lokstep/generated/model/LicenseTrialRequest.java
+src/main/java/io/loknus/lokstep/generated/model/LicenseTypeEnum.java
 src/main/java/io/loknus/lokstep/generated/model/ListFilterItemRequest.java
 src/main/java/io/loknus/lokstep/generated/model/ListQueryRequestRequest.java
 src/main/java/io/loknus/lokstep/generated/model/LoginInitRequestRequest.java
@@ -291,6 +299,7 @@ src/main/java/io/loknus/lokstep/generated/model/PaginatedPaymentPriceList.java
 src/main/java/io/loknus/lokstep/generated/model/PaginatedPaymentProductList.java
 src/main/java/io/loknus/lokstep/generated/model/PaginatedPaymentSubscriptionList.java
 src/main/java/io/loknus/lokstep/generated/model/PaginatedPublicAppList.java
+src/main/java/io/loknus/lokstep/generated/model/PaginatedPublicBuildDownloadList.java
 src/main/java/io/loknus/lokstep/generated/model/PaginatedRefundList.java
 src/main/java/io/loknus/lokstep/generated/model/PaginatedStripeAccountList.java
 src/main/java/io/loknus/lokstep/generated/model/PaginatedSubscriptionPlanList.java
@@ -318,6 +327,7 @@ src/main/java/io/loknus/lokstep/generated/model/PatchedBetaTaskAssignmentRequest
 src/main/java/io/loknus/lokstep/generated/model/PatchedBetaTaskRequest.java
 src/main/java/io/loknus/lokstep/generated/model/PatchedBetaTesterRequest.java
 src/main/java/io/loknus/lokstep/generated/model/PatchedBlogPostRequest.java
+src/main/java/io/loknus/lokstep/generated/model/PatchedBuildReleaseNotesUpdateRequest.java
 src/main/java/io/loknus/lokstep/generated/model/PatchedBuildRequest.java
 src/main/java/io/loknus/lokstep/generated/model/PatchedBuildVersionCompatibilityRequest.java
 src/main/java/io/loknus/lokstep/generated/model/PatchedFAQRequest.java
@@ -328,6 +338,7 @@ src/main/java/io/loknus/lokstep/generated/model/PatchedGitHubIssueSettingsReques
 src/main/java/io/loknus/lokstep/generated/model/PatchedGitHubRepositoryUpdateRequest.java
 src/main/java/io/loknus/lokstep/generated/model/PatchedLicenseKeyAndChecksumValidateRequest.java
 src/main/java/io/loknus/lokstep/generated/model/PatchedLicenseKeyRequest.java
+src/main/java/io/loknus/lokstep/generated/model/PatchedLicenseRulesRequest.java
 src/main/java/io/loknus/lokstep/generated/model/PatchedModuleRequest.java
 src/main/java/io/loknus/lokstep/generated/model/PatchedNewsletterRequest.java
 src/main/java/io/loknus/lokstep/generated/model/PatchedNewsletterSubscriberRequest.java

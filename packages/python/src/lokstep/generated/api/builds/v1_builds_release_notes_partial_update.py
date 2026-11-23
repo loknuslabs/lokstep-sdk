@@ -1,0 +1,228 @@
+from http import HTTPStatus
+from typing import Any, cast
+from urllib.parse import quote
+
+import httpx2
+
+from ...client import AuthenticatedClient, Client
+from ...types import Response, UNSET
+from ... import errors
+
+from ...models.build import Build
+from ...models.patched_build_release_notes_update_request import (
+    PatchedBuildReleaseNotesUpdateRequest,
+)
+from ...types import UNSET, Unset
+from typing import cast
+
+
+def _get_kwargs(
+    *,
+    body: PatchedBuildReleaseNotesUpdateRequest
+    | PatchedBuildReleaseNotesUpdateRequest
+    | PatchedBuildReleaseNotesUpdateRequest
+    | Unset = UNSET,
+) -> dict[str, Any]:
+    headers: dict[str, Any] = {}
+
+    _kwargs: dict[str, Any] = {
+        "method": "patch",
+        "url": "/api/v1/builds/release-notes/",
+    }
+
+    if isinstance(body, PatchedBuildReleaseNotesUpdateRequest):
+        if not isinstance(body, Unset):
+            _kwargs["json"] = body.to_dict()
+
+        headers["Content-Type"] = "application/json"
+
+    _kwargs["headers"] = headers
+    return _kwargs
+
+
+def _parse_response(
+    *, client: AuthenticatedClient | Client, response: httpx2.Response
+) -> Any | list[Build] | None:
+    if response.status_code == 200:
+        response_200 = []
+        _response_200 = response.json()
+        for response_200_item_data in _response_200:
+            response_200_item = Build.from_dict(response_200_item_data)
+
+            response_200.append(response_200_item)
+
+        return response_200
+
+    if response.status_code == 404:
+        response_404 = cast(Any, None)
+        return response_404
+
+    if client.raise_on_unexpected_status:
+        raise errors.UnexpectedStatus(response.status_code, response.content)
+    else:
+        return None
+
+
+def _build_response(
+    *, client: AuthenticatedClient | Client, response: httpx2.Response
+) -> Response[Any | list[Build]]:
+    return Response(
+        status_code=HTTPStatus(response.status_code),
+        content=response.content,
+        headers=response.headers,
+        parsed=_parse_response(client=client, response=response),
+    )
+
+
+def sync_detailed(
+    *,
+    client: AuthenticatedClient | Client,
+    body: PatchedBuildReleaseNotesUpdateRequest
+    | PatchedBuildReleaseNotesUpdateRequest
+    | PatchedBuildReleaseNotesUpdateRequest
+    | Unset = UNSET,
+) -> Response[Any | list[Build]]:
+    """Update release notes by version (non-admin)
+
+     NON-ADMIN: Update the release notes of every build for an application in an organization you own or
+    administer that matches the version number and component. `app` is required. Pass `track` to limit
+    the update to one release track.
+
+    Args:
+        body (PatchedBuildReleaseNotesUpdateRequest | Unset): Update the release notes of every
+            build sharing a version and component within one app.
+        body (PatchedBuildReleaseNotesUpdateRequest | Unset): Update the release notes of every
+            build sharing a version and component within one app.
+        body (PatchedBuildReleaseNotesUpdateRequest | Unset): Update the release notes of every
+            build sharing a version and component within one app.
+
+    Raises:
+        errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
+        httpx2.TimeoutException: If the request takes longer than Client.timeout.
+
+    Returns:
+        Response[Any | list[Build]]
+    """
+
+    kwargs = _get_kwargs(
+        body=body,
+    )
+
+    response = client.get_httpx_client().request(
+        **kwargs,
+    )
+
+    return _build_response(client=client, response=response)
+
+
+def sync(
+    *,
+    client: AuthenticatedClient | Client,
+    body: PatchedBuildReleaseNotesUpdateRequest
+    | PatchedBuildReleaseNotesUpdateRequest
+    | PatchedBuildReleaseNotesUpdateRequest
+    | Unset = UNSET,
+) -> Any | list[Build] | None:
+    """Update release notes by version (non-admin)
+
+     NON-ADMIN: Update the release notes of every build for an application in an organization you own or
+    administer that matches the version number and component. `app` is required. Pass `track` to limit
+    the update to one release track.
+
+    Args:
+        body (PatchedBuildReleaseNotesUpdateRequest | Unset): Update the release notes of every
+            build sharing a version and component within one app.
+        body (PatchedBuildReleaseNotesUpdateRequest | Unset): Update the release notes of every
+            build sharing a version and component within one app.
+        body (PatchedBuildReleaseNotesUpdateRequest | Unset): Update the release notes of every
+            build sharing a version and component within one app.
+
+    Raises:
+        errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
+        httpx2.TimeoutException: If the request takes longer than Client.timeout.
+
+    Returns:
+        Any | list[Build]
+    """
+
+    return sync_detailed(
+        client=client,
+        body=body,
+    ).parsed
+
+
+async def asyncio_detailed(
+    *,
+    client: AuthenticatedClient | Client,
+    body: PatchedBuildReleaseNotesUpdateRequest
+    | PatchedBuildReleaseNotesUpdateRequest
+    | PatchedBuildReleaseNotesUpdateRequest
+    | Unset = UNSET,
+) -> Response[Any | list[Build]]:
+    """Update release notes by version (non-admin)
+
+     NON-ADMIN: Update the release notes of every build for an application in an organization you own or
+    administer that matches the version number and component. `app` is required. Pass `track` to limit
+    the update to one release track.
+
+    Args:
+        body (PatchedBuildReleaseNotesUpdateRequest | Unset): Update the release notes of every
+            build sharing a version and component within one app.
+        body (PatchedBuildReleaseNotesUpdateRequest | Unset): Update the release notes of every
+            build sharing a version and component within one app.
+        body (PatchedBuildReleaseNotesUpdateRequest | Unset): Update the release notes of every
+            build sharing a version and component within one app.
+
+    Raises:
+        errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
+        httpx2.TimeoutException: If the request takes longer than Client.timeout.
+
+    Returns:
+        Response[Any | list[Build]]
+    """
+
+    kwargs = _get_kwargs(
+        body=body,
+    )
+
+    response = await client.get_async_httpx_client().request(**kwargs)
+
+    return _build_response(client=client, response=response)
+
+
+async def asyncio(
+    *,
+    client: AuthenticatedClient | Client,
+    body: PatchedBuildReleaseNotesUpdateRequest
+    | PatchedBuildReleaseNotesUpdateRequest
+    | PatchedBuildReleaseNotesUpdateRequest
+    | Unset = UNSET,
+) -> Any | list[Build] | None:
+    """Update release notes by version (non-admin)
+
+     NON-ADMIN: Update the release notes of every build for an application in an organization you own or
+    administer that matches the version number and component. `app` is required. Pass `track` to limit
+    the update to one release track.
+
+    Args:
+        body (PatchedBuildReleaseNotesUpdateRequest | Unset): Update the release notes of every
+            build sharing a version and component within one app.
+        body (PatchedBuildReleaseNotesUpdateRequest | Unset): Update the release notes of every
+            build sharing a version and component within one app.
+        body (PatchedBuildReleaseNotesUpdateRequest | Unset): Update the release notes of every
+            build sharing a version and component within one app.
+
+    Raises:
+        errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
+        httpx2.TimeoutException: If the request takes longer than Client.timeout.
+
+    Returns:
+        Any | list[Build]
+    """
+
+    return (
+        await asyncio_detailed(
+            client=client,
+            body=body,
+        )
+    ).parsed
