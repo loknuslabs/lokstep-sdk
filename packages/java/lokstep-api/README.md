@@ -515,6 +515,26 @@ Class | Method | HTTP request | Description
 *LicenseKeyApi* | [**v1LicensesQueryCreate**](docs/LicenseKeyApi.md#v1LicensesQueryCreate) | **POST** /api/v1/licenses/query/ | Query license keys (non-admin)
 *LicenseKeyApi* | [**v1LicensesRetrieve**](docs/LicenseKeyApi.md#v1LicensesRetrieve) | **GET** /api/v1/licenses/{key}/ | Retrieve, update, or delete a license key (non-admin)
 *LicenseKeyApi* | [**v1LicensesUpdate**](docs/LicenseKeyApi.md#v1LicensesUpdate) | **PUT** /api/v1/licenses/{key}/ | Retrieve, update, or delete a license key (non-admin)
+*NotificationsApi* | [**v1AppsNotificationsChannelsCreate**](docs/NotificationsApi.md#v1AppsNotificationsChannelsCreate) | **POST** /api/v1/apps/{app_id}/notifications/channels/ | Create a notification channel
+*NotificationsApi* | [**v1AppsNotificationsChannelsDestroy**](docs/NotificationsApi.md#v1AppsNotificationsChannelsDestroy) | **DELETE** /api/v1/apps/{app_id}/notifications/channels/{id}/ | Delete a notification channel
+*NotificationsApi* | [**v1AppsNotificationsChannelsList**](docs/NotificationsApi.md#v1AppsNotificationsChannelsList) | **GET** /api/v1/apps/{app_id}/notifications/channels/ | List notification channels
+*NotificationsApi* | [**v1AppsNotificationsChannelsPartialUpdate**](docs/NotificationsApi.md#v1AppsNotificationsChannelsPartialUpdate) | **PATCH** /api/v1/apps/{app_id}/notifications/channels/{id}/ | Update a notification channel
+*NotificationsApi* | [**v1AppsNotificationsChannelsRetrieve**](docs/NotificationsApi.md#v1AppsNotificationsChannelsRetrieve) | **GET** /api/v1/apps/{app_id}/notifications/channels/{id}/ | Retrieve a notification channel
+*NotificationsApi* | [**v1AppsNotificationsChannelsTestCreate**](docs/NotificationsApi.md#v1AppsNotificationsChannelsTestCreate) | **POST** /api/v1/apps/{app_id}/notifications/channels/{id}/test/ | Send a test message through a channel
+*NotificationsApi* | [**v1AppsNotificationsChannelsVerifyCreate**](docs/NotificationsApi.md#v1AppsNotificationsChannelsVerifyCreate) | **POST** /api/v1/apps/{app_id}/notifications/channels/{id}/verify/ | Verify a channel without sending
+*NotificationsApi* | [**v1AppsNotificationsDeliveriesRetrieve**](docs/NotificationsApi.md#v1AppsNotificationsDeliveriesRetrieve) | **GET** /api/v1/apps/{app_id}/notifications/deliveries/ | List notification deliveries
+*NotificationsApi* | [**v1AppsNotificationsDeliveriesRetrieve2**](docs/NotificationsApi.md#v1AppsNotificationsDeliveriesRetrieve2) | **GET** /api/v1/apps/{app_id}/notifications/deliveries/{id}/ | Retrieve a notification delivery
+*NotificationsApi* | [**v1AppsNotificationsEventsList**](docs/NotificationsApi.md#v1AppsNotificationsEventsList) | **GET** /api/v1/apps/{app_id}/notifications/events/ | List notification events
+*NotificationsApi* | [**v1AppsNotificationsPreviewCreate**](docs/NotificationsApi.md#v1AppsNotificationsPreviewCreate) | **POST** /api/v1/apps/{app_id}/notifications/preview/ | Preview a message
+*NotificationsApi* | [**v1AppsNotificationsProvidersList**](docs/NotificationsApi.md#v1AppsNotificationsProvidersList) | **GET** /api/v1/apps/{app_id}/notifications/providers/ | List notification providers
+*NotificationsApi* | [**v1AppsNotificationsRulesCreate**](docs/NotificationsApi.md#v1AppsNotificationsRulesCreate) | **POST** /api/v1/apps/{app_id}/notifications/rules/ | Create a notification rule
+*NotificationsApi* | [**v1AppsNotificationsRulesDestroy**](docs/NotificationsApi.md#v1AppsNotificationsRulesDestroy) | **DELETE** /api/v1/apps/{app_id}/notifications/rules/{id}/ | Delete a notification rule
+*NotificationsApi* | [**v1AppsNotificationsRulesList**](docs/NotificationsApi.md#v1AppsNotificationsRulesList) | **GET** /api/v1/apps/{app_id}/notifications/rules/ | List notification rules
+*NotificationsApi* | [**v1AppsNotificationsRulesPartialUpdate**](docs/NotificationsApi.md#v1AppsNotificationsRulesPartialUpdate) | **PATCH** /api/v1/apps/{app_id}/notifications/rules/{id}/ | Update a notification rule
+*NotificationsApi* | [**v1AppsNotificationsRulesRetrieve**](docs/NotificationsApi.md#v1AppsNotificationsRulesRetrieve) | **GET** /api/v1/apps/{app_id}/notifications/rules/{id}/ | Retrieve a notification rule
+*NotificationsApi* | [**v1AppsNotificationsRulesTestCreate**](docs/NotificationsApi.md#v1AppsNotificationsRulesTestCreate) | **POST** /api/v1/apps/{app_id}/notifications/rules/{id}/test/ | Send a test of a rule
+*NotificationsApi* | [**v1AppsNotificationsSettingsPartialUpdate**](docs/NotificationsApi.md#v1AppsNotificationsSettingsPartialUpdate) | **PATCH** /api/v1/apps/{app_id}/notifications/settings/ | Update notification settings
+*NotificationsApi* | [**v1AppsNotificationsSettingsRetrieve**](docs/NotificationsApi.md#v1AppsNotificationsSettingsRetrieve) | **GET** /api/v1/apps/{app_id}/notifications/settings/ | Retrieve notification settings
 *OAuthApi* | [**authOauthCallbackCreate**](docs/OAuthApi.md#authOauthCallbackCreate) | **POST** /api/auth/oauth/callback | Complete OAuth login (session to JWT)
 *OAuthApi* | [**authOauthLoginRetrieve**](docs/OAuthApi.md#authOauthLoginRetrieve) | **GET** /api/auth/oauth/{provider}/login | OAuth redirect metadata for one provider
 *OAuthApi* | [**authOauthProvidersRetrieve**](docs/OAuthApi.md#authOauthProvidersRetrieve) | **GET** /api/auth/oauth/providers | List configured OAuth providers
@@ -830,6 +850,7 @@ Class | Method | HTTP request | Description
  - [ListQueryRequestRequest](docs/ListQueryRequestRequest.md)
  - [LoginInitRequestRequest](docs/LoginInitRequestRequest.md)
  - [LoginVerifyRequestRequest](docs/LoginVerifyRequestRequest.md)
+ - [MessageModeEnum](docs/MessageModeEnum.md)
  - [MessageResponse](docs/MessageResponse.md)
  - [ModeEnum](docs/ModeEnum.md)
  - [Module](docs/Module.md)
@@ -839,8 +860,27 @@ Class | Method | HTTP request | Description
  - [NewsletterRequest](docs/NewsletterRequest.md)
  - [NewsletterSubscriber](docs/NewsletterSubscriber.md)
  - [NewsletterSubscriberRequest](docs/NewsletterSubscriberRequest.md)
+ - [NotificationChannel](docs/NotificationChannel.md)
+ - [NotificationChannelCreateRequest](docs/NotificationChannelCreateRequest.md)
+ - [NotificationChannelTestRequestRequest](docs/NotificationChannelTestRequestRequest.md)
+ - [NotificationChannelVerifyResponse](docs/NotificationChannelVerifyResponse.md)
+ - [NotificationDelivery](docs/NotificationDelivery.md)
+ - [NotificationDeliveryDetail](docs/NotificationDeliveryDetail.md)
+ - [NotificationDeliveryPage](docs/NotificationDeliveryPage.md)
  - [NotificationEndpoint](docs/NotificationEndpoint.md)
  - [NotificationEndpointRequest](docs/NotificationEndpointRequest.md)
+ - [NotificationEvent](docs/NotificationEvent.md)
+ - [NotificationEventContextField](docs/NotificationEventContextField.md)
+ - [NotificationPreviewKind](docs/NotificationPreviewKind.md)
+ - [NotificationPreviewRequestRequest](docs/NotificationPreviewRequestRequest.md)
+ - [NotificationPreviewResponse](docs/NotificationPreviewResponse.md)
+ - [NotificationProvider](docs/NotificationProvider.md)
+ - [NotificationProviderCapabilities](docs/NotificationProviderCapabilities.md)
+ - [NotificationProviderField](docs/NotificationProviderField.md)
+ - [NotificationRule](docs/NotificationRule.md)
+ - [NotificationRuleCreateRequest](docs/NotificationRuleCreateRequest.md)
+ - [NotificationSetting](docs/NotificationSetting.md)
+ - [NotificationSettings](docs/NotificationSettings.md)
  - [NullEnum](docs/NullEnum.md)
  - [OAuthProviderRedirect](docs/OAuthProviderRedirect.md)
  - [OAuthProvidersResponse](docs/OAuthProvidersResponse.md)
@@ -935,6 +975,9 @@ Class | Method | HTTP request | Description
  - [PatchedModuleRequest](docs/PatchedModuleRequest.md)
  - [PatchedNewsletterRequest](docs/PatchedNewsletterRequest.md)
  - [PatchedNewsletterSubscriberRequest](docs/PatchedNewsletterSubscriberRequest.md)
+ - [PatchedNotificationChannelUpdateRequest](docs/PatchedNotificationChannelUpdateRequest.md)
+ - [PatchedNotificationRuleWriteRequest](docs/PatchedNotificationRuleWriteRequest.md)
+ - [PatchedNotificationSettingsUpdateRequest](docs/PatchedNotificationSettingsUpdateRequest.md)
  - [PatchedOrganizationMemberRequest](docs/PatchedOrganizationMemberRequest.md)
  - [PatchedOrganizationModuleRequest](docs/PatchedOrganizationModuleRequest.md)
  - [PatchedOrganizationRequest](docs/PatchedOrganizationRequest.md)

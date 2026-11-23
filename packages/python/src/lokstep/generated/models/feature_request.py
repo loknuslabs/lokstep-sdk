@@ -46,6 +46,8 @@ class FeatureRequest:
             * `in_progress` - In Progress
             * `delivered` - Delivered
             * `closed` - Closed
+            * `rejected` - Rejected
+            * `canceled` - Canceled
         ticket_link (None | str | Unset):
         anonymous (bool | Unset):
         tags (list[int] | Unset):

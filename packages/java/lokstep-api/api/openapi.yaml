@@ -22945,6 +22945,725 @@ paths:
       x-content-type: application/json
       x-accepts:
       - application/json
+  /api/v1/apps/{app_id}/notifications/providers/:
+    get:
+      description: Providers available for this application with their channel and
+        message fields. Only Discord is enabled for now.
+      operationId: v1_apps_notifications_providers_list
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: "#/components/schemas/NotificationProvider"
+                type: array
+          description: ""
+      summary: List notification providers
+      tags:
+      - Notifications
+      x-accepts:
+      - application/json
+  /api/v1/apps/{app_id}/notifications/events/:
+    get:
+      description: "Events that can trigger a notification, with context fields, filterable\
+        \ fields, sample context and the default message per provider."
+      operationId: v1_apps_notifications_events_list
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: "#/components/schemas/NotificationEvent"
+                type: array
+          description: ""
+      summary: List notification events
+      tags:
+      - Notifications
+      x-accepts:
+      - application/json
+  /api/v1/apps/{app_id}/notifications/channels/:
+    get:
+      description: "Shared behavior: app scoping, the loknotify actor and error translation."
+      operationId: v1_apps_notifications_channels_list
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: "#/components/schemas/NotificationChannel"
+                type: array
+          description: ""
+      summary: List notification channels
+      tags:
+      - Notifications
+      x-accepts:
+      - application/json
+    post:
+      description: "Creates a channel, for example a Discord webhook. A channel can\
+        \ have many rules, and an application can have many channels. The webhook\
+        \ URL is write-only."
+      operationId: v1_apps_notifications_channels_create
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NotificationChannelCreateRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/NotificationChannelCreateRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/NotificationChannelCreateRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotificationChannel"
+          description: ""
+      summary: Create a notification channel
+      tags:
+      - Notifications
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /api/v1/apps/{app_id}/notifications/channels/{id}/:
+    delete:
+      description: "Shared behavior: app scoping, the loknotify actor and error translation."
+      operationId: v1_apps_notifications_channels_destroy
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+        style: simple
+      responses:
+        "204":
+          description: Deleted
+      summary: Delete a notification channel
+      tags:
+      - Notifications
+      x-accepts:
+      - application/json
+    get:
+      description: "Shared behavior: app scoping, the loknotify actor and error translation."
+      operationId: v1_apps_notifications_channels_retrieve
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotificationChannel"
+          description: ""
+      summary: Retrieve a notification channel
+      tags:
+      - Notifications
+      x-accepts:
+      - application/json
+    patch:
+      description: "Shared behavior: app scoping, the loknotify actor and error translation."
+      operationId: v1_apps_notifications_channels_partial_update
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PatchedNotificationChannelUpdateRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/PatchedNotificationChannelUpdateRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/PatchedNotificationChannelUpdateRequest"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotificationChannel"
+          description: ""
+      summary: Update a notification channel
+      tags:
+      - Notifications
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /api/v1/apps/{app_id}/notifications/channels/{id}/test/:
+    post:
+      description: "Sends a clearly marked test message synchronously and records\
+        \ it as a test delivery. A failed send is reported in the returned delivery\
+        \ (status and error), not as an HTTP error."
+      operationId: v1_apps_notifications_channels_test_create
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NotificationChannelTestRequestRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/NotificationChannelTestRequestRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/NotificationChannelTestRequestRequest"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotificationDelivery"
+          description: ""
+      summary: Send a test message through a channel
+      tags:
+      - Notifications
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /api/v1/apps/{app_id}/notifications/channels/{id}/verify/:
+    post:
+      description: For Discord this fetches the webhook's metadata to confirm it exists.
+      operationId: v1_apps_notifications_channels_verify_create
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotificationChannelVerifyResponse"
+          description: ""
+      summary: Verify a channel without sending
+      tags:
+      - Notifications
+      x-accepts:
+      - application/json
+  /api/v1/apps/{app_id}/notifications/rules/:
+    get:
+      description: "Shared behavior: app scoping, the loknotify actor and error translation."
+      operationId: v1_apps_notifications_rules_list
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - explode: true
+        in: query
+        name: channel
+        required: false
+        schema:
+          type: integer
+        style: form
+      - explode: true
+        in: query
+        name: event_type
+        required: false
+        schema:
+          type: string
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: "#/components/schemas/NotificationRule"
+                type: array
+          description: ""
+      summary: List notification rules
+      tags:
+      - Notifications
+      x-accepts:
+      - application/json
+    post:
+      description: "A rule says when a channel sends: the event, optional filters,\
+        \ a schedule, throttles and the message (inherit the default, a template,\
+        \ or a raw payload)."
+      operationId: v1_apps_notifications_rules_create
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NotificationRuleCreateRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/NotificationRuleCreateRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/NotificationRuleCreateRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotificationRule"
+          description: ""
+      summary: Create a notification rule
+      tags:
+      - Notifications
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /api/v1/apps/{app_id}/notifications/rules/{id}/:
+    delete:
+      description: "Shared behavior: app scoping, the loknotify actor and error translation."
+      operationId: v1_apps_notifications_rules_destroy
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+        style: simple
+      responses:
+        "204":
+          description: Deleted
+      summary: Delete a notification rule
+      tags:
+      - Notifications
+      x-accepts:
+      - application/json
+    get:
+      description: "Shared behavior: app scoping, the loknotify actor and error translation."
+      operationId: v1_apps_notifications_rules_retrieve
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotificationRule"
+          description: ""
+      summary: Retrieve a notification rule
+      tags:
+      - Notifications
+      x-accepts:
+      - application/json
+    patch:
+      description: "Shared behavior: app scoping, the loknotify actor and error translation."
+      operationId: v1_apps_notifications_rules_partial_update
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PatchedNotificationRuleWriteRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/PatchedNotificationRuleWriteRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/PatchedNotificationRuleWriteRequest"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotificationRule"
+          description: ""
+      summary: Update a notification rule
+      tags:
+      - Notifications
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /api/v1/apps/{app_id}/notifications/rules/{id}/test/:
+    post:
+      description: "Sends a clearly marked test using the rule's event sample context\
+        \ and the rule's own message. A failed send is reported in the returned delivery,\
+        \ not as an HTTP error."
+      operationId: v1_apps_notifications_rules_test_create
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotificationDelivery"
+          description: ""
+      summary: Send a test of a rule
+      tags:
+      - Notifications
+      x-accepts:
+      - application/json
+  /api/v1/apps/{app_id}/notifications/preview/:
+    post:
+      description: "Renders the message with sample (or supplied) context and returns\
+        \ the exact payload and a provider specific preview, without sending or saving\
+        \ anything."
+      operationId: v1_apps_notifications_preview_create
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NotificationPreviewRequestRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/NotificationPreviewRequestRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/NotificationPreviewRequestRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotificationPreviewResponse"
+          description: ""
+      summary: Preview a message
+      tags:
+      - Notifications
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /api/v1/apps/{app_id}/notifications/deliveries/:
+    get:
+      description: "Shared behavior: app scoping, the loknotify actor and error translation."
+      operationId: v1_apps_notifications_deliveries_retrieve
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - explode: true
+        in: query
+        name: channel
+        required: false
+        schema:
+          type: integer
+        style: form
+      - explode: true
+        in: query
+        name: event_type
+        required: false
+        schema:
+          type: string
+        style: form
+      - explode: true
+        in: query
+        name: is_test
+        required: false
+        schema:
+          type: boolean
+        style: form
+      - explode: true
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+        style: form
+      - explode: true
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+        style: form
+      - explode: true
+        in: query
+        name: status
+        required: false
+        schema:
+          type: string
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotificationDeliveryPage"
+          description: ""
+      summary: List notification deliveries
+      tags:
+      - Notifications
+      x-accepts:
+      - application/json
+  /api/v1/apps/{app_id}/notifications/deliveries/{id}/:
+    get:
+      description: "Shared behavior: app scoping, the loknotify actor and error translation."
+      operationId: v1_apps_notifications_deliveries_retrieve_2
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotificationDeliveryDetail"
+          description: ""
+      summary: Retrieve a notification delivery
+      tags:
+      - Notifications
+      x-accepts:
+      - application/json
+  /api/v1/apps/{app_id}/notifications/settings/:
+    get:
+      description: "Per-application controls: the kill switch, dry run, disabled events\
+        \ and the hourly send cap. The host application sets the ceilings."
+      operationId: v1_apps_notifications_settings_retrieve
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotificationSettings"
+          description: ""
+      summary: Retrieve notification settings
+      tags:
+      - Notifications
+      x-accepts:
+      - application/json
+    patch:
+      description: "Shared behavior: app scoping, the loknotify actor and error translation."
+      operationId: v1_apps_notifications_settings_partial_update
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PatchedNotificationSettingsUpdateRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/PatchedNotificationSettingsUpdateRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/PatchedNotificationSettingsUpdateRequest"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotificationSettings"
+          description: ""
+      summary: Update notification settings
+      tags:
+      - Notifications
+      x-content-type: application/json
+      x-accepts:
+      - application/json
   /api/auth/token:
     post:
       description: |-
@@ -28711,6 +29430,16 @@ components:
       required:
       - session_id
       type: object
+    MessageModeEnum:
+      description: |-
+        * `inherit` - inherit
+        * `template` - template
+        * `raw` - raw
+      enum:
+      - inherit
+      - template
+      - raw
+      type: string
     MessageResponse:
       example:
         message: message
@@ -28976,6 +29705,334 @@ components:
       - app
       - email
       type: object
+    NotificationChannel:
+      example:
+        id: 0
+        application: application
+        provider: provider
+        name: name
+        config:
+          key: ""
+        secret_hints:
+          key: secret_hints
+        enabled: true
+        verified: true
+        last_success_at: 2000-01-23T04:56:07.000+00:00
+        last_error: last_error
+        disabled_reason: disabled_reason
+        consecutive_failures: 6
+        created_at: 2000-01-23T04:56:07.000+00:00
+      properties:
+        id:
+          type: integer
+        application:
+          description: Application id.
+          type: string
+        provider:
+          type: string
+        name:
+          type: string
+        config:
+          additionalProperties: {}
+          type: object
+        secret_hints:
+          additionalProperties:
+            type: string
+          description: Masked hints for stored secrets such as the webhook URL.
+          type: object
+        enabled:
+          type: boolean
+        verified:
+          type: boolean
+        last_success_at:
+          format: date-time
+          nullable: true
+          type: string
+        last_error:
+          type: string
+        disabled_reason:
+          type: string
+        consecutive_failures:
+          type: integer
+        created_at:
+          format: date-time
+          type: string
+      required:
+      - application
+      - config
+      - consecutive_failures
+      - created_at
+      - disabled_reason
+      - enabled
+      - id
+      - last_error
+      - last_success_at
+      - name
+      - provider
+      - secret_hints
+      - verified
+      type: object
+    NotificationChannelCreateRequest:
+      example:
+        name: name
+        provider: discord
+        config:
+          key: ""
+        secrets:
+          key: ""
+        enabled: true
+      properties:
+        name:
+          maxLength: 120
+          minLength: 1
+          type: string
+        provider:
+          default: discord
+          maxLength: 64
+          minLength: 1
+          type: string
+        config:
+          additionalProperties: {}
+          description: Non-secret settings such as username.
+          type: object
+        secrets:
+          additionalProperties: {}
+          description: "Write-only secrets, for Discord {'webhook_url': 'https://discord.com/api/webhooks/...'}."
+          type: object
+        enabled:
+          default: true
+          type: boolean
+      required:
+      - name
+      type: object
+    NotificationChannelTestRequestRequest:
+      example:
+        event_type: loknotify.test
+      properties:
+        event_type:
+          default: loknotify.test
+          minLength: 1
+          type: string
+      type: object
+    NotificationChannelVerifyResponse:
+      example:
+        ok: true
+        detail: detail
+        info:
+          key: ""
+      properties:
+        ok:
+          type: boolean
+        detail:
+          type: string
+        info:
+          additionalProperties: {}
+          type: object
+      required:
+      - detail
+      - ok
+      type: object
+    NotificationDelivery:
+      example:
+        id: 0
+        rule: 6
+        channel: 1
+        provider: provider
+        event_type: event_type
+        status: status
+        skip_reason: skip_reason
+        is_test: true
+        attempts: 5
+        response_status: 5
+        error: error
+        scheduled_for: 2000-01-23T04:56:07.000+00:00
+        created_at: 2000-01-23T04:56:07.000+00:00
+        sent_at: 2000-01-23T04:56:07.000+00:00
+      properties:
+        id:
+          type: integer
+        rule:
+          nullable: true
+          type: integer
+        channel:
+          nullable: true
+          type: integer
+        provider:
+          type: string
+        event_type:
+          type: string
+        status:
+          type: string
+        skip_reason:
+          type: string
+        is_test:
+          type: boolean
+        attempts:
+          type: integer
+        response_status:
+          nullable: true
+          type: integer
+        error:
+          type: string
+        scheduled_for:
+          format: date-time
+          nullable: true
+          type: string
+        created_at:
+          format: date-time
+          type: string
+        sent_at:
+          format: date-time
+          nullable: true
+          type: string
+      required:
+      - attempts
+      - channel
+      - created_at
+      - error
+      - event_type
+      - id
+      - is_test
+      - provider
+      - response_status
+      - rule
+      - scheduled_for
+      - sent_at
+      - skip_reason
+      - status
+      type: object
+    NotificationDeliveryDetail:
+      example:
+        id: 0
+        rule: 6
+        channel: 1
+        provider: provider
+        event_type: event_type
+        status: status
+        skip_reason: skip_reason
+        is_test: true
+        attempts: 5
+        response_status: 5
+        error: error
+        scheduled_for: 2000-01-23T04:56:07.000+00:00
+        created_at: 2000-01-23T04:56:07.000+00:00
+        sent_at: 2000-01-23T04:56:07.000+00:00
+        payload:
+          key: ""
+        context:
+          key: ""
+      properties:
+        id:
+          type: integer
+        rule:
+          nullable: true
+          type: integer
+        channel:
+          nullable: true
+          type: integer
+        provider:
+          type: string
+        event_type:
+          type: string
+        status:
+          type: string
+        skip_reason:
+          type: string
+        is_test:
+          type: boolean
+        attempts:
+          type: integer
+        response_status:
+          nullable: true
+          type: integer
+        error:
+          type: string
+        scheduled_for:
+          format: date-time
+          nullable: true
+          type: string
+        created_at:
+          format: date-time
+          type: string
+        sent_at:
+          format: date-time
+          nullable: true
+          type: string
+        payload:
+          additionalProperties: {}
+          type: object
+        context:
+          additionalProperties: {}
+          type: object
+      required:
+      - attempts
+      - channel
+      - context
+      - created_at
+      - error
+      - event_type
+      - id
+      - is_test
+      - payload
+      - provider
+      - response_status
+      - rule
+      - scheduled_for
+      - sent_at
+      - skip_reason
+      - status
+      type: object
+    NotificationDeliveryPage:
+      example:
+        count: 0
+        limit: 6
+        offset: 1
+        results:
+        - id: 0
+          rule: 6
+          channel: 1
+          provider: provider
+          event_type: event_type
+          status: status
+          skip_reason: skip_reason
+          is_test: true
+          attempts: 5
+          response_status: 5
+          error: error
+          scheduled_for: 2000-01-23T04:56:07.000+00:00
+          created_at: 2000-01-23T04:56:07.000+00:00
+          sent_at: 2000-01-23T04:56:07.000+00:00
+        - id: 0
+          rule: 6
+          channel: 1
+          provider: provider
+          event_type: event_type
+          status: status
+          skip_reason: skip_reason
+          is_test: true
+          attempts: 5
+          response_status: 5
+          error: error
+          scheduled_for: 2000-01-23T04:56:07.000+00:00
+          created_at: 2000-01-23T04:56:07.000+00:00
+          sent_at: 2000-01-23T04:56:07.000+00:00
+      properties:
+        count:
+          type: integer
+        limit:
+          type: integer
+        offset:
+          type: integer
+        results:
+          items:
+            $ref: "#/components/schemas/NotificationDelivery"
+          type: array
+      required:
+      - count
+      - limit
+      - offset
+      - results
+      type: object
     NotificationEndpoint:
       example:
         id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
@@ -29051,6 +30108,508 @@ components:
           type: boolean
       required:
       - channel_type
+      type: object
+    NotificationEvent:
+      example:
+        key: key
+        label: label
+        description: description
+        category: category
+        enabled: true
+        context:
+        - name: name
+          type: type
+          label: label
+          description: description
+          required: true
+        - name: name
+          type: type
+          label: label
+          description: description
+          required: true
+        filterable:
+        - filterable
+        - filterable
+        sample_context:
+          key: ""
+        default_templates:
+          key: ""
+        message_editable: true
+      properties:
+        key:
+          type: string
+        label:
+          type: string
+        description:
+          type: string
+        category:
+          type: string
+        enabled:
+          type: boolean
+        context:
+          items:
+            $ref: "#/components/schemas/NotificationEventContextField"
+          type: array
+        filterable:
+          items:
+            type: string
+          type: array
+        sample_context:
+          additionalProperties: {}
+          type: object
+        default_templates:
+          additionalProperties: {}
+          description: "Default message per provider key (for Discord: embed_title,\
+            \ embed_description, embed_fields, ...)."
+          type: object
+        message_editable:
+          type: boolean
+      required:
+      - category
+      - context
+      - default_templates
+      - description
+      - enabled
+      - filterable
+      - key
+      - label
+      - message_editable
+      - sample_context
+      type: object
+    NotificationEventContextField:
+      example:
+        name: name
+        type: type
+        label: label
+        description: description
+        required: true
+      properties:
+        name:
+          type: string
+        type:
+          type: string
+        label:
+          type: string
+        description:
+          type: string
+        required:
+          type: boolean
+      required:
+      - description
+      - label
+      - name
+      - required
+      - type
+      type: object
+    NotificationPreviewKind:
+      example:
+        kind: kind
+        data:
+          key: ""
+      properties:
+        kind:
+          type: string
+        data:
+          additionalProperties: {}
+          type: object
+      required:
+      - data
+      - kind
+      type: object
+    NotificationPreviewRequestRequest:
+      example:
+        event_type: event_type
+        channel: 0
+        provider: discord
+        message_mode: ""
+        message:
+          key: ""
+        context:
+          key: ""
+      properties:
+        event_type:
+          minLength: 1
+          type: string
+        channel:
+          nullable: true
+          type: integer
+        provider:
+          default: discord
+          minLength: 1
+          type: string
+        message_mode:
+          allOf:
+          - $ref: "#/components/schemas/MessageModeEnum"
+          default: inherit
+        message:
+          additionalProperties: {}
+          type: object
+        context:
+          additionalProperties: {}
+          description: Context values. Defaults to the event's sample context.
+          nullable: true
+          type: object
+      required:
+      - event_type
+      type: object
+    NotificationPreviewResponse:
+      example:
+        payload:
+          key: ""
+        preview:
+          kind: kind
+          data:
+            key: ""
+        warnings:
+        - warnings
+        - warnings
+        source: source
+      properties:
+        payload:
+          additionalProperties: {}
+          description: The exact provider payload that would be sent.
+          type: object
+        preview:
+          $ref: "#/components/schemas/NotificationPreviewKind"
+        warnings:
+          items:
+            type: string
+          type: array
+        source:
+          type: string
+      required:
+      - payload
+      - preview
+      - source
+      - warnings
+      type: object
+    NotificationProvider:
+      example:
+        key: key
+        label: label
+        description: description
+        enabled: true
+        ready: true
+        problems:
+        - problems
+        - problems
+        channel_fields:
+        - name: name
+          type: type
+          label: label
+          required: true
+          secret: true
+          choices:
+          - choices
+          - choices
+          help: help
+          max_length: 0
+        - name: name
+          type: type
+          label: label
+          required: true
+          secret: true
+          choices:
+          - choices
+          - choices
+          help: help
+          max_length: 0
+        message_fields:
+        - name: name
+          type: type
+          label: label
+          required: true
+          secret: true
+          choices:
+          - choices
+          - choices
+          help: help
+          max_length: 0
+        - name: name
+          type: type
+          label: label
+          required: true
+          secret: true
+          choices:
+          - choices
+          - choices
+          help: help
+          max_length: 0
+        capabilities:
+          template_mode: true
+          raw_mode: true
+          verify: true
+          preview_kind: preview_kind
+      properties:
+        key:
+          type: string
+        label:
+          type: string
+        description:
+          type: string
+        enabled:
+          type: boolean
+        ready:
+          type: boolean
+        problems:
+          items:
+            type: string
+          type: array
+        channel_fields:
+          items:
+            $ref: "#/components/schemas/NotificationProviderField"
+          type: array
+        message_fields:
+          items:
+            $ref: "#/components/schemas/NotificationProviderField"
+          type: array
+        capabilities:
+          $ref: "#/components/schemas/NotificationProviderCapabilities"
+      required:
+      - capabilities
+      - channel_fields
+      - description
+      - enabled
+      - key
+      - label
+      - message_fields
+      - ready
+      type: object
+    NotificationProviderCapabilities:
+      example:
+        template_mode: true
+        raw_mode: true
+        verify: true
+        preview_kind: preview_kind
+      properties:
+        template_mode:
+          type: boolean
+        raw_mode:
+          type: boolean
+        verify:
+          type: boolean
+        preview_kind:
+          type: string
+      required:
+      - preview_kind
+      - raw_mode
+      - template_mode
+      - verify
+      type: object
+    NotificationProviderField:
+      example:
+        name: name
+        type: type
+        label: label
+        required: true
+        secret: true
+        choices:
+        - choices
+        - choices
+        help: help
+        max_length: 0
+      properties:
+        name:
+          type: string
+        type:
+          type: string
+        label:
+          type: string
+        required:
+          type: boolean
+        secret:
+          type: boolean
+        choices:
+          items:
+            type: string
+          type: array
+        help:
+          type: string
+        max_length:
+          nullable: true
+          type: integer
+      required:
+      - label
+      - name
+      - required
+      - secret
+      - type
+      type: object
+    NotificationRule:
+      example:
+        id: 0
+        channel: 6
+        event_type: event_type
+        enabled: true
+        filters:
+        - key: ""
+        - key: ""
+        schedule:
+          key: ""
+        cooldown_seconds: 1
+        max_per_hour: 5
+        message_mode: inherit
+        message:
+          key: ""
+        created_at: 2000-01-23T04:56:07.000+00:00
+      properties:
+        id:
+          type: integer
+        channel:
+          type: integer
+        event_type:
+          type: string
+        enabled:
+          type: boolean
+        filters:
+          items:
+            additionalProperties: {}
+            type: object
+          type: array
+        schedule:
+          additionalProperties: {}
+          type: object
+        cooldown_seconds:
+          type: integer
+        max_per_hour:
+          type: integer
+        message_mode:
+          $ref: "#/components/schemas/MessageModeEnum"
+        message:
+          additionalProperties: {}
+          type: object
+        created_at:
+          format: date-time
+          type: string
+      required:
+      - channel
+      - cooldown_seconds
+      - created_at
+      - enabled
+      - event_type
+      - filters
+      - id
+      - max_per_hour
+      - message
+      - message_mode
+      - schedule
+      type: object
+    NotificationRuleCreateRequest:
+      example:
+        enabled: true
+        filters:
+        - key: ""
+        - key: ""
+        schedule:
+          key: ""
+        cooldown_seconds: 0
+        max_per_hour: 0
+        message_mode: inherit
+        message:
+          key: ""
+        channel: 1
+        event_type: event_type
+      properties:
+        enabled:
+          type: boolean
+        filters:
+          description: "List of {field, op, value}. op is one of eq, neq, in, contains,\
+            \ gte, lte. All must match."
+          items:
+            additionalProperties: {}
+            type: object
+          type: array
+        schedule:
+          additionalProperties: {}
+          description: "Active window: {days: [0-6, Monday=0], start: 'HH:MM', end:\
+            \ 'HH:MM', timezone, behavior: skip|defer}."
+          type: object
+        cooldown_seconds:
+          minimum: 0
+          type: integer
+        max_per_hour:
+          description: 0 means unlimited.
+          minimum: 0
+          type: integer
+        message_mode:
+          $ref: "#/components/schemas/MessageModeEnum"
+        message:
+          additionalProperties: {}
+          type: object
+        channel:
+          type: integer
+        event_type:
+          minLength: 1
+          type: string
+      required:
+      - channel
+      - event_type
+      type: object
+    NotificationSetting:
+      example:
+        key: key
+        type: type
+        description: description
+        value: ""
+        admin_value: ""
+        editable: true
+        locked: true
+      properties:
+        key:
+          type: string
+        type:
+          type: string
+        description:
+          type: string
+        value:
+          description: Effective value after host limits.
+        admin_value:
+          description: "Value saved for this application, if any."
+          nullable: true
+        editable:
+          type: boolean
+        locked:
+          type: boolean
+      required:
+      - admin_value
+      - description
+      - editable
+      - key
+      - locked
+      - type
+      - value
+      type: object
+    NotificationSettings:
+      example:
+        settings:
+        - key: key
+          type: type
+          description: description
+          value: ""
+          admin_value: ""
+          editable: true
+          locked: true
+        - key: key
+          type: type
+          description: description
+          value: ""
+          admin_value: ""
+          editable: true
+          locked: true
+        warnings:
+        - warnings
+        - warnings
+      properties:
+        settings:
+          items:
+            $ref: "#/components/schemas/NotificationSetting"
+          type: array
+        warnings:
+          items:
+            type: string
+          type: array
+      required:
+      - settings
       type: object
     NullEnum:
       enum:
@@ -33235,6 +34794,81 @@ components:
         subscribed:
           type: boolean
       type: object
+    PatchedNotificationChannelUpdateRequest:
+      example:
+        name: name
+        config:
+          key: ""
+        secrets:
+          key: ""
+        enabled: true
+      properties:
+        name:
+          maxLength: 120
+          minLength: 1
+          type: string
+        config:
+          additionalProperties: {}
+          type: object
+        secrets:
+          additionalProperties: {}
+          description: Only the secrets you send are replaced.
+          type: object
+        enabled:
+          type: boolean
+      type: object
+    PatchedNotificationRuleWriteRequest:
+      example:
+        enabled: true
+        filters:
+        - key: ""
+        - key: ""
+        schedule:
+          key: ""
+        cooldown_seconds: 0
+        max_per_hour: 0
+        message_mode: inherit
+        message:
+          key: ""
+      properties:
+        enabled:
+          type: boolean
+        filters:
+          description: "List of {field, op, value}. op is one of eq, neq, in, contains,\
+            \ gte, lte. All must match."
+          items:
+            additionalProperties: {}
+            type: object
+          type: array
+        schedule:
+          additionalProperties: {}
+          description: "Active window: {days: [0-6, Monday=0], start: 'HH:MM', end:\
+            \ 'HH:MM', timezone, behavior: skip|defer}."
+          type: object
+        cooldown_seconds:
+          minimum: 0
+          type: integer
+        max_per_hour:
+          description: 0 means unlimited.
+          minimum: 0
+          type: integer
+        message_mode:
+          $ref: "#/components/schemas/MessageModeEnum"
+        message:
+          additionalProperties: {}
+          type: object
+      type: object
+    PatchedNotificationSettingsUpdateRequest:
+      example:
+        values:
+          key: ""
+      properties:
+        values:
+          additionalProperties: {}
+          description: "Setting key to value. Send null to remove the saved value.\
+            \ Allowed keys: enabled, dry_run, disabled_events, max_sends_per_hour_application."
+          type: object
+      type: object
     PatchedOrganizationMemberRequest:
       example:
         organization: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
@@ -34755,6 +36389,8 @@ components:
         * `in_progress` - In Progress
         * `delivered` - Delivered
         * `closed` - Closed
+        * `rejected` - Rejected
+        * `canceled` - Canceled
       enum:
       - open
       - under_review
@@ -34762,6 +36398,8 @@ components:
       - in_progress
       - delivered
       - closed
+      - rejected
+      - canceled
       type: string
     RichTextFormatEnum:
       description: |-

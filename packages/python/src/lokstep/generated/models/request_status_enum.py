@@ -1,13 +1,17 @@
 from typing import Literal
 
-RequestStatusEnum = Literal["closed", "delivered", "in_progress", "open", "planned", "under_review"]
+RequestStatusEnum = Literal[
+    "canceled", "closed", "delivered", "in_progress", "open", "planned", "rejected", "under_review"
+]
 
 REQUEST_STATUS_ENUM_VALUES: set[RequestStatusEnum] = {
+    "canceled",
     "closed",
     "delivered",
     "in_progress",
     "open",
     "planned",
+    "rejected",
     "under_review",
 }
 
