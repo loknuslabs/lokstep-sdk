@@ -6966,6 +6966,294 @@ export interface paths {
         patch: operations["v1_admin_user_invite_beta_tester_partial_update"];
         trace?: never;
     };
+    "/api/v1/apps/{app_id}/notifications/providers/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List notification providers
+         * @description Providers available for this application with their channel and message fields. Only Discord is enabled for now.
+         */
+        get: operations["v1_apps_notifications_providers_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/apps/{app_id}/notifications/events/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List notification events
+         * @description Events that can trigger a notification, with context fields, filterable fields, sample context and the default message per provider.
+         */
+        get: operations["v1_apps_notifications_events_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/apps/{app_id}/notifications/channels/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List notification channels
+         * @description Shared behavior: app scoping, the loknotify actor and error translation.
+         */
+        get: operations["v1_apps_notifications_channels_list"];
+        put?: never;
+        /**
+         * Create a notification channel
+         * @description Creates a channel, for example a Discord webhook. A channel can have many rules, and an application can have many channels. The webhook URL is write-only.
+         */
+        post: operations["v1_apps_notifications_channels_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/apps/{app_id}/notifications/channels/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Retrieve a notification channel
+         * @description Shared behavior: app scoping, the loknotify actor and error translation.
+         */
+        get: operations["v1_apps_notifications_channels_retrieve"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete a notification channel
+         * @description Shared behavior: app scoping, the loknotify actor and error translation.
+         */
+        delete: operations["v1_apps_notifications_channels_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * Update a notification channel
+         * @description Shared behavior: app scoping, the loknotify actor and error translation.
+         */
+        patch: operations["v1_apps_notifications_channels_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/apps/{app_id}/notifications/channels/{id}/test/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send a test message through a channel
+         * @description Sends a clearly marked test message synchronously and records it as a test delivery. A failed send is reported in the returned delivery (status and error), not as an HTTP error.
+         */
+        post: operations["v1_apps_notifications_channels_test_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/apps/{app_id}/notifications/channels/{id}/verify/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Verify a channel without sending
+         * @description For Discord this fetches the webhook's metadata to confirm it exists.
+         */
+        post: operations["v1_apps_notifications_channels_verify_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/apps/{app_id}/notifications/rules/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List notification rules
+         * @description Shared behavior: app scoping, the loknotify actor and error translation.
+         */
+        get: operations["v1_apps_notifications_rules_list"];
+        put?: never;
+        /**
+         * Create a notification rule
+         * @description A rule says when a channel sends: the event, optional filters, a schedule, throttles and the message (inherit the default, a template, or a raw payload).
+         */
+        post: operations["v1_apps_notifications_rules_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/apps/{app_id}/notifications/rules/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Retrieve a notification rule
+         * @description Shared behavior: app scoping, the loknotify actor and error translation.
+         */
+        get: operations["v1_apps_notifications_rules_retrieve"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete a notification rule
+         * @description Shared behavior: app scoping, the loknotify actor and error translation.
+         */
+        delete: operations["v1_apps_notifications_rules_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * Update a notification rule
+         * @description Shared behavior: app scoping, the loknotify actor and error translation.
+         */
+        patch: operations["v1_apps_notifications_rules_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/apps/{app_id}/notifications/rules/{id}/test/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send a test of a rule
+         * @description Sends a clearly marked test using the rule's event sample context and the rule's own message. A failed send is reported in the returned delivery, not as an HTTP error.
+         */
+        post: operations["v1_apps_notifications_rules_test_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/apps/{app_id}/notifications/preview/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Preview a message
+         * @description Renders the message with sample (or supplied) context and returns the exact payload and a provider specific preview, without sending or saving anything.
+         */
+        post: operations["v1_apps_notifications_preview_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/apps/{app_id}/notifications/deliveries/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List notification deliveries
+         * @description Shared behavior: app scoping, the loknotify actor and error translation.
+         */
+        get: operations["v1_apps_notifications_deliveries_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/apps/{app_id}/notifications/deliveries/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Retrieve a notification delivery
+         * @description Shared behavior: app scoping, the loknotify actor and error translation.
+         */
+        get: operations["v1_apps_notifications_deliveries_retrieve_2"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/apps/{app_id}/notifications/settings/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Retrieve notification settings
+         * @description Per-application controls: the kill switch, dry run, disabled events and the hourly send cap. The host application sets the ceilings.
+         */
+        get: operations["v1_apps_notifications_settings_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Update notification settings
+         * @description Shared behavior: app scoping, the loknotify actor and error translation.
+         */
+        patch: operations["v1_apps_notifications_settings_partial_update"];
+        trace?: never;
+    };
     "/api/auth/token": {
         parameters: {
             query?: never;
@@ -8840,6 +9128,13 @@ export interface components {
             passkey_response?: unknown;
             backup_code?: string;
         };
+        /**
+         * @description * `inherit` - inherit
+         *     * `template` - template
+         *     * `raw` - raw
+         * @enum {string}
+         */
+        MessageModeEnum: "inherit" | "template" | "raw";
         MessageResponse: {
             message: string;
         };
@@ -8927,6 +9222,105 @@ export interface components {
             email: string;
             subscribed?: boolean;
         };
+        NotificationChannel: {
+            id: number;
+            /** @description Application id. */
+            application: string;
+            provider: string;
+            name: string;
+            config: {
+                [key: string]: unknown;
+            };
+            /** @description Masked hints for stored secrets such as the webhook URL. */
+            secret_hints: {
+                [key: string]: string;
+            };
+            enabled: boolean;
+            verified: boolean;
+            /** Format: date-time */
+            last_success_at: string | null;
+            last_error: string;
+            disabled_reason: string;
+            consecutive_failures: number;
+            /** Format: date-time */
+            created_at: string;
+        };
+        NotificationChannelCreateRequest: {
+            name: string;
+            /** @default discord */
+            provider: string;
+            /** @description Non-secret settings such as username. */
+            config?: {
+                [key: string]: unknown;
+            };
+            /** @description Write-only secrets, for Discord {'webhook_url': 'https://discord.com/api/webhooks/...'}. */
+            secrets?: {
+                [key: string]: unknown;
+            };
+            /** @default true */
+            enabled: boolean;
+        };
+        NotificationChannelTestRequestRequest: {
+            /** @default loknotify.test */
+            event_type: string;
+        };
+        NotificationChannelVerifyResponse: {
+            ok: boolean;
+            detail: string;
+            info?: {
+                [key: string]: unknown;
+            };
+        };
+        NotificationDelivery: {
+            id: number;
+            rule: number | null;
+            channel: number | null;
+            provider: string;
+            event_type: string;
+            status: string;
+            skip_reason: string;
+            is_test: boolean;
+            attempts: number;
+            response_status: number | null;
+            error: string;
+            /** Format: date-time */
+            scheduled_for: string | null;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            sent_at: string | null;
+        };
+        NotificationDeliveryDetail: {
+            id: number;
+            rule: number | null;
+            channel: number | null;
+            provider: string;
+            event_type: string;
+            status: string;
+            skip_reason: string;
+            is_test: boolean;
+            attempts: number;
+            response_status: number | null;
+            error: string;
+            /** Format: date-time */
+            scheduled_for: string | null;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            sent_at: string | null;
+            payload: {
+                [key: string]: unknown;
+            };
+            context: {
+                [key: string]: unknown;
+            };
+        };
+        NotificationDeliveryPage: {
+            count: number;
+            limit: number;
+            offset: number;
+            results: components["schemas"]["NotificationDelivery"][];
+        };
         NotificationEndpoint: {
             /** Format: uuid */
             readonly id: string;
@@ -8956,6 +9350,142 @@ export interface components {
             webhook_url?: string;
             channel_id?: string;
             enabled?: boolean;
+        };
+        NotificationEvent: {
+            key: string;
+            label: string;
+            description: string;
+            category: string;
+            enabled: boolean;
+            context: components["schemas"]["NotificationEventContextField"][];
+            filterable: string[];
+            sample_context: {
+                [key: string]: unknown;
+            };
+            /** @description Default message per provider key (for Discord: embed_title, embed_description, embed_fields, ...). */
+            default_templates: {
+                [key: string]: unknown;
+            };
+            message_editable: boolean;
+        };
+        NotificationEventContextField: {
+            name: string;
+            type: string;
+            label: string;
+            description: string;
+            required: boolean;
+        };
+        NotificationPreviewKind: {
+            kind: string;
+            data: {
+                [key: string]: unknown;
+            };
+        };
+        NotificationPreviewRequestRequest: {
+            event_type: string;
+            channel?: number | null;
+            /** @default discord */
+            provider: string;
+            /** @default inherit */
+            message_mode: components["schemas"]["MessageModeEnum"];
+            message?: {
+                [key: string]: unknown;
+            };
+            /** @description Context values. Defaults to the event's sample context. */
+            context?: {
+                [key: string]: unknown;
+            } | null;
+        };
+        NotificationPreviewResponse: {
+            /** @description The exact provider payload that would be sent. */
+            payload: {
+                [key: string]: unknown;
+            };
+            preview: components["schemas"]["NotificationPreviewKind"];
+            warnings: string[];
+            source: string;
+        };
+        NotificationProvider: {
+            key: string;
+            label: string;
+            description: string;
+            enabled: boolean;
+            ready: boolean;
+            problems?: string[];
+            channel_fields: components["schemas"]["NotificationProviderField"][];
+            message_fields: components["schemas"]["NotificationProviderField"][];
+            capabilities: components["schemas"]["NotificationProviderCapabilities"];
+        };
+        NotificationProviderCapabilities: {
+            template_mode: boolean;
+            raw_mode: boolean;
+            verify: boolean;
+            preview_kind: string;
+        };
+        NotificationProviderField: {
+            name: string;
+            type: string;
+            label: string;
+            required: boolean;
+            secret: boolean;
+            choices?: string[];
+            help?: string;
+            max_length?: number | null;
+        };
+        NotificationRule: {
+            id: number;
+            channel: number;
+            event_type: string;
+            enabled: boolean;
+            filters: {
+                [key: string]: unknown;
+            }[];
+            schedule: {
+                [key: string]: unknown;
+            };
+            cooldown_seconds: number;
+            max_per_hour: number;
+            message_mode: components["schemas"]["MessageModeEnum"];
+            message: {
+                [key: string]: unknown;
+            };
+            /** Format: date-time */
+            created_at: string;
+        };
+        NotificationRuleCreateRequest: {
+            enabled?: boolean;
+            /** @description List of {field, op, value}. op is one of eq, neq, in, contains, gte, lte. All must match. */
+            filters?: {
+                [key: string]: unknown;
+            }[];
+            /** @description Active window: {days: [0-6, Monday=0], start: 'HH:MM', end: 'HH:MM', timezone, behavior: skip|defer}. */
+            schedule?: {
+                [key: string]: unknown;
+            };
+            cooldown_seconds?: number;
+            /** @description 0 means unlimited. */
+            max_per_hour?: number;
+            message_mode?: components["schemas"]["MessageModeEnum"];
+            message?: {
+                [key: string]: unknown;
+            };
+            channel: number;
+            event_type: string;
+        };
+        NotificationSetting: {
+            key: string;
+            type: string;
+            description: string;
+            /** @description Effective value after host limits. */
+            value: unknown;
+            /** @description Value saved for this application, if any. */
+            admin_value: unknown;
+            editable: boolean;
+            locked: boolean;
+        };
+        NotificationSettings: {
+            settings: components["schemas"]["NotificationSetting"][];
+            warnings?: string[];
         };
         /** @enum {unknown} */
         NullEnum: null;
@@ -10122,6 +10652,41 @@ export interface components {
             email?: string;
             subscribed?: boolean;
         };
+        PatchedNotificationChannelUpdateRequest: {
+            name?: string;
+            config?: {
+                [key: string]: unknown;
+            };
+            /** @description Only the secrets you send are replaced. */
+            secrets?: {
+                [key: string]: unknown;
+            };
+            enabled?: boolean;
+        };
+        PatchedNotificationRuleWriteRequest: {
+            enabled?: boolean;
+            /** @description List of {field, op, value}. op is one of eq, neq, in, contains, gte, lte. All must match. */
+            filters?: {
+                [key: string]: unknown;
+            }[];
+            /** @description Active window: {days: [0-6, Monday=0], start: 'HH:MM', end: 'HH:MM', timezone, behavior: skip|defer}. */
+            schedule?: {
+                [key: string]: unknown;
+            };
+            cooldown_seconds?: number;
+            /** @description 0 means unlimited. */
+            max_per_hour?: number;
+            message_mode?: components["schemas"]["MessageModeEnum"];
+            message?: {
+                [key: string]: unknown;
+            };
+        };
+        PatchedNotificationSettingsUpdateRequest: {
+            /** @description Setting key to value. Send null to remove the saved value. Allowed keys: enabled, dry_run, disabled_events, max_sends_per_hour_application. */
+            values?: {
+                [key: string]: unknown;
+            };
+        };
         PatchedOrganizationMemberRequest: {
             /** Format: uuid */
             organization?: string;
@@ -10609,9 +11174,11 @@ export interface components {
          *     * `in_progress` - In Progress
          *     * `delivered` - Delivered
          *     * `closed` - Closed
+         *     * `rejected` - Rejected
+         *     * `canceled` - Canceled
          * @enum {string}
          */
-        RequestStatusEnum: "open" | "under_review" | "planned" | "in_progress" | "delivered" | "closed";
+        RequestStatusEnum: "open" | "under_review" | "planned" | "in_progress" | "delivered" | "closed" | "rejected" | "canceled";
         /**
          * @description * `markdown` - Markdown
          *     * `html` - HTML
@@ -26271,6 +26838,486 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["UserSerializerAdmin"];
+                };
+            };
+        };
+    };
+    v1_apps_notifications_providers_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                app_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationProvider"][];
+                };
+            };
+        };
+    };
+    v1_apps_notifications_events_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                app_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationEvent"][];
+                };
+            };
+        };
+    };
+    v1_apps_notifications_channels_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                app_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationChannel"][];
+                };
+            };
+        };
+    };
+    v1_apps_notifications_channels_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                app_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NotificationChannelCreateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["NotificationChannelCreateRequest"];
+                "multipart/form-data": components["schemas"]["NotificationChannelCreateRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationChannel"];
+                };
+            };
+        };
+    };
+    v1_apps_notifications_channels_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                app_id: string;
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationChannel"];
+                };
+            };
+        };
+    };
+    v1_apps_notifications_channels_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                app_id: string;
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    v1_apps_notifications_channels_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                app_id: string;
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedNotificationChannelUpdateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedNotificationChannelUpdateRequest"];
+                "multipart/form-data": components["schemas"]["PatchedNotificationChannelUpdateRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationChannel"];
+                };
+            };
+        };
+    };
+    v1_apps_notifications_channels_test_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                app_id: string;
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["NotificationChannelTestRequestRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["NotificationChannelTestRequestRequest"];
+                "multipart/form-data": components["schemas"]["NotificationChannelTestRequestRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationDelivery"];
+                };
+            };
+        };
+    };
+    v1_apps_notifications_channels_verify_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                app_id: string;
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationChannelVerifyResponse"];
+                };
+            };
+        };
+    };
+    v1_apps_notifications_rules_list: {
+        parameters: {
+            query?: {
+                channel?: number;
+                event_type?: string;
+            };
+            header?: never;
+            path: {
+                app_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationRule"][];
+                };
+            };
+        };
+    };
+    v1_apps_notifications_rules_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                app_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NotificationRuleCreateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["NotificationRuleCreateRequest"];
+                "multipart/form-data": components["schemas"]["NotificationRuleCreateRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationRule"];
+                };
+            };
+        };
+    };
+    v1_apps_notifications_rules_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                app_id: string;
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationRule"];
+                };
+            };
+        };
+    };
+    v1_apps_notifications_rules_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                app_id: string;
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    v1_apps_notifications_rules_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                app_id: string;
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedNotificationRuleWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedNotificationRuleWriteRequest"];
+                "multipart/form-data": components["schemas"]["PatchedNotificationRuleWriteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationRule"];
+                };
+            };
+        };
+    };
+    v1_apps_notifications_rules_test_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                app_id: string;
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationDelivery"];
+                };
+            };
+        };
+    };
+    v1_apps_notifications_preview_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                app_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NotificationPreviewRequestRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["NotificationPreviewRequestRequest"];
+                "multipart/form-data": components["schemas"]["NotificationPreviewRequestRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationPreviewResponse"];
+                };
+            };
+        };
+    };
+    v1_apps_notifications_deliveries_retrieve: {
+        parameters: {
+            query?: {
+                channel?: number;
+                event_type?: string;
+                is_test?: boolean;
+                limit?: number;
+                offset?: number;
+                status?: string;
+            };
+            header?: never;
+            path: {
+                app_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationDeliveryPage"];
+                };
+            };
+        };
+    };
+    v1_apps_notifications_deliveries_retrieve_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                app_id: string;
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationDeliveryDetail"];
+                };
+            };
+        };
+    };
+    v1_apps_notifications_settings_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                app_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationSettings"];
+                };
+            };
+        };
+    };
+    v1_apps_notifications_settings_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                app_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedNotificationSettingsUpdateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedNotificationSettingsUpdateRequest"];
+                "multipart/form-data": components["schemas"]["PatchedNotificationSettingsUpdateRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationSettings"];
                 };
             };
         };

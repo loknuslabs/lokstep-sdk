@@ -24,7 +24,7 @@ import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonWriter;
 
 /**
- * * &#x60;open&#x60; - Open * &#x60;under_review&#x60; - Under Review * &#x60;planned&#x60; - Planned * &#x60;in_progress&#x60; - In Progress * &#x60;delivered&#x60; - Delivered * &#x60;closed&#x60; - Closed
+ * * &#x60;open&#x60; - Open * &#x60;under_review&#x60; - Under Review * &#x60;planned&#x60; - Planned * &#x60;in_progress&#x60; - In Progress * &#x60;delivered&#x60; - Delivered * &#x60;closed&#x60; - Closed * &#x60;rejected&#x60; - Rejected * &#x60;canceled&#x60; - Canceled
  */
 @JsonAdapter(RequestStatusEnum.Adapter.class)
 public enum RequestStatusEnum {
@@ -39,7 +39,11 @@ public enum RequestStatusEnum {
   
   DELIVERED("delivered"),
   
-  CLOSED("closed");
+  CLOSED("closed"),
+  
+  REJECTED("rejected"),
+  
+  CANCELED("canceled");
 
   private String value;
 

@@ -143,6 +143,7 @@ from .list_filter_item_request import ListFilterItemRequest
 from .list_query_request_request import ListQueryRequestRequest
 from .login_init_request_request import LoginInitRequestRequest
 from .login_verify_request_request import LoginVerifyRequestRequest
+from .message_mode_enum import MessageModeEnum
 from .message_response import MessageResponse
 from .mode_enum import ModeEnum
 from .module import Module
@@ -152,8 +153,48 @@ from .newsletter_list import NewsletterList
 from .newsletter_request import NewsletterRequest
 from .newsletter_subscriber import NewsletterSubscriber
 from .newsletter_subscriber_request import NewsletterSubscriberRequest
+from .notification_channel import NotificationChannel
+from .notification_channel_config import NotificationChannelConfig
+from .notification_channel_create_request import NotificationChannelCreateRequest
+from .notification_channel_create_request_config import NotificationChannelCreateRequestConfig
+from .notification_channel_create_request_secrets import NotificationChannelCreateRequestSecrets
+from .notification_channel_secret_hints import NotificationChannelSecretHints
+from .notification_channel_test_request_request import NotificationChannelTestRequestRequest
+from .notification_channel_verify_response import NotificationChannelVerifyResponse
+from .notification_channel_verify_response_info import NotificationChannelVerifyResponseInfo
+from .notification_delivery import NotificationDelivery
+from .notification_delivery_detail import NotificationDeliveryDetail
+from .notification_delivery_detail_context import NotificationDeliveryDetailContext
+from .notification_delivery_detail_payload import NotificationDeliveryDetailPayload
+from .notification_delivery_page import NotificationDeliveryPage
 from .notification_endpoint import NotificationEndpoint
 from .notification_endpoint_request import NotificationEndpointRequest
+from .notification_event import NotificationEvent
+from .notification_event_context_field import NotificationEventContextField
+from .notification_event_default_templates import NotificationEventDefaultTemplates
+from .notification_event_sample_context import NotificationEventSampleContext
+from .notification_preview_kind import NotificationPreviewKind
+from .notification_preview_kind_data import NotificationPreviewKindData
+from .notification_preview_request_request import NotificationPreviewRequestRequest
+from .notification_preview_request_request_context_type_0 import (
+    NotificationPreviewRequestRequestContextType0,
+)
+from .notification_preview_request_request_message import NotificationPreviewRequestRequestMessage
+from .notification_preview_response import NotificationPreviewResponse
+from .notification_preview_response_payload import NotificationPreviewResponsePayload
+from .notification_provider import NotificationProvider
+from .notification_provider_capabilities import NotificationProviderCapabilities
+from .notification_provider_field import NotificationProviderField
+from .notification_rule import NotificationRule
+from .notification_rule_create_request import NotificationRuleCreateRequest
+from .notification_rule_create_request_filters_item import NotificationRuleCreateRequestFiltersItem
+from .notification_rule_create_request_message import NotificationRuleCreateRequestMessage
+from .notification_rule_create_request_schedule import NotificationRuleCreateRequestSchedule
+from .notification_rule_filters_item import NotificationRuleFiltersItem
+from .notification_rule_message import NotificationRuleMessage
+from .notification_rule_schedule import NotificationRuleSchedule
+from .notification_setting import NotificationSetting
+from .notification_settings import NotificationSettings
 from .o_auth_provider_redirect import OAuthProviderRedirect
 from .o_auth_providers_response import OAuthProvidersResponse
 from .o_auth_session_bridge_response import OAuthSessionBridgeResponse
@@ -249,6 +290,27 @@ from .patched_license_key_request import PatchedLicenseKeyRequest
 from .patched_module_request import PatchedModuleRequest
 from .patched_newsletter_request import PatchedNewsletterRequest
 from .patched_newsletter_subscriber_request import PatchedNewsletterSubscriberRequest
+from .patched_notification_channel_update_request import PatchedNotificationChannelUpdateRequest
+from .patched_notification_channel_update_request_config import (
+    PatchedNotificationChannelUpdateRequestConfig,
+)
+from .patched_notification_channel_update_request_secrets import (
+    PatchedNotificationChannelUpdateRequestSecrets,
+)
+from .patched_notification_rule_write_request import PatchedNotificationRuleWriteRequest
+from .patched_notification_rule_write_request_filters_item import (
+    PatchedNotificationRuleWriteRequestFiltersItem,
+)
+from .patched_notification_rule_write_request_message import (
+    PatchedNotificationRuleWriteRequestMessage,
+)
+from .patched_notification_rule_write_request_schedule import (
+    PatchedNotificationRuleWriteRequestSchedule,
+)
+from .patched_notification_settings_update_request import PatchedNotificationSettingsUpdateRequest
+from .patched_notification_settings_update_request_values import (
+    PatchedNotificationSettingsUpdateRequestValues,
+)
 from .patched_organization_member_request import PatchedOrganizationMemberRequest
 from .patched_organization_module_request import PatchedOrganizationModuleRequest
 from .patched_organization_request import PatchedOrganizationRequest
@@ -487,6 +549,7 @@ __all__ = (
     "ListQueryRequestRequest",
     "LoginInitRequestRequest",
     "LoginVerifyRequestRequest",
+    "MessageModeEnum",
     "MessageResponse",
     "ModeEnum",
     "Module",
@@ -496,8 +559,46 @@ __all__ = (
     "NewsletterRequest",
     "NewsletterSubscriber",
     "NewsletterSubscriberRequest",
+    "NotificationChannel",
+    "NotificationChannelConfig",
+    "NotificationChannelCreateRequest",
+    "NotificationChannelCreateRequestConfig",
+    "NotificationChannelCreateRequestSecrets",
+    "NotificationChannelSecretHints",
+    "NotificationChannelTestRequestRequest",
+    "NotificationChannelVerifyResponse",
+    "NotificationChannelVerifyResponseInfo",
+    "NotificationDelivery",
+    "NotificationDeliveryDetail",
+    "NotificationDeliveryDetailContext",
+    "NotificationDeliveryDetailPayload",
+    "NotificationDeliveryPage",
     "NotificationEndpoint",
     "NotificationEndpointRequest",
+    "NotificationEvent",
+    "NotificationEventContextField",
+    "NotificationEventDefaultTemplates",
+    "NotificationEventSampleContext",
+    "NotificationPreviewKind",
+    "NotificationPreviewKindData",
+    "NotificationPreviewRequestRequest",
+    "NotificationPreviewRequestRequestContextType0",
+    "NotificationPreviewRequestRequestMessage",
+    "NotificationPreviewResponse",
+    "NotificationPreviewResponsePayload",
+    "NotificationProvider",
+    "NotificationProviderCapabilities",
+    "NotificationProviderField",
+    "NotificationRule",
+    "NotificationRuleCreateRequest",
+    "NotificationRuleCreateRequestFiltersItem",
+    "NotificationRuleCreateRequestMessage",
+    "NotificationRuleCreateRequestSchedule",
+    "NotificationRuleFiltersItem",
+    "NotificationRuleMessage",
+    "NotificationRuleSchedule",
+    "NotificationSetting",
+    "NotificationSettings",
     "OAuthProviderRedirect",
     "OAuthProvidersResponse",
     "OAuthSessionBridgeResponse",
@@ -591,6 +692,15 @@ __all__ = (
     "PatchedModuleRequest",
     "PatchedNewsletterRequest",
     "PatchedNewsletterSubscriberRequest",
+    "PatchedNotificationChannelUpdateRequest",
+    "PatchedNotificationChannelUpdateRequestConfig",
+    "PatchedNotificationChannelUpdateRequestSecrets",
+    "PatchedNotificationRuleWriteRequest",
+    "PatchedNotificationRuleWriteRequestFiltersItem",
+    "PatchedNotificationRuleWriteRequestMessage",
+    "PatchedNotificationRuleWriteRequestSchedule",
+    "PatchedNotificationSettingsUpdateRequest",
+    "PatchedNotificationSettingsUpdateRequestValues",
     "PatchedOrganizationMemberRequest",
     "PatchedOrganizationModuleRequest",
     "PatchedOrganizationRequest",
