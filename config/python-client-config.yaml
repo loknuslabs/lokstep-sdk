@@ -1,3 +1,4 @@
 package_name_override: lokstep.generated
 project_name_override: lokstep-generated
 literal_enums: true
+post_hooks: []

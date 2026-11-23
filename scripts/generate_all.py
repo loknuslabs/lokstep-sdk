@@ -389,8 +389,26 @@ def generate_python(python: Path, spec: Path, output: Path) -> None:
     )
     add_missing_unset_imports(output)
     keep_json_request_bodies(output)
-    # --isolated so a temp output directory is formatted the same way as the
-    # package tree. The package ruff config excludes generated sources.
+    # The generator's own post hooks are switched off in config/python-client-config.yaml: they run ruff
+    # with whatever config is found next to the output, so a temporary --check directory produced different
+    # files than the package tree. Tidy imports and format here instead, with --isolated, so the result does
+    # not depend on where the output directory is.
+    run(
+        [
+            str(python),
+            "-m",
+            "ruff",
+            "check",
+            "--isolated",
+            "--fix",
+            "--exit-zero",
+            "--select",
+            "E4,E7,E9,F,I",
+            "--line-length",
+            "100",
+            str(output),
+        ]
+    )
     run(
         [
             str(python),

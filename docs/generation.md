@@ -48,7 +48,7 @@ Versions live in [config/tool-versions.json](../config/tool-versions.json).
 
 - `@redocly/cli` is not required. The script validates with the pinned `openapi-spec-validator` inside `packages/python/.venv`.
 - TypeScript generators come from `packages/javascript` devDependencies and Yarn. The script refuses a different `openapi-typescript` version.
-- Python generation uses `packages/python/.venv`, not a global `openapi-python-client`. Generated sources are formatted with `ruff format --isolated --line-length 100` so a temporary check directory matches the committed tree. The package depends on `httpx2`, which is what the generated client imports.
+- Python generation uses `packages/python/.venv`, not a global `openapi-python-client`. The generator's own post hooks are disabled (`post_hooks: []` in `config/python-client-config.yaml`) because they ran ruff with whichever config sat next to the output, so a temporary `--check` directory produced different files than the package tree. `generate_all.py` instead runs `ruff check --isolated --fix` (imports) and `ruff format --isolated --line-length 100`, which gives the same result in any directory. The package depends on `httpx2`, which is what the generated client imports.
 - Java generation downloads `openapi-generator-cli` into `.tools/` and runs `java -jar`. Docker is an equivalent path:
 
 ```bash
