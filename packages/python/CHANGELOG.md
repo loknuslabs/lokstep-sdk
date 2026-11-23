@@ -9,6 +9,7 @@ Regenerated from the hardened API schema. Breaking changes in the generated clie
 - `PATCH /api/v1/license/validate/` answers every invalid license with `403` and one body (previously an unknown key returned `404`).
 - Support attachments: `filename` and `content_type` are read-only and `file` links to the new authenticated `GET /api/v1/support-attachments/{id}/download/`.
 - `v1_apps_notifications_deliveries_retrieve_2` is now `v1_apps_notifications_deliveries_detail_retrieve`.
+- Anonymous `POST /api/v1/user/register/` always returns `202` with a message (`RegistrationAccepted`), whether or not the address already has an account. Staff still receive `201` with the user.
 - Enabling an organization module is restricted to platform staff.
 
 ## 0.1.0
