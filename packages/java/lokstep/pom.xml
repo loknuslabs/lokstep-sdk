@@ -5,19 +5,19 @@
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
-        <groupId>io.loknus</groupId>
-        <artifactId>lokstep-sdk</artifactId>
+        <groupId>io.loknuslabs</groupId>
+        <artifactId>lokstep-sdk-java-parent</artifactId>
         <version>0.2.0</version>
     </parent>
 
-    <artifactId>lokstep</artifactId>
+    <artifactId>lokstep-sdk-java</artifactId>
     <name>LokSTEP Java SDK</name>
     <description>Handwritten LokSTEP SDK for Java 17+ and Quarkus applications.</description>
 
     <dependencies>
         <dependency>
-            <groupId>io.loknus</groupId>
-            <artifactId>lokstep-api</artifactId>
+            <groupId>io.loknuslabs</groupId>
+            <artifactId>lokstep-sdk-java-api</artifactId>
             <version>0.2.0</version>
         </dependency>
         <dependency>

@@ -184,7 +184,7 @@ jobs:
         run: |
           VERSION="${TAG#python-v}"
           echo "$GITHUB_TOKEN" | oras login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
-          oras push "ghcr.io/loknuslabs/lokstep-sdk/lokstep:${VERSION}" \
+          oras push "ghcr.io/loknuslabs/lokstep-sdk/loknuslabs-lokstep-sdk:${VERSION}" \
             --artifact-type application/vnd.lokstep.python \
             --annotation "org.opencontainers.image.source=https://github.com/loknuslabs/lokstep-sdk" \
             --annotation "org.opencontainers.image.version=${VERSION}" \

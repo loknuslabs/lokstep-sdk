@@ -30,9 +30,9 @@ The workflow uses `GITHUB_TOKEN`. No extra registry secret is required. The toke
 
 | SDK | Destination |
 | --- | --- |
-| TypeScript | GitHub Packages npm, `@loknuslabs/sdk` |
+| TypeScript | GitHub Packages npm, `@loknuslabs/lokstep-sdk` |
 | Java | GitHub Packages Maven, `https://maven.pkg.github.com/loknuslabs/lokstep-sdk` |
-| Python | GitHub Packages, `ghcr.io/loknuslabs/lokstep-sdk/lokstep` |
+| Python | GitHub Packages, `ghcr.io/loknuslabs/lokstep-sdk/loknuslabs-lokstep-sdk` |
 
 GitHub Packages has no PyPI index. The Python job publishes the wheel and sdist as one package artifact on `ghcr.io`. The git tag is still `python-vX.Y.Z`.
 

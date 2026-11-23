@@ -4,8 +4,8 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
-    <groupId>io.loknus</groupId>
-    <artifactId>lokstep-sdk</artifactId>
+    <groupId>io.loknuslabs</groupId>
+    <artifactId>lokstep-sdk-java-parent</artifactId>
     <version>0.2.0</version>
     <packaging>pom</packaging>
     <name>LokSTEP SDK</name>

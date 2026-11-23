@@ -6,9 +6,9 @@ The backend OpenAPI document is the only source of endpoint, model, and enum def
 
 | SDK | Package | Registry |
 | --- | --- | --- |
-| TypeScript / JavaScript | `@loknuslabs/sdk` | GitHub Packages |
-| Python | `lokstep` | GitHub Packages |
-| Java | `io.loknus:lokstep` | GitHub Packages |
+| TypeScript / JavaScript | `@loknuslabs/lokstep-sdk` | GitHub Packages |
+| Python | `loknuslabs-lokstep-sdk` | GitHub Packages |
+| Java | `io.loknuslabs:lokstep-sdk-java` | GitHub Packages |
 
 Java 17, Python 3.11, and Node.js 20 are the minimum supported runtimes. The Java SDK does not depend on Spring. The Python SDK does not depend on Django. The TypeScript SDK does not depend on React.
 

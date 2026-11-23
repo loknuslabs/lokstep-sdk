@@ -1,7 +1,7 @@
 lazy val root = (project in file(".")).
   settings(
-    organization := "io.loknus",
-    name := "lokstep-api",
+    organization := "io.loknuslabs",
+    name := "lokstep-sdk-java-api",
     version := "0.2.0",
     scalaVersion := "2.13.6",
     scalacOptions ++= Seq("-feature"),

@@ -1,4 +1,4 @@
-# lokstep
+# lokstep-sdk-java
 
 Official LokSTEP SDK for Java 17+. The artifact does not depend on Spring or Quarkus. Quarkus and other JVM applications can depend on it directly.
 
@@ -11,8 +11,8 @@ Official LokSTEP SDK for Java 17+. The artifact does not depend on Spring or Qua
 </repositories>
 
 <dependency>
-  <groupId>io.loknus</groupId>
-  <artifactId>lokstep</artifactId>
+  <groupId>io.loknuslabs</groupId>
+  <artifactId>lokstep-sdk-java</artifactId>
   <version>0.2.0</version>
 </dependency>
 ```

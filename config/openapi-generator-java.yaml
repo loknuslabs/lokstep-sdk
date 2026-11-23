@@ -4,11 +4,11 @@ outputDir: packages/java/lokstep-api
 additionalProperties:
   library: okhttp-gson
   hideGenerationTimestamp: "true"
-  invokerPackage: io.loknus.lokstep.generated.client
-  apiPackage: io.loknus.lokstep.generated.api
-  modelPackage: io.loknus.lokstep.generated.model
-  groupId: io.loknus
-  artifactId: lokstep-api
+  invokerPackage: io.loknuslabs.lokstep.generated.client
+  apiPackage: io.loknuslabs.lokstep.generated.api
+  modelPackage: io.loknuslabs.lokstep.generated.model
+  groupId: io.loknuslabs
+  artifactId: lokstep-sdk-java-api
   artifactVersion: "0.2.0"
   artifactDescription: "Generated LokSTEP API client. Do not edit."
   dateLibrary: java8

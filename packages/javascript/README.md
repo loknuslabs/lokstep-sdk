@@ -1,4 +1,4 @@
-# @loknuslabs/sdk
+# @loknuslabs/lokstep-sdk
 
 Official LokSTEP SDK for TypeScript, JavaScript, browsers, and Node.js 20+. React is not a dependency. The package is published to GitHub Packages, so the scope is the `loknuslabs` organization.
 
@@ -6,13 +6,13 @@ Official LokSTEP SDK for TypeScript, JavaScript, browsers, and Node.js 20+. Reac
 
 ```bash
 npm config set @loknuslabs:registry https://npm.pkg.github.com
-yarn add @loknuslabs/sdk
+yarn add @loknuslabs/lokstep-sdk
 ```
 
 ## Start
 
 ```ts
-import { LokSTEP } from "@loknuslabs/sdk";
+import { LokSTEP } from "@loknuslabs/lokstep-sdk";
 
 const lokstep = new LokSTEP({
   baseUrl: "https://api.lokstep.com",

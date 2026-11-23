@@ -1,14 +1,16 @@
-# lokstep
+# loknuslabs-lokstep-sdk
 
 Official LokSTEP SDK for Python 3.11+. Django is not required.
 
+The distribution is named `loknuslabs-lokstep-sdk`. You still import it as `lokstep`.
+
 ## Install
 
-The package is `ghcr.io/loknuslabs/lokstep-sdk/lokstep` on GitHub Packages. GitHub Packages has no PyPI index, so install the wheel from that package.
+The package is `ghcr.io/loknuslabs/lokstep-sdk/loknuslabs-lokstep-sdk` on GitHub Packages. GitHub Packages has no PyPI index, so install the wheel from that package.
 
 ```bash
-oras pull ghcr.io/loknuslabs/lokstep-sdk/lokstep:0.2.0
-pip install lokstep-0.2.0-py3-none-any.whl
+oras pull ghcr.io/loknuslabs/lokstep-sdk/loknuslabs-lokstep-sdk:0.2.0
+pip install loknuslabs_lokstep_sdk-0.2.0-py3-none-any.whl
 ```
 
 A private package requires `read:packages`. Log in before pulling:

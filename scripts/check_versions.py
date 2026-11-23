@@ -72,7 +72,7 @@ def read_versions() -> dict[str, str]:
     java_values = {
         "packages/java/pom.xml": child_text(java_parent, "version"),
         "packages/java/lokstep/pom.xml parent": parent_version(java_module),
-        "packages/java/lokstep/pom.xml lokstep-api": dependency_version(java_module, "io.loknus", "lokstep-api"),
+        "packages/java/lokstep/pom.xml lokstep-sdk-java-api": dependency_version(java_module, "io.loknuslabs", "lokstep-sdk-java-api"),
         "packages/java/lokstep-api/pom.xml parent": parent_version(java_api),
         "packages/java/lokstep-api/pom.xml": child_text(java_api, "version"),
     }

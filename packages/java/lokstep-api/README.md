@@ -1,4 +1,4 @@
-# lokstep-api
+# lokstep-sdk-java-api
 
 LokStep API
 - API version: 1.0.1
@@ -39,8 +39,8 @@ Add this dependency to your project's POM:
 
 ```xml
 <dependency>
-  <groupId>io.loknus</groupId>
-  <artifactId>lokstep-api</artifactId>
+  <groupId>io.loknuslabs</groupId>
+  <artifactId>lokstep-sdk-java-api</artifactId>
   <version>0.2.0</version>
   <scope>compile</scope>
 </dependency>
@@ -52,12 +52,12 @@ Add this dependency to your project's build file:
 
 ```groovy
   repositories {
-    mavenCentral()     // Needed if the 'lokstep-api' jar has been published to maven central.
-    mavenLocal()       // Needed if the 'lokstep-api' jar has been published to the local maven repo.
+    mavenCentral()     // Needed if the 'lokstep-sdk-java-api' jar has been published to maven central.
+    mavenLocal()       // Needed if the 'lokstep-sdk-java-api' jar has been published to the local maven repo.
   }
 
   dependencies {
-     implementation "io.loknus:lokstep-api:0.2.0"
+     implementation "io.loknuslabs:lokstep-sdk-java-api:0.2.0"
   }
 ```
 
@@ -71,7 +71,7 @@ mvn clean package
 
 Then manually install the following JARs:
 
-* `target/lokstep-api-0.2.0.jar`
+* `target/lokstep-sdk-java-api-0.2.0.jar`
 * `target/lib/*.jar`
 
 ## Getting Started
@@ -81,11 +81,11 @@ Please follow the [installation](#installation) instruction and execute the foll
 ```java
 
 // Import classes:
-import io.loknus.lokstep.generated.client.ApiClient;
-import io.loknus.lokstep.generated.client.ApiException;
-import io.loknus.lokstep.generated.client.Configuration;
-import io.loknus.lokstep.generated.model.*;
-import io.loknus.lokstep.generated.api.ApiKeysApi;
+import io.loknuslabs.lokstep.generated.client.ApiClient;
+import io.loknuslabs.lokstep.generated.client.ApiException;
+import io.loknuslabs.lokstep.generated.client.Configuration;
+import io.loknuslabs.lokstep.generated.model.*;
+import io.loknuslabs.lokstep.generated.api.ApiKeysApi;
 
 public class Example {
   public static void main(String[] args) {
