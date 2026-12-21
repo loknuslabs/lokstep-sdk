@@ -154,7 +154,8 @@ a signed checksum manifest:
 - any exclude whose last segment can match a file name ending `.py`, `.pyc`, `.pyd`, `.so` or `.pth`:
   `**/*.pyc`, `core/secret_*.py`, `*.so`, `foo.pth`, `*.log*`, `core/*`, `*`;
 - any exclude with a segment other than a bare `*`/`**` that matches `__pycache__`: `**/__pycache__/**`;
-- whole-tree excludes: `**`, `*/**`, `@site-packages/**`.
+- whole-tree excludes (`**`, `*/**`, `@site-packages/**`) and subtree excludes whose directory can be a
+  bytecode cache (`core/*/**`).
 
 "Can match" is decided exactly over the glob language for printable ASCII names, case-sensitively. Under
 the app root a name starting with `.` does not count (it cannot be imported as a module, so `.env*` is

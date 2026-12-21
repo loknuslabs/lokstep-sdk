@@ -187,7 +187,8 @@ def unsafe_exclude_reason(glob: str) -> str | None:
       Under the app root a name starting with ``.`` is ignored (it cannot be imported as a
       module, so ``.env*`` stays allowed); under ``@site-packages/``/``@platlib/`` it counts
       (``site`` processes hidden ``.pth`` files before Python 3.13);
-    * a whole-tree exclude: ``**``, ``*/**``, ``@site-packages/**``.
+    * a whole-tree exclude (``**``, ``*/**``, ``@site-packages/**``), or a subtree exclude whose
+      directory can be a bytecode cache (``core/*/**``, ``core/**/**``).
 
     A directory-subtree exclude ending ``/**`` whose directory part names at least one
     directory (``media/**``, ``**/node_modules/**``) is allowed: code under it is unprotected,
@@ -204,6 +205,9 @@ def unsafe_exclude_reason(glob: str) -> str | None:
     if segments[-1] == "**" and len(segments) > 1:
         if all(_pure_wildcard(segment) for segment in segments[:-1]):
             return f"exclude {glob[:200]!r} excludes the whole tree"
+        if _segment_matches(segments[-2], BYTECODE_CACHE):
+            # ``core/*/**`` would also drop ``core/__pycache__/`` next to the verified sources.
+            return f"exclude {glob[:200]!r} can exclude a bytecode cache ({BYTECODE_CACHE}/)"
         return None  # a directory subtree
     last = segments[-1]
     hidden_ok = bool(prefix)

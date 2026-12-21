@@ -647,6 +647,8 @@ IMPORTABLE_EXCLUDES = [
     "@site-packages/*.pth",
     "@site-packages/evil/*.py",
     "@site-packages/.*.pth",
+    "core/*/**",
+    "core/**/**",
 ]
 ALLOWED_EXCLUDES = [
     "media/**",
