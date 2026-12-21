@@ -10,7 +10,8 @@ from pathlib import Path
 from typing import Any
 
 from lokstep_runtime.errors import ErrorCode, ValidationFailure
-from lokstep_runtime.integrity._walk import TreeError, digest_entry
+from lokstep_runtime.integrity._glob import GlobError
+from lokstep_runtime.integrity._walk import PYC_HINT, TreeError, digest_entry, is_sourceless_pyc
 from lokstep_runtime.integrity.config import MANIFEST_EXCLUDES, IntegrityConfig
 from lokstep_runtime.integrity.hasher import protected_entries
 from lokstep_runtime.manifest._encoding import safe_repr
@@ -62,12 +63,20 @@ def verify_tree(config: IntegrityConfig, checksum_manifest: ChecksumManifest | M
             raise ValidationFailure(
                 ErrorCode.CHECKSUM_MANIFEST_INVALID, f"unsafe entry {safe_repr(key)} in manifest"
             )
+    for key in sorted(expected):
+        if is_sourceless_pyc(key):
+            raise ValidationFailure(
+                ErrorCode.UNEXPECTED_PROTECTED_FILE,
+                f"{safe_repr(key)} is sourceless bytecode ({PYC_HINT})",
+            )
     exclude = [*exclude, *(glob for glob in MANIFEST_EXCLUDES if glob not in exclude)]
 
     try:
         actual = protected_entries(config, include, exclude)
+    except GlobError as error:
+        raise ValidationFailure(ErrorCode.CHECKSUM_MANIFEST_INVALID, str(error)) from None
     except TreeError as error:
-        if error.bad_name:
+        if error.unexpected:
             code = ErrorCode.UNEXPECTED_PROTECTED_FILE
         else:
             code = ErrorCode.CHECKSUM_MISMATCH
@@ -79,8 +88,10 @@ def verify_tree(config: IntegrityConfig, checksum_manifest: ChecksumManifest | M
                 ErrorCode.PROTECTED_FILE_MISSING, f"{safe_repr(key)} is missing"
             )
         if key not in expected:
+            hint = f" ({PYC_HINT})" if key.endswith(".pyc") else ""
             raise ValidationFailure(
-                ErrorCode.UNEXPECTED_PROTECTED_FILE, f"{safe_repr(key)} is not in the manifest"
+                ErrorCode.UNEXPECTED_PROTECTED_FILE,
+                f"{safe_repr(key)} is not in the manifest{hint}",
             )
         try:
             digest = digest_entry(actual[key])

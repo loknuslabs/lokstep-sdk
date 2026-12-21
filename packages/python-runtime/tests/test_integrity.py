@@ -12,6 +12,7 @@ from pathlib import Path
 import pytest
 from helpers import DEFAULT_APP_ID, Root, checksum_manifest, runtime_manifest, write_manifests
 
+from lokstep_runtime import _testing
 from lokstep_runtime.cli import main
 from lokstep_runtime.errors import ErrorCode, ValidationFailure
 from lokstep_runtime.integrity import (
@@ -31,13 +32,19 @@ SHA = hashlib.sha256
 
 
 def make_config(root: Path, **overrides) -> IntegrityConfig:
+    purelib = overrides.get("purelib")
+    if purelib is None:
+        purelib = root.parent / "site-packages"
+        (purelib / "lokstep_runtime").mkdir(parents=True, exist_ok=True)
+        (purelib / "lokstep_runtime/__init__.py").write_text("runtime")
     values = {
         "app_id": DEFAULT_APP_ID,
         "root": root,
         "protect_site_packages": False,
-        "purelib": root.parent / "no-such-purelib",
+        "purelib": purelib,
+        "platlib": purelib,
         "include": ["**/*"],
-        "exclude": ["media/**", "**/*.pyc", "lokstep/checksums.json"],
+        "exclude": ["media/**", "lokstep/checksums.json"],
     }
     values.update(overrides)
     return IntegrityConfig(**values)
@@ -173,6 +180,7 @@ def test_glob_semantics(glob: str, path: str, expected: bool):
 def test_hash_tree_keys_and_digests(tree: IntegrityConfig):
     (tree.root / "media/x.png").write_bytes(b"x")  # excluded
     files = hash_tree(tree)
+    assert files.pop("@site-packages/lokstep_runtime/__init__.py")
     assert files == {
         "core/views.py": SHA(b"print('views')\n").hexdigest(),
         "main.py": SHA(b"print('hi')\n").hexdigest(),
@@ -226,7 +234,6 @@ def test_unexpected_file_detected(tree: IntegrityConfig):
 def test_excluded_paths_ignored(tree: IntegrityConfig):
     manifest = signed(tree)
     (tree.root / "media/x.png").write_bytes(b"x")
-    (tree.root / "core/m.pyc").write_bytes(b"x")
     verify_tree(tree, manifest)
 
 
@@ -255,7 +262,7 @@ def test_manifest_globs_win_over_local_config(tree: IntegrityConfig):
 
 def test_exclude_wins_over_include(tree: IntegrityConfig):
     config = make_config(tree.root, include=["core/**"], exclude=["core/views.py"])
-    assert hash_tree(config) == {}
+    assert set(hash_tree(config)) == {"@site-packages/lokstep_runtime/__init__.py"}
 
 
 def test_no_newline_normalization(tree: IntegrityConfig):
@@ -370,15 +377,14 @@ def site(tmp_path: Path) -> IntegrityConfig:
     root = tmp_path / "app"
     root.mkdir()
     (root / "main.py").write_text("x")
-    purelib = tmp_path / "site-packages"
+    purelib = tmp_path / "sp"
     (purelib / "lokstep_runtime").mkdir(parents=True)
     (purelib / "lokstep_runtime/__init__.py").write_text("rt")
     (purelib / "lokstep_runtime/__pycache__").mkdir()
     (purelib / "lokstep_runtime/__pycache__/m.cpython-311.pyc").write_bytes(b"c")
     (purelib / "django").mkdir()
     (purelib / "django/core.py").write_text("dj")
-    (purelib / "django/core.pyc").write_bytes(b"c")
-    return make_config(root, purelib=purelib, protect_site_packages=True)
+    return make_config(root, purelib=purelib, platlib=purelib, protect_site_packages=True)
 
 
 def test_site_packages_protected_and_keyed(site: IntegrityConfig):
@@ -386,6 +392,7 @@ def test_site_packages_protected_and_keyed(site: IntegrityConfig):
     assert set(files) == {
         "main.py",
         "@site-packages/lokstep_runtime/__init__.py",
+        "@site-packages/lokstep_runtime/__pycache__/m.cpython-311.pyc",
         "@site-packages/django/core.py",
     }
     verify_tree(site, signed(site))
@@ -393,7 +400,7 @@ def test_site_packages_protected_and_keyed(site: IntegrityConfig):
 
 def test_site_packages_tamper_detected(site: IntegrityConfig):
     manifest = signed(site)
-    (site.purelib / "django/core.py").write_text("evil")  # type: ignore[operator]
+    (site.purelib / "django/core.py").write_text("evil")
     with pytest.raises(ValidationFailure) as info:
         verify_tree(site, manifest)
     assert info.value.code is ErrorCode.CHECKSUM_MISMATCH
@@ -402,18 +409,56 @@ def test_site_packages_tamper_detected(site: IntegrityConfig):
 
 def test_site_packages_new_file_detected(site: IntegrityConfig):
     manifest = signed(site)
-    (site.purelib / "evil.pth").write_text("import os")  # type: ignore[operator]
+    (site.purelib / "evil.pth").write_text("import os")
     assert code_of(site, manifest) is ErrorCode.UNEXPECTED_PROTECTED_FILE
 
 
-def test_site_packages_opt_out_still_covers_runtime(site: IntegrityConfig):
-    config = make_config(site.root, purelib=site.purelib, protect_site_packages=False)
-    assert set(hash_tree(config)) == {"main.py", "@site-packages/lokstep_runtime/__init__.py"}
+def test_site_packages_opt_out_still_covers_runtime_hooks_and_dependencies(site: IntegrityConfig):
+    purelib = site.purelib
+    for name in ("cryptography/__init__.py", "httpx/_client.py", "_cffi_backend.cpython-311.so"):
+        (purelib / name).parent.mkdir(parents=True, exist_ok=True)
+        (purelib / name).write_text("dep")
+    (purelib / "demo.pth").write_text("import demo")
+    (purelib / "sitecustomize.py").write_text("hook")
+    (purelib / "usercustomize.py").write_text("hook")
+    config = make_config(site.root, purelib=purelib, platlib=purelib, protect_site_packages=False)
+    keys = set(hash_tree(config))
+    assert {
+        "@site-packages/lokstep_runtime/__init__.py",
+        "@site-packages/lokstep_runtime/__pycache__/m.cpython-311.pyc",
+        "@site-packages/cryptography/__init__.py",
+        "@site-packages/httpx/_client.py",
+        "@site-packages/_cffi_backend.cpython-311.so",
+        "@site-packages/demo.pth",
+        "@site-packages/sitecustomize.py",
+        "@site-packages/usercustomize.py",
+    } <= keys
+    assert "@site-packages/django/core.py" not in keys
     manifest = signed(config)
-    (site.purelib / "django/core.py").write_text("changed")  # type: ignore[operator]
+    (purelib / "django/core.py").write_text("changed")  # unprotected package
     verify_tree(config, manifest)
-    (site.purelib / "lokstep_runtime/__init__.py").write_text("patched")  # type: ignore[operator]
+    for name in ("cryptography/__init__.py", "demo.pth", "sitecustomize.py"):
+        (purelib / name).write_text("patched")
+        assert code_of(config, manifest) is ErrorCode.CHECKSUM_MISMATCH
+        (purelib / name).write_text("dep" if "/" in name else "x")
+        manifest = signed(config)
+    (purelib / "lokstep_runtime/__init__.py").write_text("patched")
     assert code_of(config, manifest) is ErrorCode.CHECKSUM_MISMATCH
+
+
+def test_runtime_closure_globs_use_metadata_and_fallback():
+    from lokstep_runtime.integrity.config import runtime_closure_globs
+
+    globs = runtime_closure_globs()
+    for expected in (
+        "lokstep_runtime/**",
+        "cryptography/**",
+        "httpx/**",
+        "_cffi_backend*",
+        "*.pth",
+    ):
+        assert expected in globs
+    assert "sitecustomize.py" in globs and "usercustomize.py" in globs
 
 
 def test_purelib_under_root_not_double_counted(tmp_path: Path):
@@ -422,20 +467,156 @@ def test_purelib_under_root_not_double_counted(tmp_path: Path):
     (purelib / "lokstep_runtime").mkdir(parents=True)
     (purelib / "lokstep_runtime/__init__.py").write_text("rt")
     (root / "main.py").write_text("x")
-    config = make_config(root, purelib=purelib, protect_site_packages=True)
+    config = make_config(root, purelib=purelib, platlib=purelib, protect_site_packages=True)
     files = hash_tree(config)
     assert set(files) == {"main.py", "@site-packages/lokstep_runtime/__init__.py"}
     verify_tree(config, signed(config))
 
 
+def test_platlib_walked_when_different(site: IntegrityConfig, tmp_path: Path):
+    platlib = tmp_path / "lib64"
+    (platlib / "cryptography/hazmat/bindings").mkdir(parents=True)
+    (platlib / "cryptography/hazmat/bindings/_rust.abi3.so").write_bytes(b"\x7fELF")
+    config = make_config(
+        site.root, purelib=site.purelib, platlib=platlib, protect_site_packages=False
+    )
+    files = hash_tree(config)
+    assert "@platlib/cryptography/hazmat/bindings/_rust.abi3.so" in files
+    manifest = signed(config)
+    (platlib / "cryptography/hazmat/bindings/_rust.abi3.so").write_bytes(b"evil")
+    assert code_of(config, manifest) is ErrorCode.CHECKSUM_MISMATCH
+
+
+def test_hash_fails_when_runtime_missing_from_site_packages(tmp_path: Path):
+    root = tmp_path / "app"
+    root.mkdir()
+    empty = tmp_path / "empty-sp"
+    empty.mkdir()
+    config = make_config(root, purelib=empty, platlib=empty)
+    with pytest.raises(HashError, match="lokstep_runtime"):
+        hash_tree(config)
+
+
 def test_effective_globs_always_add_manifest_and_site_rules(tree: IntegrityConfig):
     include, exclude = effective_globs(tree)
     assert "@site-packages/lokstep_runtime/**" in include
+    assert "@site-packages/*.pth" in include and "@platlib/cryptography/**" in include
     assert "lokstep/runtime-manifest.json" in exclude
-    assert "@site-packages/**/*.pyc" in exclude
-    assert effective_globs(make_config(tree.root, protect_site_packages=True))[0][-1] == (
-        "@site-packages/**"
-    )
+    assert not any(glob.endswith(".pyc") or "__pycache__" in glob for glob in exclude)
+    protecting = effective_globs(make_config(tree.root, protect_site_packages=True))[0]
+    assert "@site-packages/**" in protecting and "@platlib/**" in protecting
+
+
+# --- bytecode (R24) ----------------------------------------------------------------------------
+
+
+def test_crafted_pycache_pyc_added_after_hashing_is_unexpected(tree: IntegrityConfig):
+    manifest = signed(tree)
+    (tree.root / "core/__pycache__").mkdir()
+    (tree.root / "core/__pycache__/views.cpython-311.pyc").write_bytes(b"crafted")
+    with pytest.raises(ValidationFailure) as info:
+        verify_tree(tree, manifest)
+    assert info.value.code is ErrorCode.UNEXPECTED_PROTECTED_FILE
+    assert "views.cpython-311.pyc" in info.value.detail and "compileall" in info.value.detail
+
+
+def test_modified_hashed_pyc_is_mismatch(tree: IntegrityConfig):
+    (tree.root / "core/__pycache__").mkdir()
+    pyc = tree.root / "core/__pycache__/views.cpython-311.pyc"
+    pyc.write_bytes(b"original")
+    manifest = signed(tree)
+    assert "core/__pycache__/views.cpython-311.pyc" in manifest["files"]
+    pyc.write_bytes(b"patched!")
+    assert code_of(tree, manifest) is ErrorCode.CHECKSUM_MISMATCH
+
+
+def test_sourceless_pyc_is_unexpected(tree: IntegrityConfig):
+    manifest = signed(tree)
+    (tree.root / "shadow.pyc").write_bytes(b"x")
+    assert code_of(tree, manifest) is ErrorCode.UNEXPECTED_PROTECTED_FILE
+
+
+def test_sourceless_pyc_is_unexpected_even_when_listed(tree: IntegrityConfig):
+    manifest = signed(tree)
+    manifest["files"]["shadow.pyc"] = "0" * 64
+    assert code_of(tree, manifest) is ErrorCode.UNEXPECTED_PROTECTED_FILE
+
+
+def test_hash_refuses_sourceless_pyc(tree: IntegrityConfig):
+    (tree.root / "shadow.pyc").write_bytes(b"x")
+    with pytest.raises(HashError, match=r"shadow\.pyc"):
+        hash_tree(tree)
+
+
+# --- fail-closed edges ---------------------------------------------------------------------------
+
+
+def test_directory_replaced_by_symlink_is_detected(tree: IntegrityConfig, tmp_path: Path):
+    manifest = signed(tree)
+    elsewhere = tmp_path / "elsewhere"
+    elsewhere.mkdir()
+    (elsewhere / "views.py").write_text("print('views')\n")
+    for child in (tree.root / "core").iterdir():
+        child.unlink()
+    (tree.root / "core").rmdir()
+    (tree.root / "core").symlink_to(elsewhere)
+    with pytest.raises(ValidationFailure) as info:
+        verify_tree(tree, manifest)
+    # "core" is now a link the manifest never listed (sorts before core/views.py).
+    assert info.value.code is ErrorCode.UNEXPECTED_PROTECTED_FILE
+    assert "'core'" in info.value.detail
+
+
+def test_nfc_nfd_twin_files_collide(tree: IntegrityConfig):
+    (tree.root / "caf\u00e9.txt").write_text("a")
+    (tree.root / "cafe\u0301.txt").write_text("b")
+    names = {entry.name for entry in os.scandir(tree.root)}
+    if not {"caf\u00e9.txt", "cafe\u0301.txt"} <= names:
+        pytest.skip("filesystem normalizes Unicode names")
+    with pytest.raises(HashError, match="NFC"):
+        hash_tree(tree)
+    manifest = signed(make_config(tree.root, exclude=["media/**", "caf*"]))
+    assert code_of(tree, manifest) is ErrorCode.UNEXPECTED_PROTECTED_FILE
+
+
+def test_walker_oserror_on_entry_is_tree_error(tree: IntegrityConfig, monkeypatch):
+    from lokstep_runtime.integrity import _walk
+
+    class Boom:
+        name = "x"
+        path = str(tree.root / "x")
+
+        def is_symlink(self):
+            raise PermissionError(13, "denied")
+
+    class Scan:
+        def __enter__(self):
+            return iter([Boom()])
+
+        def __exit__(self, *exc):
+            return False
+
+    monkeypatch.setattr(_walk.os, "scandir", lambda path: Scan())
+    with pytest.raises(_walk.TreeError, match="cannot inspect"):
+        list(_walk.walk_tree(tree.root, "", _walk.compile_matcher(["**/*"], [])))
+
+
+def test_bad_glob_in_signed_manifest_is_manifest_invalid(tree: IntegrityConfig):
+    manifest = signed(tree)
+    manifest["include"] = [*manifest["include"], "[z-a].py"]
+    assert code_of(tree, manifest) is ErrorCode.CHECKSUM_MANIFEST_INVALID
+
+
+def test_bad_glob_in_config_is_identity_invalid(tmp_path: Path):
+    toml = f'[lokstep]\napp_id = "{DEFAULT_APP_ID}"\n[integrity]\nexclude = ["[z-a]"]\n'
+    with pytest.raises(ValidationFailure) as info:
+        load_config(write_toml(tmp_path / "l.toml", toml))
+    assert info.value.code is ErrorCode.BUILD_IDENTITY_INVALID
+
+
+@pytest.mark.parametrize(("glob", "path"), [("a[!x]b", "a/b"), ("a[/]b", "a/b"), ("a[^x]b", "a/b")])
+def test_character_classes_never_match_slash(glob: str, path: str):
+    assert not re.fullmatch(glob_to_regex(glob), path, re.DOTALL)
 
 
 # --- performance -----------------------------------------------------------------------------
@@ -449,14 +630,16 @@ def test_large_tree_under_5s(tmp_path: Path):
         directory = purelib / f"pkg{index % 400}" / f"sub{index % 7}"
         directory.mkdir(parents=True, exist_ok=True)
         (directory / f"m{index}.py").write_bytes(b"x = %d\n" % index)
+    (purelib / "lokstep_runtime").mkdir()
+    (purelib / "lokstep_runtime/__init__.py").write_text("rt")
     root.mkdir()
     (root / "main.py").write_text("x")
-    config = make_config(root, purelib=purelib, protect_site_packages=True)
+    config = make_config(root, purelib=purelib, platlib=purelib, protect_site_packages=True)
     started = time.monotonic()
     manifest = signed(config)
     verify_tree(config, manifest)
     elapsed = time.monotonic() - started
-    assert len(manifest["files"]) == 20_001
+    assert len(manifest["files"]) == 20_002
     assert elapsed < 5, f"hash+verify of 20k files took {elapsed:.1f}s"
 
 
@@ -525,7 +708,14 @@ def cli_env(tree: IntegrityConfig, tmp_path: Path, monkeypatch):
         '[integrity]\ninclude = ["**/*"]\nexclude = ["media/**"]\nprotect_site_packages = false\n'
     )
     config = load_config(config_path)
-    config = IntegrityConfig(**{**config.__dict__, "purelib": tree.root.parent / "nope"})
+    config = IntegrityConfig(
+        **{**config.__dict__, "purelib": tree.purelib, "platlib": tree.purelib}
+    )
+    monkeypatch.setattr(
+        "lokstep_runtime.integrity.config.resolve_site_dirs",
+        lambda _config: {"@site-packages/": tree.purelib},
+    )
+    monkeypatch.setattr(_testing, "ALLOW_KEYRING_OVERRIDE", True)
     keyring_path = tmp_path / "keyring.json"
     keyring_path.write_text(json.dumps(root.keyring_json()))
     monkeypatch.setenv("LOKSTEP_RUNTIME_KEYRING", str(keyring_path))
@@ -544,7 +734,8 @@ def test_cli_hash_prints_canonical_json(
         "[integrity]\nprotect_site_packages = false\n"
     )
     monkeypatch.setattr(
-        "lokstep_runtime.integrity.config.resolve_purelib", lambda c: tmp_path / "no"
+        "lokstep_runtime.integrity.config.resolve_site_dirs",
+        lambda _config: {"@site-packages/": tree.purelib},
     )
     assert main(["hash", "--config", str(config_path)]) == 0
     out = capfdbinary.readouterr().out
@@ -603,14 +794,23 @@ def test_cli_exit_code_4_on_missing_manifest(cli_env, capsys, tmp_path: Path):
     assert status == 4 and "MANIFEST_NOT_FOUND" in capsys.readouterr().err
 
 
-def test_cli_ignores_keyring_override_without_permission(cli_env, monkeypatch, capsys):
+def test_cli_ignores_keyring_override_without_the_in_process_flag(cli_env, monkeypatch, capsys):
     config_path, manifests = cli_env
-    monkeypatch.delenv("PYTEST_CURRENT_TEST")
-    monkeypatch.delenv("LOKSTEP_DEV_MODE", raising=False)
+    monkeypatch.setattr(_testing, "ALLOW_KEYRING_OVERRIDE", False)
+    monkeypatch.setenv("PYTEST_CURRENT_TEST", "forged")
+    monkeypatch.setenv("LOKSTEP_DEV_MODE", "1")
     status = main(
         ["verify", "--dir", str(manifests), "--config", str(config_path), "--offline-integrity"]
     )
     assert status == 4  # the production keyring does not know the test root
+    assert "Traceback" not in capsys.readouterr().err
+
+
+def test_allow_keyring_override_context_manager_restores_flag():
+    assert _testing.ALLOW_KEYRING_OVERRIDE is False
+    with _testing.allow_keyring_override():
+        assert _testing.ALLOW_KEYRING_OVERRIDE is True
+    assert _testing.ALLOW_KEYRING_OVERRIDE is False
 
 
 def test_cli_unexpected_error_is_exit_5_without_traceback(cli_env, monkeypatch, capsys):
@@ -645,3 +845,41 @@ def test_cli_usage_error_is_exit_4_not_2(capsys):
     with pytest.raises(SystemExit) as info:
         main(["verify", "--bogus"])
     assert info.value.code == 4
+
+
+def test_nfc_collision_via_fake_directory_listing(tree: IntegrityConfig, monkeypatch):
+    from lokstep_runtime.integrity import _walk
+
+    class Entry:
+        def __init__(self, name):
+            self.name, self.path = name, str(tree.root / name)
+
+        def is_symlink(self):
+            return False
+
+        def is_dir(self, follow_symlinks=True):
+            return False
+
+        def is_file(self, follow_symlinks=True):
+            return True
+
+    class Scan:
+        def __enter__(self):
+            return iter([Entry("caf\u00e9.txt"), Entry("cafe\u0301.txt")])
+
+        def __exit__(self, *exc):
+            return False
+
+    real_scandir = os.scandir
+    monkeypatch.setattr(
+        _walk.os,
+        "scandir",
+        lambda path: Scan() if str(path) == str(tree.root) else real_scandir(path),
+    )
+    with pytest.raises(HashError, match="NFC"):
+        hash_tree(tree)
+    assert code_of(tree, signed_without_scan(tree)) is ErrorCode.UNEXPECTED_PROTECTED_FILE
+
+
+def signed_without_scan(config: IntegrityConfig) -> dict:
+    return {"include": ["**/*"], "exclude": [], "files": {}}

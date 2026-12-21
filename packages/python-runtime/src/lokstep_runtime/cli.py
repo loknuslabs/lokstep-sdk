@@ -7,7 +7,7 @@ import os
 import sys
 from pathlib import Path
 
-from lokstep_runtime import __version__
+from lokstep_runtime import __version__, _testing
 from lokstep_runtime.errors import EXIT_CONFIG, EXIT_INTERNAL, EXIT_OK, ValidationFailure
 from lokstep_runtime.integrity import (
     HashError,
@@ -63,11 +63,11 @@ def build_parser() -> argparse.ArgumentParser:
 
 def _keyring() -> Keyring:
     """
-    The keyring to trust. Task 16 owns the full rule for when ``LOKSTEP_RUNTIME_KEYRING`` may
-    extend the production roots; for now: dev mode (``LOKSTEP_DEV_MODE=1``) or a pytest process.
+    The keyring to trust. ``LOKSTEP_RUNTIME_KEYRING`` extends the production roots only while
+    the in-process ``_testing.ALLOW_KEYRING_OVERRIDE`` flag is set (tests; Task 16's pytest
+    plugin). No environment variable can enable it, and dev mode validates against production.
     """
-    allow = os.environ.get("LOKSTEP_DEV_MODE") == "1" or "PYTEST_CURRENT_TEST" in os.environ
-    return load_keyring(os.environ.get("LOKSTEP_RUNTIME_KEYRING"), allow)
+    return load_keyring(os.environ.get("LOKSTEP_RUNTIME_KEYRING"), _testing.ALLOW_KEYRING_OVERRIDE)
 
 
 def _hash(args: argparse.Namespace) -> int:

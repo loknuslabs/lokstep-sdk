@@ -36,6 +36,23 @@ except ValidationFailure as failure:
     raise SystemExit(failure.exit_code) from None
 ```
 
+## Building images
+
+Integrity covers every file under the app root and, by default, the whole interpreter library
+directories (`purelib`, and `platlib` when it differs), **including bytecode**. A `.pyc` that is
+not in the signed manifest fails startup with `UNEXPECTED_PROTECTED_FILE`, and a `.pyc` outside
+`__pycache__` (sourceless bytecode) is always refused. So images must precompile, and must not
+write bytecode at runtime:
+
+```dockerfile
+RUN python -m compileall -q /app "$(python -c 'import sysconfig;print(sysconfig.get_paths()["purelib"])')" \
+                               "$(python -c 'import sysconfig;print(sysconfig.get_paths()["platlib"])')"
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONNOUSERSITE=1
+```
+
+Run `compileall` before `lokstep-runtime hash`; `hash` fails if `lokstep_runtime` is not installed
+in the interpreter's `site-packages`, or if it finds sourceless `.pyc` files.
+
 ## Root keys
 
 The production keyring ships **empty**, so this release refuses every manifest with

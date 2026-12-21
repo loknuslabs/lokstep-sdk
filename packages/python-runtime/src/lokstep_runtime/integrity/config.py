@@ -2,26 +2,31 @@
 
 from __future__ import annotations
 
+import os
+import re
+import sysconfig
 import tomllib
 import uuid
 from dataclasses import dataclass, field
 from pathlib import Path
 
 from lokstep_runtime.errors import ErrorCode, ValidationFailure
+from lokstep_runtime.integrity._glob import glob_to_regex_checked
 from lokstep_runtime.manifest._encoding import safe_repr
 
 __all__ = [
+    "PLATLIB_PREFIX",
+    "SITE_PREFIXES",
+    "resolve_site_dirs",
+    "runtime_closure_globs",
     "DEFAULT_EXCLUDE",
     "DEFAULT_INCLUDE",
     "DEFAULT_ROOT",
     "MANIFEST_EXCLUDES",
     "SITE_PACKAGES_PREFIX",
-    "SITE_PACKAGES_RUNTIME_GLOB",
-    "SITE_PACKAGES_TREE_GLOB",
     "IntegrityConfig",
     "effective_globs",
     "load_config",
-    "resolve_purelib",
 ]
 
 DEFAULT_ROOT = "/app"
@@ -31,8 +36,6 @@ DEFAULT_EXCLUDE = (
     "staticfiles/**",
     "runtime/**",
     "logs/**",
-    "**/__pycache__/**",
-    "**/*.pyc",
     ".env*",
 )
 # The four signed files themselves are never protected (they cannot contain their own hash).
@@ -43,12 +46,26 @@ MANIFEST_EXCLUDES = (
     "lokstep/runtime-manifest.json.sig",
 )
 SITE_PACKAGES_PREFIX = "@site-packages/"
-SITE_PACKAGES_TREE_GLOB = SITE_PACKAGES_PREFIX + "**"
-SITE_PACKAGES_RUNTIME_GLOB = SITE_PACKAGES_PREFIX + "lokstep_runtime/**"
-# Python regenerates bytecode, so the verifier checks sources only.
-_SITE_PACKAGES_EXCLUDES = (
-    SITE_PACKAGES_PREFIX + "**/__pycache__/**",
-    SITE_PACKAGES_PREFIX + "**/*.pyc",
+PLATLIB_PREFIX = "@platlib/"
+SITE_PREFIXES = (SITE_PACKAGES_PREFIX, PLATLIB_PREFIX)
+# Bytecode is protected like any other file (design R24): images precompile, so a .pyc that is
+# not in the signed manifest fails closed. Opting out of site-packages protection still covers:
+RUNTIME_PACKAGE = "lokstep_runtime"
+RUNTIME_DISTRIBUTION = "loknuslabs-lokstep-runtime"
+STARTUP_HOOK_GLOBS = ("*.pth", "sitecustomize.py", "usercustomize.py")
+# Used when distribution metadata is missing; always unioned with what metadata reports.
+FALLBACK_CLOSURE = (
+    "cryptography",
+    "cffi",
+    "_cffi_backend*",
+    "pycparser",
+    "httpx",
+    "httpcore",
+    "h11",
+    "anyio",
+    "certifi",
+    "idna",
+    "sniffio",
 )
 
 
@@ -56,7 +73,7 @@ _SITE_PACKAGES_EXCLUDES = (
 class IntegrityConfig:
     """
     ``include``/``exclude`` are root-relative globs (``MANIFEST_EXCLUDES`` already added to
-    ``exclude``). ``purelib`` overrides ``sysconfig.get_paths()["purelib"]`` (tests, odd images).
+    ``exclude``). ``purelib``/``platlib`` override ``sysconfig.get_paths()`` (tests, odd images).
     """
 
     app_id: str
@@ -65,6 +82,7 @@ class IntegrityConfig:
     exclude: list[str] = field(default_factory=lambda: [*DEFAULT_EXCLUDE, *MANIFEST_EXCLUDES])
     protect_site_packages: bool = True
     purelib: Path | None = None
+    platlib: Path | None = None
 
 
 def _invalid(path: object, detail: str) -> ValidationFailure:
@@ -114,6 +132,11 @@ def load_config(path: Path) -> IntegrityConfig:
 
     include = _glob_list(integrity, "include", DEFAULT_INCLUDE, path)
     exclude = _glob_list(integrity, "exclude", DEFAULT_EXCLUDE, path)
+    for glob in (*include, *exclude):
+        try:
+            glob_to_regex_checked(glob)
+        except ValueError as error:
+            raise _invalid(path, str(error)) from None
     exclude += [glob for glob in MANIFEST_EXCLUDES if glob not in exclude]
     return IntegrityConfig(
         app_id=app_id,
@@ -124,10 +147,74 @@ def load_config(path: Path) -> IntegrityConfig:
     )
 
 
-def resolve_purelib(config: IntegrityConfig) -> Path:
-    import sysconfig
+def resolve_site_dirs(config: IntegrityConfig) -> dict[str, Path]:
+    """
+    ``{key prefix: directory}``: purelib as ``@site-packages/`` and, when it is a different
+    directory, platlib as ``@platlib/`` (compiled extensions on lib64 distros).
+    """
+    paths = sysconfig.get_paths()
+    purelib = config.purelib or Path(paths["purelib"])
+    platlib = config.platlib or Path(paths["platlib"])
+    dirs = {SITE_PACKAGES_PREFIX: purelib}
+    if os.path.realpath(platlib) != os.path.realpath(purelib):
+        dirs[PLATLIB_PREFIX] = platlib
+    return dirs
 
-    return config.purelib or Path(sysconfig.get_paths()["purelib"])
+
+def _requirement_name(requirement: str) -> str | None:
+    head, _, marker = requirement.partition(";")
+    if "extra" in marker:
+        return None
+    match = re.match(r"\s*([A-Za-z0-9][A-Za-z0-9._-]*)", head)
+    return match.group(1) if match else None
+
+
+def _top_level_names() -> set[str]:
+    """Top-level entries (packages, modules, dist-info dirs) of the runtime's dependency closure."""
+    from importlib import metadata
+
+    names: set[str] = set()
+    seen: set[str] = set()
+    pending = [RUNTIME_DISTRIBUTION]
+    while pending:
+        name = pending.pop()
+        key = re.sub(r"[-_.]+", "-", name).lower()
+        if key in seen:
+            continue
+        seen.add(key)
+        try:
+            dist = metadata.distribution(name)
+        except metadata.PackageNotFoundError:
+            continue
+        for requirement in dist.requires or ():
+            required = _requirement_name(requirement)
+            if required:
+                pending.append(required)
+        for file in dist.files or ():
+            first = file.parts[0] if file.parts else ""
+            if first and first != ".." and not first.startswith("__editable__"):
+                names.add(first)
+    return names
+
+
+def runtime_closure_globs() -> list[str]:
+    """
+    Globs (without a site prefix) covering the startup hooks and the runtime's dependency
+    closure: what must stay protected even when ``protect_site_packages`` is false. The closure
+    comes from installed metadata, unioned with ``FALLBACK_CLOSURE``.
+    """
+    names = {RUNTIME_PACKAGE, *FALLBACK_CLOSURE, *_top_level_names()}
+    globs = list(STARTUP_HOOK_GLOBS)
+    for name in sorted(names):
+        if any(char in name for char in "[]?") or "*" in name.rstrip("*"):
+            continue
+        if name.endswith("*"):
+            globs.append(name)
+            continue
+        globs += [name, f"{name}/**"]
+        if not name.endswith((".py", ".so", ".pth", ".dist-info", ".libs")):
+            globs.append(f"{name}-*.dist-info/**")
+    return globs
 
 
 def _dedupe(items: list[str]) -> list[str]:
@@ -136,10 +223,14 @@ def _dedupe(items: list[str]) -> list[str]:
 
 def effective_globs(config: IntegrityConfig) -> tuple[list[str], list[str]]:
     """
-    The include/exclude lists CI signs: the config's, the manifest files, and the
-    ``@site-packages/`` globs. ``lokstep_runtime`` is covered whatever ``protect_site_packages``.
+    The include/exclude lists CI signs: the config's, the manifest files, and the site globs.
+    With ``protect_site_packages`` every file of purelib/platlib is covered; without it, still
+    the startup hooks, ``lokstep_runtime`` and its dependency closure.
     """
-    site = SITE_PACKAGES_TREE_GLOB if config.protect_site_packages else SITE_PACKAGES_RUNTIME_GLOB
-    include = _dedupe([*config.include, site])
-    exclude = _dedupe([*config.exclude, *MANIFEST_EXCLUDES, *_SITE_PACKAGES_EXCLUDES])
+    if config.protect_site_packages:
+        site = [prefix + "**" for prefix in SITE_PREFIXES]
+    else:
+        site = [prefix + glob for prefix in SITE_PREFIXES for glob in runtime_closure_globs()]
+    include = _dedupe([*config.include, *site])
+    exclude = _dedupe([*config.exclude, *MANIFEST_EXCLUDES])
     return include, exclude
