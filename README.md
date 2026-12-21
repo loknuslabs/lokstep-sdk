@@ -64,3 +64,5 @@ See [docs/generation.md](docs/generation.md), [docs/development.md](docs/develop
 ## Publish builds from CI
 
 Reusable GitHub Actions workflows register your application's builds with LokSTEP and work out the version, checksum, and links for JavaScript, Python, and Java projects. See [docs/build-publishing.md](docs/build-publishing.md).
+
+Enforced Docker builds (signed manifests sealed into the image, multi-arch, with promotion) use `lokstep-docker-build.yml` and `lokstep-promote.yml`; see [docs/enforced-builds.md](docs/enforced-builds.md).

@@ -11,8 +11,19 @@
 #   `lokstep-runtime --version` reports the expected version; otherwise it is rebuilt.
 # - Run it in a step with NO secrets in its environment.
 #
+# LOKSTEP_INSTALL_DEBUG_ENV=1 prints whether the OIDC request variables are visible (tests).
 # LOKSTEP_INSTALL_DRY_RUN=1 prints "<venv dir> reuse|install" and exits (used by the tests).
 set -euo pipefail
+# GitHub injects the OIDC request credentials into every step when `id-token: write` is set.
+# This script runs pip, so re-exec without them (R42).
+if [ -n "${ACTIONS_ID_TOKEN_REQUEST_TOKEN+x}" ] || [ -n "${ACTIONS_ID_TOKEN_REQUEST_URL+x}" ]; then
+  exec env -u ACTIONS_ID_TOKEN_REQUEST_TOKEN -u ACTIONS_ID_TOKEN_REQUEST_URL bash "${BASH_SOURCE[0]}" "$@"
+fi
+if [ "${LOKSTEP_INSTALL_DEBUG_ENV:-}" = "1" ]; then
+  echo "token=${ACTIONS_ID_TOKEN_REQUEST_TOKEN+set}" | sed 's/=$/=unset/'
+  echo "url=${ACTIONS_ID_TOKEN_REQUEST_URL+set}" | sed 's/=$/=unset/'
+  exit 0
+fi
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 runtime_dir="$here/../../../packages/python-runtime"
 lock="$here/runtime-requirements.txt"

@@ -173,3 +173,22 @@ def test_set_output_refuses_line_breaks(tmp_path):
     assert ok.returncode == 0 and out.read_text() == "a=b\n"
     bad = subprocess.run(["bash", str(SCRIPTS / "set-output.sh"), "a", "b\nc=d"], env=env)
     assert bad.returncode != 0 and out.read_text() == "a=b\n"
+
+
+def test_install_runs_without_the_oidc_request_credentials(tmp_path):
+    """R42: GitHub injects these into every step when id-token: write is set."""
+    env = {
+        "PATH": os.environ["PATH"],
+        "RUNNER_TEMP": str(tmp_path),
+        "LOKSTEP_INSTALL_DEBUG_ENV": "1",
+        "ACTIONS_ID_TOKEN_REQUEST_TOKEN": "tok-secret",
+        "ACTIONS_ID_TOKEN_REQUEST_URL": "https://example.invalid/token",
+    }
+    result = subprocess.run(
+        ["bash", str(SCRIPTS / "install-runtime.sh")],
+        env=env, capture_output=True, text=True, check=True,
+    )  # fmt: skip
+    assert result.stdout.split() == ["token=unset", "url=unset"]
+    assert "tok-secret" not in result.stdout + result.stderr
+    script = (SCRIPTS / "install-runtime.sh").read_text()
+    assert "env -u ACTIONS_ID_TOKEN_REQUEST_TOKEN -u ACTIONS_ID_TOKEN_REQUEST_URL" in script

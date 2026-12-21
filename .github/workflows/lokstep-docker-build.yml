@@ -1,0 +1,485 @@
+# Reusable LokSTEP enforced Docker build. Call it with:
+#   uses: loknuslabs/lokstep-sdk/.github/workflows/lokstep-docker-build.yml@ci-v1
+# See docs/enforced-builds.md. Never run it from the pull-request-target trigger or for fork PRs.
+#
+# NOTE: the composite actions below are referenced as @ci-v1 because a reusable workflow cannot
+# resolve "the ref I was called at". When testing from a branch, change every `@ci-v1` in this
+# file to that branch (or SHA) in the same commit.
+name: LokSTEP enforced Docker build
+
+on:
+  workflow_call:
+    inputs:
+      app_id:
+        description: LokSTEP app UUID.
+        type: string
+        required: true
+      version:
+        description: Build version, e.g. 1.2.3.
+        type: string
+        required: true
+      channel:
+        description: dev, beta or stable.
+        type: string
+        required: true
+      component:
+        description: server, client or other.
+        type: string
+        required: true
+      api_url:
+        description: LokSTEP API origin (https, bare origin).
+        type: string
+        required: true
+      audience:
+        description: OIDC audience; must equal the backend's GITHUB_OIDC_AUDIENCE. Defaults to api_url.
+        type: string
+        default: ""
+      image:
+        description: Image path without registry, lower case, e.g. my-org/my-app.
+        type: string
+        required: true
+      registry:
+        description: Container registry host.
+        type: string
+        default: ghcr.io
+      registry_username:
+        description: Registry user (default github.actor).
+        type: string
+        default: ""
+      context:
+        description: Docker build context.
+        type: string
+        default: .
+      dockerfile:
+        description: Dockerfile path.
+        type: string
+        default: Dockerfile
+      target:
+        description: Dockerfile target that holds the finished app (it must contain lokstep-runtime).
+        type: string
+        default: app
+      platforms:
+        description: JSON list of platforms, one job each.
+        type: string
+        default: '["linux/amd64","linux/arm64"]'
+      ref:
+        description: Git ref to build (default the caller's ref).
+        type: string
+        default: ""
+      release_link:
+        description: URL of the release (default this workflow run).
+        type: string
+        default: ""
+      promoted_from:
+        description: Build ID this build promotes (optional).
+        type: string
+        default: ""
+      runtime_version:
+        description: lokstep-runtime version from PyPI; empty uses the version in this repository at the action ref.
+        type: string
+        default: ""
+      verify:
+        description: >-
+          Verify manifests against the production keyring and run the sealed-image smoke test.
+          Default false until the production keyring is configured in lokstep-runtime; set true
+          once it is.
+        type: boolean
+        default: false
+    secrets:
+      registry_password:
+        description: Registry password or token (default the workflow's GITHUB_TOKEN, for ghcr.io).
+        required: false
+      lokstep_ci_key:
+        description: LokSTEP CI key (lkci_...), used only when OIDC is unavailable.
+        required: false
+    outputs:
+      build_ids:
+        description: JSON map of architecture to LokSTEP build ID.
+        value: ${{ jobs.index.outputs.build_ids }}
+      image_index_digest:
+        description: Digest of the multi-arch image index.
+        value: ${{ jobs.index.outputs.image_index_digest }}
+
+permissions:
+  id-token: write
+  contents: read
+  packages: write
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - id: plan
+        shell: bash
+        env:
+          PLATFORMS: ${{ inputs.platforms }}
+          IMAGE: ${{ inputs.image }}
+        run: |
+          set -euo pipefail
+          python3 -I - <<'PY'
+          import json, os, re, sys
+          try:
+              platforms = json.loads(os.environ["PLATFORMS"])
+          except ValueError:
+              sys.exit("::error::platforms is not valid JSON")
+          if not isinstance(platforms, list) or not platforms or len(set(platforms)) != len(platforms):
+              sys.exit("::error::platforms must be a non-empty JSON list without duplicates")
+          matrix = []
+          for p in platforms:
+              m = re.fullmatch(r"linux/([a-z0-9]+)", p) if isinstance(p, str) else None
+              if not m:
+                  sys.exit("::error::unsupported platform (expected linux/<arch>)")
+              matrix.append({"platform": p, "arch": m.group(1)})
+          if len({m["arch"] for m in matrix}) != len(matrix):
+              sys.exit("::error::two platforms share an architecture")
+          if not re.fullmatch(r"[a-z0-9][a-z0-9._/-]*", os.environ["IMAGE"]):
+              sys.exit("::error::image must be lower case, without registry or tag")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              out.write("matrix=" + json.dumps(matrix, separators=(",", ":")) + "\n")
+          PY
+
+  build:
+    needs: plan
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - name: Set the work directory
+        shell: bash
+        env:
+          RUNNER_TEMP_DIR: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          echo "WORK=${RUNNER_TEMP_DIR}/lokstep" >> "$GITHUB_ENV"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+      # docker driver: the sealed layer builds FROM the locally built base image.
+      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+        with:
+          driver: docker
+      - name: Log in to the registry
+        shell: bash
+        env:
+          REGISTRY: ${{ inputs.registry }}
+          REGISTRY_USERNAME: ${{ inputs.registry_username || github.actor }}
+          REGISTRY_PASSWORD: ${{ secrets.registry_password || github.token }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$REGISTRY_PASSWORD" | docker login "$REGISTRY" --username "$REGISTRY_USERNAME" --password-stdin
+      - name: Prepare (policy and signed runtime manifest)
+        id: prepare
+        uses: loknuslabs/lokstep-sdk/.github/actions/prepare@ci-v1
+        with:
+          api_url: ${{ inputs.api_url }}
+          audience: ${{ inputs.audience }}
+          ci_key: ${{ secrets.lokstep_ci_key }}
+          runtime_version: ${{ inputs.runtime_version }}
+          app_id: ${{ inputs.app_id }}
+          version: ${{ inputs.version }}
+          channel: ${{ inputs.channel }}
+          component: ${{ inputs.component }}
+          architecture: ${{ matrix.arch }}
+          promoted_from: ${{ inputs.promoted_from }}
+          out: ${{ env.WORK }}/seal/lokstep
+          verify: ${{ inputs.verify }}
+      # Hand the build ID to the abandon job right away, so any later failure can abandon it.
+      - name: Record build ID
+        shell: bash
+        env:
+          BUILD_ID: ${{ steps.prepare.outputs.build_id }}
+          ARCH: ${{ matrix.arch }}
+          PLATFORM: ${{ matrix.platform }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$WORK/handoff"
+          python3 -I -c 'import json, os, re, sys
+          b = os.environ["BUILD_ID"]
+          assert re.fullmatch(r"[0-9a-f-]{36}", b), "bad build id"
+          json.dump({"arch": os.environ["ARCH"], "platform": os.environ["PLATFORM"], "build_id": b}, sys.stdout)' > "$WORK/handoff/id.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lokstep-id-${{ matrix.arch }}
+          path: ${{ env.WORK }}/handoff/id.json
+          if-no-files-found: error
+          retention-days: 3
+      - name: Build base image
+        shell: bash
+        env:
+          ARCH: ${{ matrix.arch }}
+          PLATFORM: ${{ matrix.platform }}
+          CONTEXT: ${{ inputs.context }}
+          DOCKERFILE: ${{ inputs.dockerfile }}
+          TARGET: ${{ inputs.target }}
+        run: |
+          set -euo pipefail
+          docker buildx build --platform "$PLATFORM" --target "$TARGET" --file "$DOCKERFILE" \
+            --load --tag "lokstep-base:$ARCH" "$CONTEXT"
+      - name: Hash the installed tree inside the image
+        shell: bash
+        env:
+          ARCH: ${{ matrix.arch }}
+          PLATFORM: ${{ matrix.platform }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$WORK/seal"
+          docker run --rm --network none --platform "$PLATFORM" --entrypoint python \
+            "lokstep-base:$ARCH" -I -m lokstep_runtime hash --config /app/lokstep.toml \
+            > "$WORK/seal/files.json"
+      - name: Finalize (checksum manifest)
+        uses: loknuslabs/lokstep-sdk/.github/actions/finalize@ci-v1
+        with:
+          api_url: ${{ inputs.api_url }}
+          audience: ${{ inputs.audience }}
+          ci_key: ${{ secrets.lokstep_ci_key }}
+          runtime_version: ${{ inputs.runtime_version }}
+          build_id: ${{ steps.prepare.outputs.build_id }}
+          app_id: ${{ inputs.app_id }}
+          files: ${{ env.WORK }}/seal/files.json
+          manifest_dir: ${{ steps.prepare.outputs.manifest_dir }}
+          verify: ${{ inputs.verify }}
+      - name: Seal (copy the four manifest files into the image)
+        shell: bash
+        env:
+          ARCH: ${{ matrix.arch }}
+          PLATFORM: ${{ matrix.platform }}
+        run: |
+          set -euo pipefail
+          cd "$WORK/seal"
+          # Exactly the four manifest files, nothing else, goes into the image.
+          expected=$'checksums.json\nchecksums.json.sig\nruntime-manifest.json\nruntime-manifest.json.sig'
+          [ "$(ls lokstep | LC_ALL=C sort)" = "$expected" ] || { echo "::error::unexpected files in the seal directory"; ls lokstep; exit 1; }
+          cat > Dockerfile <<DOCKERFILE
+          FROM lokstep-base:${ARCH}
+          COPY lokstep/ /app/lokstep/
+          DOCKERFILE
+          docker buildx build --platform "$PLATFORM" --file Dockerfile --load \
+            --tag "lokstep-sealed:$ARCH" .
+      - name: Verify the sealed image (offline, no network)
+        if: ${{ inputs.verify }}
+        shell: bash
+        env:
+          ARCH: ${{ matrix.arch }}
+          PLATFORM: ${{ matrix.platform }}
+        run: |
+          set -euo pipefail
+          docker run --rm --network none --platform "$PLATFORM" --entrypoint python \
+            "lokstep-sealed:$ARCH" -I -m lokstep_runtime verify --dir /app/lokstep \
+            --config /app/lokstep.toml --offline-integrity
+      - name: Verification skipped
+        if: ${{ !inputs.verify }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "::notice::verify is false, so manifests and the sealed image were not verified (the production keyring is not configured yet)."
+      - name: Push by digest
+        id: push
+        shell: bash
+        env:
+          ARCH: ${{ matrix.arch }}
+          REPO: ${{ inputs.registry }}/${{ inputs.image }}
+          BUILD_ID: ${{ steps.prepare.outputs.build_id }}
+          PLATFORM: ${{ matrix.platform }}
+        run: |
+          set -euo pipefail
+          tag="${REPO}:lokstep-${BUILD_ID}-${ARCH}"
+          docker tag "lokstep-sealed:$ARCH" "$tag"
+          docker push "$tag"
+          digest="$(docker image inspect "$tag" --format '{{json .RepoDigests}}' \
+            | REPO="$REPO" python3 -I -c 'import json, os, re, sys
+          prefix = os.environ["REPO"] + "@"
+          ds = [d[len(prefix):] for d in json.load(sys.stdin) if d.startswith(prefix)]
+          assert len(ds) == 1 and re.fullmatch(r"sha256:[0-9a-f]{64}", ds[0]), "cannot determine pushed digest"
+          print(ds[0])')"
+          python3 -I -c 'import json, os, sys
+          json.dump({"arch": os.environ["ARCH"], "platform": os.environ["PLATFORM"], "build_id": os.environ["BUILD_ID"], "digest": sys.argv[1]}, sys.stdout)' "$digest" > "$WORK/handoff/digest.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lokstep-digest-${{ matrix.arch }}
+          path: ${{ env.WORK }}/handoff/digest.json
+          if-no-files-found: error
+          retention-days: 3
+      - name: Abandon this build (failed or cancelled)
+        if: ${{ (failure() || cancelled()) && steps.prepare.outputs.build_id != '' }}
+        continue-on-error: true
+        uses: loknuslabs/lokstep-sdk/.github/actions/abandon@ci-v1
+        with:
+          api_url: ${{ inputs.api_url }}
+          audience: ${{ inputs.audience }}
+          ci_key: ${{ secrets.lokstep_ci_key }}
+          runtime_version: ${{ inputs.runtime_version }}
+          build_id: ${{ steps.prepare.outputs.build_id }}
+          reason: build job failed
+
+  index:
+    needs: [plan, build]
+    runs-on: ubuntu-latest
+    outputs:
+      build_ids: ${{ steps.assemble.outputs.build_ids }}
+      image_index_digest: ${{ steps.assemble.outputs.image_index_digest }}
+    steps:
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Log in to the registry
+        shell: bash
+        env:
+          REGISTRY: ${{ inputs.registry }}
+          REGISTRY_USERNAME: ${{ inputs.registry_username || github.actor }}
+          REGISTRY_PASSWORD: ${{ secrets.registry_password || github.token }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$REGISTRY_PASSWORD" | docker login "$REGISTRY" --username "$REGISTRY_USERNAME" --password-stdin
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: lokstep-digest-*
+          path: ${{ runner.temp }}/handoff
+          merge-multiple: false
+      - name: Assemble the multi-arch index
+        id: assemble
+        shell: bash
+        env:
+          REPO: ${{ inputs.registry }}/${{ inputs.image }}
+          VERSION: ${{ inputs.version }}
+          HANDOFF: ${{ runner.temp }}/handoff
+        run: |
+          set -euo pipefail
+          sources="$(python3 -I - <<'PY'
+          import glob, json, os, re
+          repo = os.environ["REPO"]
+          items = [json.load(open(p)) for p in sorted(glob.glob(os.environ["HANDOFF"] + "/*/digest.json"))]
+          assert items, "no per-architecture digests"
+          for i in items:
+              assert re.fullmatch(r"sha256:[0-9a-f]{64}", i["digest"])
+          print(" ".join(f"{repo}@{i['digest']}" for i in items))
+          PY
+          )"
+          # shellcheck disable=SC2086
+          docker buildx imagetools create --tag "${REPO}:${VERSION}" $sources
+          index="$(docker buildx imagetools inspect "${REPO}:${VERSION}" --format '{{.Manifest.Digest}}')"
+          [[ "$index" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "::error::cannot determine the index digest"; exit 1; }
+          python3 -I - "$index" <<'PY'
+          import glob, json, os, sys
+          items = [json.load(open(p)) for p in sorted(glob.glob(os.environ["HANDOFF"] + "/*/digest.json"))]
+          ids = {i["arch"]: i["build_id"] for i in items}
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              out.write("build_ids=" + json.dumps(ids, separators=(",", ":")) + "\n")
+              out.write("image_index_digest=" + sys.argv[1] + "\n")
+          PY
+
+  register:
+    needs: [plan, build, index]
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: lokstep-digest-${{ matrix.arch }}
+          path: ${{ runner.temp }}/handoff
+      - name: Read this architecture's digest
+        id: digest
+        shell: bash
+        env:
+          HANDOFF: ${{ runner.temp }}/handoff
+          ARCH: ${{ matrix.arch }}
+        run: |
+          set -euo pipefail
+          python3 -I - <<'PY'
+          import json, os, re
+          d = json.load(open(os.environ["HANDOFF"] + "/digest.json"))
+          assert d["arch"] == os.environ["ARCH"]
+          assert re.fullmatch(r"sha256:[0-9a-f]{64}", d["digest"])
+          assert re.fullmatch(r"[0-9a-f-]{36}", d["build_id"])
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              out.write("digest=" + d["digest"] + "\nbuild_id=" + d["build_id"] + "\n")
+          PY
+      - name: Register
+        uses: loknuslabs/lokstep-sdk/.github/actions/register@ci-v1
+        with:
+          api_url: ${{ inputs.api_url }}
+          audience: ${{ inputs.audience }}
+          ci_key: ${{ secrets.lokstep_ci_key }}
+          runtime_version: ${{ inputs.runtime_version }}
+          build_id: ${{ steps.digest.outputs.build_id }}
+          image_repository: ${{ inputs.registry }}/${{ inputs.image }}
+          image_digest: ${{ steps.digest.outputs.digest }}
+          image_index_digest: ${{ needs.index.outputs.image_index_digest }}
+          release_link: ${{ inputs.release_link || format('{0}/{1}/actions/runs/{2}', github.server_url, github.repository, github.run_id) }}
+      - name: Mark registered
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/registered"
+          echo registered > "$RUNNER_TEMP/registered/registered.txt"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lokstep-registered-${{ matrix.arch }}
+          path: ${{ runner.temp }}/registered/registered.txt
+          if-no-files-found: error
+          retention-days: 3
+
+  # Best effort: abandons every prepared build of this run that was not registered. Needs a
+  # failure in any earlier job; the per-job abandon step in `build` covers the failing leg itself.
+  abandon:
+    needs: [plan, build, index, register]
+    if: ${{ always() && needs.plan.result == 'success' && (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')) }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - name: Fetch this architecture's build ID
+        id: fetch
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        continue-on-error: true
+        with:
+          name: lokstep-id-${{ matrix.arch }}
+          path: ${{ runner.temp }}/handoff
+      - name: Already registered?
+        id: registered
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        continue-on-error: true
+        with:
+          name: lokstep-registered-${{ matrix.arch }}
+          path: ${{ runner.temp }}/registered
+      - name: Read the build ID
+        id: read
+        if: ${{ steps.fetch.outcome == 'success' && steps.registered.outcome != 'success' }}
+        shell: bash
+        env:
+          HANDOFF: ${{ runner.temp }}/handoff
+        run: |
+          set -euo pipefail
+          python3 -I - <<'PY'
+          import json, os, re
+          b = json.load(open(os.environ["HANDOFF"] + "/id.json"))["build_id"]
+          assert re.fullmatch(r"[0-9a-f-]{36}", b)
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              out.write("build_id=" + b + "\n")
+          PY
+      - name: Abandon
+        id: abandon
+        if: ${{ steps.read.outputs.build_id != '' }}
+        continue-on-error: true
+        uses: loknuslabs/lokstep-sdk/.github/actions/abandon@ci-v1
+        with:
+          api_url: ${{ inputs.api_url }}
+          audience: ${{ inputs.audience }}
+          ci_key: ${{ secrets.lokstep_ci_key }}
+          runtime_version: ${{ inputs.runtime_version }}
+          build_id: ${{ steps.read.outputs.build_id }}
+          reason: workflow failed or was cancelled
+      - name: Warn when abandon failed
+        if: ${{ steps.abandon.outcome == 'failure' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "::warning::could not abandon a build (it may already be abandoned); check its status in LokSTEP."
