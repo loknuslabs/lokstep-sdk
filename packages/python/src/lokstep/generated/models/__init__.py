@@ -383,6 +383,7 @@ from .payment_subscription import PaymentSubscription
 from .payment_subscription_status_enum import PaymentSubscriptionStatusEnum
 from .platform_enum import PlatformEnum
 from .policy_node import PolicyNode
+from .policy_node_create_request import PolicyNodeCreateRequest
 from .policy_node_list_response import PolicyNodeListResponse
 from .policy_node_resolved import PolicyNodeResolved
 from .policy_node_settings import PolicyNodeSettings
@@ -861,6 +862,7 @@ __all__ = (
     "PaymentSubscriptionStatusEnum",
     "PlatformEnum",
     "PolicyNode",
+    "PolicyNodeCreateRequest",
     "PolicyNodeListResponse",
     "PolicyNodeResolved",
     "PolicyNodeSettings",

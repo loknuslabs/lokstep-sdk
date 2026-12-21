@@ -7,14 +7,21 @@ import httpx2
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
-from ...models.policy_node_list_response import PolicyNodeListResponse
-from ...types import Response
+from ...models.policy_node import PolicyNode
+from ...models.policy_node_create_request import PolicyNodeCreateRequest
+from ...types import UNSET, Response, Unset
 
 
 def _get_kwargs(
     organization_id: UUID,
     app_id: UUID,
+    *,
+    body: PolicyNodeCreateRequest
+    | PolicyNodeCreateRequest
+    | PolicyNodeCreateRequest
+    | Unset = UNSET,
 ) -> dict[str, Any]:
+    headers: dict[str, Any] = {}
 
     _kwargs: dict[str, Any] = {
         "method": "post",
@@ -24,16 +31,22 @@ def _get_kwargs(
         ),
     }
 
+    if isinstance(body, PolicyNodeCreateRequest):
+        _kwargs["json"] = body.to_dict()
+
+        headers["Content-Type"] = "application/json"
+
+    _kwargs["headers"] = headers
     return _kwargs
 
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx2.Response
-) -> PolicyNodeListResponse | None:
-    if response.status_code == 200:
-        response_200 = PolicyNodeListResponse.from_dict(response.json())
+) -> PolicyNode | None:
+    if response.status_code == 201:
+        response_201 = PolicyNode.from_dict(response.json())
 
-        return response_200
+        return response_201
 
     if client.raise_on_unexpected_status:
         raise errors.UnexpectedStatus(response.status_code, response.content)
@@ -43,7 +56,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx2.Response
-) -> Response[PolicyNodeListResponse]:
+) -> Response[PolicyNode]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -57,7 +70,11 @@ def sync_detailed(
     app_id: UUID,
     *,
     client: AuthenticatedClient | Client,
-) -> Response[PolicyNodeListResponse]:
+    body: PolicyNodeCreateRequest
+    | PolicyNodeCreateRequest
+    | PolicyNodeCreateRequest
+    | Unset = UNSET,
+) -> Response[PolicyNode]:
     """List or create policy nodes (admin only)
 
      Scope admin views to an organization and application from URL path kwargs.
@@ -65,18 +82,22 @@ def sync_detailed(
     Args:
         organization_id (UUID):
         app_id (UUID):
+        body (PolicyNodeCreateRequest):
+        body (PolicyNodeCreateRequest):
+        body (PolicyNodeCreateRequest):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[PolicyNodeListResponse]
+        Response[PolicyNode]
     """
 
     kwargs = _get_kwargs(
         organization_id=organization_id,
         app_id=app_id,
+        body=body,
     )
 
     response = client.get_httpx_client().request(
@@ -91,7 +112,11 @@ def sync(
     app_id: UUID,
     *,
     client: AuthenticatedClient | Client,
-) -> PolicyNodeListResponse | None:
+    body: PolicyNodeCreateRequest
+    | PolicyNodeCreateRequest
+    | PolicyNodeCreateRequest
+    | Unset = UNSET,
+) -> PolicyNode | None:
     """List or create policy nodes (admin only)
 
      Scope admin views to an organization and application from URL path kwargs.
@@ -99,19 +124,23 @@ def sync(
     Args:
         organization_id (UUID):
         app_id (UUID):
+        body (PolicyNodeCreateRequest):
+        body (PolicyNodeCreateRequest):
+        body (PolicyNodeCreateRequest):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        PolicyNodeListResponse
+        PolicyNode
     """
 
     return sync_detailed(
         organization_id=organization_id,
         app_id=app_id,
         client=client,
+        body=body,
     ).parsed
 
 
@@ -120,7 +149,11 @@ async def asyncio_detailed(
     app_id: UUID,
     *,
     client: AuthenticatedClient | Client,
-) -> Response[PolicyNodeListResponse]:
+    body: PolicyNodeCreateRequest
+    | PolicyNodeCreateRequest
+    | PolicyNodeCreateRequest
+    | Unset = UNSET,
+) -> Response[PolicyNode]:
     """List or create policy nodes (admin only)
 
      Scope admin views to an organization and application from URL path kwargs.
@@ -128,18 +161,22 @@ async def asyncio_detailed(
     Args:
         organization_id (UUID):
         app_id (UUID):
+        body (PolicyNodeCreateRequest):
+        body (PolicyNodeCreateRequest):
+        body (PolicyNodeCreateRequest):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[PolicyNodeListResponse]
+        Response[PolicyNode]
     """
 
     kwargs = _get_kwargs(
         organization_id=organization_id,
         app_id=app_id,
+        body=body,
     )
 
     response = await client.get_async_httpx_client().request(**kwargs)
@@ -152,7 +189,11 @@ async def asyncio(
     app_id: UUID,
     *,
     client: AuthenticatedClient | Client,
-) -> PolicyNodeListResponse | None:
+    body: PolicyNodeCreateRequest
+    | PolicyNodeCreateRequest
+    | PolicyNodeCreateRequest
+    | Unset = UNSET,
+) -> PolicyNode | None:
     """List or create policy nodes (admin only)
 
      Scope admin views to an organization and application from URL path kwargs.
@@ -160,13 +201,16 @@ async def asyncio(
     Args:
         organization_id (UUID):
         app_id (UUID):
+        body (PolicyNodeCreateRequest):
+        body (PolicyNodeCreateRequest):
+        body (PolicyNodeCreateRequest):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        PolicyNodeListResponse
+        PolicyNode
     """
 
     return (
@@ -174,5 +218,6 @@ async def asyncio(
             organization_id=organization_id,
             app_id=app_id,
             client=client,
+            body=body,
         )
     ).parsed

@@ -13067,6 +13067,12 @@ export interface components {
             };
             readonly revision: number;
         };
+        PolicyNodeCreateRequest: {
+            channel: string;
+            distribution?: string | null;
+            version?: string | null;
+            settings?: components["schemas"]["PolicySettingsRequest"];
+        };
         PolicyNodeListResponse: {
             nodes: components["schemas"]["PolicyNode"][];
         };
@@ -18348,14 +18354,20 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PolicyNodeCreateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PolicyNodeCreateRequest"];
+                "multipart/form-data": components["schemas"]["PolicyNodeCreateRequest"];
+            };
+        };
         responses: {
-            200: {
+            201: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PolicyNodeListResponse"];
+                    "application/json": components["schemas"]["PolicyNode"];
                 };
             };
         };
@@ -18390,14 +18402,20 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PolicyNodeCreateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PolicyNodeCreateRequest"];
+                "multipart/form-data": components["schemas"]["PolicyNodeCreateRequest"];
+            };
+        };
         responses: {
-            200: {
+            201: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PolicyNodeListResponse"];
+                    "application/json": components["schemas"]["PolicyNode"];
                 };
             };
         };

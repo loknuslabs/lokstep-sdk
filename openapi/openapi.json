@@ -38530,13 +38530,11 @@
           "server_version": {
             "type": "string",
             "minLength": 1,
-            "default": "",
             "maxLength": 64
           },
           "client_version": {
             "type": "string",
             "minLength": 1,
-            "default": "",
             "maxLength": 64
           }
         }
@@ -45138,13 +45136,11 @@
           "server_version": {
             "type": "string",
             "minLength": 1,
-            "default": "",
             "maxLength": 64
           },
           "client_version": {
             "type": "string",
             "minLength": 1,
-            "default": "",
             "maxLength": 64
           }
         }
