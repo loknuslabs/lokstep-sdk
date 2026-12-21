@@ -34,22 +34,22 @@ jobs:
 
 Inputs: `api_url`, `app_id`, `version`, `channel`, `component`, `image` (required); `audience`, `registry` (`ghcr.io`), `registry_username` (the actor), `actions_ref` (`ci-v1.0.0`), `context` (`.`), `dockerfile` (`Dockerfile`), `target` (`app`), `platforms`, `ref`, `release_link`, `promoted_from`, `runtime_version`, `verify`. Outputs: `build_ids` (JSON map of architecture to build ID) and `image_index_digest`.
 
-For each platform one job runs: prepare, build the base image (`--target app`), hash the installed tree inside that image, finalize, seal, verify, push by digest. A final job creates the multi-arch index tagged `<registry>/<image>:<version>`, then one job per architecture registers that architecture's digest together with the index digest. Every call to LokSTEP mints a fresh OIDC token. If any job fails or is cancelled, every prepared build that was not registered is abandoned (best effort; a failed abandon only warns).
+For each platform one job runs: prepare, build the base image (`--target app`), hash the installed tree inside that image, finalize, seal, verify, push by digest. A final job creates the multi-arch index (tagged `<image>:lokstep-index-<run id>-<attempt>`), then one job per architecture registers that architecture's digest together with the index digest, and only then is the human tag `<image>:<version>-<channel>` added. Every call to LokSTEP mints a fresh OIDC token. If any job fails or is cancelled, every prepared build that was not registered is abandoned (best effort; a failed abandon only warns).
 
 ### Pinning model
 
 Callers pin the workflow: `@ci-v1` follows compatible fixes, `@ci-v1.0.0` (an immutable release tag, never moved) or a full commit SHA is stricter. Whatever you pin, the workflow runs **that commit's** own actions, not whatever a moving tag points to later:
 
-1. The `plan` job requests a GitHub OIDC token (any audience, never printed or sent anywhere) and reads its `job_workflow_sha` claim, which is the commit of the workflow file that is running. No verification is needed because the token comes straight from the runner.
-2. Each job that needs the actions checks `loknuslabs/lokstep-sdk` out at that SHA into `.lokstep-sdk/` and uses them by local path (`./.lokstep-sdk/.github/actions/...`). Add `.lokstep-sdk` to your `.dockerignore`.
-3. Without OIDC (CI key only, no `id-token: write`) it uses the input `actions_ref`, which must be an immutable `ci-vX.Y.Z` tag or a full SHA and defaults to `ci-v1.0.0`. Never move a `ci-vX.Y.Z` tag.
+1. The `plan` job requests a GitHub OIDC token (audience `lokstep-sdk-ref`, never printed or sent anywhere) and reads its `job_workflow_sha` claim, which is the commit of the workflow file that is running. No verification is needed because the token comes straight from the runner.
+2. Each job that needs the actions checks `loknuslabs/lokstep-sdk` out at that SHA into `.lokstep-sdk/` and uses them by local path (`./.lokstep-sdk/.github/actions/...`). Your own repository is checked out into `src/`, so the SDK is never in your build context; `context` and `dockerfile` are relative to your repository root (no `..`, no leading `/`).
+3. Without OIDC (CI key only, no `id-token: write`) it uses the input `actions_ref`, which must be an immutable `ci-vX.Y.Z` tag (checked out as `refs/tags/...`, so a same-named branch can't win) or a full SHA and defaults to `ci-v1.0.0`. Never move a `ci-vX.Y.Z` tag.
 
 Third-party actions are pinned by SHA. A workflow cannot call another at a dynamic ref, so `lokstep-promote.yml` calls `lokstep-docker-build.yml@ci-v1.0.0`; pinning promote to a SHA still builds with the workflow at that tag. A release bump changes that tag, the `actions_ref` default and these docs together (a test checks the two agree). The SDK repository must be readable with the job's token (public or internal).
 
 ### Tags and re-runs
 
 - Per architecture: `<image>:lokstep-<build id>-<arch>` (unique; the digest is read from the local image after the push). Builds use `--provenance=false --sbom=false` so each architecture is one manifest. Docker Hub (`docker.io`) is not supported as the registry; use a host such as `ghcr.io`.
-- Index: `<image>:lokstep-index-<run id>-<run attempt>` (unique, and the tag the digest is read from) and `<image>:<version>-<channel>` (a human tag; a rebuild or promotion re-points it). Before registering, the index is checked to list exactly the per-architecture digests. Deploy by digest.
+- Index: `<image>:lokstep-index-<run id>-<run attempt>` (unique, and the tag the digest is read from). The human tag `<image>:<version>-<channel>` is added only after every architecture is registered (a rebuild or promotion re-points it). Before registering, the index is checked to list exactly the per-architecture digests. Deploy by digest.
 - Artifacts used to pass IDs and digests carry the run attempt in their name. Use **Re-run all jobs**: "Re-run failed jobs" cannot work, because the first attempt's builds were already abandoned.
 
 ## What your Dockerfile must provide
@@ -142,3 +142,4 @@ Finalize sends the file list of the whole protected tree. At about 20,000 files 
 2. Success run: expect two Builds (amd64, arm64) with status `registered` whose digests match the pushed images.
 3. Failure runs: with `api_url` pointing at a dead host the job must fail at prepare and push no image; with a forced failure in the push step both builds must end `abandoned`.
 4. After a good run, create and push the immutable tag `ci-v1.0.0` on the commit that holds the workflows and actions, and the moving tag `ci-v1` at the same commit. Never move `ci-v1.0.0`; move `ci-v1` only for compatible fixes (each with a new `ci-v1.x.y`, which also updates the `actions_ref` default and the promote workflow's tag); use `ci-v2` for breaking changes.
+5. Protect the tags: create a repository tag ruleset on `ci-v*.*.*` that blocks update and deletion (or use immutable releases), and a ruleset that blocks creating branches named `ci-v*`.

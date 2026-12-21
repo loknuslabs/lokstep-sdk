@@ -1,5 +1,6 @@
 """The reusable workflows under .github/workflows/lokstep-*.yml: structure and injection safety."""
 
+import os
 import re
 import subprocess
 from pathlib import Path
@@ -196,7 +197,7 @@ def test_plan_guards_and_validates_before_anything_is_prepared():
     assert r"[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}" in body
     assert "docker.io" in body
     for name, job in load("lokstep-docker-build.yml")["jobs"].items():
-        if name != "plan":
+        if name not in ("plan", "tag"):  # tag is gated by index and register
             assert "plan" in job["needs"]
     promote = load("lokstep-promote.yml")["jobs"]["check-tag"]["steps"]
     assert "pull_request_target" in promote[0]["run"]
@@ -242,3 +243,93 @@ def test_promote_passes_the_optional_inputs_through():
     build = load("lokstep-promote.yml")["jobs"]["build"]["with"]
     for key in ("registry_username", "runtime_version", "actions_ref", "platforms", "verify"):
         assert build[key] == "${{ inputs." + key + " }}"
+
+
+def run_step(step_run, env, tmp_path):
+    out = tmp_path / "out"
+    out.write_text("")
+    result = subprocess.run(
+        ["bash", "-c", step_run],
+        env={"PATH": os.environ["PATH"], "GITHUB_OUTPUT": str(out), **env},
+        capture_output=True,
+        text=True,
+    )
+    return result, out.read_text()
+
+
+PLAN_ENV = {
+    "PLATFORMS": '["linux/amd64"]',
+    "IMAGE": "o/a",
+    "REGISTRY": "ghcr.io",
+    "VERSION": "1.0.0",
+    "CHANNEL": "dev",
+    "CONTEXT": ".",
+    "DOCKERFILE": "Dockerfile",
+}
+
+
+def plan_run():
+    steps = load("lokstep-docker-build.yml")["jobs"]["plan"]["steps"]
+    return next(s for s in steps if s.get("id") == "plan")["run"]
+
+
+def test_caller_repo_is_checked_out_into_src_and_built_from_there():
+    steps = load("lokstep-docker-build.yml")["jobs"]["build"]["steps"]
+    app = next(s for s in steps if s.get("with", {}).get("ref") == "${{ inputs.ref }}")
+    assert app["with"]["path"] == "src"
+    build = next(s for s in steps if s.get("name") == "Build base image")
+    assert '--file "src/${DOCKERFILE}"' in build["run"]
+    assert '"src/${CONTEXT}"' in build["run"]
+
+
+@pytest.mark.parametrize(
+    "key,value",
+    [
+        ("CONTEXT", "../x"),
+        ("CONTEXT", "/x"),
+        ("CONTEXT", "a/../../x"),
+        ("DOCKERFILE", "../Dockerfile"),
+        ("DOCKERFILE", "/etc/passwd"),
+        ("DOCKERFILE", "a\nb"),
+        ("CONTEXT", ""),
+    ],
+)
+def test_plan_rejects_paths_that_escape_the_checkout(tmp_path, key, value):
+    result, _ = run_step(plan_run(), {**PLAN_ENV, key: value}, tmp_path)
+    assert result.returncode != 0 and "relative paths" in result.stdout + result.stderr
+
+
+@pytest.mark.parametrize(
+    "context,dockerfile", [(".", "Dockerfile"), ("app/sub", "docker/Dockerfile")]
+)
+def test_plan_accepts_relative_paths(tmp_path, context, dockerfile):
+    env = {**PLAN_ENV, "CONTEXT": context, "DOCKERFILE": dockerfile}
+    result, out = run_step(plan_run(), env, tmp_path)
+    assert result.returncode == 0 and out.startswith("matrix=")
+
+
+def test_plan_rejects_a_too_long_version_channel(tmp_path):
+    env = {**PLAN_ENV, "VERSION": "1" * 127, "CHANNEL": "dev"}
+    assert run_step(plan_run(), env, tmp_path)[0].returncode != 0
+
+
+def test_tag_ref_is_qualified_and_sha_is_not(tmp_path):
+    steps = load("lokstep-docker-build.yml")["jobs"]["plan"]["steps"]
+    script = next(s for s in steps if s.get("id") == "sdk")["run"]
+    result, out = run_step(script, {"ACTIONS_REF": "ci-v1.0.0"}, tmp_path)
+    assert out == "sdk_ref=refs/tags/ci-v1.0.0\n", result.stderr
+    sha = "a" * 40
+    assert run_step(script, {"ACTIONS_REF": sha}, tmp_path)[1] == f"sdk_ref={sha}\n"
+    assert run_step(script, {"ACTIONS_REF": "main"}, tmp_path)[0].returncode != 0
+
+
+def test_human_tag_is_added_only_after_register():
+    jobs = load("lokstep-docker-build.yml")["jobs"]
+    text = (WORKFLOWS_DIR / "lokstep-docker-build.yml").read_text()
+    create = next(
+        ln for ln in text.splitlines() if 'imagetools create --tag "${REPO}:${unique}"' in ln
+    )
+    assert "${human}" not in create and "HUMAN" not in create
+    assert set(jobs["tag"]["needs"]) == {"index", "register"}
+    run = next(s["run"] for s in jobs["tag"]["steps"] if s.get("name") == "Tag the index")
+    assert 'imagetools create --tag "${REPO}:${HUMAN}" "${REPO}@${INDEX}"' in run
