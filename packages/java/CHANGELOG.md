@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Not yet regenerated for the build enforcement API. `LicensingModule.validate` and the `/api/v1/license/validate/` public-path marker still target the removed endpoint and must be replaced after `generate-java` runs.
+
 ## 0.3.0
 
 - New `audit()` module: `forApp`, `events`, `forOrganization`, and `platform` for scoped audit logs.

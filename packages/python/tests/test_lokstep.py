@@ -273,15 +273,16 @@ def test_retries_rate_limit_for_get_only() -> None:
     with LokSTEP(
         APP_ID,
         base_url="https://api.example.com",
+        api_key="lk_prefix.secret",
         retries=2,
         retry_base_delay_ms=0,
         transport=httpx2.MockTransport(validate_handler),
     ) as lokstep:
         with pytest.raises(LokSTEPError) as caught:
-            lokstep.licensing.validate(license_key="00000000-0000-4000-8000-000000000000")
+            lokstep.licensing.claim("00000000-0000-4000-8000-000000000000")
     assert caught.value.status == 503
     assert len(validate_calls) == 1
-    assert "authorization" not in validate_calls[0].headers
+    assert validate_calls[0].headers["authorization"] == "Api-Key lk_prefix.secret"
 
 
 def test_timeout() -> None:

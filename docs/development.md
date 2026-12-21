@@ -72,7 +72,7 @@ py scripts/check_versions.py --require-untagged
 | Cache | off | Caches `GET` responses that include `Cache-Control: max-age`. |
 | Debug | off | Logs method, path, duration, status, and attempt. Credentials are redacted. |
 
-Public calls do not send credentials, including `PATCH /api/v1/license/validate/`. Authenticated module calls fail before the request when neither an API key nor an access token is set.
+Public calls do not send credentials. Runtime license validation (`POST /api/v1/runtime/license/validate/`) and version checks (`POST /api/v1/runtime/versions/check/`) belong to the separate `lokstep-runtime` package, which verifies the signed envelope; the SDKs only expose the generated typed operations on the raw client. Authenticated module calls fail before the request when neither an API key nor an access token is set.
 
 ## Versioning
 

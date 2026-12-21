@@ -265,20 +265,21 @@ describe("authentication and errors", () => {
     expect(calls).toHaveLength(2);
   });
 
-  it("does not retry a non-idempotent validation request", async () => {
+  it("does not retry a non-idempotent request", async () => {
     const { fetch, calls } = recordedFetch(() => jsonResponse({ detail: "unavailable" }, 503));
     const lokstep = new LokSTEP({
       applicationId: APP_ID,
+      apiKey: "lk_prefix.secret",
       baseUrl: "https://api.example.com",
       fetch,
       retries: 2,
       retryBaseDelayMs: 0,
     });
-    await expect(
-      lokstep.licensing.validate({ license_key: "00000000-0000-4000-8000-000000000000" }),
-    ).rejects.toMatchObject({ status: 503 });
+    await expect(lokstep.licensing.claim("00000000-0000-4000-8000-000000000000")).rejects.toMatchObject({
+      status: 503,
+    });
     expect(calls).toHaveLength(1);
-    expect(calls[0]?.authorization).toBeNull();
+    expect(calls[0]?.authorization).toBe("Api-Key lk_prefix.secret");
   });
 
   it("surfaces request timeouts", async () => {
