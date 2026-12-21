@@ -175,6 +175,7 @@ class Revalidator:
         self._manifest_sha256 = manifest_sha256
         self._now = now
         self._stopped = threading.Event()
+        self._sleep_override = sleep
         self._sleep = sleep or self._stopped.wait
         self._jitter = jitter
         self._thread: threading.Thread | None = None
@@ -327,6 +328,7 @@ class Revalidator:
             return self._backoff(result.grace_until)
         self._attempts = 0
         self._last_ok_at = self._utc_now()
+        self._next_at = result.revalidate_after
         logger.info("lokstep-runtime license revalidated")
         return self._until(result.revalidate_after)
 
@@ -374,6 +376,29 @@ class Revalidator:
                 )
             except BaseException:  # pragma: no cover - on_failure raising BaseException
                 pass
+
+    def for_child_process(self) -> Revalidator:
+        """
+        A fresh, unstarted revalidator for a forked child (gunicorn ``--preload``, Celery
+        prefork): the same client, store, pinned installation ID, remembered envelope, grace
+        window and schedule, with its own thread, stop event and lock. A thread does not survive
+        ``fork()``, so this process's revalidator never runs in the child; nothing of its thread
+        state (a lock another thread may have held at the fork) is shared. The parent's state is
+        only read, never locked. A failed revalidator has nothing to hand on: ``RuntimeError``.
+        """
+        if self._failed:
+            raise RuntimeError("a failed revalidator cannot be continued in a child process")
+        child = Revalidator.__new__(Revalidator)
+        child.__dict__.update(self.__dict__)
+        child._stopped = threading.Event()
+        child._sleep = self._sleep_override or child._stopped.wait
+        child._thread = None
+        child._lock = threading.Lock()
+        child._failed = False
+        store = _RevalidationStore(self._store._store, self._store._installation_id)
+        store._remembered = self._store._remembered
+        child._store = store
+        return child
 
     def start(self) -> Revalidator:
         """Start the daemon thread (once; a stopped revalidator does not start again)."""

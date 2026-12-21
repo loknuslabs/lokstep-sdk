@@ -20,9 +20,8 @@ Requires Python 3.11+. Dependencies: `cryptography` and `httpx` only. It does no
 - `lokstep_runtime.startup`: `validate(config) -> ValidationResult`, `exit_code_for`, `is_validated`.
 - `lokstep_runtime.updates`: the anonymous update check.
 - The `lokstep-runtime` CLI (`hash`, `verify`, `validate`) and the pytest plugin.
-
-The Django integration (`guard()`, the database installation store, `validate --django`) follows in a later
-release.
+- `lokstep_runtime.django` (extra `[django]`): `guard()`, the database installation store,
+  `validate --django` and `manage.py lokstep_validate`. The core package never imports Django.
 
 ## Startup validation
 
@@ -70,7 +69,7 @@ It checks **once** and exits with `exit_code_for`: it never starts the revalidat
 the default (the flag is accepted). Long-running processes get periodic revalidation from `guard()`, which
 runs the same validation in-process. Its installation store is `FileInstallationStore` at
 `$LOKSTEP_INSTALLATION_FILE` (default `/app/runtime/lokstep-installation.json`, a directory shared by the
-replicas); `--django` keeps it in the app database instead. It waits up to 3 s for the update check to
+replicas); `--django` keeps it in the app database instead (see "Django" below). It waits up to 3 s for the update check to
 log its result; that result never changes the exit code. `verify --offline-integrity` still checks the
 manifests and protected files only, with no licensing and no network.
 
@@ -249,6 +248,60 @@ its manifests, so the variable changes nothing there). Dev mode:
 - has no offline grace: LokSTEP unreachable is `LICENSE_GRACE_EXPIRED`;
 - logs a loud `LOKSTEP DEV MODE` warning on every start.
 
+## Django
+
+Install `loknuslabs-lokstep-runtime[django]` and add the app (label `lokstep_runtime`, one table
+`lokstep_runtime_installation`):
+
+```python
+INSTALLED_APPS = [..., "lokstep_runtime.django"]
+LOKSTEP_RUNTIME_DB_ALIAS = "default"  # optional: the database that holds the installation row
+```
+
+**Container entrypoint** (and the `init`/migration role), in this order:
+
+```bash
+python -I -m lokstep_runtime validate --django     # needs DJANGO_SETTINGS_MODULE
+python manage.py migrate                            # the app's migrations, only after validation
+exec gunicorn ...                                   # or celery ...
+```
+
+`validate --django` checks the manifests, code paths and integrity first, with no Django setup and no
+database (the app's code is not imported yet). Only if the policy requires licensing does it put the
+verified app root on `sys.path`, run `django.setup()` and `migrate lokstep_runtime` (the runtime's own
+migration, never the app's), and validate the license with the installation ID kept in the database: every
+replica sharing the database shares one ID, and concurrent first starts converge on one row.
+`manage.py lokstep_validate` does the same for projects that prefer `manage.py` (Django and the project's
+apps are then imported before integrity is checked).
+
+**Long-running processes** call the guard, which validates in-process, starts the license revalidator and
+raises `SystemExit(code)` on a refusal:
+
+```python
+# wsgi.py / asgi.py, before get_wsgi_application() / get_asgi_application()
+os.environ.setdefault("DJANGO_SETTINGS_MODULE", "myproject.settings")
+from lokstep_runtime.django import guard
+
+guard()
+
+# gunicorn.conf.py (needed with --preload; harmless without)
+from lokstep_runtime.django import post_fork
+
+# celery.py
+from celery.signals import worker_init, worker_process_init
+from lokstep_runtime.django import celery_worker_init, celery_worker_process_init
+
+worker_init.connect(celery_worker_init)
+worker_process_init.connect(celery_worker_process_init)
+```
+
+Only a validation the guard itself ran counts: setting `is_validated()` some other way does not satisfy it.
+A revalidator thread does not survive `fork()`, so a child of a validated parent (gunicorn `--preload`,
+Celery prefork) starts its own from the parent's state, through an `os.register_at_fork` handler and the
+hooks above. When the license stops being valid the revalidator logs at CRITICAL and sends `SIGTERM` to its
+process; pass `guard(on_failure=...)` to change that. Configure a `lokstep_runtime` logger in `LOGGING` so a
+`disable_existing_loggers` setting does not hide these lines.
+
 ## Tests in apps that use the runtime
 
 The package registers a pytest plugin (`pytest11` entry point `lokstep_runtime`). Inside a pytest process
@@ -267,6 +320,10 @@ python3.11 -m venv .venv
 .venv/bin/ruff format --check src tests
 .venv/bin/pytest
 ```
+
+`[dev]` and `[test]` include Django for `tests/test_django_adapter.py` (a minimal project in
+`tests/django_project`, on SQLite files); without Django that module is skipped and the rest of the suite
+never imports it.
 
 `tests/vectors/canonical.json` must stay byte-identical to `lokstep-services/tests/enforcement/vectors/canonical.json`.
 CI compares the two (see `docs/development.md` in the repository root). `tests/helpers.py` builds signed

@@ -4,13 +4,15 @@
 ``validate`` checks once and exits with ``exit_code_for`` (0 ok, 2 integrity, 3 licensing,
 4 manifest/config, 5 internal). It never starts the revalidator: the process is short-lived, so
 ``--no-revalidate`` is the default (the flag is accepted for clarity). Long-running processes get
-periodic revalidation from ``lokstep_runtime.django.guard()`` (Task 17), which runs the same
-orchestrator in-process.
+periodic revalidation from ``lokstep_runtime.django.guard()``, which runs the same orchestrator
+in-process.
 
 Without ``--django`` the installation store is a ``FileInstallationStore`` at
 ``$LOKSTEP_INSTALLATION_FILE`` (default ``/app/runtime/lokstep-installation.json``, a directory).
-With ``--django`` it comes from ``lokstep_runtime.django.cli:store_factory(env)`` (Task 17), which
-the orchestrator calls only when licensing runs, after integrity has passed.
+With ``--django`` it comes from ``lokstep_runtime.django.cli:store_factory``, which the
+orchestrator calls only when licensing runs, after integrity has passed: only then is Django set
+up, the verified app root put on ``sys.path`` and ``migrate lokstep_runtime`` run. The app's own
+migrations are never run.
 
 Run it as ``python -I -m lokstep_runtime validate`` (or ``python -I "$(command -v
 lokstep-runtime)" validate``) with ``PYTHONNOUSERSITE=1``: ruling R28 refuses to start when the
@@ -48,7 +50,7 @@ DEFAULT_CONFIG = "/app/lokstep.toml"
 DEFAULT_MANIFEST_DIR = "/app/lokstep"
 INSTALLATION_FILE_ENV_VAR = "LOKSTEP_INSTALLATION_FILE"
 DEFAULT_INSTALLATION_FILE = "/app/runtime/lokstep-installation.json"
-# Task 17 provides this: store_factory(env) -> Callable[[], InstallationStore].
+# store_factory(env, *, config_path) -> Callable[[], InstallationStore] (the Django adapter).
 DJANGO_STORE_FACTORY = "lokstep_runtime.django.cli:store_factory"
 # How long ``validate`` waits for the background update check before exiting. Its outcome never
 # changes the exit code.
@@ -108,8 +110,11 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-class _UsageError(Exception):
-    pass
+class UsageError(Exception):
+    """A usage problem (exit 4), e.g. ``--django`` without the adapter or its settings module."""
+
+
+_UsageError = UsageError
 
 
 def file_store_factory(env: Mapping[str, str]) -> StoreFactory:
@@ -119,16 +124,21 @@ def file_store_factory(env: Mapping[str, str]) -> StoreFactory:
     return lambda: FileInstallationStore(path)
 
 
-def django_store_factory(env: Mapping[str, str]) -> StoreFactory:
-    """``--django``: the store factory of the Django adapter (Task 17)."""
+def django_store_factory(env: Mapping[str, str], config_path: Path | None = None) -> StoreFactory:
+    """
+    ``--django``: the store factory of the Django adapter (``lokstep_runtime.django.cli``). It
+    sets Django up, runs ``migrate lokstep_runtime`` and opens the database store only when the
+    orchestrator calls it, which is after integrity passed (design §10).
+    """
     module_name, _, attribute = DJANGO_STORE_FACTORY.partition(":")
     try:
         factory = getattr(importlib.import_module(module_name), attribute)
     except (ImportError, AttributeError):
         raise _UsageError(
-            f"--django needs the Django adapter ({DJANGO_STORE_FACTORY}), which is not available"
+            f"--django needs Django and the Django adapter ({DJANGO_STORE_FACTORY}); install "
+            "loknuslabs-lokstep-runtime[django]"
         ) from None
-    return factory(env)
+    return factory(env, config_path=config_path)
 
 
 class _OneLine(logging.Formatter):
@@ -167,7 +177,10 @@ def _validate(args: argparse.Namespace) -> int:
     from lokstep_runtime.startup import RuntimeConfig, exit_code_for, validate
 
     env = os.environ
-    factory = django_store_factory(env) if args.django else file_store_factory(env)
+    if args.django:
+        factory = django_store_factory(env, Path(args.config))
+    else:
+        factory = file_store_factory(env)
     config = RuntimeConfig(
         manifest_dir=Path(args.dir),
         config_path=Path(args.config),

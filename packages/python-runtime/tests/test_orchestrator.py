@@ -990,8 +990,11 @@ def test_cli_validate_never_prints_the_license_key(cli_image: Image, monkeypatch
     assert "LICENSE_GRACE_EXPIRED" in captured.err
 
 
-def test_cli_validate_django_without_the_adapter_is_exit_4(cli_image: Image, capsys):
+def test_cli_validate_django_without_the_adapter_is_exit_4(cli_image: Image, capsys, monkeypatch):
     cli_image.seal(licensing_required=False, updates_enabled=False)
+    # As if Django (and so the adapter) were not installed.
+    monkeypatch.setitem(sys.modules, "django", None)
+    monkeypatch.delitem(sys.modules, "lokstep_runtime.django.cli", raising=False)
     assert run_cli(cli_image, "--django") == 4
     assert "django" in capsys.readouterr().err.lower()
 
