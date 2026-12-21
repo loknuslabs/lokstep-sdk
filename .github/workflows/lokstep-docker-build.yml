@@ -64,20 +64,12 @@ on:
         description: JSON list of platforms, one job each.
         type: string
         default: '["linux/amd64","linux/arm64"]'
-      ref:
-        description: Git ref to build (default the caller's ref).
-        type: string
-        default: ""
       release_link:
         description: URL of the release (default this workflow run).
         type: string
         default: ""
       promoted_from:
         description: Build ID this build promotes (optional).
-        type: string
-        default: ""
-      runtime_version:
-        description: lokstep-runtime version from PyPI; empty uses the version in this repository at the action ref.
         type: string
         default: ""
       verify:
@@ -237,11 +229,25 @@ jobs:
         run: |
           set -euo pipefail
           echo "WORK=${RUNNER_TEMP_DIR}/lokstep" >> "$GITHUB_ENV"
+      # Build exactly the commit of the triggering event: github.sha is what the OIDC token's `sha`
+      # claim, the trust's allowed_refs check and the signed provenance (build.source.sha) name.
+      # There is no `ref` input: to build a tag, run the caller on that tag (promote enforces it).
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ inputs.ref }}
+          ref: ${{ github.sha }}
           path: src
           persist-credentials: false
+      - name: Check that the checkout is the commit LokSTEP records
+        shell: bash
+        env:
+          EXPECTED_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          head="$(git -C src rev-parse HEAD)"
+          if [ "$head" != "$EXPECTED_SHA" ]; then
+            echo "::error::checked out $head, but this run's commit (github.sha) is $EXPECTED_SHA"
+            exit 1
+          fi
       - name: Check out the SDK at the commit of this workflow
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -270,7 +276,6 @@ jobs:
           api_url: ${{ inputs.api_url }}
           audience: ${{ inputs.audience }}
           ci_key: ${{ secrets.lokstep_ci_key }}
-          runtime_version: ${{ inputs.runtime_version }}
           app_id: ${{ inputs.app_id }}
           version: ${{ inputs.version }}
           channel: ${{ inputs.channel }}
@@ -328,7 +333,6 @@ jobs:
           api_url: ${{ inputs.api_url }}
           audience: ${{ inputs.audience }}
           ci_key: ${{ secrets.lokstep_ci_key }}
-          runtime_version: ${{ inputs.runtime_version }}
           build_id: ${{ steps.prepare.outputs.build_id }}
           app_id: ${{ inputs.app_id }}
           files: ${{ env.WORK }}/seal/files.json
@@ -405,7 +409,6 @@ jobs:
           api_url: ${{ inputs.api_url }}
           audience: ${{ inputs.audience }}
           ci_key: ${{ secrets.lokstep_ci_key }}
-          runtime_version: ${{ inputs.runtime_version }}
           build_id: ${{ steps.prepare.outputs.build_id }}
           reason: build job failed
       - name: Mark abandoned
@@ -530,7 +533,6 @@ jobs:
           api_url: ${{ inputs.api_url }}
           audience: ${{ inputs.audience }}
           ci_key: ${{ secrets.lokstep_ci_key }}
-          runtime_version: ${{ inputs.runtime_version }}
           build_id: ${{ steps.digest.outputs.build_id }}
           image_repository: ${{ inputs.registry }}/${{ inputs.image }}
           image_digest: ${{ steps.digest.outputs.digest }}
@@ -638,7 +640,6 @@ jobs:
           api_url: ${{ inputs.api_url }}
           audience: ${{ inputs.audience }}
           ci_key: ${{ secrets.lokstep_ci_key }}
-          runtime_version: ${{ inputs.runtime_version }}
           build_id: ${{ steps.read.outputs.build_id }}
           reason: workflow failed or was cancelled
       - name: Warn when abandon failed

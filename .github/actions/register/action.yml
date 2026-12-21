@@ -34,10 +34,6 @@ inputs:
     description: LokSTEP CI key (lkci_...). Used only when no OIDC token can be requested.
     required: false
     default: ""
-  runtime_version:
-    description: Install this lokstep-runtime version from PyPI; empty installs from this repository at the action's ref.
-    required: false
-    default: ""
 outputs:
   build_id:
     description: The registered build's ID.
@@ -50,7 +46,6 @@ runs:
       # No secrets in this step's environment: it runs pip.
       env:
         ACTION_PATH: ${{ github.action_path }}
-        RUNTIME_VERSION: ${{ inputs.runtime_version }}
       run: |
         set -euo pipefail
         bin="$("$ACTION_PATH/../scripts/install-runtime.sh")"

@@ -32,7 +32,11 @@ jobs:
       # lokstep_ci_key: ${{ secrets.LOKSTEP_CI_KEY }}  # optional fallback, see "CI key"
 ```
 
-Inputs: `api_url`, `app_id`, `version`, `channel`, `component`, `image` (required); `audience`, `registry` (`ghcr.io`), `registry_username` (the actor), `actions_ref` (`ci-v1.0.0`), `context` (`.`), `dockerfile` (`Dockerfile`), `target` (`app`), `platforms`, `ref`, `release_link`, `promoted_from`, `runtime_version`, `verify`. Outputs: `build_ids` (JSON map of architecture to build ID) and `image_index_digest`.
+Inputs: `api_url`, `app_id`, `version`, `channel`, `component`, `image` (required); `audience`, `registry` (`ghcr.io`), `registry_username` (the actor), `actions_ref` (`ci-v1.0.0`), `context` (`.`), `dockerfile` (`Dockerfile`), `target` (`app`), `platforms`, `release_link`, `promoted_from`, `verify`. Outputs: `build_ids` (JSON map of architecture to build ID) and `image_index_digest`.
+
+The workflow builds **the commit of the run that called it** (`github.sha`), which is the commit the OIDC token's `sha` claim, the trust's `allowed_refs` check and the signed provenance (`build.source.sha`) describe. It checks that commit out and fails unless `HEAD` equals `github.sha`; there is no `ref` input. To build a tag, run the caller on the tag (a `push: tags` trigger, or "Use workflow from" the tag).
+
+The runtime the actions run is installed from the SDK checkout at the workflow's own commit (see Pinning model), from a hash-locked dependency list. There is no PyPI install mode (`runtime_version` was removed): the runtime is not published to PyPI, and a by-name install would be a dependency-confusion target holding the CI credentials.
 
 For each platform one job runs: prepare, build the base image (`--target app`), hash the installed tree inside that image, finalize, seal, verify, push by digest. A final job creates the multi-arch index (tagged `<image>:lokstep-index-<run id>-<attempt>`), then one job per architecture registers that architecture's digest together with the index digest, and only then is the human tag `<image>:<version>-<channel>` added. Every call to LokSTEP mints a fresh OIDC token. If any job fails or is cancelled, every prepared build that was not registered is abandoned (best effort; a failed abandon only warns).
 
@@ -65,20 +69,21 @@ COPY . .
 RUN python -m compileall -q /app
 
 FROM python:3.12-slim AS app
-ENV PYTHONDONTWRITEBYTECODE=1 PYTHONNOUSERSITE=1
+ENV PYTHONDONTWRITEBYTECODE=1
 WORKDIR /app
 COPY --from=builder /usr/local /usr/local
 COPY --from=builder /app /app
 COPY lokstep.toml /app/lokstep.toml
 # the app calls lokstep_runtime.startup.validate(...) before it binds (see the runtime README)
-CMD ["python", "main.py"]
+CMD ["python", "-I", "-B", "main.py"]
 ```
 
 The workflow needs a named build target (default `app`) that is the finished application image:
 
 - `lokstep-runtime` installed as a dependency of the app (the workflow never installs anything into your image).
 - Precompiled bytecode, so no `.pyc` is written at run time: run `python -m compileall` (or `pip install --compile`) during the build, and set `ENV PYTHONDONTWRITEBYTECODE=1`.
-- `ENV PYTHONNOUSERSITE=1`.
+- Every Python process started as `python -I -B` (for Django: `python -I -B -m gunicorn --chdir /app ...`, `python -I -B -m celery ...`; see the runtime README). The runtime refuses to start when the environment sets any `PYTHON*` variable other than `PYTHONDONTWRITEBYTECODE`, `PYTHONUNBUFFERED`, `PYTHONIOENCODING`, `PYTHONUTF8`, `PYTHONFAULTHANDLER` and `PYTHONHASHSEED` (so do not set `PYTHONNOUSERSITE` or `PYTHONPATH`; `-I` disables the user site), any `LD_*`/`DYLD_*` variable, or `OPENSSL_CONF`/`OPENSSL_MODULES`/`OPENSSL_ENGINES`. The Django guard also refuses a process not started with `-I -B`.
+- `[integrity] platlibdir` in `lokstep.toml` when the image's Python uses `lib64` (`hash` refuses an interpreter whose `sys.platlibdir` differs from it; the default is `lib`).
 - `WORKDIR /app`, with `lokstep.toml` at `/app/lokstep.toml` (it names the protected tree).
 - The manifests go to `/app/lokstep/`, which the seal layer adds; the seal copies only the four manifest files and never touches protected files.
 
@@ -121,7 +126,20 @@ jobs:
       image: my-org/my-app
 ```
 
-It checks out the tag (and fails if it does not exist), uses the tag without a leading `v` as the version, and calls `lokstep-docker-build.yml` with `ref: refs/tags/<tag>`. For `workflow_dispatch` the file must exist in your repository; copy it or wrap it.
+**Run it on the tag.** Dispatch it with "Use workflow from: Tags → `<tag>`" (`gh workflow run lokstep-promote.yml --ref v1.2.3 ...`), or call it from a workflow that runs on the tag. It fails unless `github.ref` is `refs/tags/<tag>` and the tag resolves to `github.sha`, because the OIDC token (and so the trust's `allowed_refs`, `source_ref`, `source_sha` and the signed provenance) describes the ref the run was started on. A promotion dispatched from `main` would otherwise build the tag's code under `main`'s provenance and bypass `allowed_refs`. So the trust entry must allow the tag refs (`refs/tags/v*`). It uses the tag without a leading `v` as the version and calls `lokstep-docker-build.yml`, which builds `github.sha` (the tag's commit). For `workflow_dispatch` the file must exist in your repository; copy it or wrap it.
+
+## What this does not protect against
+
+An enforced build gives authenticity (LokSTEP signed the policy and the file list), integrity detection (the protected files are the signed ones) and enforceable validation inside a trusted runtime. It does not make the image tamper-proof (design §11, D15). The runtime README's section of the same name has the details:
+
+- **A patched verifier or interpreter** skips every check: they run inside the process they judge.
+- **The standard library is not hashed** (nor `lib-dynload`). Only the app root and `site-packages` are; root in the container can change the standard library. The environment-only routes to a different one (`PYTHONPLATLIBDIR`, `PYTHONHOME`) are refused.
+- **Files changed after startup validation** run until the next restart: files are verified once, at start.
+- **Offline grace trusts the local clock**: with LokSTEP blocked, a frozen or rolled-back clock keeps the grace window open (moving it before the signed `issued_at` is refused; `LD_PRELOAD` is refused).
+- **Revocation is online only**: a build that never reaches LokSTEP keeps its last valid answer until grace ends, and builds whose policy needs no license are never asked (D7).
+- **Proxy and CA environment variables** (`HTTPS_PROXY`, `SSL_CERT_FILE`, ...) are honoured. Answers are signed, so the worst they do is make LokSTEP unreachable (the offline-grace case).
+- **Native code and the base image**: `LD_*`, `DYLD_*` and the OpenSSL module variables are refused and the guard requires `python -I -B`, but a modified base image (`libc`, `libssl`, the `python` binary, `/etc/ld.so.preload`), a container-runtime hook or an attached debugger cannot be detected from inside the process.
+- **Import hooks outside the checked paths** (editable installs, other `sys.meta_path` finders) are not inspected.
 
 ## Security notes
 

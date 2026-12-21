@@ -90,7 +90,7 @@ def test_install_step_has_no_secrets_and_precedes_the_call(name):
     yaml = pytest.importorskip("yaml")
     steps = yaml.safe_load((ACTIONS_DIR / name / "action.yml").read_text())["runs"]["steps"]
     assert steps[0]["id"] == "install"
-    assert set(steps[0]["env"]) == {"ACTION_PATH", "RUNTIME_VERSION"}
+    assert set(steps[0]["env"]) == {"ACTION_PATH"}
     assert "pip install" not in str(steps[1:])
     for step in steps[1:]:
         assert "install-runtime.sh" not in step["run"]
@@ -126,10 +126,18 @@ def run_install(tmp_path, scripts_dir, **env_extra):
     return venv, decision
 
 
+def test_pypi_install_mode_is_refused(tmp_path):
+    env = {"PATH": os.environ["PATH"], "RUNNER_TEMP": str(tmp_path), "RUNTIME_VERSION": "9.9.9"}
+    result = subprocess.run(
+        ["bash", str(SCRIPTS / "install-runtime.sh")], env=env, capture_output=True, text=True
+    )  # fmt: skip
+    assert result.returncode == 1 and "RUNTIME_VERSION is no longer supported" in result.stderr
+    assert "pip" not in result.stdout + result.stderr.replace("RUNTIME_VERSION", "")
+
+
 def test_venv_is_keyed_on_version_and_action_location(tmp_path):
     base, _ = run_install(tmp_path, SCRIPTS)
     assert run_install(tmp_path, SCRIPTS)[0] == base
-    assert run_install(tmp_path, SCRIPTS, RUNTIME_VERSION="9.9.9")[0] != base
     # the same action checked out at another ref lives in another directory
     copy = tmp_path / "ref2" / ".github" / "actions" / "scripts"
     copy.mkdir(parents=True)

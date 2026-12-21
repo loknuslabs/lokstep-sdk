@@ -62,7 +62,7 @@ errors show at most its last 4 characters.
 ### The `validate` CLI
 
 ```bash
-python -I -m lokstep_runtime validate [--dir /app/lokstep] [--config /app/lokstep.toml] [--django]
+python -I -B -m lokstep_runtime validate [--dir /app/lokstep] [--config /app/lokstep.toml] [--django]
 ```
 
 It checks **once** and exits with `exit_code_for`: it never starts the revalidator, so `--no-revalidate` is
@@ -82,7 +82,20 @@ integrity result when Python could import code that integrity does not cover:
 - `site.getsitepackages()` lists an existing directory other than the protected `purelib`/`platlib`, or
   `sys.path` holds an existing entry outside the app root, `purelib`, `platlib` and the standard library
   (compared by realpath);
-- `PYTHONPATH`, `PYTHONHOME`, `PYTHONUSERBASE` or `PYTHONSTARTUP` is set to anything outside the app root.
+- the environment can load code (ruling R53): any `PYTHON*` variable other than `PYTHONDONTWRITEBYTECODE`,
+  `PYTHONUNBUFFERED`, `PYTHONIOENCODING`, `PYTHONUTF8`, `PYTHONFAULTHANDLER` and `PYTHONHASHSEED` is set
+  (non-empty; Python ignores empty ones), or any `LD_*` / `DYLD_*` variable or `OPENSSL_CONF`,
+  `OPENSSL_MODULES` or `OPENSSL_ENGINES` is present at all. `PYTHONPATH`, `PYTHONPYCACHEPREFIX` (bytecode
+  read from a writable directory), `PYTHONPLATLIBDIR` (a relocated standard library with its own
+  `sitecustomize.py`), `PYTHONNOUSERSITE`, `LD_PRELOAD` (native code, e.g. a faked clock) and an OpenSSL
+  provider config are all refused. `python -I` ignores `PYTHON*` itself, but the validator reads
+  `os.environ`, the environment the server it hands over to inherits, so it refuses before the server starts;
+- the interpreter already reads code from elsewhere: `sys.pycache_prefix` is set, or `sys.platlibdir` is not
+  `[integrity] platlibdir` (default `lib`; `lokstep-runtime hash` refuses an image whose interpreter
+  differs, so set it to `lib64` on Fedora-style Pythons).
+
+Proxy and CA variables (`HTTPS_PROXY`, `SSL_CERT_FILE`, ...) are not refused; see "What this does not protect
+against".
 
 A directory under the app root counts only when the checksum manifest covers it (`media/`, `runtime/` and
 other excluded subtrees are refused). The interpreter's scripts directory (where `gunicorn`, `celery` and
@@ -90,16 +103,60 @@ other excluded subtrees are refused). The interpreter's scripts directory (where
 `*.pth`, no subdirectory), even inside the root under an excluded subtree, e.g. `/app/.venv/bin` with
 `.venv/**` excluded.
 
-So run the validator with `python -I` and set `PYTHONNOUSERSITE=1` in the image:
+So start **every** Python process of the image with `python -I -B` (isolated: no working directory or
+script directory on `sys.path`, no user site, no `PYTHON*` variables; `-B`: no bytecode written into the
+sealed tree, because `-I` also ignores `PYTHONDONTWRITEBYTECODE`), and do not set `PYTHONNOUSERSITE`
+(`-I` already disables the user site):
 
 ```dockerfile
-ENV PYTHONDONTWRITEBYTECODE=1 PYTHONNOUSERSITE=1
-ENTRYPOINT ["python", "-I", "-m", "lokstep_runtime", "validate"]
+ENV PYTHONDONTWRITEBYTECODE=1
+ENTRYPOINT ["python", "-I", "-B", "-m", "lokstep_runtime", "validate"]
 ```
+
+The Django guard refuses to serve (exit 2) unless its process runs with `-I -B` (see "Django"). These checks
+run inside the interpreter they judge: code that ran before them is out of their reach (see "What this does
+not protect against").
 
 Keep a `WORKDIR` that integrity covers (the app root, not `media/` or `runtime/`), since the current
 directory can be on `sys.path`. Distribution Pythons whose `site.getsitepackages()` lists extra existing
 `dist-packages` directories are refused too; use the official `python` images.
+
+## What this does not protect against
+
+The runtime gives **authenticity** (LokSTEP signed this build's policy and file list), **integrity detection**
+(the protected files are the ones that were signed) and **enforceable validation inside a trusted runtime**
+(licensing and channel rules run before the app serves). It is not tamper resistance (design §11, D15).
+Whoever controls the container or host can get around it. In particular:
+
+- **A patched verifier or interpreter.** Every check runs inside the Python process it judges. Someone who
+  can change `lokstep_runtime`, the `python` binary or the image's entrypoint can skip all of it. The checks
+  catch casual edits to protected files, not a deliberate patch of the verifier.
+- **The standard library is not hashed.** Integrity covers the app root and `site-packages` (`purelib`, and
+  `platlib` when it differs), not the standard library or `lib-dynload`. Root in the container can drop a
+  `sitecustomize.py` or a changed module there. The R53 checks refuse the environment-only routes to a
+  different standard library (`PYTHONPLATLIBDIR`, `PYTHONHOME`); a file written into the real one is not
+  detected.
+- **Files changed after startup validation.** Files are verified once, at start. Code changed or added
+  afterwards (verify-then-import) runs until the next restart, and so does code in a module imported later
+  from a tree that changed in between.
+- **Offline grace trusts the local clock.** While LokSTEP is unreachable, the stored answer is honoured for
+  `grace_hours`, judged by the machine's clock (capped by the signed `issued_at`, and refused when the clock
+  is moved before it). A clock that is frozen or kept behind, with LokSTEP blocked, keeps the grace window
+  open. `LD_PRELOAD` (e.g. libfaketime) is now refused, but a clock faked some other way is not detected.
+- **Revocation does not reach offline builds.** Revoking a license, build or signing key takes effect at the
+  next answer from LokSTEP. A build that never reaches LokSTEP keeps running on its last valid answer until
+  the grace window ends, and a build whose policy needs no license is never asked (D7).
+- **Proxy and CA environment variables are honoured.** The HTTP client uses `HTTPS_PROXY`, `NO_PROXY`,
+  `SSL_CERT_FILE` and similar variables. Answers are signed and bound to a nonce, build and installation, so
+  a hostile proxy or CA can only make LokSTEP look unreachable (the offline-grace case above), never forge a
+  valid answer.
+- **Native code and the base image.** `LD_*`, `DYLD_*` and the OpenSSL module variables are refused, and the
+  guard requires `python -I -B`. A modified base image (a changed `libc`, `libssl` or `python` binary,
+  `/etc/ld.so.preload`), a kernel or container-runtime level hook, or a debugger attached to the process
+  cannot be detected from inside it.
+- **Import hooks outside the checked paths.** The code-path checks look at `sys.path`, the site directories
+  and the environment. Editable installs and other `sys.meta_path` finders that load from outside
+  `site-packages` are not inspected; do not ship them in an enforced image.
 
 ## Revalidation
 
@@ -140,6 +197,7 @@ root = "/app"                    # the protected root (default /app)
 include = ["**/*"]               # default
 exclude = ["media/**", "staticfiles/**", "runtime/**", "logs/**", ".env*"]   # default
 protect_site_packages = true     # default: every file of purelib/platlib
+platlibdir = "lib"               # default: the image interpreter's sys.platlibdir ("lib64" on Fedora-style builds)
 ```
 
 Globs are root-relative POSIX paths (`@site-packages/...` and `@platlib/...` for the interpreter library
@@ -213,16 +271,18 @@ lokstep-runtime abandon --api https://api.example --build-id <id> --reason "buil
 
 Composite actions (`.github/actions/{prepare,hash,finalize,register,abandon}`) wrap these. They need
 `permissions: id-token: write` (or a `ci_key` input), install the runtime from the same ref as the
-action (or `runtime_version` from PyPI), and take `audience` (default: `api_url`, must equal the
+action (never from PyPI: there is no `runtime_version` input), and take `audience` (default: `api_url`, must equal the
 backend's `GITHUB_OIDC_AUDIENCE`).
 
-The actions install into a per-ref, per-version venv under `$RUNNER_TEMP` (reused only if
+The actions install into a per-ref venv under `$RUNNER_TEMP` (reused only if
 `lokstep-runtime --version` matches), from the hash-locked
 `.github/actions/scripts/runtime-requirements.txt` (`pip install --require-hashes`, then the package
 with `--no-deps`) in a step that holds no secrets. Refresh the lock with Python 3.11 and pip-tools:
 `pip-compile --generate-hashes --allow-unsafe --no-annotate --strip-extras -o runtime-requirements.txt runtime-requirements.in`
-(run in `.github/actions/scripts`). The PyPI mode (`runtime_version`) installs the runtime itself
-without a hash.
+(run in `.github/actions/scripts`). The runtime itself is the SDK checkout the action runs from: the build
+workflow checks the SDK out at the commit named by its OIDC token's `job_workflow_sha` claim (or at the
+immutable `actions_ref` tag on the CI-key path), so it is pinned by a git commit. The PyPI mode was removed:
+the runtime is not published there, and a by-name install would run with the CI credentials one step later.
 
 ```yaml
 - id: prepare
@@ -242,7 +302,7 @@ write bytecode at runtime:
 ```dockerfile
 RUN python -m compileall -q /app "$(python -c 'import sysconfig;print(sysconfig.get_paths()["purelib"])')" \
                                "$(python -c 'import sysconfig;print(sysconfig.get_paths()["platlib"])')"
-ENV PYTHONDONTWRITEBYTECODE=1 PYTHONNOUSERSITE=1
+ENV PYTHONDONTWRITEBYTECODE=1
 ```
 
 Run `compileall` before `lokstep-runtime hash`; `hash` fails if `lokstep_runtime` is not installed
@@ -328,10 +388,34 @@ LOKSTEP_RUNTIME_DB_ALIAS = "default"  # optional: the database that holds the in
 **Container entrypoint** (and the `init`/migration role), in this order:
 
 ```bash
-python -I -m lokstep_runtime validate --django     # needs DJANGO_SETTINGS_MODULE
-python manage.py migrate                            # the app's migrations, only after validation
-exec gunicorn ...                                   # or celery ...
+cd /app                                                     # the protected root
+python -I -B -m lokstep_runtime validate --django           # needs DJANGO_SETTINGS_MODULE
+python manage.py migrate                                    # the app's migrations, only after validation
+exec python -I -B -m gunicorn --chdir /app myproject.wsgi:application ...
+# or: exec python -I -B -m uvicorn --app-dir /app myproject.asgi:application ...
+# or: exec python -I -B -m celery --workdir /app -A myproject worker ...
 ```
+
+Start the servers through `python -I -B -m`, never their console scripts (`exec gunicorn ...` runs an
+unisolated interpreter that honours `PYTHON*` variables and imports from the working directory before the
+guard runs); the guard refuses a process without `-I -B`. Under `-I` the working directory is not on
+`sys.path`, so the app must be put there explicitly, always as the protected root:
+
+- **gunicorn** adds `--chdir` (default: the working directory) to `sys.path`; pass `--chdir /app`.
+- **uvicorn** adds `--app-dir` (default: the working directory); pass `--app-dir /app`.
+- **celery** puts the working directory on `sys.path` only while it imports the `-A` module, so the
+  Django setup and task imports that follow would fail. Insert the project root in the module `-A` names
+  (`myproject/celery.py`), before anything else:
+
+  ```python
+  import os, sys
+
+  ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # /app
+  # Unconditionally: Celery's own (temporary) entry is the same path and is removed after this import.
+  sys.path.insert(0, ROOT)
+  ```
+
+  `--workdir /app` only changes directory. `PYTHONPATH` is refused, so it is not an option.
 
 `validate --django` checks the manifests, code paths and integrity first, with no Django setup and no
 database (the app's code is not imported yet). Only if the policy requires licensing does it put the
@@ -341,8 +425,10 @@ replica sharing the database shares one ID, and concurrent first starts converge
 `manage.py lokstep_validate` does the same for projects that prefer `manage.py` (Django and the project's
 apps are then imported before integrity is checked).
 
-**Long-running processes** call the guard, which validates in-process, starts the license revalidator and
-raises `SystemExit(code)` on a refusal:
+**Long-running processes** call the guard, which refuses (`SystemExit(2)`) unless the interpreter was
+started with `-I -B` (`sys.flags.isolated`, `sys.flags.dont_write_bytecode`), then validates in-process
+(including the environment and interpreter checks above), starts the license revalidator and raises
+`SystemExit(code)` on a refusal:
 
 ```python
 # wsgi.py / asgi.py, before get_wsgi_application() / get_asgi_application()

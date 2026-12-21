@@ -138,8 +138,33 @@ def test_promote_interface():
     assert on["workflow_dispatch"]["inputs"].keys() == on["workflow_call"]["inputs"].keys()
     build = data["jobs"]["build"]
     assert OWN_WORKFLOW.match(build["uses"])
-    assert build["with"]["ref"] == "refs/tags/${{ inputs.tag }}"
+    # R54: no ref is passed; the build checks out github.sha, which must be the tag's commit.
+    assert "ref" not in build["with"]
     assert "inputs.promoted_from" in build["with"]["promoted_from"]
+
+
+def test_promote_requires_running_on_the_tag(tmp_path):
+    steps = load("lokstep-promote.yml")["jobs"]["check-tag"]["steps"]
+    gate = next(s for s in steps if s.get("name") == "Require the run to be on the tag")
+    checkout = next(
+        i for i, s in enumerate(steps) if str(s.get("uses", "")).startswith("actions/checkout@")
+    )
+    assert steps.index(gate) < checkout
+    assert gate["env"] == {"TAG": "${{ inputs.tag }}", "RUN_REF": "${{ github.ref }}"}
+    on_tag = {**os.environ, "TAG": "v1.2.3", "RUN_REF": "refs/tags/v1.2.3"}
+    ok = subprocess.run(["bash", "-c", gate["run"]], env=on_tag, capture_output=True, text=True)
+    assert ok.returncode == 0, ok.stdout + ok.stderr
+    for run_ref in ("refs/heads/main", "refs/tags/v1.2.4", "refs/tags/v1.2.3-x", ""):
+        refused = subprocess.run(
+            ["bash", "-c", gate["run"]], env={**os.environ, "TAG": "v1.2.3", "RUN_REF": run_ref},
+            capture_output=True, text=True,
+        )  # fmt: skip
+        assert refused.returncode == 1 and "run this workflow on the tag" in refused.stdout
+    sha_check = next(s for s in steps if s.get("name") == "Check that the tag is this run's commit")
+    assert (
+        steps.index(sha_check) > checkout
+        and sha_check["env"]["EXPECTED_SHA"] == "${{ github.sha }}"
+    )
 
 
 def test_embedded_shell_parses():
@@ -201,7 +226,8 @@ def test_plan_guards_and_validates_before_anything_is_prepared():
             assert "plan" in job["needs"]
     promote = load("lokstep-promote.yml")["jobs"]["check-tag"]["steps"]
     assert "pull_request_target" in promote[0]["run"]
-    assert r"[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}" in promote[2]["run"]
+    version = next(s for s in promote if s.get("id") == "version")
+    assert r"[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}" in version["run"]
 
 
 def test_index_is_read_back_by_a_unique_tag_and_checked_against_the_digests():
@@ -239,9 +265,18 @@ def test_artifacts_are_scoped_to_the_run_attempt_and_abandon_is_not_doubled():
     assert "steps.abandoned.outcome != 'success'" in read["if"]
 
 
+def test_no_workflow_or_action_offers_a_pypi_runtime_install():
+    # R54 (final review SDK-I2): the runtime comes only from the SDK commit the action runs at.
+    for path in [
+        *WORKFLOWS_DIR.glob("lokstep-*.yml"),
+        *(WORKFLOWS_DIR.parent / "actions").glob("*/action.yml"),
+    ]:
+        assert "runtime_version" not in path.read_text(), path
+
+
 def test_promote_passes_the_optional_inputs_through():
     build = load("lokstep-promote.yml")["jobs"]["build"]["with"]
-    for key in ("registry_username", "runtime_version", "actions_ref", "platforms", "verify"):
+    for key in ("registry_username", "actions_ref", "platforms", "verify"):
         assert build[key] == "${{ inputs." + key + " }}"
 
 
@@ -275,8 +310,14 @@ def plan_run():
 
 def test_caller_repo_is_checked_out_into_src_and_built_from_there():
     steps = load("lokstep-docker-build.yml")["jobs"]["build"]["steps"]
-    app = next(s for s in steps if s.get("with", {}).get("ref") == "${{ inputs.ref }}")
-    assert app["with"]["path"] == "src"
+    app = next(s for s in steps if s.get("with", {}).get("path") == "src")
+    # R54: the commit LokSTEP records (the OIDC sha claim), never a caller-chosen ref.
+    assert app["with"]["ref"] == "${{ github.sha }}"
+    assert "ref" not in load("lokstep-docker-build.yml")[True]["workflow_call"]["inputs"]
+    check = steps[steps.index(app) + 1]
+    assert check["name"] == "Check that the checkout is the commit LokSTEP records"
+    assert check["env"] == {"EXPECTED_SHA": "${{ github.sha }}"}
+    assert "git -C src rev-parse HEAD" in check["run"] and "exit 1" in check["run"]
     build = next(s for s in steps if s.get("name") == "Build base image")
     assert '--file "src/${DOCKERFILE}"' in build["run"]
     assert '"src/${CONTEXT}"' in build["run"]
