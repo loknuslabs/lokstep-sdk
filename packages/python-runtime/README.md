@@ -205,7 +205,8 @@ lokstep-runtime abandon --api https://api.example --build-id <id> --reason "buil
   (`runtime_manifest_sha256=`) and compared with the server's. `finalize` sends the sha256 of
   `runtime-manifest.json` back to the server. Unless `--no-verify`, the written files are checked with
   `load_runtime_manifest` / `load_checksum_manifest` against the production keyring (so `--no-verify`
-  is needed until real roots are configured); a failed check is a hard failure.
+  is needed until real roots are configured); a failed check is a hard failure. Files are staged in a temp directory, checked, then moved into
+  place atomically; a failed run leaves no manifest files in `--out`.
 - **Failures**: any non-2xx answer, connection error or timeout (30 s) exits 1 and prints
   `lokstep-runtime: <error code>: <detail>`. There is no fallback. POSTs are never retried, except
   `abandon` after a connection error (twice).
@@ -214,6 +215,14 @@ Composite actions (`.github/actions/{prepare,hash,finalize,register,abandon}`) w
 `permissions: id-token: write` (or a `ci_key` input), install the runtime from the same ref as the
 action (or `runtime_version` from PyPI), and take `audience` (default: `api_url`, must equal the
 backend's `GITHUB_OIDC_AUDIENCE`).
+
+The actions install into a per-ref, per-version venv under `$RUNNER_TEMP` (reused only if
+`lokstep-runtime --version` matches), from the hash-locked
+`.github/actions/scripts/runtime-requirements.txt` (`pip install --require-hashes`, then the package
+with `--no-deps`) in a step that holds no secrets. Refresh the lock with Python 3.11 and pip-tools:
+`pip-compile --generate-hashes --allow-unsafe --no-annotate --strip-extras -o runtime-requirements.txt runtime-requirements.in`
+(run in `.github/actions/scripts`). The PyPI mode (`runtime_version`) installs the runtime itself
+without a hash.
 
 ```yaml
 - id: prepare

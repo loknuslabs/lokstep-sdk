@@ -23,15 +23,25 @@ outputs:
 runs:
   using: composite
   steps:
-    - id: run
+    - id: install
       shell: bash
+      # No secrets in this step's environment: it runs pip.
       env:
         ACTION_PATH: ${{ github.action_path }}
-        CONFIG: ${{ inputs.config }}
-        OUT_FILE: ${{ inputs.out }}
         RUNTIME_VERSION: ${{ inputs.runtime_version }}
       run: |
         set -euo pipefail
         bin="$("$ACTION_PATH/../scripts/install-runtime.sh")"
-        "$bin/lokstep-runtime" hash --config "$CONFIG" > "$OUT_FILE"
-        echo "files_json=$(cd "$(dirname "$OUT_FILE")" && pwd)/$(basename "$OUT_FILE")" >> "$GITHUB_OUTPUT"
+        "$ACTION_PATH/../scripts/set-output.sh" bin "$bin"
+    - id: run
+      shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+        BIN: ${{ steps.install.outputs.bin }}
+        CONFIG: ${{ inputs.config }}
+        OUT_FILE: ${{ inputs.out }}
+      run: |
+        set -euo pipefail
+        "$BIN/lokstep-runtime" hash --config "$CONFIG" > "$OUT_FILE"
+        "$ACTION_PATH/../scripts/set-output.sh" files_json \
+          "$(cd "$(dirname "$OUT_FILE")" && pwd)/$(basename "$OUT_FILE")"

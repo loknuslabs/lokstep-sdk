@@ -20,9 +20,14 @@ image build context. Rules:
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import json
 import os
+import re
+import shutil
+import tempfile
+import uuid
 from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
@@ -46,6 +51,13 @@ CI_KEY_ENV_VAR = "LOKSTEP_CI_KEY"
 EXIT_CI_FAILURE = 1
 _LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1"}
 _MAX_DETAIL = 500
+_STATUS = re.compile(r"\A[a-z_]{1,32}\Z")
+_MANIFEST_FILES = (
+    "runtime-manifest.json",
+    "runtime-manifest.json.sig",
+    "checksums.json",
+    "checksums.json.sig",
+)
 
 # Tests set this to an ``httpx.MockTransport``.
 HTTP_TRANSPORT: httpx.BaseTransport | None = None
@@ -147,27 +159,67 @@ def _json_object(response: httpx.Response, *keys: str) -> dict:
     return data
 
 
-def _write(path: Path, data: bytes) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(data)
+def _uuid(value: Any, what: str, code: str = "USAGE") -> str:
+    """A canonical lowercase UUID string, or a CIError: it goes into URLs and output lines."""
+    try:
+        text = str(value)
+        parsed = str(uuid.UUID(text))
+    except (ValueError, AttributeError, TypeError):
+        raise CIError(code, f"{what} is not a UUID") from None
+    if text.lower().replace("-", "") != parsed.replace("-", "") or "\n" in text:
+        raise CIError(code, f"{what} is not a UUID")
+    return parsed
 
 
 def _sha256(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
-def _write_signed(out: Path, name: str, document: Any, signature: Any) -> str:
+def _remove_stale(out: Path, names: tuple[str, ...]) -> None:
+    for name in names:
+        with contextlib.suppress(FileNotFoundError):
+            (out / name).unlink()
+
+
+@contextlib.contextmanager
+def _staging(out: Path):
+    """
+    A temp directory inside ``out`` (same filesystem): files are written and verified there, then
+    moved into place with ``os.replace`` by ``publish``. On any failure nothing is left in ``out``
+    (the staging directory is removed, and ``out`` too when this call created it).
+    """
+    created = not out.exists()
+    out.mkdir(parents=True, exist_ok=True)
+    stage = Path(tempfile.mkdtemp(prefix=".lokstep-stage-", dir=out))
+    try:
+        yield stage
+    except BaseException:
+        shutil.rmtree(stage, ignore_errors=True)
+        if created:
+            with contextlib.suppress(OSError):
+                out.rmdir()
+        raise
+    shutil.rmtree(stage, ignore_errors=True)
+
+
+def _publish(stage: Path, out: Path, names: tuple[str, ...]) -> None:
+    for name in names:
+        os.replace(stage / name, out / name)
+
+
+def _stage_signed(stage: Path, name: str, document: Any, signature: Any) -> str:
     body = canonicalize(document)
-    _write(out / name, body)
-    _write(out / f"{name}.sig", canonicalize(signature))
+    (stage / name).write_bytes(body)
+    (stage / f"{name}.sig").write_bytes(canonicalize(signature))
     return _sha256(body)
 
 
 def prepare(args, env: Mapping[str, str], keyring_factory) -> dict[str, str]:
     base = api_base(args.api, env)
     header = auth_header(args.oidc_token_file, env)
+    app_id = _uuid(args.app_id, "--app-id")
     body: dict[str, Any] = {
-        "app_id": args.app_id,
+        "app_id": app_id,
         "version": args.version,
         "channel": args.channel,
         "distribution": args.distribution,
@@ -176,7 +228,7 @@ def prepare(args, env: Mapping[str, str], keyring_factory) -> dict[str, str]:
         "component": args.component,
     }
     if args.promoted_from:
-        body["promoted_from"] = args.promoted_from
+        body["promoted_from"] = _uuid(args.promoted_from, "--promoted-from")
     metadata = {
         key: env[var]
         for key, var in (
@@ -190,33 +242,41 @@ def prepare(args, env: Mapping[str, str], keyring_factory) -> dict[str, str]:
     }
     if metadata:
         body["metadata"] = metadata
+    out = Path(args.out)
+    _remove_stale(out, _MANIFEST_FILES)  # never leave a previous build's files behind
     data = _json_object(
         _post(base, "/api/v1/ci/builds/prepare/", header, body),
         "build_id",
         "runtime_manifest",
         "runtime_manifest_sig",
     )
-    out = Path(args.out)
-    digest = _write_signed(
-        out, "runtime-manifest.json", data["runtime_manifest"], data["runtime_manifest_sig"]
-    )
-    expected = data.get("runtime_manifest_sha256")
-    if expected is not None and expected != digest:
-        raise CIError(
-            "MANIFEST_SHA_MISMATCH",
-            f"written manifest sha256 {digest} differs from the server's {_clean(expected)}",
+    build_id = _uuid(data["build_id"], "the server's build_id", "CI_BAD_RESPONSE")
+    names = ("runtime-manifest.json", "runtime-manifest.json.sig")
+    with _staging(out) as stage:
+        digest = _stage_signed(
+            stage, names[0], data["runtime_manifest"], data["runtime_manifest_sig"]
         )
-    if not args.no_verify:
-        load_runtime_manifest(out, keyring_factory(), args.app_id)
-    return {"build_id": str(data["build_id"]), "runtime_manifest_sha256": digest}
+        expected = data.get("runtime_manifest_sha256")
+        if expected is not None and expected != digest:
+            raise CIError(
+                "MANIFEST_SHA_MISMATCH",
+                f"written manifest sha256 {digest} differs from the server's {_clean(expected)}",
+            )
+        if not args.no_verify:
+            load_runtime_manifest(stage, keyring_factory(), app_id)
+        _publish(stage, out, names)
+    return {"build_id": build_id, "runtime_manifest_sha256": digest}
 
 
 def finalize(args, env: Mapping[str, str], keyring_factory) -> dict[str, str]:
     base = api_base(args.api, env)
     header = auth_header(args.oidc_token_file, env)
+    build_id = _uuid(args.build_id, "--build-id")
+    app_id = _uuid(args.app_id, "--app-id") if args.app_id else None
     out = Path(args.out)
     try:
         manifest_bytes = (out / "runtime-manifest.json").read_bytes()
+        signature_bytes = (out / "runtime-manifest.json.sig").read_bytes()
     except OSError:
         raise CIError(
             "USAGE", f"{out / 'runtime-manifest.json'} not found: run prepare first"
@@ -235,30 +295,38 @@ def finalize(args, env: Mapping[str, str], keyring_factory) -> dict[str, str]:
         "exclude": hashed.get("exclude", []),
         "runtime_manifest_sha256": manifest_sha,
     }
+    names = ("checksums.json", "checksums.json.sig")
+    _remove_stale(out, names)
     data = _json_object(
-        _post(base, f"/api/v1/ci/builds/{args.build_id}/finalize/", header, body),
+        _post(base, f"/api/v1/ci/builds/{build_id}/finalize/", header, body),
         "checksum_manifest",
         "checksum_manifest_sig",
     )
-    digest = _write_signed(
-        out, "checksums.json", data["checksum_manifest"], data["checksum_manifest_sig"]
-    )
-    expected = data.get("checksum_manifest_sha256")
-    if expected is not None and expected != digest:
-        raise CIError(
-            "MANIFEST_SHA_MISMATCH",
-            f"written checksums sha256 {digest} differs from the server's {_clean(expected)}",
+    with _staging(out) as stage:
+        # The loaders take a directory: stage the runtime manifest next to the new checksums.
+        (stage / "runtime-manifest.json").write_bytes(manifest_bytes)
+        (stage / "runtime-manifest.json.sig").write_bytes(signature_bytes)
+        digest = _stage_signed(
+            stage, names[0], data["checksum_manifest"], data["checksum_manifest_sig"]
         )
-    if not args.no_verify:
-        keyring = keyring_factory()
-        runtime = load_runtime_manifest(out, keyring, args.app_id)
-        load_checksum_manifest(out, keyring, runtime)
-    return {"build_id": args.build_id, "checksum_manifest_sha256": digest}
+        expected = data.get("checksum_manifest_sha256")
+        if expected is not None and expected != digest:
+            raise CIError(
+                "MANIFEST_SHA_MISMATCH",
+                f"written checksums sha256 {digest} differs from the server's {_clean(expected)}",
+            )
+        if not args.no_verify:
+            keyring = keyring_factory()
+            runtime = load_runtime_manifest(stage, keyring, app_id)
+            load_checksum_manifest(stage, keyring, runtime)
+        _publish(stage, out, names)
+    return {"build_id": build_id, "checksum_manifest_sha256": digest}
 
 
 def register(args, env: Mapping[str, str], keyring_factory) -> dict[str, str]:
     base = api_base(args.api, env)
     header = auth_header(args.oidc_token_file, env)
+    build_id = _uuid(args.build_id, "--build-id")
     body: dict[str, Any] = {
         "image_repository": args.image_repository,
         "image_digest": args.image_digest,
@@ -274,23 +342,27 @@ def register(args, env: Mapping[str, str], keyring_factory) -> dict[str, str]:
     if args.download_link:
         body["download_links"] = list(args.download_link)
     data = _json_object(
-        _post(base, f"/api/v1/ci/builds/{args.build_id}/register/", header, body), "status"
+        _post(base, f"/api/v1/ci/builds/{build_id}/register/", header, body), "status"
     )
-    return {"build_id": args.build_id, "status": str(data["status"])}
+    status = data["status"]
+    if not isinstance(status, str) or not _STATUS.match(status):
+        raise CIError("CI_BAD_RESPONSE", "the server's status is malformed")
+    return {"build_id": build_id, "status": status}
 
 
 def abandon(args, env: Mapping[str, str], keyring_factory) -> dict[str, str]:
     base = api_base(args.api, env)
     header = auth_header(args.oidc_token_file, env)
+    build_id = _uuid(args.build_id, "--build-id")
     body = {"reason": args.reason} if args.reason else {}
     _post(
         base,
-        f"/api/v1/ci/builds/{args.build_id}/abandon/",
+        f"/api/v1/ci/builds/{build_id}/abandon/",
         header,
         body,
         connect_retries=ABANDON_CONNECT_RETRIES,
     )
-    return {"build_id": args.build_id, "status": "abandoned"}
+    return {"build_id": build_id, "status": "abandoned"}
 
 
 def add_parsers(commands) -> None:

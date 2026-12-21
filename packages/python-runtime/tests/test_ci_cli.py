@@ -131,6 +131,17 @@ def test_sha_mismatch_fails(server, root, tmp_path, capsys):
     server.reply = lambda request: response
     assert cli.main(prepare_args(tmp_path / "m")) == 1
     assert "MANIFEST_SHA_MISMATCH" in capsys.readouterr().err
+    assert not (tmp_path / "m").exists()  # nothing is left in the build context
+
+
+def test_stale_files_are_removed_before_a_failed_prepare(server, tmp_path):
+    out = tmp_path / "m"
+    out.mkdir()
+    for name in ("runtime-manifest.json", "runtime-manifest.json.sig", "checksums.json"):
+        (out / name).write_text("stale")
+    server.reply = lambda request: httpx.Response(403, json={"error": "CI_AUTH_INVALID"})
+    assert cli.main(prepare_args(out)) == 1
+    assert list(out.iterdir()) == []
 
 
 def test_verification_failure_is_a_hard_failure(server, root, tmp_path, monkeypatch, capsys):
@@ -138,7 +149,43 @@ def test_verification_failure_is_a_hard_failure(server, root, tmp_path, monkeypa
     server.reply = lambda request: response
     monkeypatch.setattr(cli, "_keyring", lambda: Root().keyring())  # a different root
     assert cli.main(prepare_args(tmp_path / "m")) != 0
+    assert not (tmp_path / "m").exists()
+    (tmp_path / "n").mkdir()
+    assert cli.main(prepare_args(tmp_path / "n")) != 0
+    assert list((tmp_path / "n").iterdir()) == []  # no manifest, no signature, no stage dir
     assert cli.main(prepare_args(tmp_path / "m", "--no-verify")) == 0
+    assert sorted(p.name for p in (tmp_path / "m").iterdir()) == [
+        "runtime-manifest.json",
+        "runtime-manifest.json.sig",
+    ]
+
+
+def test_prepare_rejects_a_malformed_build_id(server, root, tmp_path, capsys):
+    response, _ = prepare_reply(root)
+    body = json.loads(response.content)
+    body["build_id"] = DEFAULT_BUILD_ID + "\nmalicious=1"
+    server.reply = lambda request: httpx.Response(201, json=body)
+    assert cli.main(prepare_args(tmp_path / "m")) == 1
+    captured = capsys.readouterr()
+    assert "CI_BAD_RESPONSE" in captured.err
+    assert "malicious" not in captured.out
+    assert not (tmp_path / "m").exists()
+
+
+@pytest.mark.parametrize("command", ["finalize", "register", "abandon"])
+@pytest.mark.parametrize(
+    "bad", ["../x", "not-a-uuid", DEFAULT_BUILD_ID + "\n", "{" + DEFAULT_BUILD_ID + "}"]
+)
+def test_build_id_must_be_a_uuid(server, tmp_path, command, bad, capsys):
+    argv = {
+        "finalize": ["finalize", "--no-verify", "--files", "f", "--out", str(tmp_path)],
+        "register": ["register", "--image-repository", "r", "--image-digest", "d",
+                     "--release-link", "https://x.test"],
+        "abandon": ["abandon"],
+    }[command] + ["--api", API, "--build-id", bad]  # fmt: skip
+    assert cli.main(argv) == 1
+    assert server.requests == []
+    assert "not a UUID" in capsys.readouterr().err
 
 
 def test_ci_key_is_used_and_oidc_wins(server, root, tmp_path, monkeypatch):
@@ -249,6 +296,38 @@ def test_finalize_checksum_mismatch_fails(server, root, tmp_path, capsys):
             "--files", str(tmp_path / "f.json"), "--out", str(out)]  # fmt: skip
     assert cli.main(argv) == 1
     assert "MANIFEST_SHA_MISMATCH" in capsys.readouterr().err
+    assert not (out / "checksums.json").exists() and not (out / "checksums.json.sig").exists()
+    assert sorted(p.name for p in out.iterdir()) == [
+        "runtime-manifest.json",
+        "runtime-manifest.json.sig",
+    ]
+
+
+def test_finalize_verification_failure_leaves_no_checksums(server, root, tmp_path, monkeypatch):
+    response, key = prepare_reply(root)
+    server.reply = lambda request: response
+    out = tmp_path / "m"
+    assert cli.main(prepare_args(out)) == 0
+    (out / "checksums.json").write_text("stale from an earlier run")
+    (tmp_path / "f.json").write_text(json.dumps({"files": {"a": "b"}}))
+    checksums = checksum_manifest()
+    cbytes = canonicalize(checksums)
+    server.reply = lambda request: httpx.Response(
+        200,
+        json={
+            "checksum_manifest": checksums,
+            "checksum_manifest_sig": key.envelope(cbytes),
+            "checksum_manifest_sha256": hashlib.sha256(cbytes).hexdigest(),
+        },
+    )
+    monkeypatch.setattr(cli, "_keyring", lambda: Root().keyring())  # a different root
+    argv = ["finalize", "--api", API, "--build-id", DEFAULT_BUILD_ID, "--app-id", DEFAULT_APP_ID,
+            "--files", str(tmp_path / "f.json"), "--out", str(out)]  # fmt: skip
+    assert cli.main(argv) != 0
+    assert sorted(p.name for p in out.iterdir()) == [
+        "runtime-manifest.json",
+        "runtime-manifest.json.sig",
+    ]
 
 
 def test_finalize_needs_app_id_unless_no_verify(server, tmp_path, capsys):

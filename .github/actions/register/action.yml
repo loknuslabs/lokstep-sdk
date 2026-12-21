@@ -45,33 +45,45 @@ outputs:
 runs:
   using: composite
   steps:
+    - id: install
+      shell: bash
+      # No secrets in this step's environment: it runs pip.
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+        RUNTIME_VERSION: ${{ inputs.runtime_version }}
+      run: |
+        set -euo pipefail
+        bin="$("$ACTION_PATH/../scripts/install-runtime.sh")"
+        "$ACTION_PATH/../scripts/set-output.sh" bin "$bin"
     - id: run
       shell: bash
       env:
         ACTION_PATH: ${{ github.action_path }}
+        BIN: ${{ steps.install.outputs.bin }}
         API_URL: ${{ inputs.api_url }}
         AUDIENCE: ${{ inputs.audience || inputs.api_url }}
+        LOKSTEP_CI_KEY: ${{ inputs.ci_key }}
         BUILD_ID: ${{ inputs.build_id }}
         IMAGE_REPOSITORY: ${{ inputs.image_repository }}
         IMAGE_DIGEST: ${{ inputs.image_digest }}
         IMAGE_INDEX_DIGEST: ${{ inputs.image_index_digest }}
         RELEASE_LINK: ${{ inputs.release_link }}
         RELEASE_NOTES_FILE: ${{ inputs.release_notes_file }}
-        LOKSTEP_CI_KEY: ${{ inputs.ci_key }}
-        RUNTIME_VERSION: ${{ inputs.runtime_version }}
       run: |
         set -euo pipefail
-        bin="$("$ACTION_PATH/../scripts/install-runtime.sh")"
+        export LOKSTEP_PYTHON="$BIN/python"
         extra=()
         [ -n "$IMAGE_INDEX_DIGEST" ] && extra+=(--image-index-digest "$IMAGE_INDEX_DIGEST")
         [ -n "$RELEASE_NOTES_FILE" ] && extra+=(--release-notes-file "$RELEASE_NOTES_FILE")
         token_file="$RUNNER_TEMP/lokstep-oidc-token"
+        trap 'rm -f "$token_file"' EXIT
         if [ -n "${ACTIONS_ID_TOKEN_REQUEST_URL:-}" ]; then
           "$ACTION_PATH/../scripts/mint-oidc-token.sh" "$token_file"
           extra+=(--oidc-token-file "$token_file")
         fi
-        trap 'rm -f "$token_file"' EXIT
-        "$bin/lokstep-runtime" register --api "$API_URL" --build-id "$BUILD_ID" \
+        "$BIN/lokstep-runtime" register --api "$API_URL" --build-id "$BUILD_ID" \
           --image-repository "$IMAGE_REPOSITORY" --image-digest "$IMAGE_DIGEST" \
-          --release-link "$RELEASE_LINK" "${extra[@]}"
-        echo "build_id=$BUILD_ID" >> "$GITHUB_OUTPUT"
+          --release-link "$RELEASE_LINK" "${extra[@]}" > "$RUNNER_TEMP/lokstep-register.out"
+        while IFS='=' read -r key value; do
+          "$ACTION_PATH/../scripts/set-output.sh" "$key" "$value"
+        done < <(grep -E '^(build_id)=' "$RUNNER_TEMP/lokstep-register.out")

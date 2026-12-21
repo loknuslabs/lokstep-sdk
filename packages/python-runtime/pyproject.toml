@@ -15,8 +15,8 @@ dependencies = ["cryptography>=43", "httpx>=0.27,<1"]
 [project.optional-dependencies]
 # The Django adapter (lokstep_runtime.django). The core package never imports Django.
 django = ["Django>=4.2"]
-test = ["pytest==9.2.0", "Django>=4.2"]
-dev = ["pytest==9.2.0", "ruff==0.17.6", "Django>=4.2"]
+test = ["pytest==9.2.0", "Django>=4.2", "PyYAML>=6"]
+dev = ["pytest==9.2.0", "ruff==0.17.6", "Django>=4.2", "PyYAML>=6"]
 
 [project.scripts]
 lokstep-runtime = "lokstep_runtime.cli:main"
