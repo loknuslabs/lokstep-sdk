@@ -7932,12 +7932,32 @@
         "tags": [
           "Enforcement"
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PolicyNodeCreateRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/PolicyNodeCreateRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PolicyNodeCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
         "responses": {
-          "200": {
+          "201": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PolicyNodeListResponse"
+                  "$ref": "#/components/schemas/PolicyNode"
                 }
               }
             },
@@ -7996,12 +8016,32 @@
         "tags": [
           "Enforcement"
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PolicyNodeCreateRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/PolicyNodeCreateRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PolicyNodeCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
         "responses": {
-          "200": {
+          "201": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PolicyNodeListResponse"
+                  "$ref": "#/components/schemas/PolicyNode"
                 }
               }
             },
@@ -38490,11 +38530,13 @@
           "server_version": {
             "type": "string",
             "minLength": 1,
+            "default": "",
             "maxLength": 64
           },
           "client_version": {
             "type": "string",
             "minLength": 1,
+            "default": "",
             "maxLength": 64
           }
         }
@@ -45096,11 +45138,13 @@
           "server_version": {
             "type": "string",
             "minLength": 1,
+            "default": "",
             "maxLength": 64
           },
           "client_version": {
             "type": "string",
             "minLength": 1,
+            "default": "",
             "maxLength": 64
           }
         }
@@ -46622,6 +46666,32 @@
           "revision",
           "settings",
           "version"
+        ]
+      },
+      "PolicyNodeCreateRequest": {
+        "type": "object",
+        "properties": {
+          "channel": {
+            "type": "string",
+            "minLength": 1
+          },
+          "distribution": {
+            "type": "string",
+            "nullable": true,
+            "minLength": 1
+          },
+          "version": {
+            "type": "string",
+            "nullable": true,
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "settings": {
+            "$ref": "#/components/schemas/PolicySettingsRequest"
+          }
+        },
+        "required": [
+          "channel"
         ]
       },
       "PolicyNodeListResponse": {
