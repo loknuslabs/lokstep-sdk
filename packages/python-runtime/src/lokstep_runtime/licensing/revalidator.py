@@ -7,7 +7,7 @@ rules:
 
 - **Online success**: the new envelope is stored and the next check is scheduled from its
   ``revalidate_after``. Any backoff is reset.
-- **A definitive failure** (a refusal LokSTEP signed, or an answer that does not verify):
+- **A definitive failure** (a verified signed refusal, or LokSTEP's unsigned LICENSE_INVALID):
   ``on_failure`` is called once and the thread ends.
 - **Unreachable**: while the stored last success is within ``grace_hours``, retry with exponential
   backoff (60 s doubling to at most 1 h, with jitter), never sleeping past the end of the grace
@@ -198,25 +198,47 @@ class Revalidator:
                 self._last_ok_at = startup.grace_until - timedelta(hours=grace_hours)
             else:
                 self._last_ok_at = current
-            if startup.valid and not startup.unreachable and installation_id is not None:
-                try:
-                    self._store.remember(
-                        StoredEnvelope(
-                            raw=startup.envelope,
-                            build_id=build_id,
-                            installation_id=installation_id,
-                            issued_at=startup.issued_at,
-                            received_at=min(current, startup.issued_at + CLOCK_SKEW),
-                        )
-                    )
-                except (TypeError, ValueError):
-                    pass
+            remembered = self._startup_envelope(startup, build_id, installation_id, current)
+            if remembered is not None:
+                self._store.remember(remembered)
             # A startup that ran on the stored answer retries on the backoff schedule.
             self._startup_unreachable = startup.unreachable
         else:
             self._next_at = interval_source if isinstance(interval_source, datetime) else None
             self._last_ok_at = current
             self._startup_unreachable = False
+
+    def _startup_envelope(
+        self,
+        startup: LicenseResult,
+        build_id: str | None,
+        installation_id: str | None,
+        current: datetime,
+    ) -> StoredEnvelope | None:
+        """
+        The envelope startup accepted, to keep in memory. After an online success it was received
+        just now; after a grace fallback it is the stored one, with the received time that yields
+        the same ``grace_until`` (``min(received_at, issued_at + skew) + grace``), so a store
+        outage during the same LokSTEP outage cannot shorten grace.
+        """
+        if not startup.valid or installation_id is None or startup.issued_at is None:
+            return None
+        if startup.unreachable:
+            if startup.grace_until is None:
+                return None
+            received_at = startup.grace_until - timedelta(hours=self._grace_hours)
+        else:
+            received_at = min(current, startup.issued_at + CLOCK_SKEW)
+        try:
+            return StoredEnvelope(
+                raw=startup.envelope,
+                build_id=build_id,
+                installation_id=installation_id,
+                issued_at=startup.issued_at,
+                received_at=received_at,
+            )
+        except (TypeError, ValueError, OverflowError):
+            return None
 
     # --- state -----------------------------------------------------------------------------------
 
@@ -342,6 +364,16 @@ class Revalidator:
                 delay = self.check()
         except BaseException as error:  # the thread must never raise into the interpreter
             logger.error("lokstep-runtime revalidator stopped (%s)", type(error).__name__)
+            # Fail closed: a revalidator that is not running must not leave the process validated.
+            try:
+                self._fail(
+                    ValidationFailure(
+                        ErrorCode.INTERNAL_ERROR,
+                        f"license revalidation stopped unexpectedly ({type(error).__name__})",
+                    )
+                )
+            except BaseException:  # pragma: no cover - on_failure raising BaseException
+                pass
 
     def start(self) -> Revalidator:
         """Start the daemon thread (once; a stopped revalidator does not start again)."""

@@ -7,29 +7,25 @@ What came back                                  Result
 ==============================================  ==========================================
 200 with a verified ``valid: true`` payload     ``valid=True``
 200 or 4xx with a verified ``valid: false``     ``valid=False``, the signed code (definitive)
-connection error, timeout, any other            ``unreachable=True``,
-``OSError`` or ``httpx.TransportError``          ``LICENSE_API_UNAVAILABLE``
-3xx (redirects are never followed), 408, 429,   ``unreachable=True``,
-5xx                                             ``LICENSE_API_UNAVAILABLE``
-any other 4xx without a signature: HTML, a      ``unreachable=True``,
-gateway's or framework's JSON, a                ``LICENSE_API_UNAVAILABLE`` (ruling R30)
-``validation_error``, an empty or oversized
-body
 LokSTEP's unsigned ``{"payload": {"valid":      ``LICENSE_RESPONSE_INVALID`` (definitive)
-false, "error": "LICENSE_INVALID"}}`` (any
-4xx); on 200 any unsigned body; a body with a
-signature that does not verify, or with a wrong
-nonce/build/installation/app; a 200 body over
-64 KiB; any other status; any other exception
+false, "error": "LICENSE_INVALID"}}``
+anything else: a connection error or timeout,   ``unreachable=True``,
+a redirect (never followed), 408, 429, 5xx,     ``LICENSE_API_UNAVAILABLE``: the offline
+any other 2xx, HTML or other non-JSON, an       grace rules apply (rulings R30, R33)
+unsigned body, a signature or chain that does
+not verify, a wrong nonce/build/installation/
+app, a signed success on a non-200 status, a
+body over 64 KiB, an unexpected exception
 ==============================================  ==========================================
 
-Redirects count as unreachable: LokSTEP never redirects this endpoint, so a 3xx comes from
-something between us and it (a captive portal, a misrouted proxy). The same holds for a 4xx that
-carries no signed answer (ruling R30): a WAF's 403 page or a gateway's 404 says nothing about the
-license. Someone on the network can always make LokSTEP unreachable, so this gives them nothing
-more, while refusing at once would let a transient proxy fault stop every replica. The one unsigned
-body LokSTEP itself sends (``LICENSE_INVALID`` when the key is unknown and no known build was
-sent) stays a definitive refusal.
+Only an answer LokSTEP authenticated is definitive (ruling R33): a verified signed refusal, or the
+one unsigned body LokSTEP itself sends (``LICENSE_INVALID`` when the key is unknown and no known
+build was sent). Everything else is treated as LokSTEP being unreachable. Someone between the
+runtime and LokSTEP (a captive portal, a proxy, a WAF, a misrouted gateway) can always make
+LokSTEP unreachable by dropping traffic, so this gives them nothing more. Treating their garbage as
+a definitive refusal would instead let one middlebox stop the whole fleet at once. A forged or
+replayed "valid" is never accepted: it only falls back to the stored answer this deployment
+received from LokSTEP itself, within ``grace_hours``.
 
 ``validate_with_grace`` runs one validation for a deployment: it takes the installation ID from the
 store, saves a valid answer, and when LokSTEP is unreachable falls back to the stored answer within
@@ -139,7 +135,7 @@ class _TooLarge(Exception):
 
 
 def _is_client_error(status: int) -> bool:
-    """A 4xx that may carry LokSTEP's answer (408 and 429 are outages)."""
+    """A 4xx that may carry LokSTEP's signed refusal (408 and 429 are outages)."""
     return 400 <= status < 500 and status not in _UNREACHABLE_STATUSES
 
 
@@ -275,9 +271,9 @@ class LicenseClient:
                 request, nonce=nonce, build_id=build_id, installation_id=installation_id
             )
         except Exception as error:  # defense in depth: nothing escapes as a traceback
-            result = _refused(
-                ErrorCode.LICENSE_RESPONSE_INVALID,
-                f"license validation at {self.url} failed unexpectedly ({type(error).__name__})",
+            # Not an answer LokSTEP authenticated, so not definitive (ruling R33).
+            result = _unreachable(
+                f"license validation at {self.url} failed unexpectedly ({type(error).__name__})"
             )
         if license_key in result.detail:
             # LokSTEP never echoes the key, but details quote response fields; never pass it on.
@@ -346,54 +342,33 @@ class LicenseClient:
         except _Unreachable as error:
             return _unreachable(f"{self.url}: {_one_line(str(error))}")
         except _TooLarge as error:
-            if _is_client_error(error.status):
-                return _unreachable(
-                    f"{self.url} answered HTTP {error.status} with a body over "
-                    f"{MAX_RESPONSE_BYTES} bytes, which is not a LokSTEP answer"
-                )
-            return _refused(
-                ErrorCode.LICENSE_RESPONSE_INVALID,
-                f"license response from {self.url} is too large (over {MAX_RESPONSE_BYTES} bytes)",
+            return _unreachable(
+                f"{self.url} answered HTTP {error.status} with a body over {MAX_RESPONSE_BYTES} "
+                "bytes (too large), which is not a verifiable LokSTEP answer"
             )
 
-        if 300 <= status < 400 or status in _UNREACHABLE_STATUSES or status >= 500:
+        if status != 200 and not _is_client_error(status):
             what = "redirected (not followed)" if 300 <= status < 400 else "answered"
             return _unreachable(f"{self.url} {what} HTTP {status}")
-        client_error = _is_client_error(status)
-        if status != 200 and not client_error:
-            return _refused(
-                ErrorCode.LICENSE_RESPONSE_INVALID,
-                f"{self.url} answered HTTP {status}, which is not a license answer",
-            )
         try:
             body = parse_strict_json(content)
-        except (TypeError, ValueError) as error:
-            if client_error:
-                return _unreachable(
-                    f"{self.url} answered HTTP {status} with a body that is not a LokSTEP answer "
-                    "(not JSON)"
-                )
-            return _refused(
-                ErrorCode.LICENSE_RESPONSE_INVALID,
-                f"license response (HTTP {status}) is not valid JSON: {_one_line(str(error))}",
+        except (TypeError, ValueError):
+            return _unreachable(
+                f"{self.url} answered HTTP {status} with a body that is not a LokSTEP answer "
+                "(not JSON)"
             )
         if not isinstance(body, dict):
-            if client_error:
-                return _unreachable(
-                    f"{self.url} answered HTTP {status} with a body that is not a LokSTEP answer "
-                    "(not a JSON object)"
-                )
-            return _refused(
-                ErrorCode.LICENSE_RESPONSE_INVALID,
-                f"license response (HTTP {status}) is not a JSON object",
+            return _unreachable(
+                f"{self.url} answered HTTP {status} with a body that is not a LokSTEP answer "
+                "(not a JSON object)"
             )
         unsigned = _unsigned_detail(body, status)
         if unsigned is not None:
-            if client_error and not _is_lokstep_unsigned_refusal(body):
-                return _unreachable(
-                    f"{self.url} answered HTTP {status} without a signed LokSTEP answer: {unsigned}"
-                )
-            return _refused(ErrorCode.LICENSE_RESPONSE_INVALID, unsigned, body)
+            if _is_lokstep_unsigned_refusal(body):
+                return _refused(ErrorCode.LICENSE_RESPONSE_INVALID, unsigned, body)
+            return _unreachable(
+                f"{self.url} answered HTTP {status} without a signed LokSTEP answer: {unsigned}"
+            )
         try:
             payload = verify_license_response(
                 body,
@@ -405,12 +380,14 @@ class LicenseClient:
                 installation_id=installation_id,
             )
         except ValidationFailure as failure:
-            return _refused(failure.code, f"HTTP {status}: {failure.detail}", body)
+            return _unreachable(
+                f"{self.url} answered HTTP {status} with a response that does not verify "
+                f"({failure.code.value}: {failure.detail})"
+            )
         if payload.valid and status != 200:
-            return _refused(
-                ErrorCode.LICENSE_RESPONSE_INVALID,
-                f"license response says valid with HTTP {status}",
-                body,
+            return _unreachable(
+                f"{self.url} answered HTTP {status} with a signed success; a success counts only "
+                "with HTTP 200"
             )
         return _from_payload(payload, body)
 

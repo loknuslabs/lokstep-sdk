@@ -21,3 +21,7 @@
 - New runtime-local error code `INTERNAL_ERROR` (exit 5).
 - License answers: an unsigned 4xx that is not LokSTEP's own `LICENSE_INVALID` body (a proxy page, a gateway's JSON, a `validation_error`) now counts as unreachable and starts grace instead of refusing at once.
 - `StoredEnvelope.from_json` refuses stored times outside the years 2000-9998 and returns UTC; an out-of-range stored time is `LICENSE_GRACE_EXPIRED`, never an exception. Dev mode validation never uses offline grace.
+- Code-path checks use the signed checksum manifest's globs: a `sys.path` entry or `PYTHON*` variable inside an integrity-excluded subtree of the root (`media/`, `runtime/`, ...) is refused. The interpreter's scripts directory is accepted on `sys.path` while it holds nothing importable, so console scripts (`gunicorn`, `celery`, `lokstep-runtime`) pass.
+- License answers: only authenticated answers are definitive (a verified signed refusal, or LokSTEP's unsigned `LICENSE_INVALID`). Every other unverifiable response, including HTML or unsigned bodies on 200, other 2xx statuses and bodies that fail verification, counts as unreachable and starts grace.
+- `RuntimeConfig.on_failure` sets the revalidator's failure handler. A crash of the revalidation loop now calls it with `INTERNAL_ERROR` and clears `is_validated()`. A startup that ran on the stored answer keeps it in memory for the revalidator.
+- `validate` CLI: an empty `LOKSTEP_INSTALLATION_FILE` means the default path; log lines are not duplicated when the root logger has handlers.

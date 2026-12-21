@@ -92,11 +92,9 @@ ENV PYTHONDONTWRITEBYTECODE=1 PYTHONNOUSERSITE=1
 ENTRYPOINT ["python", "-I", "-m", "lokstep_runtime", "validate"]
 ```
 
-A bare console script (`lokstep-runtime validate`) puts its own directory (for example `/usr/local/bin`) on
-`sys.path` and is refused; `python -I -m lokstep_runtime` (or `python -I "$(command -v lokstep-runtime)"`)
-is not. The same holds for any process that validates in-process (`guard()`): start it with `python -I -m
-gunicorn ...` or `python -I -m celery ...`. Distribution Pythons whose `site.getsitepackages()` lists extra
-existing `dist-packages` directories are refused too; use the official `python` images.
+Keep a `WORKDIR` that integrity covers (the app root, not `media/` or `runtime/`), since the current
+directory can be on `sys.path`. Distribution Pythons whose `site.getsitepackages()` lists extra existing
+`dist-packages` directories are refused too; use the official `python` images.
 
 ## Revalidation
 
@@ -104,16 +102,18 @@ A `Revalidator` (started by `validate()` unless `start_revalidator=False`) reval
 when the last signed answer's `revalidate_after` comes (24 h from LokSTEP), clamped to between 60 s and 24 h
 from now:
 
-- a definitive failure (a signed refusal, or an answer that does not verify) calls `on_failure` once;
+- a definitive failure (a verified signed refusal, or LokSTEP's unsigned `LICENSE_INVALID`) calls `on_failure` once;
 - while LokSTEP is unreachable it retries with jittered exponential backoff (60 s up to 1 h) and keeps
   running within `grace_hours` of the last success; once that ends it calls `on_failure` with
   `LICENSE_GRACE_EXPIRED`. Dev mode has no grace;
 - a success within grace resets the backoff and the grace window.
 
-The default `on_failure` logs at CRITICAL and sends `SIGTERM` to the process (`os.kill(os.getpid(),
+`RuntimeConfig.on_failure` sets the handler (`guard()` passes its own). The default, `default_on_failure`,
+logs at CRITICAL and sends `SIGTERM` to the process (`os.kill(os.getpid(),
 SIGTERM)`), the clean-shutdown signal gunicorn, Celery and most process managers handle: a gunicorn worker
 stops gracefully, and its replacement is refused when it validates again at boot. `is_validated()` turns
-false first. `stop()` is idempotent and the thread never raises.
+false first. `stop()` is idempotent and the thread never raises: if the loop itself crashes, it calls
+`on_failure` with `INTERNAL_ERROR` rather than leave the process validated without revalidation.
 
 ## Update check
 
@@ -177,9 +177,14 @@ was sent. Requests time out after 10 s and never follow redirects. The license k
 |---|---|
 | a signed success | valid; the response is stored |
 | a signed refusal (`LICENSE_INVALID`, `LICENSE_REVOKED`, `BUILD_IDENTITY_INVALID`, `BUILD_REVOKED`, `ACTIVATION_LIMIT_REACHED`, `DEV_MODE_LICENSE_REQUIRED`) | refused at once; the stored response is dropped |
-| connection error, timeout, 3xx, 408, 429, 5xx | unreachable: offline grace |
-| any other 4xx without a signature (a proxy's HTML page, a gateway's JSON, a `validation_error`) | unreachable: offline grace |
-| LokSTEP's unsigned `LICENSE_INVALID`; on 200, any unsigned body; anything badly signed or with the wrong nonce, build, installation or app; other statuses | `LICENSE_RESPONSE_INVALID`, refused at once |
+| LokSTEP's one unsigned answer, `{"payload": {"valid": false, "error": "LICENSE_INVALID"}}` | `LICENSE_RESPONSE_INVALID`, refused at once |
+| anything else: connection error, timeout, 3xx, 408, 429, 5xx, any other 2xx, HTML or other non-JSON, an unsigned body, a signature or chain that does not verify, a wrong nonce, build, installation or app, a signed success on a non-200 status, a body over 64 KiB | unreachable: offline grace |
+
+Only answers LokSTEP authenticated are definitive. An on-path attacker (a captive portal, proxy or
+WAF) can always make LokSTEP unreachable by dropping traffic, so counting their garbage as an outage
+gives them nothing more; counting it as a refusal would let one middlebox stop the whole fleet. A
+forged "valid" is never accepted: it can only fall back to the answer this deployment stored from
+LokSTEP itself, within `grace_hours`.
 
 `validate_with_grace(client, store, ...)` falls back to the stored response while LokSTEP is unreachable,
 for up to the build's `grace_hours` after it was received. It re-verifies the stored signature every time

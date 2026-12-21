@@ -205,6 +205,7 @@ def image(tmp_path: Path, monkeypatch) -> Image:
     (root / "core/views.py").write_text("print('views')\n")
     (root / "main.py").write_text("print('hi')\n")
     (root / "media").mkdir()
+    (root / "runtime").mkdir()
     purelib = tmp_path / "site-packages"
     (purelib / "lokstep_runtime").mkdir(parents=True)
     (purelib / "lokstep_runtime/__init__.py").write_text("runtime")
@@ -213,7 +214,8 @@ def image(tmp_path: Path, monkeypatch) -> Image:
     config_path = tmp_path / "lokstep.toml"
     config_path.write_text(
         f'[lokstep]\napp_id = "{DEFAULT_APP_ID}"\nroot = "{root}"\n'
-        '[integrity]\ninclude = ["**/*"]\nexclude = ["media/**"]\nprotect_site_packages = true\n'
+        '[integrity]\ninclude = ["**/*"]\nexclude = ["media/**", "runtime/**"]\n'
+        "protect_site_packages = true\n"
     )
     monkeypatch.setattr(
         "lokstep_runtime.integrity.config.resolve_site_dirs",
@@ -1020,3 +1022,183 @@ def test_an_update_check_that_cannot_start_does_not_fail_startup(image: Image, m
     result = validate(image.config(), http=failing_http()[0])
     assert result.ok and result.update_check is None
     assert "UPDATE_API_UNAVAILABLE" in caplog.text
+
+
+# --- fix round 1: R28 inside the root, R32 scripts directory, M1, M4, M7 -----------------------
+
+
+@pytest.mark.parametrize("subtree", ["runtime", "media", "media/uploads"])
+def test_r28_pythonpath_into_an_excluded_subtree_is_refused(image: Image, subtree):
+    (image.root / subtree).mkdir(parents=True, exist_ok=True)
+    failure = r28(image, env={"PYTHONPATH": str(image.root / subtree)})
+    assert "PYTHONPATH" in failure.detail and "not covered" in failure.detail
+
+
+@pytest.mark.parametrize("subtree", ["runtime", "media"])
+def test_r28_sys_path_into_an_excluded_subtree_is_refused(image: Image, subtree):
+    interpreter = image.clean_interpreter(sys_path=(str(image.root), str(image.root / subtree)))
+    failure = r28(image, interpreter=interpreter)
+    assert "sys.path" in failure.detail and subtree in failure.detail
+
+
+def test_r28_cwd_in_an_excluded_subtree_is_refused(image: Image, monkeypatch):
+    monkeypatch.chdir(image.root / "runtime")
+    r28(image, interpreter=image.clean_interpreter(sys_path=("",)))
+
+
+def test_r28_pythonstartup_in_an_excluded_subtree_is_refused(image: Image):
+    startup = image.root / "runtime" / "startup.py"
+    startup.write_text("import os\n")
+    failure = r28(image, env={"PYTHONSTARTUP": str(startup)})
+    assert "PYTHONSTARTUP" in failure.detail
+
+
+def test_r28_the_root_itself_is_accepted(image: Image, monkeypatch):
+    image.seal(licensing_required=False, updates_enabled=False)
+    monkeypatch.chdir(image.root)
+    interpreter = image.clean_interpreter(sys_path=("", str(image.root), str(image.root / "core")))
+    config = image.config(interpreter=interpreter, env={"PYTHONPATH": str(image.root)})
+    assert validate(config, http=failing_http()[0]).ok
+
+
+def test_r28_uses_the_signed_excludes_not_the_local_config(image: Image):
+    image.seal(licensing_required=False, updates_enabled=False)
+    # lokstep.toml no longer excludes media/ locally; the signed checksum manifest still does.
+    text = image.config_path.read_text().replace('"media/**", ', "")
+    image.config_path.write_text(text)
+    config = image.config(env={"PYTHONPATH": str(image.root / "media")})
+    failure = only_error(validate(config, http=failing_http()[0]))
+    assert failure.code is ErrorCode.UNEXPECTED_PROTECTED_FILE and "PYTHONPATH" in failure.detail
+
+
+def test_r28_without_a_checksum_manifest_uses_the_local_excludes(image: Image):
+    image.seal(
+        integrity_required=False,
+        licensing_required=False,
+        updates_enabled=False,
+        write_checksums=False,
+    )
+    config = image.config(env={"PYTHONPATH": str(image.root / "runtime")})
+    failure = only_error(validate(config, http=failing_http()[0]))
+    assert failure.code is ErrorCode.UNEXPECTED_PROTECTED_FILE
+
+
+@pytest.fixture
+def scripts(image: Image) -> Path:
+    bin_dir = image.tmp / "bin"
+    bin_dir.mkdir()
+    (bin_dir / "gunicorn").write_text("#!/usr/bin/python\n")
+    (bin_dir / "python3").symlink_to(sys.executable)
+    return bin_dir
+
+
+def scripts_interpreter(image: Image, bin_dir: Path) -> InterpreterPaths:
+    return image.clean_interpreter(
+        sys_path=(str(bin_dir), str(image.root), str(image.purelib)), scripts=str(bin_dir)
+    )
+
+
+def test_r32_a_clean_scripts_directory_on_sys_path_is_accepted(image: Image, scripts: Path):
+    image.seal(licensing_required=False, updates_enabled=False)
+    config = image.config(interpreter=scripts_interpreter(image, scripts))
+    assert validate(config, http=failing_http()[0]).ok
+
+
+@pytest.mark.parametrize("name", ["json.py", "json.pyc", "evil.so", "evil.pyd", "hook.pth"])
+def test_r32_an_importable_file_in_the_scripts_directory_is_refused(
+    image: Image, scripts: Path, name
+):
+    (scripts / name).write_text("x")
+    failure = r28(image, interpreter=scripts_interpreter(image, scripts))
+    assert name in failure.detail and "scripts directory" in failure.detail
+
+
+def test_r32_a_subdirectory_in_the_scripts_directory_is_refused(image: Image, scripts: Path):
+    (scripts / "json").mkdir()
+    failure = r28(image, interpreter=scripts_interpreter(image, scripts))
+    assert "json" in failure.detail
+
+
+def test_r32_another_bin_directory_is_still_refused(image: Image, scripts: Path):
+    other = image.tmp / "other-bin"
+    other.mkdir()
+    interpreter = image.clean_interpreter(sys_path=(str(other),), scripts=str(scripts))
+    failure = r28(image, interpreter=interpreter)
+    assert "other-bin" in failure.detail
+
+
+def test_current_interpreter_reports_its_scripts_directory():
+    import sysconfig
+
+    assert InterpreterPaths.current().scripts == sysconfig.get_paths()["scripts"]
+
+
+def test_m1_m4_custom_on_failure_reaches_the_revalidator(image: Image):
+    image.seal(updates_enabled=False)
+    api = LokSTEP(image.app_key)
+    failures: list[ValidationFailure] = []
+    config = image.config(on_failure=failures.append)
+    result = validate(config, http=http_for(api))
+    try:
+        assert result.ok and is_validated() is True
+        api.license = api.license_refused("LICENSE_REVOKED")
+        assert result.revalidator.check() is None
+    finally:
+        result.revalidator.stop()
+    assert [failure.code for failure in failures] == [ErrorCode.LICENSE_REVOKED]
+    assert is_validated() is False
+
+
+def test_m1_default_on_failure_is_the_sigterm_handler(image: Image):
+    from lokstep_runtime.licensing.revalidator import default_on_failure
+
+    assert image.config().on_failure is default_on_failure
+
+
+def test_m4_is_validated_follows_success_and_refusal(image: Image):
+    image.seal(licensing_required=False, updates_enabled=False)
+    assert is_validated() is False
+    assert validate(image.config(), http=failing_http()[0]).ok
+    assert is_validated() is True
+    (image.root / "main.py").write_text("tampered")
+    assert not validate(image.config(), http=failing_http()[0]).ok
+    assert is_validated() is False
+
+
+def test_m4_is_validated_under_the_pytest_bypass(image: Image, monkeypatch):
+    monkeypatch.setattr(_testing, "VALIDATION_DISABLED_FOR_TESTS", True)
+    result = validate(image.config(store=ExplodingStore()), http=failing_http()[0])
+    assert result.ok and result.errors == [] and result.build is None
+    assert is_validated() is True
+
+
+def test_m7_empty_installation_file_variable_uses_the_default(cli_image: Image, monkeypatch):
+    cli_image.seal(updates_enabled=False)
+    monkeypatch.setenv(LICENSE_KEY_ENV_VAR, KEY)
+    seen = []
+
+    class Recorder(FileInstallationStore):
+        def get_or_create_installation_id(self) -> str:
+            seen.append(self.path)
+            raise ValidationFailure(ErrorCode.INSTALLATION_ID_UNAVAILABLE, "recorded")
+
+    monkeypatch.setattr(cli, "FileInstallationStore", Recorder)
+    monkeypatch.setenv("LOKSTEP_INSTALLATION_FILE", "")
+    assert run_cli(cli_image) == 3
+    assert seen == [Path("/app/runtime/lokstep-installation.json")]
+
+
+def test_m7_cli_lines_are_not_duplicated_by_a_root_handler(cli_image: Image, capsys):
+    cli_image.seal(licensing_required=False, updates_enabled=False)
+    (cli_image.root / "main.py").write_text("tampered")
+    root_logger = logging.getLogger()
+    handler = logging.StreamHandler(sys.stderr)
+    root_logger.addHandler(handler)
+    package_logger = logging.getLogger("lokstep_runtime")
+    try:
+        assert run_cli(cli_image) == 2
+    finally:
+        root_logger.removeHandler(handler)
+    err = capsys.readouterr().err
+    assert err.count("CHECKSUM_MISMATCH") == 1
+    assert package_logger.propagate is True  # restored

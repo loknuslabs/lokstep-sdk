@@ -309,12 +309,12 @@ def test_signed_failure_on_200_is_still_a_failure(root, app_key):
     assert result.valid is False and result.code is ErrorCode.LICENSE_REVOKED
 
 
-def test_signed_valid_on_a_refusal_status_is_invalid(root, app_key):
+def test_signed_valid_on_a_refusal_status_is_unreachable(root, app_key):
     server = Server(lambda body, request: (403, signed(app_key, success_payload(body))))
     result = validate(make_client(root, server))
     assert result.valid is False
-    assert result.code is ErrorCode.LICENSE_RESPONSE_INVALID
-    assert result.unreachable is False
+    assert result.code is ErrorCode.LICENSE_API_UNAVAILABLE
+    assert result.unreachable is True
 
 
 def test_activation_limit_on_400_is_definitive_even_with_grace(root, app_key, store, primed):
@@ -422,17 +422,17 @@ def test_default_http_client_settings(monkeypatch):
 # --- invalid answers ---------------------------------------------------------------------------
 
 
-def test_forged_body_is_invalid(root, app_key):
+def test_forged_body_is_unreachable(root, app_key):
     # Signed by a key the pinned root never certified.
     forger = Root(kid=root.kid).certify(app_id=DEFAULT_APP_ID)
     server = Server(lambda body, request: (200, signed(forger, success_payload(body))))
     result = validate(make_client(root, server))
     assert result.valid is False
-    assert result.code is ErrorCode.LICENSE_RESPONSE_INVALID
-    assert result.unreachable is False
+    assert result.code is ErrorCode.LICENSE_API_UNAVAILABLE
+    assert result.unreachable is True
 
 
-def test_tampered_payload_is_invalid(root, app_key):
+def test_tampered_payload_is_unreachable(root, app_key):
     def answer(body, request):
         document = signed(app_key, failure_payload(body, "LICENSE_REVOKED"))
         document["payload"]["valid"] = True
@@ -442,7 +442,8 @@ def test_tampered_payload_is_invalid(root, app_key):
         return 200, document
 
     result = validate(make_client(root, Server(answer)))
-    assert result.code is ErrorCode.LICENSE_RESPONSE_INVALID
+    assert result.code is ErrorCode.LICENSE_API_UNAVAILABLE
+    assert result.unreachable is True
 
 
 def test_unsigned_license_invalid_is_response_invalid(root):
@@ -460,10 +461,11 @@ def test_unsigned_license_invalid_is_response_invalid(root):
     assert "LICENSE_INVALID" in result.detail
 
 
-def test_unsigned_valid_is_response_invalid(root):
+def test_unsigned_valid_is_unreachable(root):
     server = Server(lambda body, request: (200, {"payload": success_payload(body)}))
     result = validate(make_client(root, server))
-    assert result.code is ErrorCode.LICENSE_RESPONSE_INVALID
+    assert result.code is ErrorCode.LICENSE_API_UNAVAILABLE
+    assert result.unreachable is True
 
 
 def test_validation_error_is_unreachable_with_its_details(root):
@@ -532,13 +534,13 @@ def test_signed_refusal_on_another_4xx_is_definitive(root, app_key, status):
     assert result.code is ErrorCode.LICENSE_REVOKED and result.unreachable is False
 
 
-def test_signed_but_forged_4xx_is_definitive(root):
+def test_signed_but_forged_4xx_is_unreachable(root):
     forger = Root(kid=root.kid).certify(app_id=DEFAULT_APP_ID)
     server = Server(
         lambda body, request: (403, signed(forger, failure_payload(body, "LICENSE_REVOKED")))
     )
     result = validate(make_client(root, server))
-    assert result.code is ErrorCode.LICENSE_RESPONSE_INVALID and result.unreachable is False
+    assert result.code is ErrorCode.LICENSE_API_UNAVAILABLE and result.unreachable is True
 
 
 def test_non_answer_4xx_starts_grace(root, store, primed):
@@ -550,11 +552,11 @@ def test_non_answer_4xx_starts_grace(root, store, primed):
 
 
 @pytest.mark.parametrize("status", [201, 202, 204])
-def test_unexpected_success_statuses_are_invalid(root, status):
+def test_unexpected_success_statuses_are_unreachable(root, status):
     server = Server(lambda body, request: httpx.Response(status, json={"detail": "nope"}))
     result = validate(make_client(root, server))
-    assert result.code is ErrorCode.LICENSE_RESPONSE_INVALID
-    assert result.unreachable is False
+    assert result.code is ErrorCode.LICENSE_API_UNAVAILABLE
+    assert result.unreachable is True
     assert str(status) in result.detail
 
 
@@ -574,33 +576,35 @@ def test_unexpected_success_statuses_are_invalid(root, status):
     ],
     ids=["empty", "text", "list", "null", "int", "bad-sig", "dup", "float", "deep", "utf16"],
 )
-def test_garbage_bodies_are_invalid(root, content):
+def test_garbage_bodies_are_unreachable(root, content):
     server = Server(lambda body, request: httpx.Response(200, content=content))
     result = validate(make_client(root, server))
     assert result.valid is False
-    assert result.code is ErrorCode.LICENSE_RESPONSE_INVALID
-    assert result.unreachable is False
+    assert result.code is ErrorCode.LICENSE_API_UNAVAILABLE
+    assert result.unreachable is True
 
 
-def test_oversized_body_is_invalid(root, app_key):
+def test_oversized_body_is_unreachable(root, app_key):
     def answer(body, request):
         document = signed(app_key, success_payload(body))
         document["padding"] = "x" * (MAX_RESPONSE_BYTES + 1)
         return 200, document
 
     result = validate(make_client(root, Server(answer)))
-    assert result.code is ErrorCode.LICENSE_RESPONSE_INVALID
+    assert result.code is ErrorCode.LICENSE_API_UNAVAILABLE
     assert "large" in result.detail
+    assert result.unreachable is True
 
 
-def test_replayed_envelope_with_an_old_nonce_is_invalid(root, app_key):
+def test_replayed_envelope_with_an_old_nonce_is_unreachable(root, app_key):
     old = {"build_id": DEFAULT_BUILD_ID, "installation_id": INSTALLATION, "nonce": "o" * 43}
     recorded = signed(app_key, success_payload(old))
     server = Server(lambda body, request: (200, recorded))
     result = validate(make_client(root, server))
     assert result.valid is False
-    assert result.code is ErrorCode.LICENSE_RESPONSE_INVALID
+    assert result.code is ErrorCode.LICENSE_API_UNAVAILABLE
     assert "nonce" in result.detail
+    assert result.unreachable is True
 
 
 @pytest.mark.parametrize(
@@ -613,11 +617,12 @@ def test_replayed_envelope_with_an_old_nonce_is_invalid(root, app_key):
     ],
     ids=["other-build", "no-build", "other-installation", "other-app-in-payload"],
 )
-def test_envelope_for_another_build_installation_or_app_is_invalid(root, app_key, changes):
+def test_envelope_for_another_build_installation_or_app_is_unreachable(root, app_key, changes):
     server = Server(lambda body, request: (200, signed(app_key, success_payload(body, **changes))))
     result = validate(make_client(root, server))
     assert result.valid is False
-    assert result.code is ErrorCode.LICENSE_RESPONSE_INVALID
+    assert result.code is ErrorCode.LICENSE_API_UNAVAILABLE
+    assert result.unreachable is True
 
 
 def test_build_id_comparison_ignores_uuid_spelling(root, app_key):
@@ -631,7 +636,7 @@ def test_build_id_comparison_ignores_uuid_spelling(root, app_key):
     assert result.valid
 
 
-def test_valid_signature_from_the_wrong_app_is_invalid(root):
+def test_valid_signature_from_the_wrong_app_is_unreachable(root):
     other_app_key = root.certify(app_id=OTHER_APP_ID)
     server = Server(
         lambda body, request: (
@@ -641,19 +646,21 @@ def test_valid_signature_from_the_wrong_app_is_invalid(root):
     )
     result = validate(make_client(root, server))
     assert result.valid is False
-    assert result.code is ErrorCode.LICENSE_RESPONSE_INVALID
+    assert result.code is ErrorCode.LICENSE_API_UNAVAILABLE
     assert OTHER_APP_ID in result.detail
+    assert result.unreachable is True
 
 
-def test_signature_from_a_root_not_bound_to_this_origin_is_invalid(app_key):
+def test_signature_from_a_root_not_bound_to_this_origin_is_unreachable(app_key):
     # A staging root (bound to its own API) cannot answer for another origin.
     staging = Root(kid="root-staging", api_origins=("https://staging-api.test",))
     staging_key = staging.certify(app_id=DEFAULT_APP_ID)
     server = Server(lambda body, request: (200, signed(staging_key, success_payload(body))))
     keyring = Root().keyring(staging)
     result = validate(make_client(None, server, keyring=keyring))
-    assert result.code is ErrorCode.LICENSE_RESPONSE_INVALID
+    assert result.code is ErrorCode.LICENSE_API_UNAVAILABLE
     assert "not bound" in result.detail
+    assert result.unreachable is True
 
 
 @pytest.mark.parametrize(
@@ -667,26 +674,28 @@ def test_signature_from_a_root_not_bound_to_this_origin_is_invalid(app_key):
         {"nonce": None},
     ],
 )
-def test_malformed_signed_success_payloads_are_invalid(root, app_key, changes):
+def test_malformed_signed_success_payloads_are_unreachable(root, app_key, changes):
     server = Server(lambda body, request: (200, signed(app_key, success_payload(body, **changes))))
     result = validate(make_client(root, server))
-    assert result.code is ErrorCode.LICENSE_RESPONSE_INVALID
+    assert result.code is ErrorCode.LICENSE_API_UNAVAILABLE
+    assert result.unreachable is True
 
 
-def test_missing_revalidate_after_on_success_is_invalid(root, app_key):
+def test_missing_revalidate_after_on_success_is_unreachable(root, app_key):
     def answer(body, request):
         payload = success_payload(body)
         del payload["revalidate_after"]
         return 200, signed(app_key, payload)
 
-    assert validate(make_client(root, Server(answer))).code is ErrorCode.LICENSE_RESPONSE_INVALID
+    assert validate(make_client(root, Server(answer))).code is ErrorCode.LICENSE_API_UNAVAILABLE
 
 
 @pytest.mark.parametrize("error", ["LICENSE_EXPIRED", "VALID", "SOMETHING_NEW", None, 7])
-def test_unknown_signed_error_codes_are_invalid(root, app_key, error):
+def test_unknown_signed_error_codes_are_unreachable(root, app_key, error):
     server = Server(lambda body, request: (403, signed(app_key, failure_payload(body, error))))
     result = validate(make_client(root, server))
-    assert result.code is ErrorCode.LICENSE_RESPONSE_INVALID
+    assert result.code is ErrorCode.LICENSE_API_UNAVAILABLE
+    assert result.unreachable is True
 
 
 def test_failure_payloads_need_no_revalidate_after_or_expiry(root, app_key):
@@ -985,14 +994,14 @@ def test_grace_after_unreachable_5xx_and_timeout(root, store, primed):
 @pytest.mark.parametrize(
     ("status", "document"),
     [
-        (200, {"payload": {"valid": False, "nonce": "x"}}),
+        (200, {"payload": {"valid": False, "error": "LICENSE_INVALID", "nonce": "x"}}),
         (403, {"payload": {"valid": False, "error": "LICENSE_INVALID", "nonce": "x"}}),
     ],
-    ids=["unsigned-200", "lokstep-unsigned-license-invalid"],
+    ids=["on-200", "on-403"],
 )
 def test_invalid_answers_do_not_fall_back(root, store, primed, status, document):
-    # An unsigned answer on 200, or LokSTEP's own unsigned LICENSE_INVALID, is definitive; it must
-    # not reach the stored envelope. (Other unsigned 4xx bodies are outages: ruling R30.)
+    # LokSTEP's own unsigned LICENSE_INVALID is definitive; it must not reach the stored envelope.
+    # (Every other unauthenticated answer is an outage: rulings R30, R33.)
     server = Server(lambda body, request: (status, document))
     with pytest.raises(ValidationFailure) as failure:
         grace(make_client(root, server), store, Clock(ISSUED + timedelta(hours=1)))
@@ -1072,22 +1081,22 @@ def test_license_key_quoted_by_a_response_is_masked(root, caplog):
     echoing = root.certify(app_id=KEY)
     server = Server(lambda body, request: (200, signed(echoing, success_payload(body, app_id=KEY))))
     result = validate(make_client(root, server))
-    assert result.code is ErrorCode.LICENSE_RESPONSE_INVALID
+    assert result.code is ErrorCode.LICENSE_API_UNAVAILABLE
     assert KEY not in result.detail
     assert mask_license_key(KEY) in result.detail
     assert KEY not in caplog.text
 
+    # --- nothing but ValidationFailure escapes ---------------------------------------------------
+    assert result.unreachable is True
 
-# --- nothing but ValidationFailure escapes ---------------------------------------------------
 
-
-def test_unexpected_transport_exception_is_invalid_not_a_traceback(root):
+def test_unexpected_transport_exception_is_unreachable_not_a_traceback(root):
     def answer(body, request):
         raise RuntimeError("surprise")
 
     result = validate(make_client(root, Server(answer)))
-    assert result.code is ErrorCode.LICENSE_RESPONSE_INVALID
-    assert result.unreachable is False
+    assert result.code is ErrorCode.LICENSE_API_UNAVAILABLE
+    assert result.unreachable is True
 
 
 class BrokenStore:
@@ -1494,3 +1503,33 @@ def test_public_names_are_exported():
     ):
         assert name in licensing.__all__
     assert Path(installation.__file__).parent.name == "installation"
+
+
+# --- ruling R33: only authenticated answers are definitive ------------------------------------
+
+
+@pytest.mark.parametrize(
+    "answer",
+    [
+        lambda body, request: httpx.Response(200, text="<html>captive portal</html>"),
+        lambda body, request: httpx.Response(204),
+        lambda body, request: (200, {"payload": {"valid": False, "error": "LICENSE_REVOKED"}}),
+    ],
+    ids=["html-200", "204", "unsigned-claim-200"],
+)
+def test_unauthenticated_answers_start_grace_and_keep_the_stored_envelope(
+    root, store, primed, answer
+):
+    server = Server(answer)
+    result = grace(make_client(root, server), store, Clock(ISSUED + timedelta(hours=2)))
+    assert result.valid is True and result.unreachable is True
+    assert store.load_last_envelope() is not None
+
+
+def test_forged_valid_without_a_stored_answer_is_never_accepted(root, store):
+    forger = Root(kid=root.kid).certify(app_id=DEFAULT_APP_ID)
+    server = Server(lambda body, request: (200, signed(forger, success_payload(body))))
+    with pytest.raises(ValidationFailure) as failure:
+        grace(make_client(root, server), store, Clock(ISSUED))
+    assert failure.value.code is ErrorCode.LICENSE_GRACE_EXPIRED
+    assert store.load_last_envelope() is None

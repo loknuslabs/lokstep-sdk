@@ -6,18 +6,20 @@ Order, stopping at the first refusal:
    manifest file at all);
 2. load the runtime manifest, verify its certificate chain and signature, check its ``app_id``
    against ``lokstep.toml`` and its ``schema_version``;
-3. refuse code-injection paths outside the protected tree (ruling R28, ``code_paths``);
-4. verify the checksum manifest's signature, then every protected file (missing, mismatch,
-   unexpected). Integrity always runs when the build ships a checksum manifest; with
-   ``policy.integrity.required = false`` only a missing one is tolerated (ruling R23);
-5. if ``policy.licensing.required``: get the installation ID, validate the license
+3. verify the checksum manifest's signature;
+4. refuse code-injection paths outside what that manifest protects (ruling R28, ``code_paths``),
+   before the tree's result is trusted;
+5. verify every protected file (missing, mismatch, unexpected). Integrity always runs when the
+   build ships a checksum manifest; with ``policy.integrity.required = false`` only a missing one
+   is tolerated (ruling R23), and step 4 then uses the local ``lokstep.toml`` globs;
+6. if ``policy.licensing.required``: get the installation ID, validate the license
    (``validate_with_grace``: the stored last-valid answer within ``grace_hours`` while LokSTEP is
    unreachable), store the new answer, start the ``Revalidator``;
-6. if ``policy.updates.enabled`` and ``check_on_startup``: check for an update in the background
+7. if ``policy.updates.enabled`` and ``check_on_startup``: check for an update in the background
    and log the result (never blocks, never fails startup);
-7. mark the process validated (``is_validated()``).
+8. mark the process validated (``is_validated()``).
 
-**Dev mode** (D11, R25) skips steps 2-4 and 6: there is no manifest. It still validates a
+**Dev mode** (D11, R25) skips steps 2-5 and 7: there is no manifest. It still validates a
 **development** license key online, against the built-in production API origin and the production
 keyring (never chosen by environment variables), with no offline grace, and logs a loud warning
 on every start.
@@ -57,7 +59,7 @@ from lokstep_runtime.licensing.dev_mode import (
     dev_mode_enabled,
 )
 from lokstep_runtime.licensing.envelope import mask_license_key
-from lokstep_runtime.licensing.revalidator import Revalidator
+from lokstep_runtime.licensing.revalidator import Revalidator, default_on_failure
 from lokstep_runtime.manifest import (
     Keyring,
     load_checksum_manifest,
@@ -107,6 +109,9 @@ class RuntimeConfig:
     - ``env``: the environment to read (defaults to ``os.environ``).
     - ``interpreter``: the paths checked by ruling R28; None means this interpreter's.
     - ``now``: the clock for the offline grace rules (tests).
+    - ``on_failure``: what the revalidator calls once when the license stops being valid
+      (default ``default_on_failure``: log CRITICAL, then ``SIGTERM`` this process). ``guard()``
+      passes its own.
     """
 
     manifest_dir: Path = DEFAULT_MANIFEST_DIR
@@ -117,6 +122,7 @@ class RuntimeConfig:
     env: Mapping[str, str] = field(default_factory=lambda: os.environ, repr=False)
     interpreter: InterpreterPaths | None = None
     now: Callable[[], datetime] = field(default=utc_now, repr=False)
+    on_failure: Callable[[ValidationFailure], None] = field(default=default_on_failure, repr=False)
 
     def __post_init__(self) -> None:
         if self.license_key is None:
@@ -280,6 +286,7 @@ def _start_revalidator(
         store,
         run.license,
         grace_hours,
+        run.config.on_failure or default_on_failure,
         license_key=run.config.license_key,
         build_id=build_id,
         manifest_sha256=manifest_sha256,
@@ -288,15 +295,31 @@ def _start_revalidator(
 
 
 def _integrity(run: _Run, integrity: IntegrityConfig, manifest: RuntimeManifest, keyring) -> None:
-    directory = run.config.manifest_dir
-    if not manifest.policy.integrity.required and _checksum_manifest_absent(directory):
+    """
+    Verify the checksum manifest's signature, refuse code paths outside what it protects (R28),
+    then verify the tree. Without a checksum manifest (tolerated only when the policy does not
+    require one) the code-path checks use the local ``lokstep.toml`` globs.
+    """
+    config = run.config
+    directory = config.manifest_dir
+    checksums = None
+    if manifest.policy.integrity.required or not _checksum_manifest_absent(directory):
+        checksums = load_checksum_manifest(directory, keyring, manifest)
+    if checksums is None:
+        check_code_paths(integrity, config.env, config.interpreter)
         logger.warning(
             "lokstep-runtime build %s ships no checksum manifest and its policy does not require "
             "one: protected files are not verified",
             manifest.build.id,
         )
         return
-    checksums = load_checksum_manifest(directory, keyring, manifest)
+    check_code_paths(
+        integrity,
+        config.env,
+        config.interpreter,
+        include=list(checksums.include),
+        exclude=list(checksums.exclude),
+    )
     verify_integrity(integrity, manifest, checksums)
 
 
@@ -313,7 +336,6 @@ def _validate(run: _Run) -> None:
 
     manifest = load_runtime_manifest(config.manifest_dir, keyring, integrity.app_id)
     run.build, run.policy = _sections(manifest)
-    check_code_paths(integrity, config.env, config.interpreter)
     _integrity(run, integrity, manifest, keyring)
     if manifest.policy.licensing.required:
         _license(run, manifest, keyring)

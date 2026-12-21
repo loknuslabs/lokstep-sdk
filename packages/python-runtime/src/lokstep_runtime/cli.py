@@ -114,7 +114,8 @@ class _UsageError(Exception):
 
 def file_store_factory(env: Mapping[str, str]) -> StoreFactory:
     """The ``validate`` CLI's default store (ruling R4), opened only when licensing runs."""
-    path = Path(env.get(INSTALLATION_FILE_ENV_VAR, DEFAULT_INSTALLATION_FILE))
+    # An empty value means "unset": never the current directory.
+    path = Path(env.get(INSTALLATION_FILE_ENV_VAR) or DEFAULT_INSTALLATION_FILE)
     return lambda: FileInstallationStore(path)
 
 
@@ -177,8 +178,10 @@ def _validate(args: argparse.Namespace) -> int:
     logger = logging.getLogger("lokstep_runtime")
     handler = logging.StreamHandler(sys.stderr)
     handler.setFormatter(_OneLine("%(levelname)s %(message)s"))
-    previous_level = logger.level
+    previous_level, previous_propagate = logger.level, logger.propagate
     logger.addHandler(handler)
+    # The CLI owns stderr: one line per record, even when the root logger has a handler too.
+    logger.propagate = False
     if logger.getEffectiveLevel() > logging.INFO:
         logger.setLevel(logging.INFO)
     try:
@@ -188,6 +191,7 @@ def _validate(args: argparse.Namespace) -> int:
     finally:
         logger.removeHandler(handler)
         logger.setLevel(previous_level)
+        logger.propagate = previous_propagate
     return exit_code_for(result)
 
 

@@ -371,3 +371,59 @@ def test_default_is_used_when_no_handler_is_given(harness: Harness, monkeypatch)
     )
     reval.run()
     assert sent == [signal.SIGTERM]
+
+
+# --- fix round 1 -------------------------------------------------------------------------------
+
+
+def test_m2_a_crash_outside_check_fails_closed(harness: Harness):
+    def broken_sleep(seconds):
+        raise RuntimeError("sleep blew up")
+
+    reval = harness.revalidator(sleep=broken_sleep)
+    reval.run()
+    assert [failure.code for failure in harness.failures] == [ErrorCode.INTERNAL_ERROR]
+    assert _state.is_validated() is False
+    assert reval.failed is True
+
+
+def test_m2_a_crash_in_the_thread_fails_closed(harness: Harness, monkeypatch):
+    hooked = []
+    monkeypatch.setattr(threading, "excepthook", lambda args: hooked.append(args))
+
+    def broken_sleep(seconds):
+        raise RuntimeError("sleep blew up")
+
+    reval = harness.revalidator(sleep=broken_sleep).start()
+    reval._thread.join(5)
+    assert [failure.code for failure in harness.failures] == [ErrorCode.INTERNAL_ERROR]
+    assert hooked == [] and _state.is_validated() is False
+
+
+def test_m3_a_grace_startup_keeps_its_envelope_in_memory(harness: Harness, monkeypatch):
+    harness.server.mode = "down"
+    harness.clock.moment = T0 + timedelta(hours=2)
+    startup = validate_with_grace(
+        harness.client,
+        harness.store,
+        license_key=KEY,
+        build_id=DEFAULT_BUILD_ID,
+        manifest_sha256=SHA,
+        grace_hours=GRACE_HOURS,
+        now=harness.clock,
+    )
+    assert startup.valid and startup.unreachable
+    harness.startup = startup
+    reval = harness.revalidator()
+
+    def broken(*args, **kwargs):
+        raise OSError("store gone")
+
+    monkeypatch.setattr(harness.store, "load_last_envelope", broken)
+    harness.clock.moment = T0 + timedelta(hours=60)
+    assert reval.check() is not None
+    assert harness.failures == []
+    # The remembered envelope gives the same grace end as the stored one: no extension either.
+    harness.clock.moment = startup.grace_until + timedelta(seconds=2)
+    assert reval.check() is None
+    assert [failure.code for failure in harness.failures] == [ErrorCode.LICENSE_GRACE_EXPIRED]
