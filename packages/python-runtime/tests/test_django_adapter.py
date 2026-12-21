@@ -43,6 +43,7 @@ from test_orchestrator import (  # noqa: F401  (fixtures are used by name)
     ISSUED,
     KEY,
     LICENSE_PATH,
+    OFFICIAL_PYTHON_IMAGE_ENV,
     Image,
     LokSTEP,
     cli_image,
@@ -601,6 +602,27 @@ def test_guard_refuses_a_process_not_started_with_python_I_B(served, flags, capl
     assert info.value.code == 2
     assert api.requests == [] and not _state.is_validated()
     assert "UNEXPECTED_PROTECTED_FILE" in caplog.text and "python -I -B" in caplog.text
+
+
+def test_r55_guard_serves_with_the_official_python_image_environment(served):
+    """R55: PYTHON_VERSION, PYTHON_SHA256, ... of python:3.13-slim (and older tags) pass."""
+    image, api = served
+    env = {**OFFICIAL_PYTHON_IMAGE_ENV, "PYTHONDONTWRITEBYTECODE": "1", "PYTHONUNBUFFERED": "1"}
+    guard(config=guard_config(image, env=env), http=http_for(api))
+    assert _state.is_validated()
+
+
+@pytest.mark.parametrize("name", ["PYTHONPATH", "PYTHONWARNINGS", "PYTHONPYCACHEPREFIX"])
+def test_r55_guard_refuses_a_denylisted_variable_in_the_official_image_environment(
+    served, name, caplog
+):
+    image, api = served
+    env = {**OFFICIAL_PYTHON_IMAGE_ENV, name: "/tmp/w"}
+    with pytest.raises(SystemExit) as info:
+        guard(config=guard_config(image, env=env), http=http_for(api))
+    assert info.value.code == 2
+    assert api.requests == [] and not _state.is_validated()
+    assert "UNEXPECTED_PROTECTED_FILE" in caplog.text and name in caplog.text
 
 
 def test_guard_without_an_interpreter_snapshot_judges_this_interpreter(served, monkeypatch):

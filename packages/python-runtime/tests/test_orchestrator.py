@@ -32,7 +32,9 @@ from lokstep_runtime.integrity import build_checksum_document, load_config
 from lokstep_runtime.licensing.revalidator import Revalidator
 from lokstep_runtime.manifest.canonical import canonicalize
 from lokstep_runtime.startup import (
+    CODE_PATH_ENV_VARS,
     LICENSE_KEY_ENV_VAR,
+    REFUSED_PYTHON_ENV_VARS,
     InterpreterPaths,
     RuntimeConfig,
     ValidationResult,
@@ -725,7 +727,7 @@ def test_r28_python_environment_outside_the_root_is_refused(image: Image, name):
 
 @pytest.mark.parametrize("name", ["PYTHONPATH", "PYTHONHOME", "PYTHONUSERBASE", "PYTHONSTARTUP"])
 def test_r53_python_environment_inside_the_root_is_refused_too(image: Image, name):
-    # R53 supersedes R28(c)'s coverage rule: no PYTHON* outside the allow-list, wherever it points.
+    # R53 supersedes R28(c)'s coverage rule: a denylisted PYTHON* is refused wherever it points.
     failure = r28(image, env={name: str(image.root / "core")})
     assert name in failure.detail
 
@@ -1274,22 +1276,87 @@ def test_m7_cli_lines_are_not_duplicated_by_a_root_handler(cli_image: Image, cap
 # --- R53: environment-only code injection (final review C1) ------------------------------------
 
 
-@pytest.mark.parametrize(
-    "name",
-    [
-        "PYTHONPYCACHEPREFIX",
-        "PYTHONPLATLIBDIR",
-        "PYTHONNOUSERSITE",
-        "PYTHONSAFEPATH",
-        "PYTHONWARNINGS",
-        "PYTHONINSPECT",
-        "PYTHONEXECUTABLE",
-        "PYTHONBREAKPOINT",
-    ],
-)
-def test_r53_python_variables_outside_the_allow_list_are_refused(image: Image, name):
+# Ruling R55: the names CPython 3.10-3.14 reads that change which code or bytecode is loaded.
+R55_MINIMUM_DENYLIST = {
+    "PYTHONPATH",
+    "PYTHONHOME",
+    "PYTHONSTARTUP",
+    "PYTHONUSERBASE",
+    "PYTHONPYCACHEPREFIX",
+    "PYTHONPLATLIBDIR",
+    "PYTHONEXECUTABLE",
+    "PYTHONINSPECT",
+    "PYTHONBREAKPOINT",
+    "PYTHONCASEOK",
+    "PYTHON_PRESITE",
+    "PYTHON_FROZEN_MODULES",
+    "PYTHONWARNINGS",
+}
+
+# The ENV of the official python:3.13-slim image (docker-library/python), plus the pip-related
+# PYTHON_* variables older tags set. CPython reads none of these PYTHON_* names.
+OFFICIAL_PYTHON_IMAGE_ENV = {
+    "PATH": "/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+    "LANG": "C.UTF-8",
+    "GPG_KEY": "7169605F62C751356D054A26A821E680E5FA6305",
+    "PYTHON_VERSION": "3.13.1",
+    "PYTHON_SHA256": "9cf9427bee9e2242e3877dd0f6b641c1853ca461f39d6503ce260a59c80bf0d9",
+    "PYTHON_PIP_VERSION": "24.0",
+    "PYTHON_SETUPTOOLS_VERSION": "65.5.1",
+    "PYTHON_GET_PIP_URL": "https://github.com/pypa/get-pip/raw/dbf0c85f76fb6e1ab42aa672ffca6f0a675d9ee4/public/get-pip.py",
+    "PYTHON_GET_PIP_SHA256": "dfe9fd5c28dc98b5ac17979a953ea550cec37ae1b47a5116007395bfacff2ab9",
+}
+
+
+def test_r55_denylist_covers_the_ruling_and_the_r28_names():
+    assert R55_MINIMUM_DENYLIST <= REFUSED_PYTHON_ENV_VARS
+    assert set(CODE_PATH_ENV_VARS) <= REFUSED_PYTHON_ENV_VARS
+    # Only restricting, or not about code loading: never denied.
+    allowed = {"PYTHONSAFEPATH", "PYTHONNOUSERSITE", "PYTHONMALLOC", "PYTHONMALLOCSTATS"}
+    assert not allowed & REFUSED_PYTHON_ENV_VARS
+
+
+@pytest.mark.parametrize("name", sorted(REFUSED_PYTHON_ENV_VARS))
+def test_r55_denylisted_python_variables_are_refused(image: Image, name):
     failure = r28(image, env={name: "1"})
     assert name in failure.detail and "python -I -B" in failure.detail
+    assert refused_environment({name: "1"}) == name
+
+
+def test_r55_official_python_image_environment_is_accepted(image: Image):
+    assert refused_environment(OFFICIAL_PYTHON_IMAGE_ENV) is None
+    image.seal(licensing_required=False, updates_enabled=False)
+    env = {**OFFICIAL_PYTHON_IMAGE_ENV, "PYTHONDONTWRITEBYTECODE": "1", "PYTHONUNBUFFERED": "1"}
+    assert validate(image.config(env=env), http=failing_http()[0]).ok
+
+
+def test_r55_official_python_image_environment_with_a_denylisted_name_is_refused(image: Image):
+    env = {**OFFICIAL_PYTHON_IMAGE_ENV, "PYTHONPATH": "/tmp/w"}
+    assert "PYTHONPATH" in r28(image, env=env).detail
+
+
+def test_r55_python_variables_off_the_denylist_are_accepted(image: Image):
+    image.seal(licensing_required=False, updates_enabled=False)
+    env = {
+        name: "1"
+        for name in (
+            "PYTHONSAFEPATH",
+            "PYTHONNOUSERSITE",
+            "PYTHONMALLOC",
+            "PYTHONMALLOCSTATS",
+            "PYTHONDEVMODE",
+            "PYTHONTRACEMALLOC",
+            "PYTHONPROFILEIMPORTTIME",
+            "PYTHONVERBOSE",
+            "PYTHONINTMAXSTRDIGITS",
+            "PYTHONNODEBUGRANGES",
+            "PYTHON_CPU_COUNT",
+            "PYTHON_COLORS",
+            "PYTHON_SOMETHING_NEW",
+        )
+    }
+    assert refused_environment(env) is None
+    assert validate(image.config(env=env), http=failing_http()[0]).ok
 
 
 @pytest.mark.parametrize(
@@ -1312,7 +1379,7 @@ def test_r53_loader_and_openssl_variables_are_refused_even_empty(image: Image, n
     assert name in failure.detail
 
 
-def test_r53_allowed_python_variables_and_unrelated_variables_are_accepted(image: Image):
+def test_r53_common_python_variables_and_unrelated_variables_are_accepted(image: Image):
     image.seal(licensing_required=False, updates_enabled=False)
     env = {
         "PYTHONDONTWRITEBYTECODE": "1",
@@ -1342,6 +1409,7 @@ def test_r53_refused_environment_reports_the_first_name_sorted():
     assert refused_environment({}) is None
     assert refused_environment({"PYTHONUNBUFFERED": "1", "HOME": "/root"}) is None
     assert refused_environment({"PYTHONWARNINGS": "x", "LD_PRELOAD": "y"}) == "LD_PRELOAD"
+    assert refused_environment({"PYTHONWARNINGS": "x", "PYTHONPATH": "y"}) == "PYTHONPATH"
 
 
 def test_r53_pycache_prefix_is_refused_in_process(image: Image):

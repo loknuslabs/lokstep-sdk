@@ -2,8 +2,8 @@
 
 from lokstep_runtime._state import is_validated
 from lokstep_runtime.startup.code_paths import (
-    ALLOWED_PYTHON_ENV_VARS,
     CODE_PATH_ENV_VARS,
+    REFUSED_PYTHON_ENV_VARS,
     InterpreterPaths,
     check_code_paths,
     refused_environment,
@@ -18,10 +18,10 @@ from lokstep_runtime.startup.orchestrator import (
 from lokstep_runtime.startup.result import ValidationResult, exit_code_for
 
 __all__ = [
-    "ALLOWED_PYTHON_ENV_VARS",
     "CODE_PATH_ENV_VARS",
     "DEFAULT_CONFIG_PATH",
     "LICENSE_KEY_ENV_VAR",
+    "REFUSED_PYTHON_ENV_VARS",
     "InterpreterPaths",
     "RuntimeConfig",
     "StoreSource",

@@ -82,14 +82,19 @@ integrity result when Python could import code that integrity does not cover:
 - `site.getsitepackages()` lists an existing directory other than the protected `purelib`/`platlib`, or
   `sys.path` holds an existing entry outside the app root, `purelib`, `platlib` and the standard library
   (compared by realpath);
-- the environment can load code (ruling R53): any `PYTHON*` variable other than `PYTHONDONTWRITEBYTECODE`,
-  `PYTHONUNBUFFERED`, `PYTHONIOENCODING`, `PYTHONUTF8`, `PYTHONFAULTHANDLER` and `PYTHONHASHSEED` is set
-  (non-empty; Python ignores empty ones), or any `LD_*` / `DYLD_*` variable or `OPENSSL_CONF`,
-  `OPENSSL_MODULES` or `OPENSSL_ENGINES` is present at all. `PYTHONPATH`, `PYTHONPYCACHEPREFIX` (bytecode
-  read from a writable directory), `PYTHONPLATLIBDIR` (a relocated standard library with its own
-  `sitecustomize.py`), `PYTHONNOUSERSITE`, `LD_PRELOAD` (native code, e.g. a faked clock) and an OpenSSL
-  provider config are all refused. `python -I` ignores `PYTHON*` itself, but the validator reads
-  `os.environ`, the environment the server it hands over to inherits, so it refuses before the server starts;
+- the environment can load code (rulings R53, R55): a `PYTHON*` variable that changes which code or bytecode
+  CPython 3.10-3.14 loads, or runs code at startup, is set (non-empty; Python ignores empty ones). These are
+  `PYTHONPATH`, `PYTHONHOME`, `PYTHONSTARTUP`, `PYTHONUSERBASE`, `PYTHONPYCACHEPREFIX` (bytecode read from a
+  writable directory), `PYTHONPLATLIBDIR` (a relocated standard library with its own `sitecustomize.py`),
+  `PYTHONEXECUTABLE`, `PYTHONINSPECT`, `PYTHONBREAKPOINT`, `PYTHONCASEOK`, `PYTHON_PRESITE`,
+  `PYTHON_FROZEN_MODULES`, `PYTHONWARNINGS` (a filter category such as `mod.Cls` imports `mod`) and
+  `PYTHONOPTIMIZE` (`lokstep_runtime.startup.REFUSED_PYTHON_ENV_VARS`). Any `LD_*` / `DYLD_*` variable
+  (`LD_PRELOAD`: native code, e.g. a faked clock) or `OPENSSL_CONF`, `OPENSSL_MODULES` or `OPENSSL_ENGINES`
+  (an OpenSSL provider config) is refused when present at all. Every other `PYTHON*` name is accepted: the
+  official `python` images set `PYTHON_VERSION` and `PYTHON_SHA256` (older tags also `PYTHON_PIP_VERSION`,
+  `PYTHON_GET_PIP_URL`, ...), and `PYTHONUNBUFFERED`, `PYTHONMALLOC`, `PYTHONSAFEPATH` or `PYTHONNOUSERSITE`
+  cannot add code. `python -I` ignores `PYTHON*` itself, but the validator reads `os.environ`, the
+  environment the server it hands over to inherits, so it refuses before the server starts;
 - the interpreter already reads code from elsewhere: `sys.pycache_prefix` is set, or `sys.platlibdir` is not
   `[integrity] platlibdir` (default `lib`; `lokstep-runtime hash` refuses an image whose interpreter
   differs, so set it to `lib64` on Fedora-style Pythons).
@@ -105,8 +110,8 @@ other excluded subtrees are refused). The interpreter's scripts directory (where
 
 So start **every** Python process of the image with `python -I -B` (isolated: no working directory or
 script directory on `sys.path`, no user site, no `PYTHON*` variables; `-B`: no bytecode written into the
-sealed tree, because `-I` also ignores `PYTHONDONTWRITEBYTECODE`), and do not set `PYTHONNOUSERSITE`
-(`-I` already disables the user site):
+sealed tree, because `-I` also ignores `PYTHONDONTWRITEBYTECODE`). `PYTHONNOUSERSITE` is not needed (`-I`
+already disables the user site):
 
 ```dockerfile
 ENV PYTHONDONTWRITEBYTECODE=1
@@ -150,6 +155,11 @@ Whoever controls the container or host can get around it. In particular:
   `SSL_CERT_FILE` and similar variables. Answers are signed and bound to a nonce, build and installation, so
   a hostile proxy or CA can only make LokSTEP look unreachable (the offline-grace case above), never forge a
   valid answer.
+- **`PYTHON*` variables off the denylist.** The environment check refuses the `PYTHON*` variables CPython
+  3.10-3.14 documents as changing which code is loaded; a name added by a later CPython, or one missed, is
+  not refused. That is defence in depth only: under `python -I`, which the guard requires, the interpreter
+  ignores every `PYTHON*` variable. A Python process of the image started without `-I` (a helper script, a
+  console script) honours them, so start every one as `python -I -B`.
 - **Native code and the base image.** `LD_*`, `DYLD_*` and the OpenSSL module variables are refused, and the
   guard requires `python -I -B`. A modified base image (a changed `libc`, `libssl` or `python` binary,
   `/etc/ld.so.preload`), a kernel or container-runtime level hook, or a debugger attached to the process
