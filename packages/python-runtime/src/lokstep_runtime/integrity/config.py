@@ -21,6 +21,7 @@ __all__ = [
     "runtime_closure_globs",
     "DEFAULT_EXCLUDE",
     "DEFAULT_INCLUDE",
+    "DEFAULT_PLATLIBDIR",
     "DEFAULT_ROOT",
     "MANIFEST_EXCLUDES",
     "SITE_PACKAGES_PREFIX",
@@ -52,6 +53,8 @@ SITE_PREFIXES = (SITE_PACKAGES_PREFIX, PLATLIB_PREFIX)
 # not in the signed manifest fails closed. Opting out of site-packages protection still covers:
 RUNTIME_PACKAGE = "lokstep_runtime"
 RUNTIME_DISTRIBUTION = "loknuslabs-lokstep-runtime"
+# ``sys.platlibdir`` expected when ``lokstep.toml`` names none (CPython's default).
+DEFAULT_PLATLIBDIR = "lib"
 STARTUP_HOOK_GLOBS = ("*.pth", "sitecustomize.py", "usercustomize.py")
 # Used when distribution metadata is missing; always unioned with what metadata reports.
 FALLBACK_CLOSURE = (
@@ -83,6 +86,10 @@ class IntegrityConfig:
     protect_site_packages: bool = True
     purelib: Path | None = None
     platlib: Path | None = None
+    # ``sys.platlibdir`` of the image's interpreter ("lib", or "lib64" on Fedora-style builds):
+    # ``[integrity] platlibdir``. ``lokstep-runtime hash`` refuses unless the hashing interpreter
+    # has it, and startup refuses unless the running one does (PYTHONPLATLIBDIR, ruling R53).
+    platlibdir: str = DEFAULT_PLATLIBDIR
 
 
 def _invalid(path: object, detail: str) -> ValidationFailure:
@@ -130,6 +137,16 @@ def load_config(path: Path) -> IntegrityConfig:
     if not isinstance(protect, bool):
         raise _invalid(path, "[integrity] protect_site_packages must be true or false")
 
+    platlibdir = integrity.get("platlibdir", DEFAULT_PLATLIBDIR)
+    if (
+        not isinstance(platlibdir, str)
+        or not platlibdir
+        or "/" in platlibdir
+        or "\\" in platlibdir
+        or platlibdir in (".", "..")
+    ):
+        raise _invalid(path, "[integrity] platlibdir must be a directory name such as lib or lib64")
+
     include = _glob_list(integrity, "include", DEFAULT_INCLUDE, path)
     exclude = _glob_list(integrity, "exclude", DEFAULT_EXCLUDE, path)
     for glob in (*include, *exclude):
@@ -148,6 +165,7 @@ def load_config(path: Path) -> IntegrityConfig:
         include=include,
         exclude=exclude,
         protect_site_packages=protect,
+        platlibdir=platlibdir,
     )
 
 

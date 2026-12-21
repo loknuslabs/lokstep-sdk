@@ -12,7 +12,9 @@ does not hook ``AppConfig.ready`` or middleware.
    process and returns. The process-global ``is_validated()`` flag alone is not enough: only a
    validation this module ran and recorded counts, so nothing that merely flips the flag can
    satisfy the guard;
-3. otherwise runs ``startup.validate()`` in-process with the Django installation store and the
+3. otherwise refuses (``SystemExit(2)``) unless the interpreter runs with ``-I -B``
+   (``sys.flags.isolated`` and ``sys.flags.dont_write_bytecode``, ruling R53), then runs
+   ``startup.validate()`` in-process with the Django installation store and the
    revalidator on. On a refusal it raises ``SystemExit(exit_code)`` (2 integrity, 3 licensing,
    4 manifest/config, 5 internal).
 
@@ -47,11 +49,11 @@ from typing import Any
 import httpx
 
 from lokstep_runtime import _state, _testing
-from lokstep_runtime.errors import ValidationFailure
+from lokstep_runtime.errors import ErrorCode, ValidationFailure
 from lokstep_runtime.installation import InstallationStore
 from lokstep_runtime.licensing.revalidator import Revalidator, default_on_failure
 from lokstep_runtime.manifest.loader import DEFAULT_MANIFEST_DIR
-from lokstep_runtime.startup import RuntimeConfig, exit_code_for, validate
+from lokstep_runtime.startup import InterpreterPaths, RuntimeConfig, exit_code_for, validate
 from lokstep_runtime.startup.orchestrator import DEFAULT_CONFIG_PATH
 
 __all__ = [
@@ -143,6 +145,36 @@ def _continue_locked() -> bool:
     return True
 
 
+def _check_launch_flags(config: RuntimeConfig, *, celery: bool) -> None:
+    """
+    Ruling R53: an enforced server runs under ``python -I -B``. Without ``-I`` the interpreter
+    honours ``PYTHON*`` variables and the working directory on ``sys.path`` before this code ever
+    runs; without ``-B`` it writes bytecode into the sealed tree. Refuse (exit 2) otherwise.
+    """
+    interpreter = config.interpreter or InterpreterPaths.current()
+    missing = [
+        flag
+        for flag, present in (("-I", interpreter.isolated), ("-B", interpreter.dont_write_bytecode))
+        if not present
+    ]
+    if not missing:
+        return
+    failure = ValidationFailure(
+        ErrorCode.UNEXPECTED_PROTECTED_FILE,
+        f"this process was not started with python {' '.join(missing)}: start the server as "
+        "python -I -B -m gunicorn|uvicorn|celery ... (an unisolated interpreter imports from the "
+        "working directory and honours PYTHON* variables before integrity is checked)",
+    )
+    logger.critical(
+        "lokstep-runtime refuses to serve%s: %s: %s (exit %d)",
+        " (celery worker)" if celery else "",
+        failure.code.value,
+        failure.detail,
+        failure.code.exit_code,
+    )
+    raise SystemExit(failure.code.exit_code)
+
+
 def _validate_locked(
     *,
     celery: bool,
@@ -162,6 +194,7 @@ def _validate_locked(
         )
     elif on_failure is not None:
         config = dataclasses.replace(config, on_failure=on_failure)
+    _check_launch_flags(config, celery=celery)
     try:
         result = validate(config, start_revalidator=True, http=http)
     finally:

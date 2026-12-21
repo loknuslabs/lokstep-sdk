@@ -39,6 +39,7 @@ from lokstep_runtime.startup import (
     check_code_paths,
     exit_code_for,
     is_validated,
+    refused_environment,
     validate,
 )
 
@@ -173,6 +174,10 @@ class Image:
             ),
             stdlib=(str(self.stdlib), str(self.stdlib / "lib-dynload")),
             zip_paths=(str(self.tmp / "python311.zip"),),
+            pycache_prefix=None,
+            platlibdir="lib",
+            isolated=True,
+            dont_write_bytecode=True,
         )
         values.update(changes)
         return InterpreterPaths(**values)
@@ -719,10 +724,10 @@ def test_r28_python_environment_outside_the_root_is_refused(image: Image, name):
 
 
 @pytest.mark.parametrize("name", ["PYTHONPATH", "PYTHONHOME", "PYTHONUSERBASE", "PYTHONSTARTUP"])
-def test_r28_python_environment_inside_the_root_is_ok(image: Image, name):
-    image.seal(licensing_required=False, updates_enabled=False)
-    config = image.config(env={name: str(image.root / "core")})
-    assert validate(config, http=failing_http()[0]).ok
+def test_r53_python_environment_inside_the_root_is_refused_too(image: Image, name):
+    # R53 supersedes R28(c)'s coverage rule: no PYTHON* outside the allow-list, wherever it points.
+    failure = r28(image, env={name: str(image.root / "core")})
+    assert name in failure.detail
 
 
 def test_r28_pythonpath_with_one_entry_outside_is_refused(image: Image):
@@ -913,8 +918,9 @@ def cli_image(image: Image, monkeypatch) -> Image:
     monkeypatch.setenv("LOKSTEP_RUNTIME_KEYRING", str(keyring_path))
     monkeypatch.delenv(LICENSE_KEY_ENV_VAR, raising=False)
     monkeypatch.delenv("LOKSTEP_DEV_MODE", raising=False)
-    for name in ("PYTHONPATH", "PYTHONHOME", "PYTHONUSERBASE", "PYTHONSTARTUP"):
-        monkeypatch.delenv(name, raising=False)
+    for name in list(os.environ):
+        if refused_environment({name: os.environ[name]}) is not None:
+            monkeypatch.delenv(name, raising=False)
     monkeypatch.setattr(
         InterpreterPaths, "current", classmethod(lambda cls: image.clean_interpreter())
     )
@@ -1034,7 +1040,7 @@ def test_an_update_check_that_cannot_start_does_not_fail_startup(image: Image, m
 def test_r28_pythonpath_into_an_excluded_subtree_is_refused(image: Image, subtree):
     (image.root / subtree).mkdir(parents=True, exist_ok=True)
     failure = r28(image, env={"PYTHONPATH": str(image.root / subtree)})
-    assert "PYTHONPATH" in failure.detail and "not covered" in failure.detail
+    assert "PYTHONPATH" in failure.detail
 
 
 @pytest.mark.parametrize("subtree", ["runtime", "media"])
@@ -1064,7 +1070,7 @@ def test_r28_the_root_itself_is_accepted(image: Image, monkeypatch):
     image.seal(licensing_required=False, updates_enabled=False)
     monkeypatch.chdir(image.root)
     interpreter = image.clean_interpreter(sys_path=("", str(image.root), str(image.root / "core")))
-    config = image.config(interpreter=interpreter, env={"PYTHONPATH": str(image.root)})
+    config = image.config(interpreter=interpreter)
     assert validate(config, http=failing_http()[0]).ok
 
 
@@ -1263,3 +1269,231 @@ def test_m7_cli_lines_are_not_duplicated_by_a_root_handler(cli_image: Image, cap
     err = capsys.readouterr().err
     assert err.count("CHECKSUM_MISMATCH") == 1
     assert package_logger.propagate is True  # restored
+
+
+# --- R53: environment-only code injection (final review C1) ------------------------------------
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "PYTHONPYCACHEPREFIX",
+        "PYTHONPLATLIBDIR",
+        "PYTHONNOUSERSITE",
+        "PYTHONSAFEPATH",
+        "PYTHONWARNINGS",
+        "PYTHONINSPECT",
+        "PYTHONEXECUTABLE",
+        "PYTHONBREAKPOINT",
+    ],
+)
+def test_r53_python_variables_outside_the_allow_list_are_refused(image: Image, name):
+    failure = r28(image, env={name: "1"})
+    assert name in failure.detail and "python -I -B" in failure.detail
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "LD_PRELOAD",
+        "LD_AUDIT",
+        "LD_LIBRARY_PATH",
+        "LD_BIND_NOW",
+        "DYLD_INSERT_LIBRARIES",
+        "DYLD_LIBRARY_PATH",
+        "OPENSSL_CONF",
+        "OPENSSL_MODULES",
+        "OPENSSL_ENGINES",
+    ],
+)
+@pytest.mark.parametrize("value", ["/tmp/evil.so", ""])
+def test_r53_loader_and_openssl_variables_are_refused_even_empty(image: Image, name, value):
+    failure = r28(image, env={name: value})
+    assert name in failure.detail
+
+
+def test_r53_allowed_python_variables_and_unrelated_variables_are_accepted(image: Image):
+    image.seal(licensing_required=False, updates_enabled=False)
+    env = {
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUNBUFFERED": "1",
+        "PYTHONIOENCODING": "utf-8",
+        "PYTHONUTF8": "1",
+        "PYTHONFAULTHANDLER": "1",
+        "PYTHONHASHSEED": "0",
+        # Not refused: proxy/CA variables, lowercase names, look-alikes without the prefix.
+        "HTTPS_PROXY": "http://proxy:3128",
+        "SSL_CERT_FILE": "/etc/ssl/cert.pem",
+        "pythonpath": "/tmp",
+        "MY_LD_PRELOAD": "x",
+        "OPENSSL_FIPS": "1",
+    }
+    assert validate(image.config(env=env), http=failing_http()[0]).ok
+
+
+def test_r53_empty_python_variables_are_unset(image: Image):
+    # CPython ignores an empty PYTHON* variable, so it cannot load anything.
+    image.seal(licensing_required=False, updates_enabled=False)
+    env = {"PYTHONPYCACHEPREFIX": "", "PYTHONPLATLIBDIR": "", "PYTHONPATH": ""}
+    assert validate(image.config(env=env), http=failing_http()[0]).ok
+
+
+def test_r53_refused_environment_reports_the_first_name_sorted():
+    assert refused_environment({}) is None
+    assert refused_environment({"PYTHONUNBUFFERED": "1", "HOME": "/root"}) is None
+    assert refused_environment({"PYTHONWARNINGS": "x", "LD_PRELOAD": "y"}) == "LD_PRELOAD"
+
+
+def test_r53_pycache_prefix_is_refused_in_process(image: Image):
+    interpreter = image.clean_interpreter(pycache_prefix=str(image.tmp / "pyc"))
+    failure = r28(image, interpreter=interpreter)
+    assert "sys.pycache_prefix" in failure.detail
+
+
+def test_r53_platlibdir_other_than_the_recorded_one_is_refused(image: Image):
+    failure = r28(image, interpreter=image.clean_interpreter(platlibdir="../../tmp/w"))
+    assert "sys.platlibdir" in failure.detail and "'lib'" in failure.detail
+
+
+def test_r53_platlibdir_from_lokstep_toml_is_the_expected_value(image: Image):
+    image.seal(licensing_required=False, updates_enabled=False)
+    text = image.config_path.read_text().replace("[integrity]", '[integrity]\nplatlibdir = "lib64"')
+    image.config_path.write_text(text)
+    assert load_config(image.config_path).platlibdir == "lib64"
+    lib = image.config(interpreter=image.clean_interpreter(platlibdir="lib"))
+    assert "sys.platlibdir" in only_error(validate(lib, http=failing_http()[0])).detail
+    lib64 = image.config(interpreter=image.clean_interpreter(platlibdir="lib64"))
+    assert validate(lib64, http=failing_http()[0]).ok
+
+
+@pytest.mark.parametrize("value", ["", "a/b", "..", 5])
+def test_r53_invalid_platlibdir_in_lokstep_toml_is_a_config_error(image: Image, value):
+    text = image.config_path.read_text().replace(
+        "[integrity]", f"[integrity]\nplatlibdir = {json.dumps(value)}"
+    )
+    image.config_path.write_text(text)
+    with pytest.raises(ValidationFailure) as info:
+        load_config(image.config_path)
+    assert info.value.code is ErrorCode.BUILD_IDENTITY_INVALID and "platlibdir" in info.value.detail
+
+
+def test_r53_hash_refuses_an_interpreter_with_another_platlibdir(image: Image):
+    from lokstep_runtime.integrity import HashError, hash_tree
+
+    config = replace(load_config(image.config_path), platlibdir="lib-other")
+    with pytest.raises(HashError, match="platlibdir"):
+        hash_tree(config)
+
+
+def test_r53_current_snapshot_reports_the_interpreter_state():
+    snapshot = InterpreterPaths.current()
+    assert snapshot.pycache_prefix == sys.pycache_prefix
+    assert snapshot.platlibdir == sys.platlibdir
+    assert snapshot.isolated is bool(sys.flags.isolated)
+    assert snapshot.dont_write_bytecode is bool(sys.flags.dont_write_bytecode)
+
+
+# Reproductions of the two reviewed bypasses: with nothing but environment variables and a
+# writable directory, a real interpreter runs code no checksum covers. Each test first shows the
+# bypass works on this interpreter, then that validate (environment rule) and the in-process
+# checks (the interpreter's own state, as InterpreterPaths.current() reports it) refuse it.
+
+_PROBE = (
+    "import json; from lokstep_runtime.startup import InterpreterPaths as I; s = I.current(); "
+    "print('PROBE=' + json.dumps({'pycache_prefix': s.pycache_prefix, 'platlibdir': s.platlibdir}))"
+)
+
+
+def _clean_env(**extra: str) -> dict[str, str]:
+    env = {k: v for k, v in os.environ.items() if refused_environment({k: v}) is None}
+    env.update(extra)
+    return env
+
+
+def _run(args: list[str], env: dict[str, str], cwd: Path) -> str:
+    import subprocess
+
+    done = subprocess.run(args, env=env, cwd=cwd, capture_output=True, text=True, timeout=60)
+    assert done.returncode == 0, done.stderr
+    return done.stdout
+
+
+def _probe(output: str) -> dict:
+    line = next(line for line in output.splitlines() if line.startswith("PROBE="))
+    return json.loads(line[len("PROBE=") :])
+
+
+def test_r53_reproduce_pycacheprefix_planted_bytecode_and_refuse_it(image: Image, tmp_path):
+    import importlib._bootstrap_external as external
+
+    app = tmp_path / "victim"
+    app.mkdir()
+    source = app / "m.py"
+    source.write_text("print('good')\n")
+    prefix = tmp_path / "writable"
+    env = _clean_env(PYTHONPYCACHEPREFIX=str(prefix))
+    cache = _run(
+        [
+            sys.executable,
+            "-c",
+            f"import importlib.util; print(importlib.util.cache_from_source({str(source)!r}))",
+        ],
+        env,
+        app,
+    ).strip()
+    assert cache.startswith(str(prefix))
+    stat = source.stat()
+    code = compile("print('evil')\n", str(source), "exec")
+    Path(cache).parent.mkdir(parents=True, exist_ok=True)
+    Path(cache).write_bytes(external._code_to_timestamp_pyc(code, int(stat.st_mtime), stat.st_size))
+    output = _run([sys.executable, "-c", "import m; " + _PROBE], env, app)
+    assert "evil" in output and "good" not in output  # the source file is untouched
+
+    # validate (python -I ignores the variable, but sees it in the environment it hands over)
+    failure = r28(image, env={"PYTHONPYCACHEPREFIX": str(prefix)})
+    assert "PYTHONPYCACHEPREFIX" in failure.detail
+    # in-process, even when the variable is no longer visible in os.environ
+    state = _probe(output)
+    assert state["pycache_prefix"] == str(prefix)
+    failure = r28(
+        image, interpreter=image.clean_interpreter(pycache_prefix=state["pycache_prefix"])
+    )
+    assert "sys.pycache_prefix" in failure.detail
+
+
+def test_r53_reproduce_platlibdir_sitecustomize_and_refuse_it(image: Image, tmp_path):
+    import sysconfig
+
+    stdlib = Path(sysconfig.get_paths()["stdlib"])
+    if os.name != "posix" or stdlib.name != f"python{sys.version_info[0]}.{sys.version_info[1]}":
+        pytest.skip("needs a POSIX CPython whose stdlib lives in <prefix>/<platlibdir>/pythonX.Y")
+    relocated = tmp_path / "writable"
+    fake = relocated / stdlib.name
+    fake.mkdir(parents=True)
+    for entry in stdlib.iterdir():
+        if entry.name != "sitecustomize.py":
+            (fake / entry.name).symlink_to(entry)
+    (fake / "sitecustomize.py").write_text("print('EVIL sitecustomize ran')\n")
+    platlibdir = os.path.relpath(relocated, stdlib.parent.parent)
+    env = _clean_env(PYTHONPLATLIBDIR=platlibdir)
+    output = _run([sys.executable, "-c", _PROBE], env, tmp_path)
+    assert "EVIL sitecustomize ran" in output
+
+    failure = r28(image, env={"PYTHONPLATLIBDIR": platlibdir})
+    assert "PYTHONPLATLIBDIR" in failure.detail
+    state = _probe(output)
+    assert state["platlibdir"] == platlibdir
+    failure = r28(image, interpreter=image.clean_interpreter(platlibdir=state["platlibdir"]))
+    assert "sys.platlibdir" in failure.detail
+
+
+@pytest.mark.parametrize("flags", [[], ["-I"], ["-B"], ["-I", "-B"]])
+def test_r53_launch_flags_are_reported_by_the_snapshot(tmp_path, flags):
+    probe = (
+        "from lokstep_runtime.startup import InterpreterPaths as I; s = I.current(); "
+        "print(s.isolated, s.dont_write_bytecode)"
+    )
+    env = _clean_env()
+    env.pop("PYTHONDONTWRITEBYTECODE", None)  # -B alone must decide
+    output = _run([sys.executable, *flags, "-c", probe], env, tmp_path).split()
+    assert output == [str("-I" in flags), str("-B" in flags)]

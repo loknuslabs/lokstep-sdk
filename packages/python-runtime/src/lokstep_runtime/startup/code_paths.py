@@ -17,13 +17,25 @@ b. ``site.getsitepackages()`` lists an existing directory other than the protect
    importable: no ``*.py``, ``*.pyc``, ``*.pyd``, ``*.so`` or ``*.pth`` file and no subdirectory
    (ruling R32). That rule is applied before root coverage (ruling R34): an in-root venv's
    scripts directory (``/app/.venv/bin`` with ``.venv/**`` excluded) is accepted while clean;
-c. ``PYTHONPATH``, ``PYTHONHOME``, ``PYTHONUSERBASE`` or ``PYTHONSTARTUP`` is set (non-empty) to
-   anything outside the protected root, or inside it but not covered by the checksum manifest.
-   Every ``PYTHONPATH`` entry must be, and an empty entry (the current directory) is refused.
+c. the environment can load code the integrity check never sees (ruling R53): any ``PYTHON*``
+   variable other than ``ALLOWED_PYTHON_ENV_VARS`` is set (non-empty; CPython ignores empty ones),
+   or any ``LD_*``/``DYLD_*`` variable (the dynamic loader: ``LD_PRELOAD``, ``LD_AUDIT``,
+   ``LD_LIBRARY_PATH``, ...) or ``OPENSSL_CONF``/``OPENSSL_MODULES``/``OPENSSL_ENGINES`` (an
+   OpenSSL provider ``.so`` loaded when ``ssl`` starts) is present at all. The validator runs
+   under ``python -I``, which ignores ``PYTHON*`` itself, but it reads ``os.environ``: the
+   environment the server it hands over to inherits. ``PYTHONPYCACHEPREFIX`` (bytecode read from
+   outside the tree) and ``PYTHONPLATLIBDIR`` (a relocated standard library, ``sitecustomize``
+   included) are the reproduced bypasses;
+d. this interpreter already reads code from outside the tree: ``sys.pycache_prefix`` is set
+   (``PYTHONPYCACHEPREFIX``, ``-X pycache_prefix``), or ``sys.platlibdir`` differs from
+   ``[integrity] platlibdir`` (default ``lib``), which ``lokstep-runtime hash`` confirmed for the
+   image's interpreter.
 
-The refusal is ``UNEXPECTED_PROTECTED_FILE`` (exit 2) with a detail naming the path. Run the
-validator with ``python -I`` (no script directory, no user site, no ``PYTHON*`` variables) and set
-``PYTHONNOUSERSITE=1`` in the image.
+The refusal is ``UNEXPECTED_PROTECTED_FILE`` (exit 2) with a detail naming the path or variable.
+Start every Python process of the image with ``python -I -B`` (no script directory, no user site,
+no ``PYTHON*`` variables, no bytecode writes); the Django integration's ``guard()`` refuses to
+serve otherwise. These checks run inside the interpreter they judge: code that ran before them
+(a patched interpreter, a modified base image) is out of reach (design D15).
 
 ``InterpreterPaths`` is a snapshot of the interpreter's paths; tests pass their own.
 """
@@ -37,7 +49,6 @@ import sysconfig
 import unicodedata
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
-from pathlib import Path
 
 from lokstep_runtime.errors import ErrorCode, ValidationFailure
 from lokstep_runtime.integrity import config as integrity_config
@@ -45,10 +56,33 @@ from lokstep_runtime.integrity._walk import compile_matcher, split_globs
 from lokstep_runtime.integrity.config import IntegrityConfig, effective_globs
 from lokstep_runtime.manifest._encoding import safe_repr
 
-__all__ = ["CODE_PATH_ENV_VARS", "InterpreterPaths", "check_code_paths"]
+__all__ = [
+    "ALLOWED_PYTHON_ENV_VARS",
+    "CODE_PATH_ENV_VARS",
+    "REFUSED_ENV_PREFIXES",
+    "REFUSED_ENV_VARS",
+    "InterpreterPaths",
+    "check_code_paths",
+    "refused_environment",
+]
 
+# The PYTHON* variables a protected process may see: none of them can add an import location.
+ALLOWED_PYTHON_ENV_VARS = frozenset(
+    {
+        "PYTHONDONTWRITEBYTECODE",
+        "PYTHONUNBUFFERED",
+        "PYTHONIOENCODING",
+        "PYTHONUTF8",
+        "PYTHONFAULTHANDLER",
+        "PYTHONHASHSEED",
+    }
+)
+# Refused whenever present, even empty: the dynamic loader and OpenSSL read them before Python.
+REFUSED_ENV_PREFIXES = ("LD_", "DYLD_")
+REFUSED_ENV_VARS = ("OPENSSL_CONF", "OPENSSL_MODULES", "OPENSSL_ENGINES")
+# Kept for callers of the R28 API: these are refused like every other non-allowed PYTHON* name.
 CODE_PATH_ENV_VARS = ("PYTHONPATH", "PYTHONHOME", "PYTHONUSERBASE", "PYTHONSTARTUP")
-_ADVICE = "run the validator with python -I and set PYTHONNOUSERSITE=1"
+_ADVICE = "start Python as python -I -B"
 
 
 @dataclass(frozen=True)
@@ -66,6 +100,13 @@ class InterpreterPaths:
     stdlib: tuple[str, ...]
     zip_paths: tuple[str, ...]
     scripts: str | None = None
+    # ``sys.pycache_prefix`` and ``sys.platlibdir`` (rule d).
+    pycache_prefix: str | None = None
+    platlibdir: str = integrity_config.DEFAULT_PLATLIBDIR
+    # ``sys.flags.isolated`` / ``sys.flags.dont_write_bytecode`` (``python -I -B``): required by
+    # ``guard()`` only, so the snapshot defaults to the unsafe answer.
+    isolated: bool = False
+    dont_write_bytecode: bool = False
 
     @classmethod
     def current(cls) -> InterpreterPaths:
@@ -92,6 +133,10 @@ class InterpreterPaths:
             stdlib=tuple(dict.fromkeys(path for path in stdlib if path)),
             zip_paths=tuple(sorted(zips)),
             scripts=paths.get("scripts"),
+            pycache_prefix=sys.pycache_prefix,
+            platlibdir=sys.platlibdir,
+            isolated=bool(sys.flags.isolated),
+            dont_write_bytecode=bool(sys.flags.dont_write_bytecode),
         )
 
 
@@ -256,27 +301,36 @@ def check_code_paths(
             f"site-packages and the standard library ({_ADVICE})"
         )
 
-    # (c) the interpreter's environment variables.
-    for name in CODE_PATH_ENV_VARS:
-        value = env.get(name)
-        if not value:
-            continue
-        entries = value.split(os.pathsep) if name == "PYTHONPATH" else [value]
-        for entry in entries:
-            if not entry:
-                raise _refuse(
-                    f"{name} holds an empty entry (the current directory), outside the protected "
-                    f"root {_show(root)} ({_ADVICE})"
-                )
-            real = _real(Path(entry))
-            protected = coverage.file(real) if name == "PYTHONSTARTUP" else coverage.directory(real)
-            if protected is None:
-                raise _refuse(
-                    f"{name} points outside the protected root {_show(root)}: "
-                    f"{_show(entry)} ({_ADVICE})"
-                )
-            if not protected:
-                raise _refuse(
-                    f"{name} points at {_show(entry)}, inside the root but not covered by the "
-                    f"checksum manifest (an excluded or unlisted path) ({_ADVICE})"
-                )
+    # (c) the environment (ruling R53).
+    refused = refused_environment(env)
+    if refused is not None:
+        raise _refuse(
+            f"the environment variable {_show(refused)} is set: it can make this interpreter, or "
+            "a server started from this environment, load code the integrity check never sees "
+            f"(only {', '.join(sorted(ALLOWED_PYTHON_ENV_VARS))} may be set among PYTHON* "
+            f"variables; LD_*, DYLD_* and {', '.join(REFUSED_ENV_VARS)} never) ({_ADVICE})"
+        )
+
+    # (d) what this interpreter already reads from outside the tree.
+    if interpreter.pycache_prefix is not None:
+        raise _refuse(
+            f"sys.pycache_prefix is {_show(interpreter.pycache_prefix)}: bytecode would be read "
+            "from outside the protected tree (PYTHONPYCACHEPREFIX or -X pycache_prefix) "
+            f"({_ADVICE})"
+        )
+    if interpreter.platlibdir != config.platlibdir:
+        raise _refuse(
+            f"sys.platlibdir is {_show(interpreter.platlibdir)}, not {_show(config.platlibdir)} "
+            "(lokstep.toml [integrity] platlibdir, confirmed at hash time): the standard library "
+            f"would be read from elsewhere (PYTHONPLATLIBDIR) ({_ADVICE})"
+        )
+
+
+def refused_environment(env: Mapping[str, str]) -> str | None:
+    """The first (sorted) variable of ``env`` that rule (c) refuses, or None."""
+    for name in sorted(env):
+        if name.startswith(REFUSED_ENV_PREFIXES) or name in REFUSED_ENV_VARS:
+            return name
+        if name.startswith("PYTHON") and name not in ALLOWED_PYTHON_ENV_VARS and env[name]:
+            return name
+    return None

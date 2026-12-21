@@ -5,6 +5,7 @@ from __future__ import annotations
 import os
 import posixpath
 import re
+import sys
 from pathlib import Path
 
 from lokstep_runtime.integrity import config as _config
@@ -164,8 +165,17 @@ def hash_tree(config: IntegrityConfig) -> dict[str, str]:
     NFC-normalized POSIX paths relative to ``config.root`` (``@site-packages/...`` and
     ``@platlib/...`` for the interpreter's library directories). Symlinks are recorded, never
     followed. Unreadable files, sourceless ``.pyc`` files and a missing ``lokstep_runtime``
-    install (wrong interpreter) raise ``HashError``.
+    install (wrong interpreter) raise ``HashError``, and so does an interpreter whose
+    ``sys.platlibdir`` is not ``config.platlibdir`` (the value startup will require).
     """
+    if sys.platlibdir != config.platlibdir:
+        # Startup refuses an interpreter whose platlibdir differs from lokstep.toml's (R53): say so
+        # here, where the image is built, instead of at the customer's first start.
+        raise HashError(
+            f"this interpreter's sys.platlibdir is {safe_repr(sys.platlibdir)}, but lokstep.toml "
+            f"expects {safe_repr(config.platlibdir)}: set [integrity] platlibdir = "
+            f"{safe_repr(sys.platlibdir)} (and never set PYTHONPLATLIBDIR)"
+        )
     include, exclude = effective_globs(config)
     try:
         entries = protected_entries(config, include, exclude, audit_code=True)

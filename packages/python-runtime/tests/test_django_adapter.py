@@ -584,6 +584,42 @@ def guard_config(image: Image, **changes):
     return image.config(store=lambda: DjangoInstallationStore(), **changes)
 
 
+@pytest.mark.parametrize(
+    "flags",
+    [
+        {"isolated": False},
+        {"dont_write_bytecode": False},
+        {"isolated": False, "dont_write_bytecode": False},
+    ],
+)
+def test_guard_refuses_a_process_not_started_with_python_I_B(served, flags, caplog):
+    """R53: the wsgi/asgi entry points and Celery hooks refuse unless the server runs -I -B."""
+    image, api = served
+    config = guard_config(image, interpreter=image.clean_interpreter(**flags))
+    with pytest.raises(SystemExit) as info:
+        guard(config=config, http=http_for(api))
+    assert info.value.code == 2
+    assert api.requests == [] and not _state.is_validated()
+    assert "UNEXPECTED_PROTECTED_FILE" in caplog.text and "python -I -B" in caplog.text
+
+
+def test_guard_without_an_interpreter_snapshot_judges_this_interpreter(served, monkeypatch):
+    image, api = served
+    seen = []
+
+    def current(cls):
+        seen.append(cls)
+        return image.clean_interpreter(isolated=False)
+
+    monkeypatch.setattr(guard_module.InterpreterPaths, "current", classmethod(current))
+    monkeypatch.setattr(
+        guard_module, "_default_config", lambda **kwargs: guard_config(image, interpreter=None)
+    )
+    with pytest.raises(SystemExit) as info:
+        guard(http=http_for(api))
+    assert info.value.code == 2 and seen
+
+
 def test_guard_raises_system_exit_2_on_tampering(served):
     image, api = served
     (image.root / "main.py").write_text("tampered")

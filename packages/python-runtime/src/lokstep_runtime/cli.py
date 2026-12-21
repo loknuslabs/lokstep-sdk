@@ -14,9 +14,9 @@ orchestrator calls only when licensing runs, after integrity has passed: only th
 up, the verified app root put on ``sys.path`` and ``migrate lokstep_runtime`` run. The app's own
 migrations are never run.
 
-Run it as ``python -I -m lokstep_runtime validate`` (or ``python -I "$(command -v
-lokstep-runtime)" validate``) with ``PYTHONNOUSERSITE=1``: ruling R28 refuses to start when the
-interpreter can import code from outside the protected tree.
+Run it as ``python -I -B -m lokstep_runtime validate`` (or ``python -I -B "$(command -v
+lokstep-runtime)" validate``): rulings R28/R53 refuse to start when the interpreter, or the
+environment the server will inherit, can import code from outside the protected tree.
 """
 
 from __future__ import annotations
