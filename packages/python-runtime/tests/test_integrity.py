@@ -658,6 +658,15 @@ IMPORTABLE_EXCLUDES = [
     "Caf\u00e9*",
     "[! -~]*.py",
     "[!\x01-\x7f]*.py",
+    # Fix round 2: a site directory runs a file named exactly ".pth" (empty stem).
+    "@site-packages/.pth",
+    "@platlib/.pth",
+    "@site-packages/?pth",
+    "@site-packages/[.]pth",
+    "@site-packages/?[p]th",
+    "@site-packages/[!a]pth",
+    "@site-packages/.[p]th",
+    "@site-packages/[.-0]pth",
 ]
 ALLOWED_EXCLUDES = [
     "media/**",
@@ -681,6 +690,9 @@ ALLOWED_EXCLUDES = [
     "lokstep/runtime-manifest.json",
     "lokstep/runtime-manifest.json.sig",
     "media/Caf\u00e9/**",
+    ".pth",  # under the app root a bare ".pth" is not a startup hook, and not a module
+    ".py",
+    "@site-packages/.py",  # an empty module name is not importable
     "docs/\u00e9t\u00e9.md",
 ]
 
@@ -749,6 +761,90 @@ def test_r35_excluded_bytecode_cannot_hide_a_tampered_pyc(tree: IntegrityConfig)
 @pytest.mark.parametrize(("glob", "path"), [("a[!x]b", "a/b"), ("a[^x]b", "a/b")])
 def test_character_classes_never_match_slash(glob: str, path: str):
     assert not re.fullmatch(glob_to_regex(glob), path, re.DOTALL)
+
+
+INVALID_CLASS_GLOBS = ["*[z-a]py", "[a-\\]py", "x[9-0]", "@site-packages/[z-a].pth"]
+
+
+@pytest.mark.parametrize("glob", INVALID_CLASS_GLOBS)
+def test_r38_reversed_ranges_are_glob_errors_everywhere(tree: IntegrityConfig, glob: str):
+    from lokstep_runtime.integrity._glob import GlobError
+
+    with pytest.raises(GlobError):
+        glob_to_regex(glob)
+    assert unsafe_exclude_reason(glob) is not None  # a reason, never re.error
+    with pytest.raises(HashError):
+        hash_tree(make_config(tree.root, exclude=["media/**", glob]))
+    manifest = signed(tree)
+    manifest["exclude"] = [*manifest["exclude"], glob]
+    assert code_of(tree, manifest) is ErrorCode.CHECKSUM_MANIFEST_INVALID
+
+
+def test_r38_a_regex_error_while_verifying_is_manifest_invalid(tree: IntegrityConfig, monkeypatch):
+    from lokstep_runtime.integrity import verifier
+
+    def broken(*args, **kwargs):
+        raise re.error("bad class")
+
+    monkeypatch.setattr(verifier, "protected_entries", broken)
+    assert code_of(tree, signed(tree)) is ErrorCode.CHECKSUM_MANIFEST_INVALID
+
+
+# Single-segment class forms: glob_to_regex must agree with fnmatch (R38).
+FNMATCH_FORMS = [
+    "[abc]",
+    "[!abc]",
+    "[a-c]",
+    "[!a-c]",
+    "[-a]",
+    "[a-]",
+    "[!-a]",
+    "[!a-]",
+    "[!-z]",
+    "[!--0]",
+    "[--0]",
+    "[.-0]",
+    "[]a]",
+    "[!]a]",
+    "[]]",
+    "[!]]",
+    "[]",
+    "[!]",
+    "[",
+    "x[",
+    "[x",
+    "[^x]",
+    "[^]",
+    "[\\]",
+    "[\\a]",
+    "[a-c-e]",
+    "[!a-c-e]",
+    "[*]",
+    "[?]",
+    "[.]",
+    "[!.]",
+    "[\u00e9-\u00fc]",
+    "[!\u00e9]",
+    "x[ab]y",
+    "[ab][!c]",
+    "*[!-z]",
+    "?[]x]?",
+]
+
+
+@pytest.mark.parametrize("glob", FNMATCH_FORMS)
+def test_r38_classes_follow_fnmatch(glob: str):
+    import fnmatch
+
+    chars = [chr(code) for code in range(0x20, 0x7F) if chr(code) != "/"]
+    chars += ["\u00e9", "\u00f0", "\u00fc", "\u00fd"]
+    names = set(chars)
+    names |= {a + b for a in "ab-z]x[" for b in "abcxyz-.]["}
+    names |= {glob, "x[", "[x", "[]", "[!]", "[^]", "xaby", "xcy", "ac", "ab", "a]x", "a]xb"}
+    pattern = glob_to_regex(glob)
+    for name in sorted(names):
+        expected = fnmatch.fnmatchcase(name, glob)
+        assert bool(re.fullmatch(pattern, name, re.DOTALL)) is expected, (glob, name)
 
 
 SLASH_CLASSES = ["a[/]b", "**/*[./]py", "**/*[./]pyc", "**/__pycache_[_/]/**", "x[!a/]y"]

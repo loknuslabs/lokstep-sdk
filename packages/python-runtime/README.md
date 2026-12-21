@@ -144,7 +144,8 @@ protect_site_packages = true     # default: every file of purelib/platlib
 
 Globs are root-relative POSIX paths (`@site-packages/...` and `@platlib/...` for the interpreter library
 directories): `*` and `?` never cross `/`, a whole `**` segment matches any depth, `[abc]`/`[!abc]` are
-character classes. The four signed manifest files are always excluded. CI signs the effective globs, and
+character classes read as `fnmatch` reads them (`!` negates, `^` is a literal, a leading `]` and a leading or
+trailing `-` are literals). A class may not contain `/`, and a reversed range (`[z-a]`) is refused. The four signed manifest files are always excluded. CI signs the effective globs, and
 startup uses the signed ones, never a later local edit.
 
 **Excludes may not hide importable code** (ruling R35). These are refused, with `BUILD_IDENTITY_INVALID`
@@ -161,7 +162,8 @@ a signed checksum manifest:
 match `éx.py`), case-sensitively. A character class may not contain `/` (`*[./]py` is refused), in includes
 and excludes alike. Under
 the app root a name starting with `.` does not count (it cannot be imported as a module, so `.env*` is
-fine); under `@site-packages/`/`@platlib/` it does (hidden `.pth` files run before Python 3.13).
+fine); under `@site-packages/`/`@platlib/` it does (hidden `.pth` files run before Python 3.13), including a
+file named just `.pth`. A bare `.py`, `.pyc`, `.pyd` or `.so` names no module and is not refused.
 
 Still allowed: directory subtrees ending `/**` that name a directory (`media/**`, `**/node_modules/**`,
 `.venv/**`) and non-importable files (`*.log`, `docs/*.md`).

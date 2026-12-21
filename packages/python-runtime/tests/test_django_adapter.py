@@ -542,6 +542,13 @@ def test_refusals_reach_stderr_when_the_project_logging_takes_the_logger(db_file
     assert "LICENSE_REVOKED" in stderr and "refused-by-the-test" in stderr
 
 
+def test_a_failed_setup_still_reaches_stderr(db_files: Path):
+    """Fix round 2 (M2): setup applies LOGGING, then app loading fails; the refusal is on stderr."""
+    report, stderr = run_cli_in_a_fresh_process(db_files, "open", "django_project.settings_broken")
+    assert report["code"] == 3
+    assert "INSTALLATION_ID_UNAVAILABLE" in stderr and "Django could not be set up" in stderr
+
+
 def test_lokstep_validate_management_command(cli_image: Image, lokstep_api):
     args = ["--dir", str(cli_image.manifest_dir), "--config", str(cli_image.config_path)]
     call_command("lokstep_validate", *args)

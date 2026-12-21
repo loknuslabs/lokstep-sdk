@@ -53,11 +53,14 @@ def _setup() -> None:
     import django
     from django.apps import apps
 
-    if not apps.ready:
-        django.setup()
-    # The CLI owns stderr: the project's LOGGING (applied by setup) may disable the runtime's
-    # logger or replace its handlers; refusal lines must still reach stderr (M8).
-    reattach_cli_log_handler()
+    try:
+        if not apps.ready:
+            django.setup()
+    finally:
+        # The CLI owns stderr: setup applies the project's LOGGING (before loading the apps, so
+        # also when loading them fails), which may disable the runtime's logger or replace its
+        # handlers; refusal lines must still reach stderr.
+        reattach_cli_log_handler()
 
 
 def store_factory(

@@ -171,7 +171,7 @@ def hash_tree(config: IntegrityConfig) -> dict[str, str]:
         entries = protected_entries(config, include, exclude, audit_code=True)
     except HashError:
         raise
-    except (TreeError, ValueError) as error:
+    except (TreeError, ValueError, re.error) as error:
         raise HashError(f"cannot hash {error}") from None
     runtime_prefix = f"{SITE_PACKAGES_PREFIX}{RUNTIME_PACKAGE}/"
     if not any(key.startswith(runtime_prefix) for key in entries):

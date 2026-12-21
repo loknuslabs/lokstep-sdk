@@ -18,16 +18,60 @@ class GlobError(ValueError):
     """A glob that is not a valid pattern (for example ``[z-a]``)."""
 
 
+def parse_class(text: str, start: int) -> tuple[int, str] | None:
+    """
+    The character class opening at ``text[start] == "["``, read the way ``fnmatch`` reads it
+    (ruling R38): ``!`` right after ``[`` negates (``^`` is a literal), a ``]`` right after
+    ``[`` or ``[!`` is a literal, ``-`` is a literal first or last, ``a-z`` is a range, and a
+    backslash is a literal.
+    Returns ``(index after the closing ], regex)``, or None when there is no closing ``]`` (then
+    ``[`` is a literal). The regex never matches ``/``. Raises ``GlobError`` for a class holding
+    ``/`` (it would span two path segments) or a reversed range such as ``z-a`` (fnmatch would
+    silently drop it; a manifest glob must mean what it says).
+    """
+    j = start + 1
+    negate = j < len(text) and text[j] == "!"
+    if negate:
+        j += 1
+    body_start = j
+    if j < len(text) and text[j] == "]":
+        j += 1
+    close = text.find("]", j)
+    if close == -1:
+        return None
+    body = text[body_start:close]
+    if "/" in body:
+        raise GlobError(f"invalid glob {text[:80]!r}: a character class may not contain '/'")
+    items: list[str] = []
+    k = 0
+    while k < len(body):
+        if k + 2 < len(body) and body[k + 1] == "-":
+            low, high = body[k], body[k + 2]
+            if low > high:
+                raise GlobError(
+                    f"invalid glob {text[:80]!r}: reversed range {low}-{high} in a character class"
+                )
+            items.append(f"{re.escape(low)}-{re.escape(high)}")
+            k += 3
+        else:
+            items.append(re.escape(body[k]))
+            k += 1
+    members = "".join(items)
+    # A class never matches "/", so it cannot cross a directory boundary.
+    regex = f"[^/{members}]" if negate else f"(?!/)[{members}]"
+    return close + 1, regex
+
+
 def glob_to_regex(glob: str) -> str:
     """
     Translate a manifest glob to a regex (use with ``re.fullmatch`` and ``re.DOTALL``).
 
     ``*`` and ``?`` never cross ``/``. ``**`` as a whole path segment matches any depth: ``**/``
     matches zero or more directories, a trailing ``/**`` matches everything below. ``**`` inside
-    a segment acts as ``*``. ``[abc]``/``[!abc]`` are character classes; a ``[`` with no
-    closing ``]`` is a literal. A class may not contain ``/`` (``GlobError``): it would otherwise
-    span two path segments as one class, so ``*[./]py`` would mean ``*.py`` to the regex while a
-    per-segment reading saw two segments (fix round 1 of Task 17).
+    a segment acts as ``*``. ``[abc]``/``[!abc]`` are character classes with ``fnmatch``
+    semantics (``parse_class``); a ``[`` with no closing ``]`` is a literal. A class may not
+    contain ``/`` (``GlobError``): it would otherwise span two path segments as one class, so
+    ``*[./]py`` would mean ``*.py`` to the regex while a per-segment reading saw two segments.
     """
     out: list[str] = []
     i, n = 0, len(glob)
@@ -51,23 +95,13 @@ def glob_to_regex(glob: str) -> str:
             out.append("[^/]")
             i += 1
         elif char == "[":
-            close = glob.find("]", i + 2)
-            if close == -1:
+            parsed = parse_class(glob, i)
+            if parsed is None:
                 out.append(re.escape(char))
                 i += 1
                 continue
-            body = glob[i + 1 : close]
-            if "/" in body:
-                raise GlobError(
-                    f"invalid glob {glob[:80]!r}: a character class may not contain '/'"
-                )
-            negate = body[0] in "!^"
-            if negate:
-                body = body[1:]
-            body = body.replace("\\", "\\\\").replace("[", "\\[")
-            # A class never matches "/", so it cannot cross a directory boundary.
-            out.append(f"[^/{body}]" if negate else f"(?!/)[{body}]")
-            i = close + 1
+            i, regex = parsed
+            out.append(regex)
         else:
             out.append(re.escape(char))
             i += 1
@@ -127,10 +161,9 @@ def _segment_tokens(segment: str) -> list[tuple[str, object]]:
             continue
         if char == "?":
             tokens.append(("?", None))
-        elif char == "[" and segment.find("]", i + 2) != -1:
-            close = segment.find("]", i + 2)
-            tokens.append(("set", re.compile(glob_to_regex(segment[i : close + 1]), re.DOTALL)))
-            i = close + 1
+        elif char == "[" and (parsed := parse_class(segment, i)) is not None:
+            i, regex = parsed  # the very parser glob_to_regex uses
+            tokens.append(("set", re.compile(regex, re.DOTALL)))
             continue
         else:
             tokens.append(("lit", char))
@@ -213,7 +246,8 @@ def unsafe_exclude_reason(glob: str) -> str | None:
       ``.so`` or ``.pth`` (``**/*.pyc``, ``core/secret_*.py``, ``*.so``, ``foo.pth``, ``*``).
       Under the app root a name starting with ``.`` is ignored (it cannot be imported as a
       module, so ``.env*`` stays allowed); under ``@site-packages/``/``@platlib/`` it counts
-      (``site`` processes hidden ``.pth`` files before Python 3.13);
+      (``site`` processes hidden ``.pth`` files before Python 3.13), and so does the bare name
+      ``.pth`` (an empty stem; a bare ``.py``/``.so`` names no module and is not refused);
     * a whole-tree exclude (``**``, ``*/**``, ``@site-packages/**``), or a subtree exclude whose
       directory can be a bytecode cache (``core/*/**``, ``core/**/**``).
 
@@ -225,7 +259,9 @@ def unsafe_exclude_reason(glob: str) -> str | None:
     names, non-ASCII included (ruling R37). Matching is case-sensitive, like imports on Linux.
     """
     try:
-        glob_to_regex(glob)  # a class spanning "/" is refused before any per-segment reading
+        # A class spanning "/", a reversed range or any regex that does not compile is refused
+        # before any per-segment reading.
+        glob_to_regex_checked(glob)
     except GlobError as error:
         return str(error)
     prefix = next((p for p in _SITE_PREFIXES if glob.startswith(p)), "")
@@ -242,6 +278,10 @@ def unsafe_exclude_reason(glob: str) -> str | None:
         return None  # a directory subtree
     last = segments[-1]
     hidden_ok = bool(prefix)
+    # In a site directory, ``site`` runs a file named exactly ".pth" too (Python <= 3.12). No
+    # other suffix has an importable empty stem: ".py", ".pyc", ".pyd", ".so" name no module.
+    if hidden_ok and _segment_matches(last, ".pth"):
+        return f"exclude {glob[:200]!r} can match the startup hook '.pth'"
     for suffix in IMPORTABLE_SUFFIXES:
         if _segment_can_match(last, suffix, hidden_ok=hidden_ok):
             return (

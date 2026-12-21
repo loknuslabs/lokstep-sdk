@@ -75,6 +75,10 @@ def verify_tree(config: IntegrityConfig, checksum_manifest: ChecksumManifest | M
         actual = protected_entries(config, include, exclude)
     except GlobError as error:
         raise ValidationFailure(ErrorCode.CHECKSUM_MANIFEST_INVALID, str(error)) from None
+    except re.error as error:  # defensive: every glob path should already raise GlobError
+        raise ValidationFailure(
+            ErrorCode.CHECKSUM_MANIFEST_INVALID, f"a manifest glob is not a valid pattern ({error})"
+        ) from None
     except TreeError as error:
         if error.unexpected:
             code = ErrorCode.UNEXPECTED_PROTECTED_FILE
