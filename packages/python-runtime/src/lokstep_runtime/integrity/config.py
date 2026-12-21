@@ -11,7 +11,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from lokstep_runtime.errors import ErrorCode, ValidationFailure
-from lokstep_runtime.integrity._glob import glob_to_regex_checked
+from lokstep_runtime.integrity._glob import glob_to_regex_checked, unsafe_exclude_reason
 from lokstep_runtime.manifest._encoding import safe_repr
 
 __all__ = [
@@ -137,6 +137,10 @@ def load_config(path: Path) -> IntegrityConfig:
             glob_to_regex_checked(glob)
         except ValueError as error:
             raise _invalid(path, str(error)) from None
+    for glob in exclude:
+        reason = unsafe_exclude_reason(glob)  # ruling R35
+        if reason is not None:
+            raise _invalid(path, f"[integrity] {reason}")
     exclude += [glob for glob in MANIFEST_EXCLUDES if glob not in exclude]
     return IntegrityConfig(
         app_id=app_id,

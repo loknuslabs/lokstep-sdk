@@ -1127,6 +1127,44 @@ def test_r32_another_bin_directory_is_still_refused(image: Image, scripts: Path)
     assert "other-bin" in failure.detail
 
 
+@pytest.fixture
+def venv_bin(image: Image) -> Path:
+    """An in-root venv (``/app/.venv``) whose subtree is excluded from integrity."""
+    text = image.config_path.read_text().replace('"runtime/**"]', '"runtime/**", ".venv/**"]')
+    image.config_path.write_text(text)
+    bin_dir = image.root / ".venv/bin"
+    bin_dir.mkdir(parents=True)
+    (bin_dir / "gunicorn").write_text("#!/app/.venv/bin/python\n")
+    (bin_dir / "activate").write_text("# shell\n")
+    (bin_dir / "python3").symlink_to(sys.executable)
+    return bin_dir
+
+
+def test_r34_a_clean_in_root_venv_scripts_directory_is_accepted(image: Image, venv_bin: Path):
+    image.seal(licensing_required=False, updates_enabled=False)
+    config = image.config(interpreter=scripts_interpreter(image, venv_bin))
+    assert validate(config, http=failing_http()[0]).ok
+
+
+@pytest.mark.parametrize("name", ["json.py", "evil.so", "hook.pth"])
+def test_r34_an_importable_file_in_an_in_root_venv_scripts_directory_is_refused(
+    image: Image, venv_bin: Path, name
+):
+    (venv_bin / name).write_text("x")
+    failure = r28(image, interpreter=scripts_interpreter(image, venv_bin))
+    assert name in failure.detail and "scripts directory" in failure.detail
+
+
+def test_r34_another_excluded_in_root_directory_is_still_refused(image: Image, venv_bin: Path):
+    other = image.root / ".venv/other"
+    other.mkdir()
+    interpreter = image.clean_interpreter(
+        sys_path=(str(other), str(image.root)), scripts=str(venv_bin)
+    )
+    failure = r28(image, interpreter=interpreter)
+    assert "not covered by the checksum manifest" in failure.detail
+
+
 def test_current_interpreter_reports_its_scripts_directory():
     import sysconfig
 

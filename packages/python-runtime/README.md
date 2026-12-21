@@ -85,6 +85,12 @@ integrity result when Python could import code that integrity does not cover:
   (compared by realpath);
 - `PYTHONPATH`, `PYTHONHOME`, `PYTHONUSERBASE` or `PYTHONSTARTUP` is set to anything outside the app root.
 
+A directory under the app root counts only when the checksum manifest covers it (`media/`, `runtime/` and
+other excluded subtrees are refused). The interpreter's scripts directory (where `gunicorn`, `celery` and
+`lokstep-runtime` live) is accepted while it holds nothing importable (no `*.py`, `*.pyc`, `*.pyd`, `*.so`,
+`*.pth`, no subdirectory), even inside the root under an excluded subtree, e.g. `/app/.venv/bin` with
+`.venv/**` excluded.
+
 So run the validator with `python -I` and set `PYTHONNOUSERSITE=1` in the image:
 
 ```dockerfile
@@ -123,6 +129,41 @@ anonymous: no license key, installation ID or credentials are sent. It never rai
 fails startup: a failure is logged as the warning `UPDATE_API_UNAVAILABLE`.
 `check_for_update(base_url, path, build_id, http)` is the same check, synchronous, returning an
 `UpdateInfo` or None.
+
+## `lokstep.toml`
+
+```toml
+[lokstep]
+app_id = "1f0c...-uuid"          # must equal the signed manifest's build.app_id
+root = "/app"                    # the protected root (default /app)
+
+[integrity]
+include = ["**/*"]               # default
+exclude = ["media/**", "staticfiles/**", "runtime/**", "logs/**", ".env*"]   # default
+protect_site_packages = true     # default: every file of purelib/platlib
+```
+
+Globs are root-relative POSIX paths (`@site-packages/...` and `@platlib/...` for the interpreter library
+directories): `*` and `?` never cross `/`, a whole `**` segment matches any depth, `[abc]`/`[!abc]` are
+character classes. The four signed manifest files are always excluded. CI signs the effective globs, and
+startup uses the signed ones, never a later local edit.
+
+**Excludes may not hide importable code** (ruling R35). These are refused, with `BUILD_IDENTITY_INVALID`
+from `lokstep.toml`, a failed `lokstep-runtime hash`, and `CHECKSUM_MANIFEST_INVALID` if one ever appears in
+a signed checksum manifest:
+
+- any exclude whose last segment can match a file name ending `.py`, `.pyc`, `.pyd`, `.so` or `.pth`:
+  `**/*.pyc`, `core/secret_*.py`, `*.so`, `foo.pth`, `*.log*`, `core/*`, `*`;
+- any exclude with a segment other than a bare `*`/`**` that matches `__pycache__`: `**/__pycache__/**`;
+- whole-tree excludes: `**`, `*/**`, `@site-packages/**`.
+
+"Can match" is decided exactly over the glob language for printable ASCII names, case-sensitively. Under
+the app root a name starting with `.` does not count (it cannot be imported as a module, so `.env*` is
+fine); under `@site-packages/`/`@platlib/` it does (hidden `.pth` files run before Python 3.13).
+
+Still allowed: directory subtrees ending `/**` that name a directory (`media/**`, `**/node_modules/**`,
+`.venv/**`) and non-importable files (`*.log`, `docs/*.md`). Code under an excluded subtree is not
+protected: never import from it (validation refuses it on `sys.path`, see above).
 
 ## Building images
 

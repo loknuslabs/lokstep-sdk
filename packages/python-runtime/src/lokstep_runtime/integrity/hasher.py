@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 
 from lokstep_runtime.integrity import config as _config
+from lokstep_runtime.integrity._glob import check_excludes
 from lokstep_runtime.integrity._walk import (
     PYC_HINT,
     TreeError,
@@ -36,8 +37,10 @@ def protected_entries(
     """
     ``{key: filesystem path}`` of everything the globs protect. Raises ``TreeError`` for an
     unlistable directory, an unkeyable name or a sourceless ``.pyc``, and ``GlobError`` for a
-    glob that does not compile.
+    glob that does not compile or an exclude that targets importable files (``UnsafeExcludeError``,
+    ruling R35).
     """
+    check_excludes(exclude)
     includes, excludes = split_globs(include), split_globs(exclude)
     root = os.fspath(config.root)
     site_dirs = _config.resolve_site_dirs(config)

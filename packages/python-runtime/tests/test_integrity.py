@@ -25,6 +25,7 @@ from lokstep_runtime.integrity import (
     verify_integrity,
     verify_tree,
 )
+from lokstep_runtime.integrity._glob import unsafe_exclude_reason
 from lokstep_runtime.integrity._walk import glob_to_regex
 from lokstep_runtime.manifest import canonicalize, load_checksum_manifest, load_runtime_manifest
 
@@ -261,8 +262,12 @@ def test_manifest_globs_win_over_local_config(tree: IntegrityConfig):
 
 
 def test_exclude_wins_over_include(tree: IntegrityConfig):
-    config = make_config(tree.root, include=["core/**"], exclude=["core/views.py"])
-    assert set(hash_tree(config)) == {"@site-packages/lokstep_runtime/__init__.py"}
+    (tree.root / "core/notes.txt").write_text("notes")
+    config = make_config(tree.root, include=["core/**"], exclude=["core/notes.txt"])
+    assert set(hash_tree(config)) == {
+        "core/views.py",
+        "@site-packages/lokstep_runtime/__init__.py",
+    }
 
 
 def test_no_newline_normalization(tree: IntegrityConfig):
@@ -575,7 +580,7 @@ def test_nfc_nfd_twin_files_collide(tree: IntegrityConfig):
         pytest.skip("filesystem normalizes Unicode names")
     with pytest.raises(HashError, match="NFC"):
         hash_tree(tree)
-    manifest = signed(make_config(tree.root, exclude=["media/**", "caf*"]))
+    manifest = signed(make_config(tree.root, exclude=["media/**", "caf*.txt"]))
     assert code_of(tree, manifest) is ErrorCode.UNEXPECTED_PROTECTED_FILE
 
 
@@ -612,6 +617,120 @@ def test_bad_glob_in_config_is_identity_invalid(tmp_path: Path):
     with pytest.raises(ValidationFailure) as info:
         load_config(write_toml(tmp_path / "l.toml", toml))
     assert info.value.code is ErrorCode.BUILD_IDENTITY_INVALID
+
+
+# --- R35: excludes may not target importable files or bytecode caches ------------------------
+
+IMPORTABLE_EXCLUDES = [
+    "**/*.pyc",
+    "**/__pycache__/**",
+    "core/__pycache__/*",
+    "core/secret_*.py",
+    "*.so",
+    "foo.pth",
+    "x.py",
+    "**/*.pyd",
+    "*.cpython-312-x86_64-linux-gnu.so",
+    "**/*.p?",
+    "**/*.py[cd]",
+    "core/*",
+    "*",
+    "**",
+    "*.log*",
+    "[a-z]*",
+    "*/**",
+    "**/**",
+    "__py*/**",
+    "**/*cache*/x.txt",
+    "@site-packages/**",
+    "@platlib/**",
+    "@site-packages/*.pth",
+    "@site-packages/evil/*.py",
+    "@site-packages/.*.pth",
+]
+ALLOWED_EXCLUDES = [
+    "media/**",
+    "staticfiles/**",
+    "runtime/**",
+    "logs/**",
+    ".env*",
+    "*.log",
+    "**/*.txt",
+    "docs/*.md",
+    "src/x",
+    "caf*.txt",
+    ".venv/**",
+    "**/node_modules/**",
+    "core/static/**",
+    "@site-packages/somepkg/**",
+    "*.py.orig",
+    ".*.py",
+    "lokstep/checksums.json",
+    "lokstep/checksums.json.sig",
+    "lokstep/runtime-manifest.json",
+    "lokstep/runtime-manifest.json.sig",
+]
+
+
+@pytest.mark.parametrize("glob", IMPORTABLE_EXCLUDES)
+def test_r35_importable_exclude_is_detected(glob: str):
+    assert unsafe_exclude_reason(glob) is not None
+
+
+@pytest.mark.parametrize("glob", ALLOWED_EXCLUDES)
+def test_r35_harmless_exclude_is_allowed(glob: str):
+    assert unsafe_exclude_reason(glob) is None
+
+
+def test_r35_built_in_excludes_are_allowed():
+    from lokstep_runtime.integrity.config import DEFAULT_EXCLUDE, MANIFEST_EXCLUDES
+
+    assert [
+        glob for glob in (*DEFAULT_EXCLUDE, *MANIFEST_EXCLUDES) if unsafe_exclude_reason(glob)
+    ] == []
+
+
+@pytest.mark.parametrize("glob", ["**/*.pyc", "**/__pycache__/**", "core/secret_*.py", "*.so"])
+def test_r35_importable_exclude_in_config_is_identity_invalid(tmp_path: Path, glob: str):
+    toml = (
+        f'[lokstep]\napp_id = "{DEFAULT_APP_ID}"\n[integrity]\nexclude = ["media/**", "{glob}"]\n'
+    )
+    with pytest.raises(ValidationFailure) as info:
+        load_config(write_toml(tmp_path / "l.toml", toml))
+    assert info.value.code is ErrorCode.BUILD_IDENTITY_INVALID
+    assert glob in info.value.detail
+
+
+@pytest.mark.parametrize("glob", ["**/*.pyc", "**/__pycache__/**", "foo.pth"])
+def test_r35_importable_exclude_refuses_to_hash(tree: IntegrityConfig, glob: str):
+    config = make_config(tree.root, exclude=["media/**", glob])
+    with pytest.raises(HashError) as info:
+        hash_tree(config)
+    assert glob in str(info.value)
+    with pytest.raises(HashError):
+        build_checksum_document(config)
+
+
+@pytest.mark.parametrize("glob", ["**/*.pyc", "**/__pycache__/**", "core/secret_*.py"])
+def test_r35_importable_exclude_in_signed_manifest_is_manifest_invalid(
+    tree: IntegrityConfig, glob: str
+):
+    manifest = signed(tree)
+    manifest["exclude"] = [*manifest["exclude"], glob]
+    with pytest.raises(ValidationFailure) as info:
+        verify_tree(tree, manifest)
+    assert info.value.code is ErrorCode.CHECKSUM_MANIFEST_INVALID
+    assert glob in info.value.detail
+
+
+def test_r35_excluded_bytecode_cannot_hide_a_tampered_pyc(tree: IntegrityConfig):
+    """The attack R35 closes: a signed '**/__pycache__/**' would leave every .pyc unverified."""
+    (tree.root / "core/__pycache__").mkdir()
+    (tree.root / "core/__pycache__/views.cpython-311.pyc").write_bytes(b"crafted")
+    manifest = signed(tree)
+    manifest["exclude"] = [*manifest["exclude"], "**/__pycache__/**"]
+    del manifest["files"]["core/__pycache__/views.cpython-311.pyc"]
+    assert code_of(tree, manifest) is ErrorCode.CHECKSUM_MANIFEST_INVALID
 
 
 @pytest.mark.parametrize(("glob", "path"), [("a[!x]b", "a/b"), ("a[/]b", "a/b"), ("a[^x]b", "a/b")])

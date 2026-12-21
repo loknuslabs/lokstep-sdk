@@ -4,7 +4,14 @@ from __future__ import annotations
 
 import re
 
-__all__ = ["GlobError", "glob_to_regex", "glob_to_regex_checked"]
+__all__ = [
+    "GlobError",
+    "UnsafeExcludeError",
+    "check_excludes",
+    "glob_to_regex",
+    "glob_to_regex_checked",
+    "unsafe_exclude_reason",
+]
 
 
 class GlobError(ValueError):
@@ -68,3 +75,154 @@ def glob_to_regex_checked(glob: str) -> str:
     except re.error as error:
         raise GlobError(f"invalid glob {glob[:80]!r}: {error}") from None
     return pattern
+
+
+# --- ruling R35: excludes may not target importable files or bytecode caches ----------------
+
+# What Python imports or executes from a directory it searches. ``.so`` covers tagged extension
+# modules (``x.cpython-312-x86_64-linux-gnu.so``, ``x.abi3.so``) and ``.pyc`` tagged bytecode.
+IMPORTABLE_SUFFIXES = (".py", ".pyc", ".pyd", ".so", ".pth")
+BYTECODE_CACHE = "__pycache__"
+# Key prefixes of the interpreter library directories (``config.SITE_PREFIXES``, repeated here
+# because ``config`` imports this module).
+_SITE_PREFIXES = ("@site-packages/", "@platlib/")
+_PRINTABLE = [chr(code) for code in range(0x20, 0x7F) if chr(code) != "/"]
+
+
+def _segment_tokens(segment: str) -> list[tuple[str, object]]:
+    """One path segment of a glob as tokens: ("*",), ("?",), ("lit", char), ("set", regex)."""
+    tokens: list[tuple[str, object]] = []
+    i, n = 0, len(segment)
+    while i < n:
+        char = segment[i]
+        if char == "*":
+            while i < n and segment[i] == "*":
+                i += 1
+            tokens.append(("*", None))  # within one segment, ``**`` acts as ``*``
+            continue
+        if char == "?":
+            tokens.append(("?", None))
+        elif char == "[" and segment.find("]", i + 2) != -1:
+            close = segment.find("]", i + 2)
+            tokens.append(("set", re.compile(glob_to_regex(segment[i : close + 1]), re.DOTALL)))
+            i = close + 1
+            continue
+        else:
+            tokens.append(("lit", char))
+        i += 1
+    return tokens
+
+
+def _accepts(token: tuple[str, object], char: str) -> bool:
+    kind, value = token
+    if char == "/":
+        return False
+    if kind in ("*", "?"):
+        return True
+    if kind == "lit":
+        return value == char
+    return bool(value.fullmatch(char))  # type: ignore[union-attr]
+
+
+def _closure(tokens: list[tuple[str, object]], states: set[int]) -> set[int]:
+    """Add the states reachable by letting ``*`` match nothing."""
+    pending, seen = list(states), set(states)
+    while pending:
+        state = pending.pop()
+        if state < len(tokens) and tokens[state][0] == "*" and state + 1 not in seen:
+            seen.add(state + 1)
+            pending.append(state + 1)
+    return seen
+
+
+def _step(tokens: list[tuple[str, object]], states: set[int], chars: list[str]) -> set[int]:
+    """The states after consuming one character chosen from ``chars``."""
+    out: set[int] = set()
+    for state in states:
+        if state == len(tokens):
+            continue
+        if any(_accepts(tokens[state], char) for char in chars):
+            out.add(state if tokens[state][0] == "*" else state + 1)
+    return _closure(tokens, out)
+
+
+def _segment_can_match(segment: str, suffix: str, *, hidden_ok: bool) -> bool:
+    """
+    Whether the glob segment matches some name ``<stem><suffix>`` with a non-empty stem (made of
+    printable ASCII other than ``/``). With ``hidden_ok`` false a stem starting with ``.`` does
+    not count. Exact for the glob language of ``glob_to_regex``: a small NFA run over "any
+    stem" (a fixpoint) and then over ``suffix`` character by character.
+    """
+    tokens = _segment_tokens(segment)
+    first = _PRINTABLE if hidden_ok else [char for char in _PRINTABLE if char != "."]
+    states = _step(tokens, _closure(tokens, {0}), first)
+    reachable = set(states)
+    while states:
+        states = _step(tokens, states, _PRINTABLE) - reachable
+        reachable |= states
+    states = reachable
+    for char in suffix:
+        states = _step(tokens, states, [char])
+    return len(tokens) in states
+
+
+def _segment_matches(segment: str, name: str) -> bool:
+    return re.fullmatch(glob_to_regex(segment), name, re.DOTALL) is not None
+
+
+def _pure_wildcard(segment: str) -> bool:
+    return segment != "" and set(segment) == {"*"}
+
+
+def unsafe_exclude_reason(glob: str) -> str | None:
+    """
+    Why ``glob`` may not be an exclude (ruling R35), or None when it may.
+
+    An exclude must never leave importable code unverified. Refused:
+
+    * a glob with a segment (other than a bare ``*``/``**``) that matches ``__pycache__``: the
+      bytecode cache next to a verified ``.py`` would go unchecked;
+    * a glob whose final segment can match a file name ending ``.py``, ``.pyc``, ``.pyd``,
+      ``.so`` or ``.pth`` (``**/*.pyc``, ``core/secret_*.py``, ``*.so``, ``foo.pth``, ``*``).
+      Under the app root a name starting with ``.`` is ignored (it cannot be imported as a
+      module, so ``.env*`` stays allowed); under ``@site-packages/``/``@platlib/`` it counts
+      (``site`` processes hidden ``.pth`` files before Python 3.13);
+    * a whole-tree exclude: ``**``, ``*/**``, ``@site-packages/**``.
+
+    A directory-subtree exclude ending ``/**`` whose directory part names at least one
+    directory (``media/**``, ``**/node_modules/**``) is allowed: code under it is unprotected,
+    and ruling R28 refuses to import from such a directory.
+
+    "Can match" is decided exactly for the glob language (see ``_segment_can_match``), over
+    printable ASCII names. Matching is case-sensitive, like imports on Linux.
+    """
+    prefix = next((p for p in _SITE_PREFIXES if glob.startswith(p)), "")
+    segments = glob[len(prefix) :].split("/")
+    for segment in segments:
+        if not _pure_wildcard(segment) and _segment_matches(segment, BYTECODE_CACHE):
+            return f"exclude {glob[:200]!r} targets the bytecode cache ({BYTECODE_CACHE})"
+    if segments[-1] == "**" and len(segments) > 1:
+        if all(_pure_wildcard(segment) for segment in segments[:-1]):
+            return f"exclude {glob[:200]!r} excludes the whole tree"
+        return None  # a directory subtree
+    last = segments[-1]
+    hidden_ok = bool(prefix)
+    for suffix in IMPORTABLE_SUFFIXES:
+        if _segment_can_match(last, suffix, hidden_ok=hidden_ok):
+            return (
+                f"exclude {glob[:200]!r} can match importable files (*{suffix}); exclude a "
+                "directory subtree (dir/**) or non-importable files instead"
+            )
+    return None
+
+
+def check_excludes(globs) -> None:
+    """Raise ``UnsafeExcludeError`` for the first exclude ``unsafe_exclude_reason`` refuses."""
+    for glob in globs:
+        reason = unsafe_exclude_reason(glob)
+        if reason is not None:
+            raise UnsafeExcludeError(reason)
+
+
+class UnsafeExcludeError(GlobError):
+    """An exclude glob that would leave importable code unverified (ruling R35)."""

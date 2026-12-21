@@ -15,7 +15,8 @@ b. ``site.getsitepackages()`` lists an existing directory other than the protect
    The interpreter's scripts directory (where ``gunicorn``, ``celery`` and ``lokstep-runtime``
    live, and which a console script puts on ``sys.path``) is accepted only while it holds nothing
    importable: no ``*.py``, ``*.pyc``, ``*.pyd``, ``*.so`` or ``*.pth`` file and no subdirectory
-   (ruling R32);
+   (ruling R32). That rule is applied before root coverage (ruling R34): an in-root venv's
+   scripts directory (``/app/.venv/bin`` with ``.venv/**`` excluded) is accepted while clean;
 c. ``PYTHONPATH``, ``PYTHONHOME``, ``PYTHONUSERBASE`` or ``PYTHONSTARTUP`` is set (non-empty) to
    anything outside the protected root, or inside it but not covered by the checksum manifest.
    Every ``PYTHONPATH`` entry must be, and an empty entry (the current directory) is refused.
@@ -233,20 +234,22 @@ def check_code_paths(
         if real in zips or _within(real, [*site_dirs, *stdlib]) or not _exists(real):
             continue
         protected = coverage.directory(real)
+        # Ruling R34: the scripts rule (R32) comes before root coverage, so an in-root venv's
+        # ``bin`` (``/app/.venv/bin`` with ``.venv/**`` excluded) is accepted while it is clean.
+        if scripts is not None and real == scripts:
+            offending = _importable_entry(real)
+            if offending is None or protected:
+                continue  # R32: nothing importable, or every file in it is hashed anyway
+            raise _refuse(
+                f"sys.path holds the scripts directory {_show(real)}, which contains the "
+                f"importable entry {_show(offending)} ({_ADVICE})"
+            )
         if protected:
             continue
         if protected is False:
             raise _refuse(
                 f"sys.path holds {_show(real)}, inside the root but not covered by the checksum "
                 f"manifest (an excluded or unlisted directory) ({_ADVICE})"
-            )
-        if scripts is not None and real == scripts:
-            offending = _importable_entry(real)
-            if offending is None:
-                continue  # ruling R32: a scripts directory with nothing importable in it
-            raise _refuse(
-                f"sys.path holds the scripts directory {_show(real)}, which contains the "
-                f"importable entry {_show(offending)} ({_ADVICE})"
             )
         raise _refuse(
             f"sys.path holds {_show(real)}, outside the protected root {_show(root)}, "
