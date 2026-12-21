@@ -395,3 +395,23 @@ never imports it.
 `tests/vectors/canonical.json` must stay byte-identical to `lokstep-services/tests/enforcement/vectors/canonical.json`.
 CI compares the two (see `docs/development.md` in the repository root). `tests/helpers.py` builds signed
 manifests the way LokSTEP does, with throwaway keys.
+
+### Local end-to-end run (real LokSTEP, no Docker)
+
+`scripts/e2e_local.sh` (repository root) runs `tests/e2e_local/` against the real backend: it starts
+`lokstep-services` with `configuration.e2e_settings` on `http://127.0.0.1:<free port>` (throwaway SQLite DB,
+root key, Fernet keys), seeds an app, an app CI key and license keys, then for each scenario builds a small
+tree through the real CLI (`prepare` → `hash` → `finalize` → `register`) and starts it in a separate process.
+It covers scenarios A–E, startup grace (D18), the activation limit, two replicas sharing one activation and
+build revocation, and stops only the server it started.
+
+```bash
+LOKSTEP_E2E_BACKEND_DIR=../lokstep-services \
+LOKSTEP_E2E_BACKEND_PYTHON=../lokstep-services/venv/bin/python \
+scripts/e2e_local.sh            # LOKSTEP_E2E_KEEP=1 keeps the run directory (DB, server log)
+```
+
+The default `pytest` run skips `tests/e2e_local/` (it is collected only with `LOKSTEP_E2E_LOCAL=1`). The
+harness builds a minimal "image" venv (a plain copy of the runtime and its dependency closure, since the dev
+venv installs the runtime editable), mounts each tree at one image root per run, and starts the server with
+that root in place of `/app`; see the module docstrings in `tests/e2e_local/`.

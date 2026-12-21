@@ -48,4 +48,7 @@ testpaths = ["tests"]
 # validate() a no-op in app test suites) out of it. tests/test_pytest_plugin.py loads it in
 # separate pytest processes.
 addopts = "-p no:lokstep_runtime"
-markers = ["slow: large-tree performance checks (run by default; deselect with -m 'not slow')"]
+markers = [
+    "slow: large-tree performance checks (run by default; deselect with -m 'not slow')",
+    "e2e_local: real-backend e2e in tests/e2e_local (collected only with LOKSTEP_E2E_LOCAL=1)",
+]
