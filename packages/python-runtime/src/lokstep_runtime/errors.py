@@ -5,6 +5,9 @@ Codes are shared with ``lokstep-services``: the license API answers with ``LICEN
 ``DEV_MODE_LICENSE_REQUIRED``; the version check answers ``BUILD_IDENTITY_INVALID``. The rest are
 raised locally. Each code maps to the runtime exit code of its stage: 2 integrity, 3 licensing,
 4 manifest/config (0 for the one warning-only code).
+
+``INTERNAL_ERROR`` (exit 5) is not in the design's §7.4 list: it is runtime-local, never sent by
+LokSTEP, and reports a bug in the runtime itself (an unexpected exception during validation).
 """
 
 from __future__ import annotations
@@ -55,6 +58,8 @@ class ErrorCode(str, Enum):
     INSTALLATION_ID_UNAVAILABLE = "INSTALLATION_ID_UNAVAILABLE"
     # Warning only: a failed update check never blocks startup.
     UPDATE_API_UNAVAILABLE = "UPDATE_API_UNAVAILABLE"
+    # Runtime-local (exit 5): an unexpected exception inside the runtime.
+    INTERNAL_ERROR = "INTERNAL_ERROR"
 
     def __str__(self) -> str:
         return self.value
@@ -106,6 +111,7 @@ _EXIT_CODES = {
         EXIT_LICENSING,
     ),
     ErrorCode.UPDATE_API_UNAVAILABLE: EXIT_OK,
+    ErrorCode.INTERNAL_ERROR: EXIT_INTERNAL,
 }
 assert set(_EXIT_CODES) == set(ErrorCode)
 

@@ -7,10 +7,17 @@ someone who merely controls a container's environment cannot trust their own roo
 ``DEV_MODE_API_ORIGIN`` replaces ``licensing.dev_mode.PRODUCTION_API_ORIGIN`` for dev-mode license
 validation (ruling R25). Dev mode has no signed manifest to name an API, so the origin is built in;
 tests point it at a stand-in with ``override_dev_mode_api_origin``.
+
+``VALIDATION_DISABLED_FOR_TESTS`` is set only by ``lokstep_runtime.pytest_plugin`` when pytest
+loads it (design D11, §10). ``validation_disabled()`` is true only while that flag is set *and*
+``_pytest`` is imported, and then ``startup.validate()`` (and Task 17's ``guard()``) return at once
+without any I/O. The ``LOKSTEP_RUNTIME_DISABLED_FOR_TESTS`` variable the plugin exports is
+informational: no environment variable can switch validation off.
 """
 
 from __future__ import annotations
 
+import sys
 from collections.abc import Iterator
 from contextlib import contextmanager
 
@@ -45,3 +52,11 @@ def override_dev_mode_api_origin(origin: str) -> Iterator[None]:
         yield
     finally:
         DEV_MODE_API_ORIGIN = previous
+
+
+VALIDATION_DISABLED_FOR_TESTS = False
+
+
+def validation_disabled() -> bool:
+    """True only inside a pytest process that loaded ``lokstep_runtime.pytest_plugin``."""
+    return VALIDATION_DISABLED_FOR_TESTS is True and "_pytest" in sys.modules

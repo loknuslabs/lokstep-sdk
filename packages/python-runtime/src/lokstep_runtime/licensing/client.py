@@ -6,22 +6,30 @@
 What came back                                  Result
 ==============================================  ==========================================
 200 with a verified ``valid: true`` payload     ``valid=True``
-200/400/403 with a verified ``valid: false``    ``valid=False``, the signed code (definitive)
+200 or 4xx with a verified ``valid: false``     ``valid=False``, the signed code (definitive)
 connection error, timeout, any other            ``unreachable=True``,
 ``OSError`` or ``httpx.TransportError``          ``LICENSE_API_UNAVAILABLE``
 3xx (redirects are never followed), 408, 429,   ``unreachable=True``,
 5xx                                             ``LICENSE_API_UNAVAILABLE``
-an unsigned body (LokSTEP's unknown-key         ``LICENSE_RESPONSE_INVALID`` (definitive)
-``LICENSE_INVALID``), a ``validation_error``,
-a bad signature, a wrong nonce/build/
-installation/app, a body over 64 KiB, any
-other status, any other exception
+any other 4xx without a signature: HTML, a      ``unreachable=True``,
+gateway's or framework's JSON, a                ``LICENSE_API_UNAVAILABLE`` (ruling R30)
+``validation_error``, an empty or oversized
+body
+LokSTEP's unsigned ``{"payload": {"valid":      ``LICENSE_RESPONSE_INVALID`` (definitive)
+false, "error": "LICENSE_INVALID"}}`` (any
+4xx); on 200 any unsigned body; a body with a
+signature that does not verify, or with a wrong
+nonce/build/installation/app; a 200 body over
+64 KiB; any other status; any other exception
 ==============================================  ==========================================
 
 Redirects count as unreachable: LokSTEP never redirects this endpoint, so a 3xx comes from
-something between us and it (a captive portal, a misrouted proxy). Someone on the network can
-always make LokSTEP unreachable, so this gives them nothing more, while refusing at once would let a
-transient proxy fault stop every replica.
+something between us and it (a captive portal, a misrouted proxy). The same holds for a 4xx that
+carries no signed answer (ruling R30): a WAF's 403 page or a gateway's 404 says nothing about the
+license. Someone on the network can always make LokSTEP unreachable, so this gives them nothing
+more, while refusing at once would let a transient proxy fault stop every replica. The one unsigned
+body LokSTEP itself sends (``LICENSE_INVALID`` when the key is unknown and no known build was
+sent) stays a definitive refusal.
 
 ``validate_with_grace`` runs one validation for a deployment: it takes the installation ID from the
 store, saves a valid answer, and when LokSTEP is unreachable falls back to the stored answer within
@@ -76,7 +84,6 @@ logger = logging.getLogger("lokstep_runtime")
 REQUEST_TIMEOUT_SECONDS = 10.0
 MAX_RESPONSE_BYTES = 64 * 1024
 CLOCK_SKEW = timedelta(minutes=5)
-_ANSWER_STATUSES = frozenset({200, 400, 403})
 _UNREACHABLE_STATUSES = frozenset({408, 429})
 _SHA256 = re.compile(r"\A[0-9a-f]{64}\Z")
 
@@ -126,7 +133,29 @@ class _Unreachable(Exception):
 
 
 class _TooLarge(Exception):
-    pass
+    def __init__(self, status: int):
+        super().__init__(status)
+        self.status = status
+
+
+def _is_client_error(status: int) -> bool:
+    """A 4xx that may carry LokSTEP's answer (408 and 429 are outages)."""
+    return 400 <= status < 500 and status not in _UNREACHABLE_STATUSES
+
+
+def _reads_body(status: int) -> bool:
+    return status == 200 or _is_client_error(status)
+
+
+def _is_lokstep_unsigned_refusal(body: dict) -> bool:
+    """LokSTEP's one unsigned answer: ``LICENSE_INVALID`` for an unknown key and no known build."""
+    payload = body.get("payload")
+    return (
+        "signature" not in body
+        and isinstance(payload, dict)
+        and payload.get("valid") is False
+        and payload.get("error") == ErrorCode.LICENSE_INVALID.value
+    )
 
 
 class LicenseClient:
@@ -293,14 +322,14 @@ class LicenseClient:
                 follow_redirects=False,
             ) as response:
                 status = response.status_code
-                if status not in _ANSWER_STATUSES:
+                if not _reads_body(status):
                     return status, b""  # classified by status alone; the body is never read
                 chunks: list[bytes] = []
                 size = 0
                 for chunk in response.iter_bytes():
                     size += len(chunk)
                     if size > MAX_RESPONSE_BYTES:
-                        raise _TooLarge
+                        raise _TooLarge(status)
                     chunks.append(chunk)
                 return status, b"".join(chunks)
         except (httpx.TransportError, OSError) as error:
@@ -316,7 +345,12 @@ class LicenseClient:
             status, content = self._post(request)
         except _Unreachable as error:
             return _unreachable(f"{self.url}: {_one_line(str(error))}")
-        except _TooLarge:
+        except _TooLarge as error:
+            if _is_client_error(error.status):
+                return _unreachable(
+                    f"{self.url} answered HTTP {error.status} with a body over "
+                    f"{MAX_RESPONSE_BYTES} bytes, which is not a LokSTEP answer"
+                )
             return _refused(
                 ErrorCode.LICENSE_RESPONSE_INVALID,
                 f"license response from {self.url} is too large (over {MAX_RESPONSE_BYTES} bytes)",
@@ -325,7 +359,8 @@ class LicenseClient:
         if 300 <= status < 400 or status in _UNREACHABLE_STATUSES or status >= 500:
             what = "redirected (not followed)" if 300 <= status < 400 else "answered"
             return _unreachable(f"{self.url} {what} HTTP {status}")
-        if status not in _ANSWER_STATUSES:
+        client_error = _is_client_error(status)
+        if status != 200 and not client_error:
             return _refused(
                 ErrorCode.LICENSE_RESPONSE_INVALID,
                 f"{self.url} answered HTTP {status}, which is not a license answer",
@@ -333,17 +368,31 @@ class LicenseClient:
         try:
             body = parse_strict_json(content)
         except (TypeError, ValueError) as error:
+            if client_error:
+                return _unreachable(
+                    f"{self.url} answered HTTP {status} with a body that is not a LokSTEP answer "
+                    "(not JSON)"
+                )
             return _refused(
                 ErrorCode.LICENSE_RESPONSE_INVALID,
                 f"license response (HTTP {status}) is not valid JSON: {_one_line(str(error))}",
             )
         if not isinstance(body, dict):
+            if client_error:
+                return _unreachable(
+                    f"{self.url} answered HTTP {status} with a body that is not a LokSTEP answer "
+                    "(not a JSON object)"
+                )
             return _refused(
                 ErrorCode.LICENSE_RESPONSE_INVALID,
                 f"license response (HTTP {status}) is not a JSON object",
             )
         unsigned = _unsigned_detail(body, status)
         if unsigned is not None:
+            if client_error and not _is_lokstep_unsigned_refusal(body):
+                return _unreachable(
+                    f"{self.url} answered HTTP {status} without a signed LokSTEP answer: {unsigned}"
+                )
             return _refused(ErrorCode.LICENSE_RESPONSE_INVALID, unsigned, body)
         try:
             payload = verify_license_response(
@@ -519,14 +568,16 @@ def validate_with_grace(
       ``issued_at + grace_hours + 5 min >= now()`` (``received_at`` is local and unsigned, so the
       signed time caps the window); ``now() >= issued_at - 5 min`` and
       ``now() >= received_at - 5 min`` (a clock rolled back); and the license has not expired.
-      Otherwise ``LICENSE_GRACE_EXPIRED``. ``grace_hours=0`` never falls back. A fallback saves
-      nothing and so never extends the window.
+      Otherwise ``LICENSE_GRACE_EXPIRED``. ``grace_hours=0`` never falls back, and dev mode
+      (``build_id=None``) always uses 0. A fallback saves nothing and so never extends the window.
 
     Raises only ``ValidationFailure``, whatever the store or the network does (``TypeError`` for a
     ``now`` that returns a naive datetime, a caller mistake).
     """
     if type(grace_hours) is not int or grace_hours < 0:
         raise ValueError("grace_hours must be an integer >= 0")
+    if build_id is None:
+        grace_hours = 0  # dev mode never runs offline (design §10: "Dev builds get 0 hours")
     if not isinstance(license_key, str) or not license_key:
         raise ValidationFailure(
             ErrorCode.LICENSE_REQUIRED, "no license key (set LOKSTEP_LICENSE_KEY)"
@@ -572,7 +623,13 @@ def validate_with_grace(
                 )
         raise ValidationFailure(result.code, result.detail)
 
-    return _fall_back(client, store, result, build_id, installation_id, grace_hours, now)
+    try:
+        return _fall_back(client, store, result, build_id, installation_id, grace_hours, now)
+    except OverflowError:
+        raise _grace_expired(
+            f"LokSTEP is unreachable ({result.detail}) and the stored license response holds a "
+            "time outside the supported range"
+        ) from None
 
 
 def _fall_back(

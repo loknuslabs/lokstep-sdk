@@ -1,14 +1,35 @@
-"""``lokstep-runtime`` command line: ``hash`` (CI) and ``verify`` (integrity)."""
+"""``lokstep-runtime`` command line: ``hash`` (CI), ``verify`` (integrity only) and ``validate``
+(full startup validation, design §10).
+
+``validate`` checks once and exits with ``exit_code_for`` (0 ok, 2 integrity, 3 licensing,
+4 manifest/config, 5 internal). It never starts the revalidator: the process is short-lived, so
+``--no-revalidate`` is the default (the flag is accepted for clarity). Long-running processes get
+periodic revalidation from ``lokstep_runtime.django.guard()`` (Task 17), which runs the same
+orchestrator in-process.
+
+Without ``--django`` the installation store is a ``FileInstallationStore`` at
+``$LOKSTEP_INSTALLATION_FILE`` (default ``/app/runtime/lokstep-installation.json``, a directory).
+With ``--django`` it comes from ``lokstep_runtime.django.cli:store_factory(env)`` (Task 17), which
+the orchestrator calls only when licensing runs, after integrity has passed.
+
+Run it as ``python -I -m lokstep_runtime validate`` (or ``python -I "$(command -v
+lokstep-runtime)" validate``) with ``PYTHONNOUSERSITE=1``: ruling R28 refuses to start when the
+interpreter can import code from outside the protected tree.
+"""
 
 from __future__ import annotations
 
 import argparse
+import importlib
+import logging
 import os
 import sys
+from collections.abc import Callable, Mapping
 from pathlib import Path
 
 from lokstep_runtime import __version__, _testing
 from lokstep_runtime.errors import EXIT_CONFIG, EXIT_INTERNAL, EXIT_OK, ValidationFailure
+from lokstep_runtime.installation import FileInstallationStore, InstallationStore
 from lokstep_runtime.integrity import (
     HashError,
     build_checksum_document,
@@ -25,6 +46,15 @@ from lokstep_runtime.manifest import (
 
 DEFAULT_CONFIG = "/app/lokstep.toml"
 DEFAULT_MANIFEST_DIR = "/app/lokstep"
+INSTALLATION_FILE_ENV_VAR = "LOKSTEP_INSTALLATION_FILE"
+DEFAULT_INSTALLATION_FILE = "/app/runtime/lokstep-installation.json"
+# Task 17 provides this: store_factory(env) -> Callable[[], InstallationStore].
+DJANGO_STORE_FACTORY = "lokstep_runtime.django.cli:store_factory"
+# How long ``validate`` waits for the background update check before exiting. Its outcome never
+# changes the exit code.
+CLI_UPDATE_CHECK_WAIT_SECONDS = 3.0
+
+StoreFactory = Callable[[], InstallationStore]
 
 
 class _Parser(argparse.ArgumentParser):
@@ -56,9 +86,54 @@ def build_parser() -> argparse.ArgumentParser:
     verify_parser.add_argument(
         "--offline-integrity",
         action="store_true",
-        help="check integrity only, with no network (the only mode so far)",
+        help="check integrity only, with no network and no licensing",
+    )
+
+    validate_parser = commands.add_parser(
+        "validate",
+        help="validate this build once: manifests, code paths, integrity, licensing, updates",
+    )
+    validate_parser.add_argument("--dir", default=DEFAULT_MANIFEST_DIR, help="manifest directory")
+    validate_parser.add_argument("--config", default=DEFAULT_CONFIG, help="path to lokstep.toml")
+    validate_parser.add_argument(
+        "--django",
+        action="store_true",
+        help="keep the installation ID in the Django database (lokstep_runtime.django)",
+    )
+    validate_parser.add_argument(
+        "--no-revalidate",
+        action="store_true",
+        help="the default: validate checks once; long-running processes revalidate via guard()",
     )
     return parser
+
+
+class _UsageError(Exception):
+    pass
+
+
+def file_store_factory(env: Mapping[str, str]) -> StoreFactory:
+    """The ``validate`` CLI's default store (ruling R4), opened only when licensing runs."""
+    path = Path(env.get(INSTALLATION_FILE_ENV_VAR, DEFAULT_INSTALLATION_FILE))
+    return lambda: FileInstallationStore(path)
+
+
+def django_store_factory(env: Mapping[str, str]) -> StoreFactory:
+    """``--django``: the store factory of the Django adapter (Task 17)."""
+    module_name, _, attribute = DJANGO_STORE_FACTORY.partition(":")
+    try:
+        factory = getattr(importlib.import_module(module_name), attribute)
+    except (ImportError, AttributeError):
+        raise _UsageError(
+            f"--django needs the Django adapter ({DJANGO_STORE_FACTORY}), which is not available"
+        ) from None
+    return factory(env)
+
+
+class _OneLine(logging.Formatter):
+    def format(self, record: logging.LogRecord) -> str:
+        text = super().format(record).replace("\r", " ").replace("\n", " ")
+        return text.encode("ascii", "backslashreplace").decode("ascii")
 
 
 def _keyring() -> Keyring:
@@ -86,6 +161,36 @@ def _verify(args: argparse.Namespace) -> int:
     return EXIT_OK
 
 
+def _validate(args: argparse.Namespace) -> int:
+    # Imported here: ``hash`` and ``verify`` need neither licensing nor the update check.
+    from lokstep_runtime.startup import RuntimeConfig, exit_code_for, validate
+
+    env = os.environ
+    factory = django_store_factory(env) if args.django else file_store_factory(env)
+    config = RuntimeConfig(
+        manifest_dir=Path(args.dir),
+        config_path=Path(args.config),
+        store=factory,
+        keyring=_keyring(),
+        env=env,
+    )
+    logger = logging.getLogger("lokstep_runtime")
+    handler = logging.StreamHandler(sys.stderr)
+    handler.setFormatter(_OneLine("%(levelname)s %(message)s"))
+    previous_level = logger.level
+    logger.addHandler(handler)
+    if logger.getEffectiveLevel() > logging.INFO:
+        logger.setLevel(logging.INFO)
+    try:
+        result = validate(config, start_revalidator=False)
+        if result.update_check is not None:
+            result.update_check.join(CLI_UPDATE_CHECK_WAIT_SECONDS)
+    finally:
+        logger.removeHandler(handler)
+        logger.setLevel(previous_level)
+    return exit_code_for(result)
+
+
 def _fail(code: str, detail: str) -> None:
     line = f"lokstep-runtime: {code}: {detail}".replace("\r", " ").replace("\n", " ")
     print(line.encode("ascii", "backslashreplace").decode("ascii"), file=sys.stderr)
@@ -94,7 +199,7 @@ def _fail(code: str, detail: str) -> None:
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
-    handler = {"hash": _hash, "verify": _verify}.get(args.command)
+    handler = {"hash": _hash, "verify": _verify, "validate": _validate}.get(args.command)
     if handler is None:
         parser.print_help(sys.stderr)
         # Exit 4 (manifest/config): there is nothing to run without a subcommand.
@@ -107,6 +212,9 @@ def main(argv: list[str] | None = None) -> int:
     except HashError as error:
         _fail("HASH_FAILED", str(error))
         return EXIT_INTERNAL
+    except _UsageError as error:
+        _fail("USAGE", str(error))
+        return EXIT_CONFIG
     except Exception as error:  # expected failures never print a traceback
         _fail("INTERNAL_ERROR", f"{type(error).__name__}: {error}")
         return EXIT_INTERNAL

@@ -466,7 +466,8 @@ def test_unsigned_valid_is_response_invalid(root):
     assert result.code is ErrorCode.LICENSE_RESPONSE_INVALID
 
 
-def test_validation_error_is_a_definitive_config_error(root):
+def test_validation_error_is_unreachable_with_its_details(root):
+    # Ruling R30: only LokSTEP's unsigned LICENSE_INVALID body is a definitive unsigned answer.
     server = Server(
         lambda body, request: (
             400,
@@ -475,13 +476,81 @@ def test_validation_error_is_a_definitive_config_error(root):
     )
     result = validate(make_client(root, server))
     assert result.valid is False
-    assert result.code is ErrorCode.LICENSE_RESPONSE_INVALID
-    assert result.unreachable is False
+    assert result.code is ErrorCode.LICENSE_API_UNAVAILABLE
+    assert result.unreachable is True
     assert "validation_error" in result.detail and "nonce" in result.detail
 
 
-@pytest.mark.parametrize("status", [401, 404, 405, 409, 418])
-def test_unexpected_statuses_are_invalid(root, status):
+@pytest.mark.parametrize("status", [400, 401, 403, 404, 405, 409, 410, 418, 451])
+@pytest.mark.parametrize(
+    "response",
+    [
+        {"text": "<html><body>Access denied</body></html>"},
+        {"json": {"detail": "nope"}},
+        {"json": {"error": "forbidden"}},
+        {"json": {"payload": {"valid": False, "error": "LICENSE_REVOKED"}}},
+        {"json": []},
+        {"content": b""},
+    ],
+    ids=["html", "drf-detail", "other-error", "unsigned-other-code", "list", "empty"],
+)
+def test_unsigned_non_answer_4xx_is_unreachable(root, status, response):
+    # Ruling R30: a proxy, WAF or gateway answering 4xx says nothing about the license.
+    server = Server(lambda body, request: httpx.Response(status, **response))
+    result = validate(make_client(root, server))
+    assert result.valid is False
+    assert result.unreachable is True
+    assert result.code is ErrorCode.LICENSE_API_UNAVAILABLE
+    assert str(status) in result.detail
+
+
+def test_oversized_4xx_is_unreachable(root):
+    server = Server(lambda body, request: httpx.Response(403, text="x" * (MAX_RESPONSE_BYTES + 1)))
+    result = validate(make_client(root, server))
+    assert result.unreachable is True
+
+
+@pytest.mark.parametrize("status", [401, 404, 405])
+def test_unsigned_license_invalid_on_any_4xx_stays_definitive(root, status):
+    server = Server(
+        lambda body, request: (
+            status,
+            {"payload": {"valid": False, "error": "LICENSE_INVALID", "nonce": body["nonce"]}},
+        )
+    )
+    result = validate(make_client(root, server))
+    assert result.code is ErrorCode.LICENSE_RESPONSE_INVALID
+    assert result.unreachable is False
+
+
+@pytest.mark.parametrize("status", [401, 404])
+def test_signed_refusal_on_another_4xx_is_definitive(root, app_key, status):
+    server = Server(
+        lambda body, request: (status, signed(app_key, failure_payload(body, "LICENSE_REVOKED")))
+    )
+    result = validate(make_client(root, server))
+    assert result.code is ErrorCode.LICENSE_REVOKED and result.unreachable is False
+
+
+def test_signed_but_forged_4xx_is_definitive(root):
+    forger = Root(kid=root.kid).certify(app_id=DEFAULT_APP_ID)
+    server = Server(
+        lambda body, request: (403, signed(forger, failure_payload(body, "LICENSE_REVOKED")))
+    )
+    result = validate(make_client(root, server))
+    assert result.code is ErrorCode.LICENSE_RESPONSE_INVALID and result.unreachable is False
+
+
+def test_non_answer_4xx_starts_grace(root, store, primed):
+    primed._http = httpx.Client(
+        transport=httpx.MockTransport(lambda request: httpx.Response(403, text="<html>WAF</html>"))
+    )
+    result = grace(primed, store, Clock(ISSUED + timedelta(hours=2)))
+    assert result.valid is True and result.unreachable is True
+
+
+@pytest.mark.parametrize("status", [201, 202, 204])
+def test_unexpected_success_statuses_are_invalid(root, status):
     server = Server(lambda body, request: httpx.Response(status, json={"detail": "nope"}))
     result = validate(make_client(root, server))
     assert result.code is ErrorCode.LICENSE_RESPONSE_INVALID
@@ -823,6 +892,75 @@ def test_grace_refuses_a_license_that_has_expired(root, app_key, store):
     assert "expired" in failure.value.detail
 
 
+def test_dev_mode_never_falls_back_whatever_grace_hours_says(root, app_key, store):
+    # Task 15 review minor 5: build_id=None forces grace_hours to 0.
+    ok = Server(lambda body, request: (200, signed(app_key, success_payload(body))))
+    client = make_client(root, ok)
+    assert grace(client, store, Clock(ISSUED), build_id=None, sha=None, grace_hours=72).valid
+    ok.answer = unreachable
+    with pytest.raises(ValidationFailure) as failure:
+        grace(client, store, Clock(ISSUED + timedelta(minutes=5)), build_id=None, sha=None)
+    assert failure.value.code is ErrorCode.LICENSE_GRACE_EXPIRED
+    assert "grace_hours=0" in failure.value.detail
+
+
+@pytest.mark.parametrize(
+    "received_at",
+    [
+        "0001-01-01T00:00:00+01:00",
+        "0001-01-01T00:00:00+00:00",
+        "1999-12-31T23:59:59+00:00",
+        "9999-12-31T23:00:00-01:00",
+        "9999-01-01T00:00:00+00:00",
+    ],
+)
+def test_stored_received_at_out_of_range_is_rejected(app_key, store, received_at):
+    data = _stored(app_key, store).to_json()
+    data["received_at"] = received_at
+    with pytest.raises(ValueError):
+        StoredEnvelope.from_json(data)
+
+
+def test_stored_received_at_is_normalized_to_utc(app_key, store):
+    data = _stored(app_key, store).to_json()
+    data["received_at"] = "2026-12-21T12:01:00+02:00"
+    envelope = StoredEnvelope.from_json(data)
+    assert envelope.received_at == ISSUED + timedelta(minutes=1)
+    assert envelope.received_at.utcoffset() == timedelta(0)
+    assert envelope.received_at.tzinfo is UTC
+
+
+def test_far_past_received_at_on_disk_is_grace_expired_not_a_crash(root, app_key, store):
+    data = _stored(app_key, store).to_json()
+    data["received_at"] = "0001-01-01T00:00:00+01:00"
+    store.path.mkdir(parents=True, exist_ok=True)
+    (store.path / "license-envelope.json").write_text(json.dumps(data))
+    with pytest.raises(ValidationFailure) as failure:
+        grace(make_client(root, Server(unreachable)), store, Clock(ISSUED + timedelta(hours=1)))
+    assert failure.value.code is ErrorCode.LICENSE_GRACE_EXPIRED
+
+
+def test_overflow_in_the_fallback_is_grace_expired(root, app_key, store):
+    # A store (e.g. a custom backend) handing back a time at the edge of datetime's range.
+    envelope = _stored(app_key, store)
+    extreme = StoredEnvelope(
+        raw=envelope.raw,
+        build_id=envelope.build_id,
+        installation_id=envelope.installation_id,
+        issued_at=envelope.issued_at,
+        received_at=datetime.min.replace(tzinfo=UTC),
+    )
+
+    class EdgeStore(FileInstallationStore):
+        def load_last_envelope(self):
+            return extreme
+
+    edge = EdgeStore(store.path)
+    with pytest.raises(ValidationFailure) as failure:
+        grace(make_client(root, Server(unreachable)), edge, Clock(ISSUED + timedelta(hours=1)))
+    assert failure.value.code is ErrorCode.LICENSE_GRACE_EXPIRED
+
+
 def test_zero_grace_never_falls_back(root, store, primed):
     # Even at the very moment the stored response was received.
     received_at = store.load_last_envelope().received_at
@@ -844,9 +982,18 @@ def test_grace_after_unreachable_5xx_and_timeout(root, store, primed):
         assert result.valid and result.unreachable
 
 
-def test_invalid_answers_do_not_fall_back(root, store, primed):
-    # An unsigned or forged answer is definitive; it must not reach the stored envelope.
-    server = Server(lambda body, request: (403, {"payload": {"valid": False, "nonce": "x"}}))
+@pytest.mark.parametrize(
+    ("status", "document"),
+    [
+        (200, {"payload": {"valid": False, "nonce": "x"}}),
+        (403, {"payload": {"valid": False, "error": "LICENSE_INVALID", "nonce": "x"}}),
+    ],
+    ids=["unsigned-200", "lokstep-unsigned-license-invalid"],
+)
+def test_invalid_answers_do_not_fall_back(root, store, primed, status, document):
+    # An unsigned answer on 200, or LokSTEP's own unsigned LICENSE_INVALID, is definitive; it must
+    # not reach the stored envelope. (Other unsigned 4xx bodies are outages: ruling R30.)
+    server = Server(lambda body, request: (status, document))
     with pytest.raises(ValidationFailure) as failure:
         grace(make_client(root, server), store, Clock(ISSUED + timedelta(hours=1)))
     assert failure.value.code is ErrorCode.LICENSE_RESPONSE_INVALID

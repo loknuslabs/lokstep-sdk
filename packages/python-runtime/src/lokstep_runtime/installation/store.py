@@ -41,6 +41,23 @@ def _aware(value: Any, name: str) -> datetime:
     return value
 
 
+# Stored times outside this range are corrupt: far-past or far-future values would overflow the
+# grace arithmetic (Task 15 review).
+_MIN_YEAR = 2000
+_MAX_YEAR = 9998
+
+
+def _in_range(value: datetime, name: str) -> datetime:
+    """``value`` in UTC, if its UTC year is within 2000-9998; ValueError otherwise."""
+    try:
+        moment = value.astimezone(UTC)
+    except (OverflowError, ValueError):
+        raise ValueError(f"{name} is outside the supported range") from None
+    if not _MIN_YEAR <= moment.year <= _MAX_YEAR:
+        raise ValueError(f"{name} is outside the supported range ({_MIN_YEAR}-{_MAX_YEAR})")
+    return moment
+
+
 @dataclass(frozen=True)
 class StoredEnvelope:
     """
@@ -81,7 +98,10 @@ class StoredEnvelope:
 
     @classmethod
     def from_json(cls, data: Any) -> StoredEnvelope:
-        """Read ``to_json`` output. Raises ValueError for anything else."""
+        """
+        Read ``to_json`` output. Raises ValueError for anything else, including times whose UTC year
+        is outside 2000-9998. Both times come back in UTC.
+        """
         if not isinstance(data, dict) or data.get("format") != STORED_ENVELOPE_FORMAT:
             raise ValueError("not a stored license envelope (format 1)")
         received_at = data.get("received_at")
@@ -91,11 +111,12 @@ class StoredEnvelope:
             received = datetime.fromisoformat(received_at)
         except ValueError:
             raise ValueError("received_at is not an ISO 8601 time") from None
+        received = _in_range(_aware(received, "received_at"), "received_at")
         return cls(
             raw=data.get("raw"),
             build_id=data.get("build_id"),
             installation_id=data.get("installation_id"),
-            issued_at=parse_timestamp(data.get("issued_at")),
+            issued_at=_in_range(parse_timestamp(data.get("issued_at")), "issued_at"),
             received_at=received,
         )
 

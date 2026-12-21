@@ -10,32 +10,119 @@ Requires Python 3.11+. Dependencies: `cryptography` and `httpx` only. It does no
 
 ## Status
 
-`0.1.0` ships the manifest layer:
+`0.1.0` ships the manifest layer, integrity verification, licensing and startup validation:
 
-- `lokstep_runtime.manifest.canonicalize`: RFC 8785 (JCS) canonical JSON, byte-identical to LokSTEP's.
-- `lokstep_runtime.manifest.verify_envelope`: the root → app key certificate chain and Ed25519 signatures.
-  Certificates are judged at the document's `issued_at`, never the local clock.
-- `lokstep_runtime.manifest.load_runtime_manifest` and `load_checksum_manifest`: load and verify
-  `runtime-manifest.json`, `checksums.json` and their `.sig` envelopes.
-- `lokstep_runtime.ErrorCode` and `ValidationFailure`.
+- `lokstep_runtime.manifest`: RFC 8785 (JCS) canonical JSON, the root → app key certificate chain, and
+  `load_runtime_manifest` / `load_checksum_manifest`. Certificates are judged at the document's `issued_at`,
+  never the local clock.
+- `lokstep_runtime.integrity`: `lokstep.toml`, tree hashing (CI) and verification.
+- `lokstep_runtime.licensing`: signed license validation, the offline grace fallback and the `Revalidator`.
+- `lokstep_runtime.startup`: `validate(config) -> ValidationResult`, `exit_code_for`, `is_validated`.
+- `lokstep_runtime.updates`: the anonymous update check.
+- The `lokstep-runtime` CLI (`hash`, `verify`, `validate`) and the pytest plugin.
 
-Integrity verification (`lokstep_runtime.integrity`) and licensing (`lokstep_runtime.licensing`) are in
-place too. The startup orchestrator, the Django integration, the remaining CLI subcommands and the pytest
-plugin's bypass follow in later releases.
+The Django integration (`guard()`, the database installation store, `validate --django`) follows in a later
+release.
+
+## Startup validation
 
 ```python
-from pathlib import Path
+from lokstep_runtime.installation import FileInstallationStore
+from lokstep_runtime.startup import RuntimeConfig, exit_code_for, validate
 
-from lokstep_runtime import ValidationFailure
-from lokstep_runtime.manifest import load_keyring, load_runtime_manifest
-
-try:
-    manifest = load_runtime_manifest(
-        Path("/app/lokstep"), load_keyring(None, allow_override=False), "<app_id from lokstep.toml>"
-    )
-except ValidationFailure as failure:
-    raise SystemExit(failure.exit_code) from None
+result = validate(
+    RuntimeConfig(store=FileInstallationStore("/app/runtime/lokstep-installation.json"))
+)
+if not result.ok:
+    raise SystemExit(exit_code_for(result))
 ```
+
+`validate()` never raises. It stops at the first refusal and returns a `ValidationResult(ok, errors, build,
+policy, dev_mode, revalidator, ...)`; `exit_code_for(result)` is the process exit code: 0 ok, 2 integrity,
+3 licensing, 4 manifest/config, 5 internal (`INTERNAL_ERROR`, a bug in the runtime). The order is:
+
+1. read `lokstep.toml` and decide dev mode;
+2. load `runtime-manifest.json`, verify the certificate chain and signature, the `app_id` against
+   `lokstep.toml`, and the `schema_version`;
+3. refuse code-injection paths outside the protected tree (below);
+4. verify the checksum manifest's signature, then every protected file. Integrity always runs when the
+   build ships a checksum manifest; `policy.integrity.required = false` only tolerates a missing one;
+5. if the policy requires licensing: get the installation ID, validate the license (falling back to the
+   stored answer within `grace_hours` while LokSTEP is unreachable), store the answer, start the
+   revalidator;
+6. if `updates.enabled` and `updates.check_on_startup`: check for an update in the background;
+7. mark the process validated (`is_validated()`).
+
+With licensing disabled no request goes to the license API, so a build with updates disabled starts with
+no network at all. `RuntimeConfig.store` may be a factory (a zero-argument callable); it is called only
+when licensing runs.
+
+The license key comes from `LOKSTEP_LICENSE_KEY` (a Kubernetes Secret), never from the image, and logs and
+errors show at most its last 4 characters.
+
+### The `validate` CLI
+
+```bash
+python -I -m lokstep_runtime validate [--dir /app/lokstep] [--config /app/lokstep.toml] [--django]
+```
+
+It checks **once** and exits with `exit_code_for`: it never starts the revalidator, so `--no-revalidate` is
+the default (the flag is accepted). Long-running processes get periodic revalidation from `guard()`, which
+runs the same validation in-process. Its installation store is `FileInstallationStore` at
+`$LOKSTEP_INSTALLATION_FILE` (default `/app/runtime/lokstep-installation.json`, a directory shared by the
+replicas); `--django` keeps it in the app database instead. It waits up to 3 s for the update check to
+log its result; that result never changes the exit code. `verify --offline-integrity` still checks the
+manifests and protected files only, with no licensing and no network.
+
+### Code outside the protected tree
+
+Outside dev mode, validation refuses to start (`UNEXPECTED_PROTECTED_FILE`, exit 2) before it trusts the
+integrity result when Python could import code that integrity does not cover:
+
+- the user site is enabled and the user site directory exists;
+- `site.getsitepackages()` lists an existing directory other than the protected `purelib`/`platlib`, or
+  `sys.path` holds an existing entry outside the app root, `purelib`, `platlib` and the standard library
+  (compared by realpath);
+- `PYTHONPATH`, `PYTHONHOME`, `PYTHONUSERBASE` or `PYTHONSTARTUP` is set to anything outside the app root.
+
+So run the validator with `python -I` and set `PYTHONNOUSERSITE=1` in the image:
+
+```dockerfile
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONNOUSERSITE=1
+ENTRYPOINT ["python", "-I", "-m", "lokstep_runtime", "validate"]
+```
+
+A bare console script (`lokstep-runtime validate`) puts its own directory (for example `/usr/local/bin`) on
+`sys.path` and is refused; `python -I -m lokstep_runtime` (or `python -I "$(command -v lokstep-runtime)"`)
+is not. The same holds for any process that validates in-process (`guard()`): start it with `python -I -m
+gunicorn ...` or `python -I -m celery ...`. Distribution Pythons whose `site.getsitepackages()` lists extra
+existing `dist-packages` directories are refused too; use the official `python` images.
+
+## Revalidation
+
+A `Revalidator` (started by `validate()` unless `start_revalidator=False`) revalidates on a daemon thread
+when the last signed answer's `revalidate_after` comes (24 h from LokSTEP), clamped to between 60 s and 24 h
+from now:
+
+- a definitive failure (a signed refusal, or an answer that does not verify) calls `on_failure` once;
+- while LokSTEP is unreachable it retries with jittered exponential backoff (60 s up to 1 h) and keeps
+  running within `grace_hours` of the last success; once that ends it calls `on_failure` with
+  `LICENSE_GRACE_EXPIRED`. Dev mode has no grace;
+- a success within grace resets the backoff and the grace window.
+
+The default `on_failure` logs at CRITICAL and sends `SIGTERM` to the process (`os.kill(os.getpid(),
+SIGTERM)`), the clean-shutdown signal gunicorn, Celery and most process managers handle: a gunicorn worker
+stops gracefully, and its replacement is refused when it validates again at boot. `is_validated()` turns
+false first. `stop()` is idempotent and the thread never raises.
+
+## Update check
+
+When the policy enables it, startup posts `{"build_id": ...}` to the manifest's `api.version_check_url`
+on a background thread and logs the answer (a newer build as a WARNING, "up to date" as INFO). It is
+anonymous: no license key, installation ID or credentials are sent. It never raises and never blocks or
+fails startup: a failure is logged as the warning `UPDATE_API_UNAVAILABLE`.
+`check_for_update(base_url, path, build_id, http)` is the same check, synchronous, returning an
+`UpdateInfo` or None.
 
 ## Building images
 
@@ -63,8 +150,9 @@ its raw 32-byte public key, `environment="production"` and its API origin(s), th
 `runtime-vX.Y.Z`. The module docstring has the exact entry.
 
 Staging and test roots are trusted only through an override file passed to
-`load_keyring(path, allow_override=True)`. Callers allow the override only in dev mode or under the pytest
-plugin, and the runtime logs a loud warning when it is used:
+`load_keyring(path, allow_override=True)`. The runtime allows the override (from `LOKSTEP_RUNTIME_KEYRING`)
+only while the in-process flag `_testing.ALLOW_KEYRING_OVERRIDE` is set, which only tests and the pytest
+plugin do; dev mode uses the production keyring. It logs a loud warning when the override is used:
 
 ```json
 {"roots": [{"kid": "staging-root-1", "public_key": "<base64>", "environment": "staging",
@@ -90,21 +178,39 @@ was sent. Requests time out after 10 s and never follow redirects. The license k
 | a signed success | valid; the response is stored |
 | a signed refusal (`LICENSE_INVALID`, `LICENSE_REVOKED`, `BUILD_IDENTITY_INVALID`, `BUILD_REVOKED`, `ACTIVATION_LIMIT_REACHED`, `DEV_MODE_LICENSE_REQUIRED`) | refused at once; the stored response is dropped |
 | connection error, timeout, 3xx, 408, 429, 5xx | unreachable: offline grace |
-| anything else (unsigned, badly signed, wrong nonce, build, installation or app, other statuses) | `LICENSE_RESPONSE_INVALID`, refused at once |
+| any other 4xx without a signature (a proxy's HTML page, a gateway's JSON, a `validation_error`) | unreachable: offline grace |
+| LokSTEP's unsigned `LICENSE_INVALID`; on 200, any unsigned body; anything badly signed or with the wrong nonce, build, installation or app; other statuses | `LICENSE_RESPONSE_INVALID`, refused at once |
 
 `validate_with_grace(client, store, ...)` falls back to the stored response while LokSTEP is unreachable,
 for up to the build's `grace_hours` after it was received. It re-verifies the stored signature every time
 and refuses when the stored response is for another build or installation, or when the local clock is
 more than 5 minutes earlier than the stored response (a rolled-back clock). `grace_hours = 0` never falls
-back.
+back, and dev mode always uses 0.
 
 The installation ID and the stored response live in an `InstallationStore`. `FileInstallationStore(path)`
 keeps them in a directory (mode 0600 files); point every replica at the same volume so they share one
 installation ID, and so one activation.
 
-**Dev mode** (`LOKSTEP_DEV_MODE=1` and no manifest in `/app/lokstep/`) skips integrity but validates a
-development license key online, against the production API (`PRODUCTION_API_ORIGIN`) and the production
-keyring. No environment variable changes either.
+## Dev mode
+
+`LOKSTEP_DEV_MODE=1` with **no** manifest file in `/app/lokstep/` is dev mode (a built image always has
+its manifests, so the variable changes nothing there). Dev mode:
+
+- skips integrity and the code-path checks (there is nothing signed to check against);
+- still requires a **development** license key in `LOKSTEP_LICENSE_KEY`, validated online against the
+  production API (`PRODUCTION_API_ORIGIN`) and the production keyring; any other key is
+  `DEV_MODE_LICENSE_REQUIRED`. No environment variable changes the origin or the keyring;
+- has no offline grace: LokSTEP unreachable is `LICENSE_GRACE_EXPIRED`;
+- logs a loud `LOKSTEP DEV MODE` warning on every start.
+
+## Tests in apps that use the runtime
+
+The package registers a pytest plugin (`pytest11` entry point `lokstep_runtime`). Inside a pytest process
+it makes `startup.validate()` (and `guard()`) succeed at once without any I/O, lets
+`LOKSTEP_RUNTIME_KEYRING` add a throwaway test root, and exports `LOKSTEP_RUNTIME_DISABLED_FOR_TESTS=1`.
+The bypass is an in-process flag that only pytest loading the plugin sets, and it holds only while
+`_pytest` is imported: no environment variable can disable validation in production. Opt out with
+`-p no:lokstep_runtime` (this package's own suite does, to test the orchestrator for real).
 
 ## Development
 

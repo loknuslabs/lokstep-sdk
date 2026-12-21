@@ -36,4 +36,8 @@ select = ["E", "F", "I"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# This suite tests the orchestrator for real: keep the package's own pytest plugin (which makes
+# validate() a no-op in app test suites) out of it. tests/test_pytest_plugin.py loads it in
+# separate pytest processes.
+addopts = "-p no:lokstep_runtime"
 markers = ["slow: large-tree performance checks (run by default; deselect with -m 'not slow')"]

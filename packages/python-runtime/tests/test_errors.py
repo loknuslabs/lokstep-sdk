@@ -15,7 +15,8 @@ INSTALLATION_ID_UNAVAILABLE UPDATE_API_UNAVAILABLE
 def test_every_spec_code_exists_with_its_own_name_as_value():
     for name in SPEC_CODES:
         assert ErrorCode[name].value == name
-    assert {code.name for code in ErrorCode} == set(SPEC_CODES)
+    # INTERNAL_ERROR is runtime-local (exit 5, Task 16): LokSTEP never sends it.
+    assert {code.name for code in ErrorCode} == set(SPEC_CODES) | {"INTERNAL_ERROR"}
 
 
 def test_codes_compare_as_strings():
@@ -48,6 +49,7 @@ def test_codes_compare_as_strings():
         (ErrorCode.DEV_MODE_LICENSE_REQUIRED, 3),
         (ErrorCode.INSTALLATION_ID_UNAVAILABLE, 3),
         (ErrorCode.UPDATE_API_UNAVAILABLE, 0),
+        (ErrorCode.INTERNAL_ERROR, 5),
     ],
 )
 def test_exit_codes(code, exit_code):

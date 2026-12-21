@@ -1,5 +1,5 @@
-"""License validation (design D11, D13, D14, D18, §7.2): the signed-response client, startup grace
-and dev mode."""
+"""License validation (design D11, D13, D14, D18, §7.2): the signed-response client, startup grace,
+periodic revalidation and dev mode."""
 
 from lokstep_runtime.installation.store import InstallationStore, StoredEnvelope
 from lokstep_runtime.licensing.client import (
@@ -26,6 +26,7 @@ from lokstep_runtime.licensing.envelope import (
     mask_license_key,
     verify_license_response,
 )
+from lokstep_runtime.licensing.revalidator import Revalidator, default_on_failure
 
 __all__ = [
     "CLOCK_SKEW",
@@ -39,7 +40,9 @@ __all__ = [
     "LicenseClient",
     "LicensePayload",
     "LicenseResult",
+    "Revalidator",
     "StoredEnvelope",
+    "default_on_failure",
     "dev_mode_api_origin",
     "dev_mode_client",
     "dev_mode_enabled",
