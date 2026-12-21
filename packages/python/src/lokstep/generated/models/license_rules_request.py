@@ -7,7 +7,6 @@ from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
 from .. import types
-from ..models.checksum_policy_enum import ChecksumPolicyEnum, check_checksum_policy_enum
 from ..models.expiration_policy_enum import ExpirationPolicyEnum, check_expiration_policy_enum
 from ..types import UNSET, Unset
 
@@ -18,31 +17,24 @@ T = TypeVar("T", bound="LicenseRulesRequest")
 class LicenseRulesRequest:
     """
     Attributes:
-        max_activations (int | Unset):
         expiration_policy (ExpirationPolicyEnum | Unset): * `never` - Never expires
             * `fixed_days` - Expires after a fixed number of days from creation
             * `per_license` - Expiration set individually on each license
         default_expiration_days (int | None | Unset): Used when expiration_policy is fixed_days.
-        checksum_policy (ChecksumPolicyEnum | Unset): * `strict` - Strict (enforce build checksum)
-            * `allow_any` - Allow any build (skip checksum validation)
         allow_free_trial (bool | Unset): Let signed-in users start one self-service free trial license for this
             application.
         trial_days (int | Unset):
         is_active (bool | Unset):
     """
 
-    max_activations: int | Unset = UNSET
     expiration_policy: ExpirationPolicyEnum | Unset = UNSET
     default_expiration_days: int | None | Unset = UNSET
-    checksum_policy: ChecksumPolicyEnum | Unset = UNSET
     allow_free_trial: bool | Unset = UNSET
     trial_days: int | Unset = UNSET
     is_active: bool | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
-        max_activations = self.max_activations
-
         expiration_policy: str | Unset = UNSET
         if not isinstance(self.expiration_policy, Unset):
             expiration_policy = self.expiration_policy
@@ -53,10 +45,6 @@ class LicenseRulesRequest:
         else:
             default_expiration_days = self.default_expiration_days
 
-        checksum_policy: str | Unset = UNSET
-        if not isinstance(self.checksum_policy, Unset):
-            checksum_policy = self.checksum_policy
-
         allow_free_trial = self.allow_free_trial
 
         trial_days = self.trial_days
@@ -66,14 +54,10 @@ class LicenseRulesRequest:
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update({})
-        if max_activations is not UNSET:
-            field_dict["max_activations"] = max_activations
         if expiration_policy is not UNSET:
             field_dict["expiration_policy"] = expiration_policy
         if default_expiration_days is not UNSET:
             field_dict["default_expiration_days"] = default_expiration_days
-        if checksum_policy is not UNSET:
-            field_dict["checksum_policy"] = checksum_policy
         if allow_free_trial is not UNSET:
             field_dict["allow_free_trial"] = allow_free_trial
         if trial_days is not UNSET:
@@ -85,11 +69,6 @@ class LicenseRulesRequest:
 
     def to_multipart(self) -> types.RequestFiles:
         files: types.RequestFiles = []
-
-        if not isinstance(self.max_activations, Unset):
-            files.append(
-                ("max_activations", (None, str(self.max_activations).encode(), "text/plain"))
-            )
 
         if not isinstance(self.expiration_policy, Unset):
             files.append(
@@ -112,11 +91,6 @@ class LicenseRulesRequest:
                     )
                 )
 
-        if not isinstance(self.checksum_policy, Unset):
-            files.append(
-                ("checksum_policy", (None, str(self.checksum_policy).encode(), "text/plain"))
-            )
-
         if not isinstance(self.allow_free_trial, Unset):
             files.append(
                 ("allow_free_trial", (None, str(self.allow_free_trial).encode(), "text/plain"))
@@ -136,8 +110,6 @@ class LicenseRulesRequest:
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         d = dict(src_dict)
-        max_activations = d.pop("max_activations", UNSET)
-
         _expiration_policy = d.pop("expiration_policy", UNSET)
         expiration_policy: ExpirationPolicyEnum | Unset
         if isinstance(_expiration_policy, Unset):
@@ -156,13 +128,6 @@ class LicenseRulesRequest:
             d.pop("default_expiration_days", UNSET)
         )
 
-        _checksum_policy = d.pop("checksum_policy", UNSET)
-        checksum_policy: ChecksumPolicyEnum | Unset
-        if isinstance(_checksum_policy, Unset):
-            checksum_policy = UNSET
-        else:
-            checksum_policy = check_checksum_policy_enum(_checksum_policy)
-
         allow_free_trial = d.pop("allow_free_trial", UNSET)
 
         trial_days = d.pop("trial_days", UNSET)
@@ -170,10 +135,8 @@ class LicenseRulesRequest:
         is_active = d.pop("is_active", UNSET)
 
         license_rules_request = cls(
-            max_activations=max_activations,
             expiration_policy=expiration_policy,
             default_expiration_days=default_expiration_days,
-            checksum_policy=checksum_policy,
             allow_free_trial=allow_free_trial,
             trial_days=trial_days,
             is_active=is_active,
