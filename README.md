@@ -9,6 +9,7 @@ The backend OpenAPI document is the only source of endpoint, model, and enum def
 | TypeScript / JavaScript | `@loknuslabs/lokstep-sdk` | GitHub Packages |
 | Python | `loknuslabs-lokstep-sdk` | GitHub Packages |
 | Java | `io.loknuslabs:lokstep-sdk-java` | GitHub Packages |
+| Python runtime | `loknuslabs-lokstep-runtime` | GitHub Packages |
 
 Java 17, Python 3.11, and Node.js 20 are the minimum supported runtimes. The Java SDK does not depend on Spring. The Python SDK does not depend on Django. The TypeScript SDK does not depend on React.
 
@@ -28,6 +29,10 @@ Python and Java expose the same options and the same modules: `public`, `registr
 ### Registration gating
 
 Application administrators choose whether an application is `private` (registration closed), `beta` (invitation required) or `public` (open) from LokSTEP, so opening registration needs no pull request in your code. Use the `registration` module (`registration()` in Java) to read the status with `status` and to register users with `register`, which is sent anonymously for your `applicationId`. A private application raises `RegistrationClosedError` (`RegistrationClosedException` in Java). The gate only protects registration flows that declare the application; keep checking access in your own app for hard enforcement.
+
+### Runtime enforcement
+
+`lokstep-runtime` ([packages/python-runtime](packages/python-runtime/README.md)) is a separate, hand-written Python package for applications whose builds LokSTEP signs. It verifies the signed manifests that CI seals into the image under `/app/lokstep/` against pinned LokSTEP root keys, then checks protected files and licensing as the build's policy requires. It depends only on `cryptography` and `httpx`, not on the generated SDK. Its releases are tagged `runtime-vX.Y.Z`.
 
 ## Generate
 

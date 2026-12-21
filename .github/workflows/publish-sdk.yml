@@ -4,13 +4,14 @@ on:
   workflow_dispatch:
     inputs:
       sdk:
-        description: SDK to publish. "all" publishes the TypeScript, Python, and Java SDKs.
+        description: SDK to publish. "all" publishes the TypeScript, Python, and Java SDKs and the Python runtime.
         type: choice
         options:
           - all
           - typescript
           - python
           - java
+          - runtime
         required: true
 
 # Two publishes of the same version must never overlap.
@@ -47,7 +48,7 @@ jobs:
           git fetch --force --tags origin
           python scripts/check_versions.py --sdk "$SDK" --require-untagged
           if [ "$SDK" = "all" ]; then
-            echo 'sdks=["typescript","python","java"]' >> "$GITHUB_OUTPUT"
+            echo 'sdks=["typescript","python","java","runtime"]' >> "$GITHUB_OUTPUT"
           else
             echo "sdks=[\"${SDK}\"]" >> "$GITHUB_OUTPUT"
           fi
@@ -98,6 +99,16 @@ jobs:
           python -m pip install -e ".[dev]" build
           ruff check src/lokstep tests
           ruff format --check src/lokstep tests
+          pytest
+          python -m build
+
+      - name: Test and build the Python runtime
+        if: matrix.sdk == 'runtime'
+        working-directory: packages/python-runtime
+        run: |
+          python -m pip install -e ".[dev]" build
+          ruff check src tests
+          ruff format --check src tests
           pytest
           python -m build
 
@@ -155,7 +166,7 @@ jobs:
           java-version: "17"
 
       - uses: oras-project/setup-oras@v2
-        if: matrix.sdk == 'python'
+        if: matrix.sdk == 'python' || matrix.sdk == 'runtime'
 
       - name: Build and publish the TypeScript SDK
         if: matrix.sdk == 'typescript'
@@ -185,6 +196,29 @@ jobs:
           VERSION="${TAG#python-v}"
           echo "$GITHUB_TOKEN" | oras login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
           oras push "ghcr.io/loknuslabs/lokstep-sdk/loknuslabs-lokstep-sdk:${VERSION}" \
+            --artifact-type application/vnd.lokstep.python \
+            --annotation "org.opencontainers.image.source=https://github.com/loknuslabs/lokstep-sdk" \
+            --annotation "org.opencontainers.image.version=${VERSION}" \
+            dist/*
+
+      - name: Build the Python runtime
+        if: matrix.sdk == 'runtime'
+        working-directory: packages/python-runtime
+        run: |
+          python -m pip install build
+          python -m build
+
+      - name: Publish the Python runtime to GitHub Packages
+        if: matrix.sdk == 'runtime'
+        working-directory: packages/python-runtime
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_ACTOR: ${{ github.actor }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          VERSION="${TAG#runtime-v}"
+          echo "$GITHUB_TOKEN" | oras login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          oras push "ghcr.io/loknuslabs/lokstep-sdk/loknuslabs-lokstep-runtime:${VERSION}" \
             --artifact-type application/vnd.lokstep.python \
             --annotation "org.opencontainers.image.source=https://github.com/loknuslabs/lokstep-sdk" \
             --annotation "org.opencontainers.image.version=${VERSION}" \
