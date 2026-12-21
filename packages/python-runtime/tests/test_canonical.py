@@ -90,3 +90,35 @@ def test_parse_strict_json_round_trips_canonical_bytes():
 def test_parse_strict_json_rejects(raw):
     with pytest.raises(ValueError):
         parse_strict_json(raw)
+
+
+# --- lone UTF-16 surrogates (fix round 1) -------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "raw",
+    [
+        b'{"a":"\\ud800"}',
+        b'{"a":"x\\udfffy"}',
+        b'{"\\udc00":1}',
+        b'["ok","\\ud800"]',
+        b'"\\udbff"',
+        b'{"a":{"b":[{"c\\ud800":1}]}}',
+        b'{"a":[[["\\ude00"]]]}',
+        b'{"a":"\\ude00\\ud83d"}',
+    ],
+)
+def test_parse_strict_json_rejects_lone_surrogates(raw):
+    with pytest.raises(ValueError) as info:
+        parse_strict_json(raw)
+    str(info.value).encode("utf-8")  # the message itself is safe to print
+
+
+def test_parse_strict_json_accepts_surrogate_pairs():
+    assert parse_strict_json(b'{"e":"\\ud83d\\ude00"}') == {"e": "\U0001f600"}
+
+
+def test_duplicate_key_message_is_ascii_safe():
+    with pytest.raises(ValueError) as info:
+        parse_strict_json('{"caf\u00e9":1,"caf\u00e9":2}')
+    assert str(info.value).isascii()

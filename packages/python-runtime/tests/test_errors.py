@@ -65,3 +65,10 @@ def test_validation_failure_carries_code_and_detail():
     assert failure.exit_code == 2
     assert str(failure) == "CHECKSUM_MISMATCH: app/main.py changed"
     assert isinstance(failure, Exception)
+
+
+def test_validation_failure_str_is_always_encodable():
+    failure = ValidationFailure(ErrorCode.KEY_CERTIFICATE_INVALID, "kid app-\ud800 is bad")
+    str(failure).encode("utf-8")
+    failure.detail.encode("utf-8")
+    assert "\\ud800" in failure.detail

@@ -13,11 +13,16 @@ Both implementations are checked against ``tests/vectors/canonical.json``, a byt
 from __future__ import annotations
 
 import json
+import re
 from typing import Any
 
 __all__ = ["MAX_SAFE_INTEGER", "canonicalize", "parse_strict_json"]
 
 MAX_SAFE_INTEGER = 2**53 - 1
+
+# json.loads joins valid "\\uD83D\\uDE00" pairs into one code point, so any surrogate left in a
+# parsed string is a lone one, which no UTF-8 producer (LokSTEP included) can emit.
+_SURROGATE = re.compile("[\ud800-\udfff]")
 
 
 def _utf16_key(key: str) -> bytes:
@@ -75,7 +80,7 @@ def _no_duplicates(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
     result: dict[str, Any] = {}
     for key, value in pairs:
         if key in result:
-            raise ValueError(f"duplicate JSON object key {key!r}")
+            raise ValueError(f"duplicate JSON object key {ascii(key)[:120]}")
         result[key] = value
     return result
 
@@ -88,10 +93,27 @@ def _no_constant(text: str) -> Any:
     raise ValueError(f"JSON constant {text} is not allowed")
 
 
+def _reject_lone_surrogates(document: Any) -> None:
+    """Walk ``document`` without recursion and refuse a lone surrogate in any key or string."""
+    stack = [document]
+    while stack:
+        value = stack.pop()
+        if isinstance(value, str):
+            if _SURROGATE.search(value):
+                raise ValueError("JSON string contains a lone UTF-16 surrogate")
+        elif isinstance(value, dict):
+            stack.extend(value.keys())
+            stack.extend(value.values())
+        elif isinstance(value, list):
+            stack.extend(value)
+
+
 def parse_strict_json(raw: bytes | str) -> Any:
     """
     Parse JSON for signed documents. Raises ValueError for invalid UTF-8, a BOM, duplicate object
-    keys, any non-integer number (``1.5``, ``1e3``), ``NaN``/``Infinity`` and trailing data.
+    keys, any non-integer number (``1.5``, ``1e3``), ``NaN``/``Infinity``, a lone UTF-16
+    surrogate (``"\\ud800"``) in any key or string, and trailing data. Everything it returns can
+    be passed to ``canonicalize`` except integers beyond +/-(2**53 - 1).
     """
     if isinstance(raw, bytes):
         try:
@@ -105,7 +127,7 @@ def parse_strict_json(raw: bytes | str) -> Any:
     if text.startswith("\ufeff"):
         raise ValueError("JSON must not start with a byte order mark")
     try:
-        return json.loads(
+        document = json.loads(
             text,
             object_pairs_hook=_no_duplicates,
             parse_float=_no_float,
@@ -115,3 +137,5 @@ def parse_strict_json(raw: bytes | str) -> Any:
         raise ValueError(f"invalid JSON: {error}") from None
     except RecursionError:
         raise ValueError("JSON is nested too deeply") from None
+    _reject_lone_surrogates(document)
+    return document

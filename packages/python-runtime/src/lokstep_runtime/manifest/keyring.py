@@ -40,7 +40,7 @@ from typing import Any, Mapping
 from urllib.parse import urlsplit
 
 from lokstep_runtime.errors import ErrorCode, ValidationFailure
-from lokstep_runtime.manifest._encoding import decode_b64_strict
+from lokstep_runtime.manifest._encoding import decode_b64_strict, safe_repr
 from lokstep_runtime.manifest.canonical import parse_strict_json
 
 __all__ = [
@@ -73,18 +73,18 @@ def origin_of(url: Any) -> str:
     parts = urlsplit(url)
     scheme = parts.scheme.lower()
     if scheme not in _DEFAULT_PORTS:
-        raise ValueError(f"URL {url!r} is not http or https")
+        raise ValueError(f"URL {safe_repr(url)} is not http or https")
     if "@" in parts.netloc:
         raise ValueError("URL must not carry user info")
     if parts.query or parts.fragment or url.endswith(("?", "#")):
         raise ValueError("URL must not carry a query or fragment")
     host = parts.hostname
     if not host:
-        raise ValueError(f"URL {url!r} has no host")
+        raise ValueError(f"URL {safe_repr(url)} has no host")
     try:
         port = parts.port
     except ValueError:
-        raise ValueError(f"URL {url!r} has an invalid port") from None
+        raise ValueError(f"URL {safe_repr(url)} has an invalid port") from None
     if ":" in host:
         host = f"[{host}]"
     if port is None or port == _DEFAULT_PORTS[scheme]:
@@ -105,20 +105,20 @@ class RootEntry:
         if not isinstance(self.kid, str) or not self.kid:
             raise ValueError("root kid must be a non-empty string")
         if not isinstance(self.environment, str) or not self.environment:
-            raise ValueError(f"root {self.kid}: environment must be a non-empty string")
+            raise ValueError(f"root {safe_repr(self.kid)}: environment must be a non-empty string")
         raw = decode_b64_strict(self.public_key_b64)
         if len(raw) != 32:
-            raise ValueError(f"root {self.kid}: public key must be 32 raw bytes")
+            raise ValueError(f"root {safe_repr(self.kid)}: public key must be 32 raw bytes")
         if isinstance(self.api_origins, str) or not isinstance(self.api_origins, (list, tuple)):
-            raise ValueError(f"root {self.kid}: api_origins must be a list of origins")
+            raise ValueError(f"root {safe_repr(self.kid)}: api_origins must be a list of origins")
         origins = tuple(self.api_origins)
         if not origins:
-            raise ValueError(f"root {self.kid}: api_origins must not be empty")
+            raise ValueError(f"root {safe_repr(self.kid)}: api_origins must not be empty")
         for origin in origins:
             if origin_of(origin) != origin:
                 raise ValueError(
-                    f"root {self.kid}: {origin!r} is not a normalized origin "
-                    f"(expected {origin_of(origin)!r})"
+                    f"root {safe_repr(self.kid)}: {safe_repr(origin)} is not a normalized origin "
+                    f"(expected {safe_repr(origin_of(origin))})"
                 )
         object.__setattr__(self, "api_origins", origins)
         object.__setattr__(self, "_public_key", raw)
@@ -193,7 +193,7 @@ def _parse_override(path: str, raw: bytes) -> dict[str, RootEntry]:
         except (TypeError, ValueError) as error:
             raise _override_failure(path, f"root {index}: {error}") from None
         if entry.kid in roots:
-            raise _override_failure(path, f"root kid {entry.kid} is listed twice")
+            raise _override_failure(path, f"root kid {safe_repr(entry.kid)} is listed twice")
         roots[entry.kid] = entry
     return roots
 

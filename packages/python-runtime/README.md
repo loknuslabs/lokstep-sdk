@@ -54,7 +54,10 @@ plugin, and the runtime logs a loud warning when it is used:
 ```
 
 Each root is bound to its `api_origins`: a manifest whose `api.base_url` origin is not one of its root's
-origins is refused with `MANIFEST_SIGNATURE_INVALID`.
+origins is refused with `MANIFEST_SIGNATURE_INVALID`. `api.base_url` must be a bare origin (an empty path or `/`,
+no query, fragment or user info), so LokSTEP's `ENFORCEMENT_RUNTIME_API_BASE_URL` must be one too. Request URLs
+are built from the verified `ApiConfig.origin` plus the fixed paths (`ApiConfig.license_validation_url`,
+`ApiConfig.version_check_url`).
 
 ## Development
 

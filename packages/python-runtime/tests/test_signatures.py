@@ -303,3 +303,151 @@ def test_parse_timestamp():
     ]:
         with pytest.raises(ValueError):
             parse_timestamp(bad)
+
+
+# --- lone surrogates and untrusted strings (fix round 1) ---------------------------------
+
+from lokstep_runtime.manifest.signatures import verify_document  # noqa: E402
+
+
+def _encodable(failure):
+    str(failure).encode("utf-8")
+    failure.detail.encode("utf-8")
+
+
+def test_surrogate_in_certificate_value_is_refused(root, app_key):
+    envelope = app_key.envelope(PAYLOAD)
+    envelope["certificate"]["issuer"] = "lok\ud800step"
+    _encodable(expect(ErrorCode.KEY_CERTIFICATE_INVALID, envelope, root.keyring()))
+
+
+def test_surrogate_in_certificate_key_is_refused(root, app_key):
+    envelope = app_key.envelope(PAYLOAD)
+    envelope["certificate"]["\udc00"] = 1
+    _encodable(expect(ErrorCode.KEY_CERTIFICATE_INVALID, envelope, root.keyring()))
+
+
+def test_surrogate_in_kid_is_refused_and_reported_safely(root, app_key):
+    envelope = app_key.envelope(PAYLOAD)
+    envelope["kid"] = envelope["certificate"]["kid"] = "app-\ud800"
+    _encodable(expect(ErrorCode.KEY_CERTIFICATE_INVALID, envelope, root.keyring()))
+
+
+def test_surrogate_in_envelope_kid_only(root, app_key):
+    envelope = app_key.envelope(PAYLOAD)
+    envelope["kid"] = "app-\ud800"
+    _encodable(expect(ErrorCode.KEY_CERTIFICATE_INVALID, envelope, root.keyring()))
+
+
+def test_surrogate_in_root_kid_is_refused(root, app_key):
+    envelope = app_key.envelope(PAYLOAD)
+    envelope["certificate"]["root_kid"] = "root-\ud800"
+    _encodable(expect(ErrorCode.KEY_CERTIFICATE_INVALID, envelope, root.keyring()))
+
+
+def test_surrogate_app_id_mismatch_is_reported_safely(root, app_key):
+    failure = expect(
+        ErrorCode.KEY_CERTIFICATE_INVALID,
+        app_key.envelope(PAYLOAD),
+        root.keyring(),
+        expected_app_id="app-\ud800",
+    )
+    _encodable(failure)
+    assert "'app-\\ud800'" in failure.detail
+
+
+def test_untrusted_values_are_quoted_in_details(root, app_key):
+    envelope = app_key.envelope(PAYLOAD)
+    envelope["kid"] = "evil\nINFO forged log line"
+    failure = expect(ErrorCode.KEY_CERTIFICATE_INVALID, envelope, root.keyring())
+    assert "\n" not in failure.detail
+
+
+def test_verify_document_round_trip(root, app_key):
+    document = {"hello": "world", "n": 1}
+    envelope = app_key.envelope(canonicalize(document))
+    assert (
+        verify_document(
+            document,
+            envelope,
+            root.keyring(),
+            issued_at=DEFAULT_ISSUED_AT,
+            expected_app_id=DEFAULT_APP_ID,
+        )
+        == root.entry
+    )
+
+
+@pytest.mark.parametrize(
+    "document",
+    [
+        {"payload": "lok\ud800"},
+        {"\ud800": 1},
+        {"n": 1.5},
+        {"n": 2**60},
+        {1: "non-str key"},
+        {"s": {1, 2}},
+    ],
+)
+def test_verify_document_maps_uncanonicalizable_payloads(root, app_key, document):
+    envelope = app_key.envelope(PAYLOAD)
+    with pytest.raises(ValidationFailure) as info:
+        verify_document(
+            document,
+            envelope,
+            root.keyring(),
+            issued_at=DEFAULT_ISSUED_AT,
+            expected_app_id=DEFAULT_APP_ID,
+            signature_error=ErrorCode.LICENSE_RESPONSE_INVALID,
+        )
+    assert info.value.code is ErrorCode.LICENSE_RESPONSE_INVALID
+    _encodable(info.value)
+
+
+def test_verify_document_maps_deep_nesting(root, app_key):
+    document: list = []
+    for _ in range(100000):
+        document = [document]
+    with pytest.raises(ValidationFailure) as info:
+        verify_document(
+            document,
+            app_key.envelope(PAYLOAD),
+            root.keyring(),
+            issued_at=DEFAULT_ISSUED_AT,
+            expected_app_id=DEFAULT_APP_ID,
+        )
+    assert info.value.code is ErrorCode.MANIFEST_SIGNATURE_INVALID
+
+
+def test_verify_document_wrong_signature_uses_signature_error(root, app_key):
+    with pytest.raises(ValidationFailure) as info:
+        verify_document(
+            {"valid": True},
+            app_key.envelope(PAYLOAD),
+            root.keyring(),
+            issued_at=DEFAULT_ISSUED_AT,
+            expected_app_id=DEFAULT_APP_ID,
+            signature_error=ErrorCode.LICENSE_RESPONSE_INVALID,
+        )
+    assert info.value.code is ErrorCode.LICENSE_RESPONSE_INVALID
+
+
+@pytest.mark.parametrize(
+    "mutate",
+    [
+        lambda e: e["certificate"].__setitem__("nested", {"deep": [{"x": "\ud800"}]}),
+        lambda e: e["certificate"].__setitem__("tags", {"a", "b"}),
+        lambda e: e["certificate"].__setitem__("n", float("nan")),
+        lambda e: e.__setitem__("alg", ["Ed25519"]),
+        lambda e: e.__setitem__("signature", "\ud800" * 4),
+        lambda e: e.__setitem__("certificate_signature", "\ud800" * 4),
+        lambda e: e["certificate"].__setitem__("public_key", "\ud800" * 4),
+        lambda e: e["certificate"].__setitem__("not_after", "2027-12-21T10:00:00Z\ud800"),
+    ],
+)
+def test_verify_envelope_only_raises_validation_failure(root, app_key, mutate):
+    envelope = app_key.envelope(PAYLOAD)
+    mutate(envelope)
+    with pytest.raises(ValidationFailure) as info:
+        verify(envelope, root.keyring())
+    _encodable(info.value)

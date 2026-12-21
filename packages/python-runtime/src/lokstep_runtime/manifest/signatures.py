@@ -26,7 +26,7 @@ from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
 from lokstep_runtime.errors import ErrorCode, ValidationFailure
-from lokstep_runtime.manifest._encoding import decode_b64_strict, parse_timestamp
+from lokstep_runtime.manifest._encoding import decode_b64_strict, parse_timestamp, safe_repr
 from lokstep_runtime.manifest.canonical import canonicalize
 from lokstep_runtime.manifest.keyring import Keyring, RootEntry
 
@@ -39,6 +39,7 @@ __all__ = [
     "decode_b64_strict",
     "parse_certificate",
     "parse_timestamp",
+    "verify_document",
     "verify_envelope",
 ]
 
@@ -88,9 +89,11 @@ def parse_certificate(certificate: Any) -> Certificate:
         raise _cert_failure(f"certificate is missing {', '.join(missing)}")
     version = certificate["schema_version"]
     if type(version) is not int or version != SCHEMA_VERSION:
-        raise _cert_failure(f"certificate schema_version {version!r} is not {SCHEMA_VERSION}")
+        raise _cert_failure(
+            f"certificate schema_version {safe_repr(version)} is not {SCHEMA_VERSION}"
+        )
     if certificate["alg"] != ALG:
-        raise _cert_failure(f"certificate alg {certificate['alg']!r} is not {ALG}")
+        raise _cert_failure(f"certificate alg {safe_repr(certificate['alg'])} is not {ALG}")
     for name in _CERTIFICATE_STR_FIELDS:
         value = certificate[name]
         if not isinstance(value, str) or not value:
@@ -157,11 +160,79 @@ def verify_envelope(
     ``signature_error`` (``MANIFEST_SIGNATURE_INVALID`` by default). Unknown top-level envelope
     fields (a license response's ``payload``) and extra certificate fields are allowed; the latter
     are covered by the root's signature.
+
+    Whatever ``envelope`` holds, the only exception is ``ValidationFailure``. ``TypeError`` is
+    raised only for caller mistakes: non-bytes ``payload_bytes`` or a naive ``issued_at``.
     """
     if not isinstance(payload_bytes, bytes):
         raise TypeError("payload_bytes must be bytes")
     if not isinstance(issued_at, datetime) or issued_at.utcoffset() is None:
         raise TypeError("issued_at must be a timezone-aware datetime")
+    if not isinstance(signature_error, ErrorCode):
+        raise TypeError("signature_error must be an ErrorCode")
+    try:
+        return _verify_envelope(
+            payload_bytes,
+            envelope,
+            keyring,
+            issued_at=issued_at,
+            expected_app_id=expected_app_id,
+            signature_error=signature_error,
+        )
+    except ValidationFailure:
+        raise
+    except (TypeError, ValueError, KeyError, AttributeError, RecursionError) as error:
+        # Defense in depth: nothing an attacker can put in an envelope may escape as a traceback.
+        raise ValidationFailure(
+            signature_error, f"signature envelope is malformed ({type(error).__name__})"
+        ) from None
+
+
+def verify_document(
+    document: Any,
+    envelope: Any,
+    keyring: Keyring,
+    *,
+    issued_at: datetime,
+    expected_app_id: str,
+    signature_error: ErrorCode = ErrorCode.MANIFEST_SIGNATURE_INVALID,
+) -> RootEntry:
+    """
+    Verify ``envelope`` over ``canonicalize(document)``, for documents received as parsed JSON
+    (license responses: ``verify_document(body["payload"], body, ...)``).
+
+    A document that cannot be canonicalized (floats, unsafe integers, non-str keys, lone
+    surrogates, unsupported types, nesting too deep) raises ``signature_error``. Otherwise this is
+    ``verify_envelope``, with the same guarantee that only ``ValidationFailure`` escapes.
+    """
+    if not isinstance(signature_error, ErrorCode):
+        raise TypeError("signature_error must be an ErrorCode")
+    try:
+        payload_bytes = canonicalize(document)
+    except (TypeError, ValueError, RecursionError) as error:
+        detail = str(error) if not isinstance(error, RecursionError) else "nested too deeply"
+        raise ValidationFailure(
+            signature_error, f"signed document is not canonical JSON: {detail}"
+        ) from None
+    return verify_envelope(
+        payload_bytes,
+        envelope,
+        keyring,
+        issued_at=issued_at,
+        expected_app_id=expected_app_id,
+        signature_error=signature_error,
+    )
+
+
+def _verify_envelope(
+    payload_bytes: bytes,
+    envelope: Any,
+    keyring: Keyring,
+    *,
+    issued_at: datetime,
+    expected_app_id: str,
+    signature_error: ErrorCode,
+) -> RootEntry:
     if not isinstance(envelope, dict):
         raise ValidationFailure(signature_error, "signature envelope is not a JSON object")
     missing = [name for name in _ENVELOPE_FIELDS if name not in envelope]
@@ -173,10 +244,12 @@ def verify_envelope(
     if type(version) is not int or version != SCHEMA_VERSION:
         raise ValidationFailure(
             signature_error,
-            f"signature envelope schema_version {version!r} is not {SCHEMA_VERSION}",
+            f"signature envelope schema_version {safe_repr(version)} is not {SCHEMA_VERSION}",
         )
-    if envelope["alg"] != ALG:
-        raise ValidationFailure(signature_error, f"signature alg {envelope['alg']!r} is not {ALG}")
+    if not isinstance(envelope["alg"], str) or envelope["alg"] != ALG:
+        raise ValidationFailure(
+            signature_error, f"signature alg {safe_repr(envelope['alg'])} is not {ALG}"
+        )
     kid = envelope["kid"]
     if not isinstance(kid, str) or not kid:
         raise ValidationFailure(
@@ -185,12 +258,15 @@ def verify_envelope(
     signature = _signature(envelope["signature"], signature_error, "signature")
 
     certificate = parse_certificate(envelope["certificate"])
+    cert_kid = safe_repr(certificate.kid)
     if certificate.kid != kid:
-        raise _cert_failure(f"envelope kid {kid} does not match certificate kid {certificate.kid}")
+        raise _cert_failure(
+            f"envelope kid {safe_repr(kid)} does not match certificate kid {cert_kid}"
+        )
     root = keyring.roots.get(certificate.root_kid)
     if root is None:
         raise _cert_failure(
-            f"certificate {certificate.kid} is issued by root {certificate.root_kid}, "
+            f"certificate {cert_kid} is issued by root {safe_repr(certificate.root_kid)}, "
             "which is not in this runtime's keyring"
         )
     certificate_signature = _signature(
@@ -200,26 +276,24 @@ def verify_envelope(
     )
     try:
         certificate_bytes = canonicalize(certificate.raw)
-    except (TypeError, RecursionError) as error:
-        raise _cert_failure(
-            f"certificate {certificate.kid} is not canonical JSON: {error}"
-        ) from None
+    except (TypeError, ValueError, RecursionError) as error:
+        detail = str(error) if not isinstance(error, RecursionError) else "nested too deeply"
+        raise _cert_failure(f"certificate {cert_kid} is not canonical JSON: {detail}") from None
     if not _verify(root.public_key, certificate_signature, certificate_bytes):
-        raise _cert_failure(
-            f"certificate {certificate.kid} is not signed by root {certificate.root_kid}"
-        )
+        raise _cert_failure(f"certificate {cert_kid} is not signed by root {safe_repr(root.kid)}")
     if certificate.app_id != expected_app_id:
         raise _cert_failure(
-            f"certificate {certificate.kid} is for app {certificate.app_id}, not {expected_app_id}"
+            f"certificate {cert_kid} is for app {safe_repr(certificate.app_id)}, "
+            f"not {safe_repr(expected_app_id)}"
         )
     moment = issued_at.astimezone(UTC)
     if not certificate.not_before <= moment <= certificate.not_after:
         raise _cert_failure(
-            f"certificate {certificate.kid} is valid {certificate.raw['not_before']} to "
+            f"certificate {cert_kid} is valid {certificate.raw['not_before']} to "
             f"{certificate.raw['not_after']}, not at issued_at {moment:%Y-%m-%dT%H:%M:%SZ}"
         )
     if not _verify(certificate.public_key, signature, payload_bytes):
         raise ValidationFailure(
-            signature_error, f"signature by {kid} does not match the signed bytes"
+            signature_error, f"signature by {safe_repr(kid)} does not match the signed bytes"
         )
     return root

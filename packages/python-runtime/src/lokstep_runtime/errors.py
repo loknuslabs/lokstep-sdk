@@ -114,8 +114,11 @@ class ValidationFailure(Exception):
     """A refusal and its code. ``detail`` names files, build IDs, kids or endpoints, no secrets."""
 
     def __init__(self, code: ErrorCode, detail: str):
+        # Lone surrogates become "\\udXXX" text, so str(failure) always encodes as UTF-8.
+        detail = str(detail).encode("utf-8", "backslashreplace").decode("utf-8")
+        code = ErrorCode(code)
         super().__init__(f"{code.value}: {detail}")
-        self.code = ErrorCode(code)
+        self.code = code
         self.detail = detail
 
     @property

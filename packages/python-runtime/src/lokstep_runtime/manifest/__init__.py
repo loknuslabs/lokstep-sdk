@@ -13,7 +13,7 @@ from lokstep_runtime.manifest.loader import (
     load_checksum_manifest,
     load_runtime_manifest,
 )
-from lokstep_runtime.manifest.signatures import verify_envelope
+from lokstep_runtime.manifest.signatures import verify_document, verify_envelope
 
 __all__ = [
     "PRODUCTION_KEYRING",
@@ -26,5 +26,6 @@ __all__ = [
     "load_keyring",
     "load_runtime_manifest",
     "parse_strict_json",
+    "verify_document",
     "verify_envelope",
 ]

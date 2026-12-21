@@ -127,9 +127,11 @@ def test_base_url_origin_is_normalized(manifest_dir, root):
     write_manifests(
         manifest_dir,
         root=root,
-        runtime=runtime_manifest(base_url="https://LOKSTEP-API.test:443/prefix"),
+        runtime=runtime_manifest(base_url="https://LOKSTEP-API.test:443/"),
     )
-    assert load(manifest_dir, root.keyring()).api.base_url == "https://LOKSTEP-API.test:443/prefix"
+    api = load(manifest_dir, root.keyring()).api
+    assert api.base_url == "https://LOKSTEP-API.test:443/"
+    assert api.origin == "https://lokstep-api.test"
 
 
 # --- runtime manifest: the brief's refusal cases ------------------------------------------
@@ -620,3 +622,110 @@ def test_deeply_nested_manifest_is_refused_without_a_traceback(manifest_dir, roo
     written = write_manifests(manifest_dir, root=root)
     resign(manifest_dir, written, b'{"a":' + b"[" * 100000 + b"]" * 100000 + b"}")
     expect(ErrorCode.MANIFEST_SIGNATURE_INVALID, manifest_dir, root.keyring())
+
+
+# --- fix round 1: lone surrogates, base_url shape -----------------------------------------
+
+
+def _encodable(failure):
+    str(failure).encode("utf-8")
+
+
+def test_surrogate_in_manifest_field_is_refused(manifest_dir, root):
+    written = write_manifests(manifest_dir, root=root)
+    raw = written.runtime_bytes.replace(b'"app_slug":"pennypusher"', b'"app_slug":"\\ud800"')
+    assert raw != written.runtime_bytes
+    resign(manifest_dir, written, raw)
+    _encodable(expect(ErrorCode.MANIFEST_SIGNATURE_INVALID, manifest_dir, root.keyring()))
+
+
+def test_surrogate_in_manifest_key_is_refused(manifest_dir, root):
+    written = write_manifests(manifest_dir, root=root)
+    raw = written.runtime_bytes.replace(b'"app_slug"', b'"\\udc00app_slug"')
+    resign(manifest_dir, written, raw)
+    _encodable(expect(ErrorCode.MANIFEST_SIGNATURE_INVALID, manifest_dir, root.keyring()))
+
+
+@pytest.mark.parametrize(
+    "replace",
+    [
+        (b'"alg":"Ed25519","app_id"', b'"alg":"Ed25519","\\ud800":1,"app_id"'),
+        (b'"root_kid":"root-test-1"', b'"root_kid":"root-\\ud800"'),
+    ],
+)
+def test_surrogate_in_signature_file_certificate_is_refused(manifest_dir, root, replace):
+    write_manifests(manifest_dir, root=root)
+    sig_path = manifest_dir / "runtime-manifest.json.sig"
+    envelope = json.loads(sig_path.read_text("utf-8"))
+    raw = json.dumps(envelope, separators=(",", ":"), sort_keys=True).encode()
+    old, new = replace
+    assert old in raw, raw
+    sig_path.write_bytes(raw.replace(old, new))
+    # The .sig file fails strict parsing before its certificate is looked at.
+    _encodable(expect(ErrorCode.MANIFEST_SIGNATURE_INVALID, manifest_dir, root.keyring()))
+
+
+def test_surrogate_in_checksum_path_is_refused(manifest_dir, root):
+    written = write_manifests(manifest_dir, root=root)
+    raw = written.checksums_bytes.replace(b'"app/main.py"', b'"app/\\ud800.py"')
+    resign_checksums(manifest_dir, written, raw)
+    runtime = load(manifest_dir, root.keyring())
+    with pytest.raises(ValidationFailure) as info:
+        load_checksum_manifest(manifest_dir, root.keyring(), runtime)
+    assert info.value.code is ErrorCode.CHECKSUM_MANIFEST_INVALID
+    _encodable(info.value)
+
+
+def test_api_exposes_the_verified_origin_and_urls(manifest_dir, root):
+    write_manifests(manifest_dir, root=root)
+    api = load(manifest_dir, root.keyring()).api
+    assert api.origin == "https://lokstep-api.test"
+    assert api.license_validation_url == (
+        "https://lokstep-api.test/api/v1/runtime/license/validate/"
+    )
+    assert api.version_check_url == "https://lokstep-api.test/api/v1/runtime/versions/check/"
+
+
+@pytest.mark.parametrize("base_url", ["https://lokstep-api.test/", "HTTPS://Lokstep-API.test:443"])
+def test_base_url_without_path_is_accepted(manifest_dir, root, base_url):
+    write_manifests(manifest_dir, root=root, runtime=runtime_manifest(base_url=base_url))
+    api = load(manifest_dir, root.keyring()).api
+    assert api.base_url == base_url
+    assert api.origin == "https://lokstep-api.test"
+
+
+@pytest.mark.parametrize(
+    "base_url",
+    [
+        "https://lokstep-api.test/api",
+        "https://lokstep-api.test/api/",
+        "https://lokstep-api.test//",
+        "https://lokstep-api.test/?",
+        "https://lokstep-api.test/#",
+        "https://lokstep-api.test?x=1",
+        "https://lokstep-api.test#frag",
+        "https://u:p@lokstep-api.test",
+        "https://lokstep-api.test:8443\\@evil.test",
+        " https://lokstep-api.test",
+    ],
+)
+def test_base_url_with_path_query_fragment_or_userinfo_is_refused(manifest_dir, root, base_url):
+    write_manifests(manifest_dir, root=root, runtime=runtime_manifest(base_url=base_url))
+    expect(ErrorCode.MANIFEST_SIGNATURE_INVALID, manifest_dir, root.keyring())
+
+
+@pytest.mark.parametrize(
+    "path",
+    ["//evil.test/x", "/a?b", "/a#b", "/a b", "/a\\b", "/a\n"],
+)
+def test_api_paths_must_be_plain_absolute_paths(manifest_dir, root, path):
+    document = runtime_manifest()
+    document["api"]["license_validation_path"] = path
+    write_manifests(manifest_dir, root=root, runtime=document)
+    expect(ErrorCode.MANIFEST_SIGNATURE_INVALID, manifest_dir, root.keyring())
+
+
+def test_app_id_mismatch_detail_quotes_values(manifest_dir, root):
+    write_manifests(manifest_dir, root=root)
+    error = expect(ErrorCode.BUILD_IDENTITY_INVALID, manifest_dir, root.keyring(), "toml-\ud800")
+    _encodable(error)

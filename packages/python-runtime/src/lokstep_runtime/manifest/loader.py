@@ -19,9 +19,10 @@ from datetime import datetime
 from pathlib import Path
 from types import MappingProxyType
 from typing import Any, Mapping
+from urllib.parse import urlsplit
 
 from lokstep_runtime.errors import ErrorCode, ValidationFailure
-from lokstep_runtime.manifest._encoding import parse_timestamp
+from lokstep_runtime.manifest._encoding import parse_timestamp, safe_repr
 from lokstep_runtime.manifest.canonical import canonicalize, parse_strict_json
 from lokstep_runtime.manifest.keyring import Keyring, RootEntry, origin_of
 from lokstep_runtime.manifest.signatures import verify_envelope
@@ -109,9 +110,24 @@ class Policy:
 
 @dataclass(frozen=True)
 class ApiConfig:
+    """
+    ``base_url`` is the signed value as written. ``origin`` is its verified, normalized origin
+    (``scheme://host[:port]``, bound to the signing root); build request URLs from ``origin`` and
+    the fixed paths, as ``license_validation_url`` and ``version_check_url`` do.
+    """
+
     base_url: str
     license_validation_path: str
     version_check_path: str
+    origin: str
+
+    @property
+    def license_validation_url(self) -> str:
+        return self.origin + self.license_validation_path
+
+    @property
+    def version_check_url(self) -> str:
+        return self.origin + self.version_check_path
 
 
 @dataclass(frozen=True)
@@ -204,7 +220,8 @@ def _require_schema(document: dict, path: Path) -> None:
     if type(version) is not int or version != SCHEMA_VERSION:
         raise ValidationFailure(
             ErrorCode.UNSUPPORTED_MANIFEST_VERSION,
-            f"{path} has schema_version {version!r}; this runtime supports {SCHEMA_VERSION}",
+            f"{path} has schema_version {safe_repr(version)}; "
+            f"this runtime supports {SCHEMA_VERSION}",
         )
 
 
@@ -244,6 +261,29 @@ def _path(parent: dict, key: str, where: str) -> str:
     if not value.startswith("/"):
         raise _Shape(f"{where}{key} must be an absolute path")
     return value
+
+
+def _api_path(parent: dict, key: str, where: str) -> str:
+    """An absolute URL path that, appended to an origin, cannot change host, query or fragment."""
+    value = _path(parent, key, where)
+    if (
+        value.startswith("//")
+        or any(ch in value for ch in "?#\\")
+        or any(ch.isspace() or ord(ch) < 0x20 or ord(ch) == 0x7F for ch in value)
+    ):
+        raise _Shape(f"{where}{key} must be a plain absolute path, not {safe_repr(value)}")
+    return value
+
+
+def _api_origin(base_url: str) -> str:
+    """The origin of ``base_url``, which may carry no path but ``/``, no query, fragment or user."""
+    try:
+        origin = origin_of(base_url)
+    except ValueError as error:
+        raise _Shape(f"api.base_url {safe_repr(base_url)}: {error}") from None
+    if urlsplit(base_url).path not in ("", "/") or "\\" in base_url:
+        raise _Shape(f"api.base_url {safe_repr(base_url)} must be an origin with no path")
+    return origin
 
 
 def _str_list(parent: dict, key: str, where: str) -> tuple[str, ...]:
@@ -313,8 +353,9 @@ def _runtime_shape(document: dict) -> tuple[BuildInfo, Policy, ApiConfig]:
         ),
         ApiConfig(
             base_url=_str(api, "base_url", "api."),
-            license_validation_path=_path(api, "license_validation_path", "api."),
-            version_check_path=_path(api, "version_check_path", "api."),
+            license_validation_path=_api_path(api, "license_validation_path", "api."),
+            version_check_path=_api_path(api, "version_check_path", "api."),
+            origin=_api_origin(_str(api, "base_url", "api.")),
         ),
     )
 
@@ -359,20 +400,17 @@ def load_runtime_manifest(
         raw, envelope, keyring, issued_at=issued_at, expected_app_id=build.app_id
     )
 
-    try:
-        base_origin = origin_of(api.base_url)
-    except ValueError as error:
-        raise ValidationFailure(invalid, f"{manifest_path} api.base_url: {error}") from None
-    if base_origin not in root.api_origins:
+    if api.origin not in root.api_origins:
         raise ValidationFailure(
             invalid,
-            f"{manifest_path} api.base_url origin {base_origin} is not bound to root {root.kid} "
-            f"({root.environment}: {', '.join(root.api_origins)})",
+            f"{manifest_path} api.base_url origin {safe_repr(api.origin)} is not bound to root "
+            f"{safe_repr(root.kid)} ({root.environment}: {', '.join(root.api_origins)})",
         )
     if build.app_id != expected_app_id:
         raise ValidationFailure(
             ErrorCode.BUILD_IDENTITY_INVALID,
-            f"{manifest_path} is for app {build.app_id}, but lokstep.toml says {expected_app_id}",
+            f"{manifest_path} is for app {safe_repr(build.app_id)}, but lokstep.toml says "
+            f"{safe_repr(expected_app_id)}",
         )
     return RuntimeManifest(
         schema_version=SCHEMA_VERSION,
@@ -413,9 +451,11 @@ def _checksum_files(document: dict) -> Mapping[str, str]:
         raise _Shape("files must be an object")
     for path, value in files.items():
         if not _relative_path(path):
-            raise _Shape(f"files has an invalid relative path {path!r}")
+            raise _Shape(f"files has an invalid relative path {safe_repr(path)}")
         if not _file_entry(value):
-            raise _Shape(f"files[{path!r}] must be a lowercase sha256 hex digest or link:<target>")
+            raise _Shape(
+                f"files[{safe_repr(path)}] must be a lowercase sha256 hex digest or link:<target>"
+            )
     return MappingProxyType(dict(files))
 
 
@@ -451,12 +491,13 @@ def load_checksum_manifest(
         raise ValidationFailure(invalid, f"{manifest_path}: {error}") from None
     if algorithm != HASH_ALGORITHM:
         raise ValidationFailure(
-            invalid, f"{manifest_path} algorithm {algorithm!r} is not {HASH_ALGORITHM}"
+            invalid, f"{manifest_path} algorithm {safe_repr(algorithm)} is not {HASH_ALGORITHM}"
         )
     if build_id != runtime_manifest.build.id:
         raise ValidationFailure(
             invalid,
-            f"{manifest_path} is for build {build_id}, not {runtime_manifest.build.id}",
+            f"{manifest_path} is for build {safe_repr(build_id)}, "
+            f"not {safe_repr(runtime_manifest.build.id)}",
         )
 
     envelope = _parse_envelope(sig_raw, sig_path, bad_signature)
@@ -466,7 +507,8 @@ def load_checksum_manifest(
     ):
         raise ValidationFailure(
             bad_signature,
-            f"{sig_path} is not signed by the runtime manifest's key {runtime_manifest.kid}",
+            f"{sig_path} is not signed by the runtime manifest's key "
+            f"{safe_repr(runtime_manifest.kid)}",
         )
     verify_envelope(
         raw,
