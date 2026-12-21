@@ -14,21 +14,20 @@ The container entrypoint (and the ``init``/migration role) runs, in this order:
 If licensing is not required the factory is never called: no Django setup, no database, no
 migration.
 
-Importing this module imports Django (the CLI maps an ``ImportError`` to exit 4).
+Importing this module imports nothing from Django (fix round 1, M2): Django is imported inside the
+factory, after integrity. A missing Django is a usage error (exit 4) found with ``find_spec``,
+which locates the package without running it.
 """
 
 from __future__ import annotations
 
-import logging
+import importlib.util
 import os
 import sys
 from collections.abc import Callable, Mapping
 from pathlib import Path
 
-import django
-from django.core.management import call_command
-
-from lokstep_runtime.cli import UsageError
+from lokstep_runtime.cli import UsageError, reattach_cli_log_handler
 from lokstep_runtime.errors import ErrorCode, ValidationFailure
 from lokstep_runtime.installation import InstallationStore
 from lokstep_runtime.integrity import load_config
@@ -51,13 +50,14 @@ def _put_root_on_sys_path(config_path: Path) -> None:
 
 
 def _setup() -> None:
+    import django
     from django.apps import apps
 
     if not apps.ready:
         django.setup()
-    # The CLI owns stderr: a project LOGGING that disables existing loggers must not silence the
-    # runtime's own refusal lines.
-    logging.getLogger("lokstep_runtime").disabled = False
+    # The CLI owns stderr: the project's LOGGING (applied by setup) may disable the runtime's
+    # logger or replace its handlers; refusal lines must still reach stderr (M8).
+    reattach_cli_log_handler()
 
 
 def store_factory(
@@ -68,6 +68,11 @@ def store_factory(
     integrity passed. Raises ``UsageError`` (exit 4) at once when ``DJANGO_SETTINGS_MODULE`` is
     unset; nothing else happens before the factory is called.
     """
+    if importlib.util.find_spec("django") is None:
+        raise UsageError(
+            "--django needs Django and the Django adapter; install "
+            "loknuslabs-lokstep-runtime[django]"
+        )
     if not env.get(SETTINGS_ENV_VAR):
         raise UsageError(f"--django needs {SETTINGS_ENV_VAR} (the project's settings module)")
     config = Path(config_path) if config_path is not None else DEFAULT_CONFIG_PATH
@@ -84,6 +89,8 @@ def store_factory(
                 f"Django could not be set up with {SETTINGS_ENV_VAR}="
                 f"{env[SETTINGS_ENV_VAR]!r} ({type(error).__name__})"
             ) from None
+
+        from django.core.management import call_command
 
         from lokstep_runtime.django.installation_store import DjangoInstallationStore
 

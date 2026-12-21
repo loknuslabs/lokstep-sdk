@@ -10,6 +10,7 @@ import unicodedata
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Protocol
 
 from lokstep_runtime.integrity._glob import glob_to_regex, glob_to_regex_checked
 from lokstep_runtime.integrity.config import SITE_PREFIXES
@@ -20,6 +21,7 @@ __all__ = [
     "CHUNK_SIZE",
     "Matcher",
     "TreeError",
+    "WalkAudit",
     "compile_matcher",
     "digest_entry",
     "PYC_HINT",
@@ -108,17 +110,30 @@ def _check_key(key: str) -> None:
         raise TreeError(key, "name contains a backslash", unexpected=True)
 
 
+class WalkAudit(Protocol):
+    """What the hasher's ruling-R36 check sees of the parts of a tree the globs leave out."""
+
+    def excluded_file(self, key: str) -> None: ...
+
+    def pruned_directory(self, key: str, path: str) -> None: ...
+
+
 def walk_tree(
     base: Path,
     prefix: str,
     matcher: Matcher,
     skip_real: set[str] | frozenset[str] = frozenset(),
+    *,
+    audit: WalkAudit | None = None,
+    check_keys: bool = True,
 ) -> Iterator[tuple[str, str]]:
     """
     Yield ``(key, filesystem path)`` for every protected regular file or symlink under ``base``,
     in directory order. Symlinks are never followed, special files (fifos, sockets) are skipped.
     ``skip_real`` holds directories (real paths) the walk must not enter. An unlistable directory
-    raises ``TreeError``; one that vanished mid-walk is skipped.
+    raises ``TreeError``; one that vanished mid-walk is skipped. ``audit`` (hash time only) is
+    told about every file the globs do not cover and every directory an ``X/**`` exclude prunes.
+    ``check_keys=False`` skips the key-safety check (for walks that only look at names).
     """
     stack = [(os.fspath(base), "")]
     while stack:
@@ -154,11 +169,16 @@ def walk_tree(
                 key = _key_for(prefix, child)
                 if not matcher.prunes(key):
                     subdirectories.append((entry.path, child + "/"))
+                elif audit is not None:
+                    audit.pruned_directory(key, entry.path)
             elif is_file:
                 key = _key_for(prefix, child)
                 if matcher.covers(key):
-                    _check_key(key)
+                    if check_keys:
+                        _check_key(key)
                     yield key, entry.path
+                elif audit is not None:
+                    audit.excluded_file(key)
         stack.extend(reversed(subdirectories))
 
 

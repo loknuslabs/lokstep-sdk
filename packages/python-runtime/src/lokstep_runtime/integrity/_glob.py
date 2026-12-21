@@ -24,7 +24,10 @@ def glob_to_regex(glob: str) -> str:
 
     ``*`` and ``?`` never cross ``/``. ``**`` as a whole path segment matches any depth: ``**/``
     matches zero or more directories, a trailing ``/**`` matches everything below. ``**`` inside
-    a segment acts as ``*``. ``[abc]``/``[!abc]`` are character classes.
+    a segment acts as ``*``. ``[abc]``/``[!abc]`` are character classes; a ``[`` with no
+    closing ``]`` is a literal. A class may not contain ``/`` (``GlobError``): it would otherwise
+    span two path segments as one class, so ``*[./]py`` would mean ``*.py`` to the regex while a
+    per-segment reading saw two segments (fix round 1 of Task 17).
     """
     out: list[str] = []
     i, n = 0, len(glob)
@@ -54,6 +57,10 @@ def glob_to_regex(glob: str) -> str:
                 i += 1
                 continue
             body = glob[i + 1 : close]
+            if "/" in body:
+                raise GlobError(
+                    f"invalid glob {glob[:80]!r}: a character class may not contain '/'"
+                )
             negate = body[0] in "!^"
             if negate:
                 body = body[1:]
@@ -86,7 +93,25 @@ BYTECODE_CACHE = "__pycache__"
 # Key prefixes of the interpreter library directories (``config.SITE_PREFIXES``, repeated here
 # because ``config`` imports this module).
 _SITE_PREFIXES = ("@site-packages/", "@platlib/")
-_PRINTABLE = [chr(code) for code in range(0x20, 0x7F) if chr(code) != "/"]
+# Every ASCII character but NUL and "/": names may hold control characters too.
+_ASCII = [chr(code) for code in range(0x01, 0x80) if chr(code) != "/"]
+
+
+def _alphabet(segment: str) -> list[str]:
+    """
+    Representative characters for deciding a segment exactly (ruling R37). Besides ASCII, every
+    character of the segment and its successor: a positive class always matches one of its own
+    characters, and the smallest character a negated class or range leaves out is NUL+1 or the
+    successor of one of its characters. So non-ASCII stems (PEP 3131: ``é*`` matches ``éx.py``)
+    are represented without enumerating Unicode.
+    """
+    extra = set()
+    for char in segment:
+        extra.add(char)
+        if ord(char) < 0x10FFFF:
+            extra.add(chr(ord(char) + 1))
+    extra.discard("/")
+    return sorted(set(_ASCII) | extra)
 
 
 def _segment_tokens(segment: str) -> list[tuple[str, object]]:
@@ -148,17 +173,19 @@ def _step(tokens: list[tuple[str, object]], states: set[int], chars: list[str]) 
 
 def _segment_can_match(segment: str, suffix: str, *, hidden_ok: bool) -> bool:
     """
-    Whether the glob segment matches some name ``<stem><suffix>`` with a non-empty stem (made of
-    printable ASCII other than ``/``). With ``hidden_ok`` false a stem starting with ``.`` does
-    not count. Exact for the glob language of ``glob_to_regex``: a small NFA run over "any
-    stem" (a fixpoint) and then over ``suffix`` character by character.
+    Whether the glob segment matches some name ``<stem><suffix>`` with a non-empty stem (any
+    characters other than NUL and ``/``). With ``hidden_ok`` false a stem starting with ``.``
+    does not count. Exact for the glob language of ``glob_to_regex``: a small NFA run over "any
+    stem" (a fixpoint over the representative ``_alphabet``) and then over ``suffix`` character
+    by character.
     """
     tokens = _segment_tokens(segment)
-    first = _PRINTABLE if hidden_ok else [char for char in _PRINTABLE if char != "."]
+    alphabet = _alphabet(segment)
+    first = alphabet if hidden_ok else [char for char in alphabet if char != "."]
     states = _step(tokens, _closure(tokens, {0}), first)
     reachable = set(states)
     while states:
-        states = _step(tokens, states, _PRINTABLE) - reachable
+        states = _step(tokens, states, alphabet) - reachable
         reachable |= states
     states = reachable
     for char in suffix:
@@ -194,9 +221,13 @@ def unsafe_exclude_reason(glob: str) -> str | None:
     directory (``media/**``, ``**/node_modules/**``) is allowed: code under it is unprotected,
     and ruling R28 refuses to import from such a directory.
 
-    "Can match" is decided exactly for the glob language (see ``_segment_can_match``), over
-    printable ASCII names. Matching is case-sensitive, like imports on Linux.
+    "Can match" is decided exactly for the glob language (see ``_segment_can_match``), over all
+    names, non-ASCII included (ruling R37). Matching is case-sensitive, like imports on Linux.
     """
+    try:
+        glob_to_regex(glob)  # a class spanning "/" is refused before any per-segment reading
+    except GlobError as error:
+        return str(error)
     prefix = next((p for p in _SITE_PREFIXES if glob.startswith(p)), "")
     segments = glob[len(prefix) :].split("/")
     for segment in segments:

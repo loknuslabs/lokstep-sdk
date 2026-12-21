@@ -38,6 +38,7 @@ from django.core.management import call_command
 from django.db import connections
 from django.db.backends.base.base import BaseDatabaseWrapper
 from django.test import override_settings
+from helpers import DEFAULT_APP_ID
 from test_orchestrator import (  # noqa: F401  (fixtures are used by name)
     ISSUED,
     KEY,
@@ -58,7 +59,6 @@ from lokstep_runtime.django import (
     guard,
     post_fork,
 )
-from lokstep_runtime.django import cli as django_cli
 from lokstep_runtime.django.installation_store import DjangoInstallationStore
 from lokstep_runtime.django.models import Installation
 from lokstep_runtime.installation import StoredEnvelope
@@ -363,7 +363,9 @@ class Recorder:
                 self.events.append(f"connect:{wrapper.alias}")
             return real_ensure(wrapper)
 
-        real_call = django_cli.call_command
+        from django.core import management
+
+        real_call = management.call_command
 
         def command(name, *args, **kwargs):
             self.commands.append((name, args, kwargs))
@@ -372,7 +374,7 @@ class Recorder:
 
         monkeypatch.setattr(orchestrator, "verify_integrity", verify)
         monkeypatch.setattr(BaseDatabaseWrapper, "ensure_connection", ensure)
-        monkeypatch.setattr(django_cli, "call_command", command)
+        monkeypatch.setattr(management, "call_command", command)
 
     def first(self, prefix: str) -> int:
         return next(i for i, event in enumerate(self.events) if event.startswith(prefix))
@@ -422,7 +424,7 @@ def test_validate_django_integrity_failure_never_touches_the_database(
 ):
     recorder = Recorder(monkeypatch)
     setups = []
-    monkeypatch.setattr(django_cli.django, "setup", lambda *a, **k: setups.append(True))
+    monkeypatch.setattr(django, "setup", lambda *a, **k: setups.append(True))
     (cli_image.root / "main.py").write_text("tampered")
     assert run_cli(cli_image, "--django") == 2
     assert "CHECKSUM_MISMATCH" in capsys.readouterr().err
@@ -472,6 +474,72 @@ def test_validate_django_never_prints_the_license_key(
     assert run_cli(cli_image, "--django") == 3
     captured = capsys.readouterr()
     assert KEY not in captured.err + captured.out + caplog.text
+
+
+CLI_IN_A_FRESH_PROCESS = textwrap.dedent(
+    """
+    import json, sys
+    from lokstep_runtime import ErrorCode, ValidationFailure, cli
+    from lokstep_runtime.startup import orchestrator
+
+    directory, mode = sys.argv[1], sys.argv[2]
+    seen = {}
+
+    def first_step(run):  # stands in for manifest + R28 + integrity
+        seen["django_modules"] = sorted(
+            name for name in sys.modules if name == "django" or name.startswith("django.")
+        )
+        seen["factory_ready"] = callable(run.config.store)
+        if mode == "integrity":
+            raise ValidationFailure(ErrorCode.CHECKSUM_MISMATCH, "main.py does not match")
+        run.config.store()  # licensing opens the store: setup + migrate lokstep_runtime
+        raise ValidationFailure(ErrorCode.LICENSE_REVOKED, "refused-by-the-test")
+
+    orchestrator._validate = first_step
+    code = cli.main(
+        ["validate", "--django", "--dir", directory + "/lokstep", "--config",
+         directory + "/lokstep.toml"]
+    )
+    print(json.dumps({"code": code, **seen}))
+    """
+)
+
+
+def run_cli_in_a_fresh_process(tmp: Path, mode: str, settings: str):
+    (tmp / "app").mkdir(exist_ok=True)
+    (tmp / "lokstep.toml").write_text(
+        f'[lokstep]\napp_id = "{DEFAULT_APP_ID}"\nroot = "{tmp / "app"}"\n'
+    )
+    env = {
+        **{k: v for k, v in os.environ.items() if not k.startswith(("PYTEST_", "LOKSTEP_"))},
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONPATH": str(TESTS_DIR),
+        "DJANGO_SETTINGS_MODULE": settings,
+        "LOKSTEP_TEST_DB": str(tmp / "fresh.sqlite3"),
+    }
+    result = subprocess.run(
+        [sys.executable, "-c", CLI_IN_A_FRESH_PROCESS, str(tmp), mode],
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=120,
+    )
+    assert result.stdout.strip(), result.stderr
+    return json.loads(result.stdout.strip().splitlines()[-1]), result.stderr
+
+
+def test_no_django_module_is_loaded_before_integrity(db_files: Path):
+    """M2: --django imports nothing from Django until the store is opened after integrity."""
+    report, stderr = run_cli_in_a_fresh_process(db_files, "integrity", "django_project.settings")
+    assert report == {"code": 2, "django_modules": [], "factory_ready": True}
+    assert "CHECKSUM_MISMATCH" in stderr
+
+
+def test_refusals_reach_stderr_when_the_project_logging_takes_the_logger(db_files: Path):
+    """M8: setup's dictConfig replaces the logger's handlers; the CLI re-attaches its own."""
+    report, stderr = run_cli_in_a_fresh_process(db_files, "open", "django_project.settings_logging")
+    assert report["code"] == 3 and report["django_modules"] == []
+    assert "LICENSE_REVOKED" in stderr and "refused-by-the-test" in stderr
 
 
 def test_lokstep_validate_management_command(cli_image: Image, lokstep_api):

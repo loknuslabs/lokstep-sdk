@@ -649,6 +649,15 @@ IMPORTABLE_EXCLUDES = [
     "@site-packages/.*.pth",
     "core/*/**",
     "core/**/**",
+    # Fix round 1, Important 1: a character class spanning "/" (one class to the regex).
+    "**/*[./]py",
+    "**/*[./]pyc",
+    "**/__pycache_[_/]/**",
+    # R37 (M1): stems outside printable ASCII.
+    "\u00e9*",
+    "Caf\u00e9*",
+    "[! -~]*.py",
+    "[!\x01-\x7f]*.py",
 ]
 ALLOWED_EXCLUDES = [
     "media/**",
@@ -671,6 +680,8 @@ ALLOWED_EXCLUDES = [
     "lokstep/checksums.json.sig",
     "lokstep/runtime-manifest.json",
     "lokstep/runtime-manifest.json.sig",
+    "media/Caf\u00e9/**",
+    "docs/\u00e9t\u00e9.md",
 ]
 
 
@@ -735,9 +746,113 @@ def test_r35_excluded_bytecode_cannot_hide_a_tampered_pyc(tree: IntegrityConfig)
     assert code_of(tree, manifest) is ErrorCode.CHECKSUM_MANIFEST_INVALID
 
 
-@pytest.mark.parametrize(("glob", "path"), [("a[!x]b", "a/b"), ("a[/]b", "a/b"), ("a[^x]b", "a/b")])
+@pytest.mark.parametrize(("glob", "path"), [("a[!x]b", "a/b"), ("a[^x]b", "a/b")])
 def test_character_classes_never_match_slash(glob: str, path: str):
     assert not re.fullmatch(glob_to_regex(glob), path, re.DOTALL)
+
+
+SLASH_CLASSES = ["a[/]b", "**/*[./]py", "**/*[./]pyc", "**/__pycache_[_/]/**", "x[!a/]y"]
+
+
+@pytest.mark.parametrize("glob", SLASH_CLASSES)
+def test_a_character_class_containing_a_slash_is_refused(glob: str):
+    from lokstep_runtime.integrity._glob import GlobError
+
+    with pytest.raises(GlobError, match="/"):
+        glob_to_regex(glob)
+
+
+@pytest.mark.parametrize("key", ["include", "exclude"])
+@pytest.mark.parametrize("glob", ["**/*[./]py", "**/__pycache_[_/]/**"])
+def test_slash_class_in_config_is_identity_invalid(tmp_path: Path, key: str, glob: str):
+    toml = f'[lokstep]\napp_id = "{DEFAULT_APP_ID}"\n[integrity]\n{key} = ["media/**", "{glob}"]\n'
+    with pytest.raises(ValidationFailure) as info:
+        load_config(write_toml(tmp_path / "l.toml", toml))
+    assert info.value.code is ErrorCode.BUILD_IDENTITY_INVALID
+    assert glob in info.value.detail
+
+
+@pytest.mark.parametrize("key", ["include", "exclude"])
+@pytest.mark.parametrize("glob", ["**/*[./]py", "**/*[./]pyc", "**/__pycache_[_/]/**"])
+def test_slash_class_refuses_to_hash_and_verify(tree: IntegrityConfig, key: str, glob: str):
+    manifest = signed(tree)
+    config = make_config(tree.root, **{key: [*getattr(tree, key), glob]})
+    with pytest.raises(HashError) as info:
+        hash_tree(config)
+    assert glob in str(info.value)
+    manifest[key] = [*manifest[key], glob]
+    with pytest.raises(ValidationFailure) as failure:
+        verify_tree(tree, manifest)
+    assert failure.value.code is ErrorCode.CHECKSUM_MANIFEST_INVALID
+    assert glob in failure.value.detail
+
+
+# --- R36: no exclude may leave build-time code unhashed ----------------------------------------
+
+
+def test_r36_a_subtree_exclude_over_a_package_refuses_to_hash(tree: IntegrityConfig):
+    (tree.root / "core/__init__.py").write_text("")
+    config = make_config(tree.root, exclude=["media/**", "core/**"])
+    with pytest.raises(HashError) as info:
+        hash_tree(config)
+    assert "core/**" in str(info.value) and "core/__init__.py" in str(info.value)
+
+
+def test_r36_a_subtree_exclude_over_data_passes(tree: IntegrityConfig):
+    (tree.root / "media/photos").mkdir(parents=True)
+    (tree.root / "media/photos/a.jpg").write_bytes(b"jpg")
+    (tree.root / "media/notes.txt").write_text("notes")
+    files = hash_tree(make_config(tree.root, exclude=["media/**"]))
+    assert not any(key.startswith("media/") for key in files)
+
+
+@pytest.mark.parametrize(
+    "stray", ["media/x.py", "media/a/b/x.pyc", "media/ext.so", "media/libfoo.so.1.2", "media/h.pth"]
+)
+def test_r36_a_stray_code_file_in_a_data_subtree_refuses_to_hash(tree: IntegrityConfig, stray):
+    path = tree.root / stray
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(b"x")
+    with pytest.raises(HashError) as info:
+        hash_tree(make_config(tree.root, exclude=["media/**"]))
+    assert stray in str(info.value) and "media/**" in str(info.value)
+
+
+def test_r36_hidden_directories_are_not_importable_from_the_root(tree: IntegrityConfig):
+    (tree.root / ".venv/lib").mkdir(parents=True)
+    (tree.root / ".venv/lib/x.py").write_text("x")
+    hash_tree(make_config(tree.root, exclude=["media/**", ".venv/**"]))
+
+
+def test_r36_a_site_packages_exclude_over_a_package_refuses_to_hash(tree: IntegrityConfig):
+    purelib = tree.root.parent / "site-packages"
+    (purelib / "vendored").mkdir(parents=True)
+    (purelib / "vendored/__init__.py").write_text("")
+    config = make_config(
+        tree.root, protect_site_packages=True, exclude=["media/**", "@site-packages/vendored/**"]
+    )
+    with pytest.raises(HashError, match="@site-packages/vendored/__init__.py"):
+        hash_tree(config)
+
+
+def test_r36_an_excluded_in_root_venv_is_hashed_under_its_site_prefix(tmp_path: Path):
+    root = tmp_path / "app"
+    purelib = root / "venv/lib/python3.11/site-packages"
+    (purelib / "lokstep_runtime").mkdir(parents=True)
+    (purelib / "lokstep_runtime/__init__.py").write_text("rt")
+    (root / "venv/bin").mkdir(parents=True)
+    (root / "main.py").write_text("x")
+    config = make_config(
+        root, purelib=purelib, platlib=purelib, protect_site_packages=True, exclude=["venv/**"]
+    )
+    files = hash_tree(config)
+    assert "@site-packages/lokstep_runtime/__init__.py" in files and "main.py" in files
+
+
+def test_r36_files_outside_the_includes_are_not_its_business(tree: IntegrityConfig):
+    (tree.root / "media/x.py").write_text("x")
+    config = make_config(tree.root, include=["core/**"], exclude=["media/**"])
+    assert "core/views.py" in hash_tree(config)
 
 
 # --- performance -----------------------------------------------------------------------------

@@ -45,6 +45,7 @@ from lokstep_runtime import _state, _testing
 from lokstep_runtime.errors import ErrorCode, ValidationFailure
 from lokstep_runtime.installation.store import InstallationStore
 from lokstep_runtime.integrity import load_config, verify_integrity
+from lokstep_runtime.integrity._glob import GlobError, check_excludes, glob_to_regex_checked
 from lokstep_runtime.integrity.config import IntegrityConfig
 from lokstep_runtime.licensing.client import (
     LicenseClient,
@@ -313,6 +314,14 @@ def _integrity(run: _Run, integrity: IntegrityConfig, manifest: RuntimeManifest,
             manifest.build.id,
         )
         return
+    try:
+        # The signed globs feed the R28 coverage check before the tree is verified: refuse a bad
+        # or unsafe one (R35, a class spanning "/") as an invalid manifest, never as a crash.
+        for glob in (*checksums.include, *checksums.exclude):
+            glob_to_regex_checked(glob)
+        check_excludes(checksums.exclude)
+    except GlobError as error:
+        raise ValidationFailure(ErrorCode.CHECKSUM_MANIFEST_INVALID, str(error)) from None
     check_code_paths(
         integrity,
         config.env,

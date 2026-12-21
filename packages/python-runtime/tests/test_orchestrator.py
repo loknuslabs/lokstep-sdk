@@ -1050,9 +1050,13 @@ def test_r28_cwd_in_an_excluded_subtree_is_refused(image: Image, monkeypatch):
 
 
 def test_r28_pythonstartup_in_an_excluded_subtree_is_refused(image: Image):
+    image.seal(licensing_required=False, updates_enabled=False)
+    # Written after the build (R36 refuses code in an excluded subtree at hash time).
     startup = image.root / "runtime" / "startup.py"
     startup.write_text("import os\n")
-    failure = r28(image, env={"PYTHONSTARTUP": str(startup)})
+    result = validate(image.config(env={"PYTHONSTARTUP": str(startup)}), http=failing_http()[0])
+    failure = only_error(result)
+    assert failure.code is ErrorCode.UNEXPECTED_PROTECTED_FILE
     assert "PYTHONSTARTUP" in failure.detail
 
 
@@ -1128,6 +1132,22 @@ def test_r32_another_bin_directory_is_still_refused(image: Image, scripts: Path)
     interpreter = image.clean_interpreter(sys_path=(str(other),), scripts=str(scripts))
     failure = r28(image, interpreter=interpreter)
     assert "other-bin" in failure.detail
+
+
+@pytest.mark.parametrize("glob", ["**/*[./]py", "**/__pycache_[_/]/**", "**/*.pyc"])
+def test_a_signed_unsafe_exclude_is_checksum_manifest_invalid(image: Image, glob: str):
+    config = load_config(image.config_path)
+    document = {**checksum_manifest(), **build_checksum_document(config), "root": str(image.root)}
+    document["exclude"] = [*document["exclude"], glob]
+    write_manifests(
+        image.manifest_dir,
+        root=image.lokstep_root,
+        runtime=runtime_manifest(licensing_required=False, updates_enabled=False),
+        checksums=document,
+    )
+    failure = only_error(validate(image.config(), http=failing_http()[0]))
+    assert failure.code is ErrorCode.CHECKSUM_MANIFEST_INVALID
+    assert glob in failure.detail
 
 
 @pytest.fixture

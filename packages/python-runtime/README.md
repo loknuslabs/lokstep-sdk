@@ -157,13 +157,25 @@ a signed checksum manifest:
 - whole-tree excludes (`**`, `*/**`, `@site-packages/**`) and subtree excludes whose directory can be a
   bytecode cache (`core/*/**`).
 
-"Can match" is decided exactly over the glob language for printable ASCII names, case-sensitively. Under
+"Can match" is decided exactly over the glob language for all names, non-ASCII ones included (`é*` can
+match `éx.py`), case-sensitively. A character class may not contain `/` (`*[./]py` is refused), in includes
+and excludes alike. Under
 the app root a name starting with `.` does not count (it cannot be imported as a module, so `.env*` is
 fine); under `@site-packages/`/`@platlib/` it does (hidden `.pth` files run before Python 3.13).
 
 Still allowed: directory subtrees ending `/**` that name a directory (`media/**`, `**/node_modules/**`,
-`.venv/**`) and non-importable files (`*.log`, `docs/*.md`). Code under an excluded subtree is not
-protected: never import from it (validation refuses it on `sys.path`, see above).
+`.venv/**`) and non-importable files (`*.log`, `docs/*.md`).
+
+**No exclude may leave build-time code unhashed** (ruling R36). `lokstep-runtime hash` walks the excluded
+and pruned parts of the tree too (without hashing them) and fails, naming the file and the glob, if one
+holds an importable file (`*.py`, `*.pyc`, `*.pyd`, `*.so` including `libx.so.1`, `*.pth`) that the
+includes would otherwise cover, so `core/**` over a package is refused. Data directories such as
+`media/**` and `staticfiles/**` pass because they hold no code at build time. Paths through a directory
+whose name starts with `.` are not importable as module names and are not checked (an in-root venv's
+site-packages is hashed under `@site-packages/` anyway). Files written into an excluded directory later
+are not verified; validation refuses that directory on `sys.path` (above). The residual: an excluded
+top-level directory under a root that is on `sys.path` can still be imported as a namespace package
+(`import media.x`), but only by code that imports that name.
 
 ## Building images
 

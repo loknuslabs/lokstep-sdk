@@ -147,6 +147,29 @@ class _OneLine(logging.Formatter):
         return text.encode("ascii", "backslashreplace").decode("ascii")
 
 
+# The validate CLI's stderr handler while it runs (for reattach_cli_log_handler).
+_cli_log_handler: logging.Handler | None = None
+
+
+def reattach_cli_log_handler() -> None:
+    """
+    Put the running ``validate`` CLI's stderr handler back on the ``lokstep_runtime`` logger.
+    ``django.setup()`` applies the project's ``LOGGING``, which may disable that logger, replace
+    its handlers or raise its level; the CLI's refusal lines must still reach stderr. No-op
+    outside the CLI.
+    """
+    handler = _cli_log_handler
+    if handler is None:
+        return
+    logger = logging.getLogger("lokstep_runtime")
+    logger.disabled = False
+    if handler not in logger.handlers:
+        logger.addHandler(handler)
+    logger.propagate = False
+    if logger.getEffectiveLevel() > logging.INFO:
+        logger.setLevel(logging.INFO)
+
+
 def _keyring() -> Keyring:
     """
     The keyring to trust. ``LOKSTEP_RUNTIME_KEYRING`` extends the production roots only while
@@ -197,11 +220,14 @@ def _validate(args: argparse.Namespace) -> int:
     logger.propagate = False
     if logger.getEffectiveLevel() > logging.INFO:
         logger.setLevel(logging.INFO)
+    global _cli_log_handler
+    _cli_log_handler = handler
     try:
         result = validate(config, start_revalidator=False)
         if result.update_check is not None:
             result.update_check.join(CLI_UPDATE_CHECK_WAIT_SECONDS)
     finally:
+        _cli_log_handler = None
         logger.removeHandler(handler)
         logger.setLevel(previous_level)
         logger.propagate = previous_propagate
