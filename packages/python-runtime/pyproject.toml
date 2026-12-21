@@ -36,3 +36,4 @@ select = ["E", "F", "I"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+markers = ["slow: large-tree performance checks (run by default; deselect with -m 'not slow')"]
