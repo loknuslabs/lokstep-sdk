@@ -179,6 +179,49 @@ are not verified; validation refuses that directory on `sys.path` (above). The r
 top-level directory under a root that is on `sys.path` can still be imported as a namespace package
 (`import media.x`), but only by code that imports that name.
 
+## CI usage
+
+`lokstep-runtime` has four CI subcommands that talk to `POST /api/v1/ci/builds/...`. The flow is
+`prepare` (before `docker build`) → `hash` + `finalize` (against the built tree) → push →
+`register`; `abandon` cleans up a failed run.
+
+```sh
+lokstep-runtime prepare --api https://api.example --app-id <uuid> --version 1.2.0 \
+  --channel stable --distribution docker --platform linux --architecture amd64 \
+  --component server --out lokstep          # writes lokstep/runtime-manifest.json(.sig); prints build_id=...
+lokstep-runtime hash --config lokstep.toml > files.json
+lokstep-runtime finalize --api https://api.example --build-id <id> --app-id <uuid> \
+  --files files.json --out lokstep          # writes lokstep/checksums.json(.sig)
+lokstep-runtime register --api https://api.example --build-id <id> --image-repository ghcr.io/org/app \
+  --image-digest sha256:... --release-link https://github.com/org/app/releases/1
+lokstep-runtime abandon --api https://api.example --build-id <id> --reason "build failed"
+```
+
+- **API URL**: `--api` or `LOKSTEP_API_URL`; a bare https origin (http only for localhost).
+- **Credentials**: `LOKSTEP_OIDC_TOKEN` (or `--oidc-token-file`), else `LOKSTEP_CI_KEY` (`lkci_...`).
+  If both are present OIDC wins. GitHub OIDC tokens are single use, so mint a fresh one for every
+  call; the composite actions do. Tokens are never printed.
+- **Manifests** are written as exactly `canonicalize(document)`; their sha256 is printed
+  (`runtime_manifest_sha256=`) and compared with the server's. `finalize` sends the sha256 of
+  `runtime-manifest.json` back to the server. Unless `--no-verify`, the written files are checked with
+  `load_runtime_manifest` / `load_checksum_manifest` against the production keyring (so `--no-verify`
+  is needed until real roots are configured); a failed check is a hard failure.
+- **Failures**: any non-2xx answer, connection error or timeout (30 s) exits 1 and prints
+  `lokstep-runtime: <error code>: <detail>`. There is no fallback. POSTs are never retried, except
+  `abandon` after a connection error (twice).
+
+Composite actions (`.github/actions/{prepare,hash,finalize,register,abandon}`) wrap these. They need
+`permissions: id-token: write` (or a `ci_key` input), install the runtime from the same ref as the
+action (or `runtime_version` from PyPI), and take `audience` (default: `api_url`, must equal the
+backend's `GITHUB_OIDC_AUDIENCE`).
+
+```yaml
+- id: prepare
+  uses: loknuslabs/lokstep-sdk/.github/actions/prepare@<ref>
+  with: {api_url: "https://api.example", app_id: "<uuid>", version: "1.2.0", channel: stable, architecture: amd64, component: server}
+# outputs: build_id, manifest_dir, runtime_manifest_sha256
+```
+
 ## Building images
 
 Integrity covers every file under the app root and, by default, the whole interpreter library

@@ -29,7 +29,7 @@ import sys
 from collections.abc import Callable, Mapping
 from pathlib import Path
 
-from lokstep_runtime import __version__, _testing
+from lokstep_runtime import __version__, _testing, ci
 from lokstep_runtime.errors import EXIT_CONFIG, EXIT_INTERNAL, EXIT_OK, ValidationFailure
 from lokstep_runtime.installation import FileInstallationStore, InstallationStore
 from lokstep_runtime.integrity import (
@@ -107,6 +107,7 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="the default: validate checks once; long-running processes revalidate via guard()",
     )
+    ci.add_parsers(commands)
     return parser
 
 
@@ -243,6 +244,8 @@ def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
     handler = {"hash": _hash, "verify": _verify, "validate": _validate}.get(args.command)
+    if args.command in ci.HANDLERS:
+        handler = lambda a: ci.run(a, _keyring)  # noqa: E731
     if handler is None:
         parser.print_help(sys.stderr)
         # Exit 4 (manifest/config): there is nothing to run without a subcommand.
@@ -252,6 +255,9 @@ def main(argv: list[str] | None = None) -> int:
     except ValidationFailure as failure:
         _fail(failure.code.value, failure.detail)
         return failure.exit_code
+    except ci.CIError as error:
+        _fail(error.code, error.detail)
+        return ci.EXIT_CI_FAILURE
     except HashError as error:
         _fail("HASH_FAILED", str(error))
         return EXIT_INTERNAL
