@@ -64,12 +64,17 @@ def origin_of(url: Any) -> str:
     """
     The origin ``scheme://host[:port]`` of an http(s) URL: scheme and host lowercased, default
     port dropped. Raises ValueError for other schemes, user info, a query or fragment, a missing
-    host, whitespace or an invalid port.
+    host, whitespace, control characters or an invalid port.
+
+    LokSTEP (``configuration.origin.normalize_origin``) refuses control characters too, so it never
+    signs one; the shared table in ``tests/test_origin_parity.py`` keeps the two in step.
     """
     if not isinstance(url, str) or not url:
         raise ValueError("URL must be a non-empty string")
     if any(ch.isspace() for ch in url):
         raise ValueError("URL must not contain whitespace")
+    if any(ord(ch) < 0x20 or ord(ch) == 0x7F for ch in url):
+        raise ValueError("URL must not contain control characters")
     parts = urlsplit(url)
     scheme = parts.scheme.lower()
     if scheme not in _DEFAULT_PORTS:

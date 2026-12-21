@@ -3,6 +3,10 @@
 ``ALLOW_KEYRING_OVERRIDE`` lets ``LOKSTEP_RUNTIME_KEYRING`` extend the production roots. Only code
 running in the same process can set it (the test suite and, in Task 16, the pytest plugin), so
 someone who merely controls a container's environment cannot trust their own root.
+
+``DEV_MODE_API_ORIGIN`` replaces ``licensing.dev_mode.PRODUCTION_API_ORIGIN`` for dev-mode license
+validation (ruling R25). Dev mode has no signed manifest to name an API, so the origin is built in;
+tests point it at a stand-in with ``override_dev_mode_api_origin``.
 """
 
 from __future__ import annotations
@@ -22,3 +26,22 @@ def allow_keyring_override() -> Iterator[None]:
         yield
     finally:
         ALLOW_KEYRING_OVERRIDE = previous
+
+
+DEV_MODE_API_ORIGIN: str | None = None
+
+
+@contextmanager
+def override_dev_mode_api_origin(origin: str) -> Iterator[None]:
+    """Send dev-mode license validation to ``origin`` (a normalized origin) inside the block."""
+    from lokstep_runtime.manifest.keyring import origin_of
+
+    if origin_of(origin) != origin:
+        raise ValueError(f"{origin!r} is not a normalized origin (expected {origin_of(origin)!r})")
+    global DEV_MODE_API_ORIGIN
+    previous = DEV_MODE_API_ORIGIN
+    DEV_MODE_API_ORIGIN = origin
+    try:
+        yield
+    finally:
+        DEV_MODE_API_ORIGIN = previous

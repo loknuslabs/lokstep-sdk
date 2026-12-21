@@ -19,8 +19,9 @@ Requires Python 3.11+. Dependencies: `cryptography` and `httpx` only. It does no
   `runtime-manifest.json`, `checksums.json` and their `.sig` envelopes.
 - `lokstep_runtime.ErrorCode` and `ValidationFailure`.
 
-Integrity verification, licensing, the startup orchestrator, the Django integration, the CLI subcommands
-and the pytest plugin's bypass follow in later releases.
+Integrity verification (`lokstep_runtime.integrity`) and licensing (`lokstep_runtime.licensing`) are in
+place too. The startup orchestrator, the Django integration, the remaining CLI subcommands and the pytest
+plugin's bypass follow in later releases.
 
 ```python
 from pathlib import Path
@@ -75,6 +76,35 @@ origins is refused with `MANIFEST_SIGNATURE_INVALID`. `api.base_url` must be a b
 no query, fragment or user info), so LokSTEP's `ENFORCEMENT_RUNTIME_API_BASE_URL` must be one too. Request URLs
 are built from the verified `ApiConfig.origin` plus the fixed paths (`ApiConfig.license_validation_url`,
 `ApiConfig.version_check_url`).
+
+## Licensing
+
+`LicenseClient.from_manifest(manifest, keyring)` posts to the manifest's verified
+`api.license_validation_url` with a fresh nonce, and accepts an answer only when it is signed under a
+pinned root bound to that origin, for this app, and echoes the nonce, build ID and installation ID it
+was sent. Requests time out after 10 s and never follow redirects. The license key comes from
+`LOKSTEP_LICENSE_KEY` only and appears in logs and errors as its last 4 characters at most.
+
+| LokSTEP's answer | Outcome |
+|---|---|
+| a signed success | valid; the response is stored |
+| a signed refusal (`LICENSE_INVALID`, `LICENSE_REVOKED`, `BUILD_IDENTITY_INVALID`, `BUILD_REVOKED`, `ACTIVATION_LIMIT_REACHED`, `DEV_MODE_LICENSE_REQUIRED`) | refused at once; the stored response is dropped |
+| connection error, timeout, 3xx, 408, 429, 5xx | unreachable: offline grace |
+| anything else (unsigned, badly signed, wrong nonce, build, installation or app, other statuses) | `LICENSE_RESPONSE_INVALID`, refused at once |
+
+`validate_with_grace(client, store, ...)` falls back to the stored response while LokSTEP is unreachable,
+for up to the build's `grace_hours` after it was received. It re-verifies the stored signature every time
+and refuses when the stored response is for another build or installation, or when the local clock is
+more than 5 minutes earlier than the stored response (a rolled-back clock). `grace_hours = 0` never falls
+back.
+
+The installation ID and the stored response live in an `InstallationStore`. `FileInstallationStore(path)`
+keeps them in a directory (mode 0600 files); point every replica at the same volume so they share one
+installation ID, and so one activation.
+
+**Dev mode** (`LOKSTEP_DEV_MODE=1` and no manifest in `/app/lokstep/`) skips integrity but validates a
+development license key online, against the production API (`PRODUCTION_API_ORIGIN`) and the production
+keyring. No environment variable changes either.
 
 ## Development
 
