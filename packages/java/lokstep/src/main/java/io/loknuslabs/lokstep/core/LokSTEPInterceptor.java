@@ -113,7 +113,6 @@ public final class LokSTEPInterceptor implements Interceptor {
     Request.Builder builder = request.newBuilder().header("User-Agent", USER_AGENT);
     // Registration is anonymous: a credential would turn it into a staff or forbidden request.
     if (path.contains("/api/v1/public/")
-        || path.contains("/api/v1/license/validate/")
         || path.contains("/api/v1/user/register/")) {
       return builder.removeHeader("Authorization").build();
     }

@@ -1,7 +1,6 @@
 package io.loknuslabs.lokstep.modules;
 
 import io.loknuslabs.lokstep.core.LokSTEPConfig;
-import io.loknuslabs.lokstep.generated.api.LicenseApi;
 import io.loknuslabs.lokstep.generated.api.LicenseKeyApi;
 import io.loknuslabs.lokstep.generated.client.ApiClient;
 import io.loknuslabs.lokstep.generated.client.ApiException;
@@ -13,19 +12,16 @@ import io.loknuslabs.lokstep.generated.model.LicenseKeyRequest;
 import io.loknuslabs.lokstep.generated.model.LicenseRules;
 import io.loknuslabs.lokstep.generated.model.LicenseTrialRequest;
 import io.loknuslabs.lokstep.generated.model.PaginatedLicenseKeyList;
-import io.loknuslabs.lokstep.generated.model.PatchedLicenseKeyAndChecksumValidateRequest;
 import io.loknuslabs.lokstep.generated.model.PatchedLicenseRulesRequest;
 import java.util.UUID;
 
-/** License operations generated from the License and License Key tags. */
+/** License operations generated from the License Key tag. Runtime validation lives in lokstep-runtime. */
 public final class LicensingModule {
   private final LicenseKeyApi licenseKeys;
-  private final LicenseApi license;
   private final String applicationId;
 
   public LicensingModule(ApiClient client, LokSTEPConfig config) {
     this.licenseKeys = new LicenseKeyApi(client);
-    this.license = new LicenseApi(client);
     this.applicationId = config.getApplicationId();
   }
 
@@ -82,9 +78,5 @@ public final class LicensingModule {
   public LicenseRules updateRules(String app, PatchedLicenseRulesRequest body) throws ApiException {
     return licenseKeys.v1AppsLicenseRulesPartialUpdate(
         UUID.fromString(app == null ? applicationId : app), body);
-  }
-
-  public void validate(PatchedLicenseKeyAndChecksumValidateRequest body) throws ApiException {
-    license.v1LicenseValidatePartialUpdate(body);
   }
 }
