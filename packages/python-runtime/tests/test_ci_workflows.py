@@ -55,9 +55,12 @@ def test_third_party_actions_pinned_and_no_pull_request_target(name):
 
 
 @pytest.mark.parametrize("name", NAMES)
-def test_permissions_are_exactly_the_three(name):
+def test_permissions_come_from_the_caller(name):
+    # A called workflow that requests a permission its caller did not grant fails to start, so a
+    # top-level `id-token: write` would break the CI key path (a caller without OIDC). Inherit the
+    # caller job's permissions instead; jobs may only narrow them to the three allowed ones.
     data = load(name)
-    assert data["permissions"] == ALLOWED_PERMISSIONS
+    assert "permissions" not in data
     for job in data["jobs"].values():
         assert set(job.get("permissions", {}).items()) <= set(ALLOWED_PERMISSIONS.items())
 
