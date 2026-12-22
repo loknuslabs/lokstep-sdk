@@ -1,6 +1,6 @@
 {
   "name": "@loknuslabs/lokstep-sdk",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Official LokSTEP TypeScript and JavaScript SDK",
   "license": "MIT",
   "type": "module",
@@ -29,7 +29,8 @@
     "directory": "packages/javascript"
   },
   "publishConfig": {
-    "registry": "https://npm.pkg.github.com"
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
   },
   "engines": {
     "node": ">=20"

@@ -6,7 +6,7 @@ Generation and publishing are separate. `generate-sdk.yml` never publishes. `pub
 
 1. Regenerate from the schema you intend to ship: `py scripts/generate_all.py --sdk <sdk>`.
 2. Run that package's tests, formatter, and build.
-3. Bump only that package's version: `packages/javascript/package.json`, `packages/python/pyproject.toml`, `packages/python-runtime/pyproject.toml` (and `__version__` in `src/lokstep_runtime/__init__.py`), or the `<version>` in `packages/java/pom.xml`, `packages/java/lokstep/pom.xml`, and `packages/java/lokstep-api/pom.xml`. The Java versions must all match.
+3. Bump only that package's version: `packages/javascript/package.json` (and `src/version.ts`), `packages/python/pyproject.toml`, `packages/python-runtime/pyproject.toml` (and `__version__` in `src/lokstep_runtime/__init__.py`), or the `<version>` in `packages/java/pom.xml`, `packages/java/lokstep/pom.xml`, and `packages/java/lokstep-api/pom.xml`. The Java versions must all match.
 4. Add a `## X.Y.Z` heading to that package's changelog.
 5. Confirm the version with `py scripts/check_versions.py`.
 
@@ -31,10 +31,12 @@ The workflow uses `GITHUB_TOKEN` for GitHub Packages. The token needs `contents:
 
 | SDK | Destination |
 | --- | --- |
-| TypeScript | GitHub Packages npm, `@loknuslabs/lokstep-sdk` |
+| TypeScript | npm, `@loknuslabs/lokstep-sdk` |
 | Java | GitHub Packages Maven, `https://maven.pkg.github.com/loknuslabs/lokstep-sdk` |
 | Python | PyPI, `loknuslabs-lokstep-sdk`; GitHub Packages, `ghcr.io/loknuslabs/lokstep-sdk/loknuslabs-lokstep-sdk` |
 | Python runtime | PyPI, `loknuslabs-lokstep-runtime`; GitHub Packages, `ghcr.io/loknuslabs/lokstep-sdk/loknuslabs-lokstep-runtime` |
+
+The TypeScript SDK goes to npm with [trusted publishing](https://docs.npmjs.com/trusted-publishers), so there is no npm token to store or renew. The package's settings on npmjs.com name this repository and `publish-sdk.yml` as the trusted publisher, with `npm publish` allowed. Renaming the workflow file breaks publishing until that setting is changed too. Versions up to 1.0.0 are also on GitHub Packages.
 
 GitHub Packages has no PyPI index, so the Python and runtime jobs also push the wheel and sdist as one package artifact on `ghcr.io`. The build runs `twine check --strict` before either upload. PyPI never accepts a re-upload of a version, so a rerun skips files PyPI already has. The git tags are still `python-vX.Y.Z` and `runtime-vX.Y.Z`.
 

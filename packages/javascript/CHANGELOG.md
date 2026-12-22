@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1
+
+- Published to the public npm registry instead of GitHub Packages, so installing needs no token. If you set `@loknuslabs:registry` to `https://npm.pkg.github.com`, remove it. The code is the same as in 1.0.0.
+
 ## 1.0.0
 
 - First 1.0.0 release. The TypeScript, Python and Java SDKs and `lokstep-runtime` now share this version. 0.5.1 was never published.

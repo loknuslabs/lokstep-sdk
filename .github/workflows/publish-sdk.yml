@@ -131,6 +131,8 @@ jobs:
     permissions:
       contents: write
       packages: write
+      # npm trusted publishing: npm accepts this workflow's identity instead of a token.
+      id-token: write
     strategy:
       # The registries are independent. One failing publish must not cancel the others.
       fail-fast: false
@@ -155,16 +157,12 @@ jobs:
           TAG=$(python scripts/check_versions.py --sdk "$SDK" --require-untagged --print-tag)
           echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
 
-      # registry-url makes setup-node write an .npmrc with ${NODE_AUTH_TOKEN}, and cache: yarn runs
-      # `yarn cache dir` in this same step. Yarn 1 refuses to start when that variable is unset.
+      # No registry-url: it makes setup-node write an .npmrc with ${NODE_AUTH_TOKEN}, and Yarn 1
+      # refuses to start when that variable is unset. Trusted publishing needs no token.
       - uses: actions/setup-node@v7
         if: matrix.sdk == 'typescript'
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           node-version: "24"
-          registry-url: "https://npm.pkg.github.com"
-          scope: "@loknuslabs"
           cache: yarn
           cache-dependency-path: packages/javascript/yarn.lock
 
@@ -180,11 +178,9 @@ jobs:
       - uses: oras-project/setup-oras@v2
         if: matrix.sdk == 'python' || matrix.sdk == 'runtime'
 
-      - name: Build and publish the TypeScript SDK
+      - name: Build and publish the TypeScript SDK to npm
         if: matrix.sdk == 'typescript'
         working-directory: packages/javascript
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           yarn install --frozen-lockfile
           yarn build

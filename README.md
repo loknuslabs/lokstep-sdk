@@ -6,7 +6,7 @@ The backend OpenAPI document is the only source of endpoint, model, and enum def
 
 | SDK | Package | Registry |
 | --- | --- | --- |
-| TypeScript / JavaScript | `@loknuslabs/lokstep-sdk` | GitHub Packages |
+| TypeScript / JavaScript | `@loknuslabs/lokstep-sdk` | npm |
 | Python | `loknuslabs-lokstep-sdk` | PyPI, GitHub Packages |
 | Java | `io.loknuslabs:lokstep-sdk-java` | GitHub Packages |
 | Python runtime | `loknuslabs-lokstep-runtime` | PyPI, GitHub Packages |
