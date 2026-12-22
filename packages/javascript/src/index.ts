@@ -12,10 +12,12 @@ import {
   PaymentsModule,
   PublicNamespace,
   RegistrationModule,
+  VersionsModule,
+  type VersionCheckResult,
 } from "./modules/resources";
 
 export { LokSTEPError, RegistrationClosedError };
-export type { LokSTEPOptions };
+export type { LokSTEPOptions, VersionCheckResult };
 
 export class LokSTEP {
   readonly public: PublicNamespace;
@@ -28,6 +30,7 @@ export class LokSTEP {
   readonly analytics: AnalyticsModule;
   readonly audit: AuditModule;
   readonly appMembers: AppMembersModule;
+  readonly versions: VersionsModule;
   readonly raw: ApiClient;
 
   constructor(options: LokSTEPOptions) {
@@ -44,6 +47,7 @@ export class LokSTEP {
     this.analytics = new AnalyticsModule(ctx);
     this.audit = new AuditModule(ctx);
     this.appMembers = new AppMembersModule(ctx);
+    this.versions = new VersionsModule(ctx);
     this.raw = client;
   }
 }
