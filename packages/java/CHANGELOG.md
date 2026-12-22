@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.4.0
 
 - **Breaking:** `licensing().validate(...)` removed (the `PATCH /api/v1/license/validate/` endpoint no longer exists); runtime validation lives in `lokstep-runtime`. The `/api/v1/license/validate/` anonymous-path marker was removed from the interceptor.
 - **Not regenerated:** the Java generated client (`packages/java/lokstep-api`) is stale and has NOT been regenerated for the enforcement API; run `generate-java` (Docker/Maven) before release. These hand-written edits are uncompiled.

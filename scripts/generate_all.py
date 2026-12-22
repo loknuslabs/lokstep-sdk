@@ -424,6 +424,17 @@ def generate_python(python: Path, spec: Path, output: Path) -> None:
     normalize_tree(output)
 
 
+def java_parent_version() -> str:
+    """The Java SDK version, read from the parent pom so a release bump has one source."""
+    text = (JAVA_DIR / "pom.xml").read_text(encoding="utf-8")
+    match = re.search(
+        r"<artifactId>lokstep-sdk-java-parent</artifactId>\s*<version>([^<]+)</version>", text
+    )
+    if match is None:
+        raise GenerationError(f"Cannot read the parent version from {JAVA_DIR / 'pom.xml'}")
+    return match.group(1)
+
+
 def normalize_java_pom(pom: Path) -> None:
     if not pom.exists():
         return
@@ -443,7 +454,7 @@ def normalize_java_pom(pom: Path) -> None:
             "\n    <parent>\n"
             "        <groupId>io.loknuslabs</groupId>\n"
             "        <artifactId>lokstep-sdk-java-parent</artifactId>\n"
-            "        <version>0.3.0</version>\n"
+            f"        <version>{java_parent_version()}</version>\n"
             "    </parent>"
         )
         text = text.replace("</modelVersion>", "</modelVersion>" + parent, 1)
