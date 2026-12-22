@@ -2,7 +2,7 @@
 
 ## Requirements
 
-- Node.js 20 or newer and Yarn 1
+- Node.js 22.18+ or 24.11+ and Yarn 1. CI uses 24. The published SDK itself still supports Node.js 20
 - Python 3.11 or newer (`py` on Windows)
 - JDK 17 or newer (`JAVA_HOME` set). The Maven Wrapper under `packages/java` downloads Maven.
 
