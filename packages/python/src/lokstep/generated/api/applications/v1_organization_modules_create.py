@@ -7,7 +7,6 @@ from ... import errors
 from ...client import AuthenticatedClient, Client
 from ...models.organization_module import OrganizationModule
 from ...models.organization_module_request import OrganizationModuleRequest
-from ...models.paginated_organization_module_list import PaginatedOrganizationModuleList
 from ...types import UNSET, Response, Unset
 
 
@@ -47,12 +46,7 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx2.Response
-) -> OrganizationModule | PaginatedOrganizationModuleList | None:
-    if response.status_code == 200:
-        response_200 = PaginatedOrganizationModuleList.from_dict(response.json())
-
-        return response_200
-
+) -> OrganizationModule | None:
     if response.status_code == 201:
         response_201 = OrganizationModule.from_dict(response.json())
 
@@ -66,7 +60,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx2.Response
-) -> Response[OrganizationModule | PaginatedOrganizationModuleList]:
+) -> Response[OrganizationModule]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -84,7 +78,7 @@ def sync_detailed(
     | Unset = UNSET,
     organization: str | Unset = UNSET,
     page: int | Unset = UNSET,
-) -> Response[OrganizationModule | PaginatedOrganizationModuleList]:
+) -> Response[OrganizationModule]:
     """List or create organization module assignments (non-admin)
 
      NON-ADMIN: List organization module assignments where you have owner/admin membership. Enabling a
@@ -102,7 +96,7 @@ def sync_detailed(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[OrganizationModule | PaginatedOrganizationModuleList]
+        Response[OrganizationModule]
     """
 
     kwargs = _get_kwargs(
@@ -127,7 +121,7 @@ def sync(
     | Unset = UNSET,
     organization: str | Unset = UNSET,
     page: int | Unset = UNSET,
-) -> OrganizationModule | PaginatedOrganizationModuleList | None:
+) -> OrganizationModule | None:
     """List or create organization module assignments (non-admin)
 
      NON-ADMIN: List organization module assignments where you have owner/admin membership. Enabling a
@@ -145,7 +139,7 @@ def sync(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        OrganizationModule | PaginatedOrganizationModuleList
+        OrganizationModule
     """
 
     return sync_detailed(
@@ -165,7 +159,7 @@ async def asyncio_detailed(
     | Unset = UNSET,
     organization: str | Unset = UNSET,
     page: int | Unset = UNSET,
-) -> Response[OrganizationModule | PaginatedOrganizationModuleList]:
+) -> Response[OrganizationModule]:
     """List or create organization module assignments (non-admin)
 
      NON-ADMIN: List organization module assignments where you have owner/admin membership. Enabling a
@@ -183,7 +177,7 @@ async def asyncio_detailed(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[OrganizationModule | PaginatedOrganizationModuleList]
+        Response[OrganizationModule]
     """
 
     kwargs = _get_kwargs(
@@ -206,7 +200,7 @@ async def asyncio(
     | Unset = UNSET,
     organization: str | Unset = UNSET,
     page: int | Unset = UNSET,
-) -> OrganizationModule | PaginatedOrganizationModuleList | None:
+) -> OrganizationModule | None:
     """List or create organization module assignments (non-admin)
 
      NON-ADMIN: List organization module assignments where you have owner/admin membership. Enabling a
@@ -224,7 +218,7 @@ async def asyncio(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        OrganizationModule | PaginatedOrganizationModuleList
+        OrganizationModule
     """
 
     return (

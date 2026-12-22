@@ -51,6 +51,7 @@ class CIBuild:
         image_repository (str):
         image_digest (None | str):
         image_index_digest (str):
+        artifact_sha256 (None | str):
         release_link (str):
         release_notes (str):
         download_links (Any):
@@ -78,6 +79,7 @@ class CIBuild:
     image_repository: str
     image_digest: None | str
     image_index_digest: str
+    artifact_sha256: None | str
     release_link: str
     release_notes: str
     download_links: Any
@@ -120,6 +122,9 @@ class CIBuild:
         image_digest = self.image_digest
 
         image_index_digest = self.image_index_digest
+
+        artifact_sha256: None | str
+        artifact_sha256 = self.artifact_sha256
 
         release_link = self.release_link
 
@@ -166,6 +171,7 @@ class CIBuild:
                 "image_repository": image_repository,
                 "image_digest": image_digest,
                 "image_index_digest": image_index_digest,
+                "artifact_sha256": artifact_sha256,
                 "release_link": release_link,
                 "release_notes": release_notes,
                 "download_links": download_links,
@@ -222,6 +228,13 @@ class CIBuild:
 
         image_index_digest = d.pop("image_index_digest")
 
+        def _parse_artifact_sha256(data: object) -> None | str:
+            if data is None:
+                return data
+            return cast(None | str, data)
+
+        artifact_sha256 = _parse_artifact_sha256(d.pop("artifact_sha256"))
+
         release_link = d.pop("release_link")
 
         release_notes = d.pop("release_notes")
@@ -273,6 +286,7 @@ class CIBuild:
             image_repository=image_repository,
             image_digest=image_digest,
             image_index_digest=image_index_digest,
+            artifact_sha256=artifact_sha256,
             release_link=release_link,
             release_notes=release_notes,
             download_links=download_links,

@@ -14,36 +14,44 @@ T = TypeVar("T", bound="RegisterBuildRequestRequest")
 
 @_attrs_define
 class RegisterBuildRequestRequest:
-    """
-    Attributes:
-        image_repository (str):
-        image_digest (str):
-        release_link (str):
-        image_index_digest (None | str | Unset):
-        release_notes (str | Unset):  Default: ''.
-        download_links (list[str] | Unset):
+    """What a finalized build produced. A ``docker`` build needs ``image_repository`` and ``image_digest``; an
+    ``electron`` or ``play`` build needs ``artifact_sha256`` and at least one download link. The build's own
+    distribution decides; the body does not carry it.
+
+        Attributes:
+            release_link (str):
+            image_repository (str | Unset): docker builds only, and required for them.
+            image_digest (str | Unset): docker builds only, and required for them.
+            image_index_digest (None | str | Unset): docker builds only.
+            artifact_sha256 (str | Unset): SHA-256 of the build's main artifact. electron and play builds only, and required
+                for them.
+            release_notes (str | Unset):  Default: ''.
+            download_links (list[str] | Unset): At least one for electron and play builds.
     """
 
-    image_repository: str
-    image_digest: str
     release_link: str
+    image_repository: str | Unset = UNSET
+    image_digest: str | Unset = UNSET
     image_index_digest: None | str | Unset = UNSET
+    artifact_sha256: str | Unset = UNSET
     release_notes: str | Unset = ""
     download_links: list[str] | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
+        release_link = self.release_link
+
         image_repository = self.image_repository
 
         image_digest = self.image_digest
-
-        release_link = self.release_link
 
         image_index_digest: None | str | Unset
         if isinstance(self.image_index_digest, Unset):
             image_index_digest = UNSET
         else:
             image_index_digest = self.image_index_digest
+
+        artifact_sha256 = self.artifact_sha256
 
         release_notes = self.release_notes
 
@@ -55,13 +63,17 @@ class RegisterBuildRequestRequest:
         field_dict.update(self.additional_properties)
         field_dict.update(
             {
-                "image_repository": image_repository,
-                "image_digest": image_digest,
                 "release_link": release_link,
             }
         )
+        if image_repository is not UNSET:
+            field_dict["image_repository"] = image_repository
+        if image_digest is not UNSET:
+            field_dict["image_digest"] = image_digest
         if image_index_digest is not UNSET:
             field_dict["image_index_digest"] = image_index_digest
+        if artifact_sha256 is not UNSET:
+            field_dict["artifact_sha256"] = artifact_sha256
         if release_notes is not UNSET:
             field_dict["release_notes"] = release_notes
         if download_links is not UNSET:
@@ -72,13 +84,15 @@ class RegisterBuildRequestRequest:
     def to_multipart(self) -> types.RequestFiles:
         files: types.RequestFiles = []
 
-        files.append(
-            ("image_repository", (None, str(self.image_repository).encode(), "text/plain"))
-        )
-
-        files.append(("image_digest", (None, str(self.image_digest).encode(), "text/plain")))
-
         files.append(("release_link", (None, str(self.release_link).encode(), "text/plain")))
+
+        if not isinstance(self.image_repository, Unset):
+            files.append(
+                ("image_repository", (None, str(self.image_repository).encode(), "text/plain"))
+            )
+
+        if not isinstance(self.image_digest, Unset):
+            files.append(("image_digest", (None, str(self.image_digest).encode(), "text/plain")))
 
         if not isinstance(self.image_index_digest, Unset):
             if isinstance(self.image_index_digest, str):
@@ -95,6 +109,11 @@ class RegisterBuildRequestRequest:
                         (None, str(self.image_index_digest).encode(), "text/plain"),
                     )
                 )
+
+        if not isinstance(self.artifact_sha256, Unset):
+            files.append(
+                ("artifact_sha256", (None, str(self.artifact_sha256).encode(), "text/plain"))
+            )
 
         if not isinstance(self.release_notes, Unset):
             files.append(("release_notes", (None, str(self.release_notes).encode(), "text/plain")))
@@ -116,11 +135,11 @@ class RegisterBuildRequestRequest:
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         d = dict(src_dict)
-        image_repository = d.pop("image_repository")
-
-        image_digest = d.pop("image_digest")
-
         release_link = d.pop("release_link")
+
+        image_repository = d.pop("image_repository", UNSET)
+
+        image_digest = d.pop("image_digest", UNSET)
 
         def _parse_image_index_digest(data: object) -> None | str | Unset:
             if data is None:
@@ -131,15 +150,18 @@ class RegisterBuildRequestRequest:
 
         image_index_digest = _parse_image_index_digest(d.pop("image_index_digest", UNSET))
 
+        artifact_sha256 = d.pop("artifact_sha256", UNSET)
+
         release_notes = d.pop("release_notes", UNSET)
 
         download_links = cast(list[str], d.pop("download_links", UNSET))
 
         register_build_request_request = cls(
+            release_link=release_link,
             image_repository=image_repository,
             image_digest=image_digest,
-            release_link=release_link,
             image_index_digest=image_index_digest,
+            artifact_sha256=artifact_sha256,
             release_notes=release_notes,
             download_links=download_links,
         )

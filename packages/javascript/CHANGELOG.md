@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.0
+
+- Create operations are typed as the created object only, no longer as a page of results too.
+- Regenerated from LokSTEP API 1.4.0.
+- Feature requests, feedback items and support tickets take an `app`. Send it: without it, the submission does not appear in any application's lists.
+- Response types now match what the API returns. `user` and `assigned_to` are objects, not numbers, and `tags` are objects with an id and a name. Related records such as `app` and `build` can be an id or an object, so they are `unknown`.
+
 ## 1.0.2
 
 - No changes. Version bumped after the 1.0.1 release, as the version check requires.

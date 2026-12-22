@@ -119,6 +119,11 @@ from .disable_two_fa_response import DisableTwoFAResponse
 from .distribution_enum import DistributionEnum
 from .email_verification_confirm_request import EmailVerificationConfirmRequest
 from .email_verification_status import EmailVerificationStatus
+from .embedded_attachment import EmbeddedAttachment
+from .embedded_external_link import EmbeddedExternalLink
+from .embedded_notification_endpoint import EmbeddedNotificationEndpoint
+from .embedded_tag import EmbeddedTag
+from .embedded_user import EmbeddedUser
 from .enabled_sources_enum import EnabledSourcesEnum
 from .entitlement_access import EntitlementAccess
 from .error_enum import ErrorEnum
@@ -610,6 +615,11 @@ __all__ = (
     "DistributionEnum",
     "EmailVerificationConfirmRequest",
     "EmailVerificationStatus",
+    "EmbeddedAttachment",
+    "EmbeddedExternalLink",
+    "EmbeddedNotificationEndpoint",
+    "EmbeddedTag",
+    "EmbeddedUser",
     "EnabledSourcesEnum",
     "EntitlementAccess",
     "ErrorEnum",

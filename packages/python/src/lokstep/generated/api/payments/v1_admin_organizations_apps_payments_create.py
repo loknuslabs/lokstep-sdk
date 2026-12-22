@@ -7,7 +7,6 @@ import httpx2
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
-from ...models.paginated_payment_list import PaginatedPaymentList
 from ...models.payment import Payment
 from ...models.payment_request import PaymentRequest
 from ...types import UNSET, Response, Unset
@@ -54,12 +53,7 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx2.Response
-) -> PaginatedPaymentList | Payment | None:
-    if response.status_code == 200:
-        response_200 = PaginatedPaymentList.from_dict(response.json())
-
-        return response_200
-
+) -> Payment | None:
     if response.status_code == 201:
         response_201 = Payment.from_dict(response.json())
 
@@ -73,7 +67,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx2.Response
-) -> Response[PaginatedPaymentList | Payment]:
+) -> Response[Payment]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -91,7 +85,7 @@ def sync_detailed(
     page: int | Unset = UNSET,
     payment_status: str | Unset = UNSET,
     user: str | Unset = UNSET,
-) -> Response[PaginatedPaymentList | Payment]:
+) -> Response[Payment]:
     """List or create payments (admin only)
 
      ADMIN ONLY: List or create payments for the selected application.
@@ -111,7 +105,7 @@ def sync_detailed(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[PaginatedPaymentList | Payment]
+        Response[Payment]
     """
 
     kwargs = _get_kwargs(
@@ -139,7 +133,7 @@ def sync(
     page: int | Unset = UNSET,
     payment_status: str | Unset = UNSET,
     user: str | Unset = UNSET,
-) -> PaginatedPaymentList | Payment | None:
+) -> Payment | None:
     """List or create payments (admin only)
 
      ADMIN ONLY: List or create payments for the selected application.
@@ -159,7 +153,7 @@ def sync(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        PaginatedPaymentList | Payment
+        Payment
     """
 
     return sync_detailed(
@@ -182,7 +176,7 @@ async def asyncio_detailed(
     page: int | Unset = UNSET,
     payment_status: str | Unset = UNSET,
     user: str | Unset = UNSET,
-) -> Response[PaginatedPaymentList | Payment]:
+) -> Response[Payment]:
     """List or create payments (admin only)
 
      ADMIN ONLY: List or create payments for the selected application.
@@ -202,7 +196,7 @@ async def asyncio_detailed(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[PaginatedPaymentList | Payment]
+        Response[Payment]
     """
 
     kwargs = _get_kwargs(
@@ -228,7 +222,7 @@ async def asyncio(
     page: int | Unset = UNSET,
     payment_status: str | Unset = UNSET,
     user: str | Unset = UNSET,
-) -> PaginatedPaymentList | Payment | None:
+) -> Payment | None:
     """List or create payments (admin only)
 
      ADMIN ONLY: List or create payments for the selected application.
@@ -248,7 +242,7 @@ async def asyncio(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        PaginatedPaymentList | Payment
+        Payment
     """
 
     return (

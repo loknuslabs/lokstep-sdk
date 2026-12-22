@@ -7,7 +7,6 @@ from ... import errors
 from ...client import AuthenticatedClient, Client
 from ...models.feedback_item import FeedbackItem
 from ...models.feedback_item_request import FeedbackItemRequest
-from ...models.paginated_feedback_item_list_list import PaginatedFeedbackItemListList
 from ...types import UNSET, Response, Unset
 
 
@@ -41,12 +40,7 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx2.Response
-) -> FeedbackItem | PaginatedFeedbackItemListList | None:
-    if response.status_code == 200:
-        response_200 = PaginatedFeedbackItemListList.from_dict(response.json())
-
-        return response_200
-
+) -> FeedbackItem | None:
     if response.status_code == 201:
         response_201 = FeedbackItem.from_dict(response.json())
 
@@ -60,7 +54,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx2.Response
-) -> Response[FeedbackItem | PaginatedFeedbackItemListList]:
+) -> Response[FeedbackItem]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -74,7 +68,7 @@ def sync_detailed(
     client: AuthenticatedClient | Client,
     body: FeedbackItemRequest | FeedbackItemRequest | FeedbackItemRequest | Unset = UNSET,
     page: int | Unset = UNSET,
-) -> Response[FeedbackItem | PaginatedFeedbackItemListList]:
+) -> Response[FeedbackItem]:
     """List or create feedback items
 
      AUTHENTICATED: List the feedback items you own or that belong to your organizations, or create a new
@@ -91,7 +85,7 @@ def sync_detailed(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[FeedbackItem | PaginatedFeedbackItemListList]
+        Response[FeedbackItem]
     """
 
     kwargs = _get_kwargs(
@@ -111,7 +105,7 @@ def sync(
     client: AuthenticatedClient | Client,
     body: FeedbackItemRequest | FeedbackItemRequest | FeedbackItemRequest | Unset = UNSET,
     page: int | Unset = UNSET,
-) -> FeedbackItem | PaginatedFeedbackItemListList | None:
+) -> FeedbackItem | None:
     """List or create feedback items
 
      AUTHENTICATED: List the feedback items you own or that belong to your organizations, or create a new
@@ -128,7 +122,7 @@ def sync(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        FeedbackItem | PaginatedFeedbackItemListList
+        FeedbackItem
     """
 
     return sync_detailed(
@@ -143,7 +137,7 @@ async def asyncio_detailed(
     client: AuthenticatedClient | Client,
     body: FeedbackItemRequest | FeedbackItemRequest | FeedbackItemRequest | Unset = UNSET,
     page: int | Unset = UNSET,
-) -> Response[FeedbackItem | PaginatedFeedbackItemListList]:
+) -> Response[FeedbackItem]:
     """List or create feedback items
 
      AUTHENTICATED: List the feedback items you own or that belong to your organizations, or create a new
@@ -160,7 +154,7 @@ async def asyncio_detailed(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[FeedbackItem | PaginatedFeedbackItemListList]
+        Response[FeedbackItem]
     """
 
     kwargs = _get_kwargs(
@@ -178,7 +172,7 @@ async def asyncio(
     client: AuthenticatedClient | Client,
     body: FeedbackItemRequest | FeedbackItemRequest | FeedbackItemRequest | Unset = UNSET,
     page: int | Unset = UNSET,
-) -> FeedbackItem | PaginatedFeedbackItemListList | None:
+) -> FeedbackItem | None:
     """List or create feedback items
 
      AUTHENTICATED: List the feedback items you own or that belong to your organizations, or create a new
@@ -195,7 +189,7 @@ async def asyncio(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        FeedbackItem | PaginatedFeedbackItemListList
+        FeedbackItem
     """
 
     return (

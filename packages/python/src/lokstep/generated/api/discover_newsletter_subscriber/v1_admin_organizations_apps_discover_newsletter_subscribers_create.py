@@ -9,7 +9,6 @@ from ... import errors
 from ...client import AuthenticatedClient, Client
 from ...models.newsletter_subscriber import NewsletterSubscriber
 from ...models.newsletter_subscriber_request import NewsletterSubscriberRequest
-from ...models.paginated_newsletter_subscriber_list import PaginatedNewsletterSubscriberList
 from ...types import UNSET, Response, Unset
 
 
@@ -57,12 +56,7 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx2.Response
-) -> NewsletterSubscriber | PaginatedNewsletterSubscriberList | None:
-    if response.status_code == 200:
-        response_200 = PaginatedNewsletterSubscriberList.from_dict(response.json())
-
-        return response_200
-
+) -> NewsletterSubscriber | None:
     if response.status_code == 201:
         response_201 = NewsletterSubscriber.from_dict(response.json())
 
@@ -76,7 +70,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx2.Response
-) -> Response[NewsletterSubscriber | PaginatedNewsletterSubscriberList]:
+) -> Response[NewsletterSubscriber]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -97,7 +91,7 @@ def sync_detailed(
     app: str | Unset = UNSET,
     organization: str | Unset = UNSET,
     page: int | Unset = UNSET,
-) -> Response[NewsletterSubscriber | PaginatedNewsletterSubscriberList]:
+) -> Response[NewsletterSubscriber]:
     """List or create newsletter subscribers (admin only)
 
      Scope admin views to an organization and application from URL path kwargs.
@@ -117,7 +111,7 @@ def sync_detailed(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[NewsletterSubscriber | PaginatedNewsletterSubscriberList]
+        Response[NewsletterSubscriber]
     """
 
     kwargs = _get_kwargs(
@@ -148,7 +142,7 @@ def sync(
     app: str | Unset = UNSET,
     organization: str | Unset = UNSET,
     page: int | Unset = UNSET,
-) -> NewsletterSubscriber | PaginatedNewsletterSubscriberList | None:
+) -> NewsletterSubscriber | None:
     """List or create newsletter subscribers (admin only)
 
      Scope admin views to an organization and application from URL path kwargs.
@@ -168,7 +162,7 @@ def sync(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        NewsletterSubscriber | PaginatedNewsletterSubscriberList
+        NewsletterSubscriber
     """
 
     return sync_detailed(
@@ -194,7 +188,7 @@ async def asyncio_detailed(
     app: str | Unset = UNSET,
     organization: str | Unset = UNSET,
     page: int | Unset = UNSET,
-) -> Response[NewsletterSubscriber | PaginatedNewsletterSubscriberList]:
+) -> Response[NewsletterSubscriber]:
     """List or create newsletter subscribers (admin only)
 
      Scope admin views to an organization and application from URL path kwargs.
@@ -214,7 +208,7 @@ async def asyncio_detailed(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[NewsletterSubscriber | PaginatedNewsletterSubscriberList]
+        Response[NewsletterSubscriber]
     """
 
     kwargs = _get_kwargs(
@@ -243,7 +237,7 @@ async def asyncio(
     app: str | Unset = UNSET,
     organization: str | Unset = UNSET,
     page: int | Unset = UNSET,
-) -> NewsletterSubscriber | PaginatedNewsletterSubscriberList | None:
+) -> NewsletterSubscriber | None:
     """List or create newsletter subscribers (admin only)
 
      Scope admin views to an organization and application from URL path kwargs.
@@ -263,7 +257,7 @@ async def asyncio(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        NewsletterSubscriber | PaginatedNewsletterSubscriberList
+        NewsletterSubscriber
     """
 
     return (

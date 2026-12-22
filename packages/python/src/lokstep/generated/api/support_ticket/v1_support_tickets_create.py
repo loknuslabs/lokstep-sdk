@@ -5,7 +5,6 @@ import httpx2
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
-from ...models.paginated_support_ticket_list_list import PaginatedSupportTicketListList
 from ...models.support_ticket import SupportTicket
 from ...models.support_ticket_request import SupportTicketRequest
 from ...types import UNSET, Response, Unset
@@ -41,12 +40,7 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx2.Response
-) -> PaginatedSupportTicketListList | SupportTicket | None:
-    if response.status_code == 200:
-        response_200 = PaginatedSupportTicketListList.from_dict(response.json())
-
-        return response_200
-
+) -> SupportTicket | None:
     if response.status_code == 201:
         response_201 = SupportTicket.from_dict(response.json())
 
@@ -60,7 +54,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx2.Response
-) -> Response[PaginatedSupportTicketListList | SupportTicket]:
+) -> Response[SupportTicket]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -74,7 +68,7 @@ def sync_detailed(
     client: AuthenticatedClient | Client,
     body: SupportTicketRequest | SupportTicketRequest | SupportTicketRequest | Unset = UNSET,
     page: int | Unset = UNSET,
-) -> Response[PaginatedSupportTicketListList | SupportTicket]:
+) -> Response[SupportTicket]:
     """List or create support tickets
 
      AUTHENTICATED: List the support tickets you own or that belong to your organizations, or create a
@@ -91,7 +85,7 @@ def sync_detailed(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[PaginatedSupportTicketListList | SupportTicket]
+        Response[SupportTicket]
     """
 
     kwargs = _get_kwargs(
@@ -111,7 +105,7 @@ def sync(
     client: AuthenticatedClient | Client,
     body: SupportTicketRequest | SupportTicketRequest | SupportTicketRequest | Unset = UNSET,
     page: int | Unset = UNSET,
-) -> PaginatedSupportTicketListList | SupportTicket | None:
+) -> SupportTicket | None:
     """List or create support tickets
 
      AUTHENTICATED: List the support tickets you own or that belong to your organizations, or create a
@@ -128,7 +122,7 @@ def sync(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        PaginatedSupportTicketListList | SupportTicket
+        SupportTicket
     """
 
     return sync_detailed(
@@ -143,7 +137,7 @@ async def asyncio_detailed(
     client: AuthenticatedClient | Client,
     body: SupportTicketRequest | SupportTicketRequest | SupportTicketRequest | Unset = UNSET,
     page: int | Unset = UNSET,
-) -> Response[PaginatedSupportTicketListList | SupportTicket]:
+) -> Response[SupportTicket]:
     """List or create support tickets
 
      AUTHENTICATED: List the support tickets you own or that belong to your organizations, or create a
@@ -160,7 +154,7 @@ async def asyncio_detailed(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[PaginatedSupportTicketListList | SupportTicket]
+        Response[SupportTicket]
     """
 
     kwargs = _get_kwargs(
@@ -178,7 +172,7 @@ async def asyncio(
     client: AuthenticatedClient | Client,
     body: SupportTicketRequest | SupportTicketRequest | SupportTicketRequest | Unset = UNSET,
     page: int | Unset = UNSET,
-) -> PaginatedSupportTicketListList | SupportTicket | None:
+) -> SupportTicket | None:
     """List or create support tickets
 
      AUTHENTICATED: List the support tickets you own or that belong to your organizations, or create a
@@ -195,7 +189,7 @@ async def asyncio(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        PaginatedSupportTicketListList | SupportTicket
+        SupportTicket
     """
 
     return (

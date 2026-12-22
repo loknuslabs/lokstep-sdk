@@ -5,7 +5,6 @@ import httpx2
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
-from ...models.paginated_newsletter_list import PaginatedNewsletterList
 from ...models.paginated_newsletter_list_list import PaginatedNewsletterListList
 from ...types import UNSET, Response, Unset
 
@@ -38,16 +37,11 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx2.Response
-) -> PaginatedNewsletterList | PaginatedNewsletterListList | None:
+) -> PaginatedNewsletterListList | None:
     if response.status_code == 200:
         response_200 = PaginatedNewsletterListList.from_dict(response.json())
 
         return response_200
-
-    if response.status_code == 201:
-        response_201 = PaginatedNewsletterList.from_dict(response.json())
-
-        return response_201
 
     if client.raise_on_unexpected_status:
         raise errors.UnexpectedStatus(response.status_code, response.content)
@@ -57,7 +51,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx2.Response
-) -> Response[PaginatedNewsletterList | PaginatedNewsletterListList]:
+) -> Response[PaginatedNewsletterListList]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -72,7 +66,7 @@ def sync_detailed(
     app: str | Unset = UNSET,
     organization: str | Unset = UNSET,
     page: int | Unset = UNSET,
-) -> Response[PaginatedNewsletterList | PaginatedNewsletterListList]:
+) -> Response[PaginatedNewsletterListList]:
     """List or create newsletters (organization)
 
     Args:
@@ -85,7 +79,7 @@ def sync_detailed(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[PaginatedNewsletterList | PaginatedNewsletterListList]
+        Response[PaginatedNewsletterListList]
     """
 
     kwargs = _get_kwargs(
@@ -107,7 +101,7 @@ def sync(
     app: str | Unset = UNSET,
     organization: str | Unset = UNSET,
     page: int | Unset = UNSET,
-) -> PaginatedNewsletterList | PaginatedNewsletterListList | None:
+) -> PaginatedNewsletterListList | None:
     """List or create newsletters (organization)
 
     Args:
@@ -120,7 +114,7 @@ def sync(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        PaginatedNewsletterList | PaginatedNewsletterListList
+        PaginatedNewsletterListList
     """
 
     return sync_detailed(
@@ -137,7 +131,7 @@ async def asyncio_detailed(
     app: str | Unset = UNSET,
     organization: str | Unset = UNSET,
     page: int | Unset = UNSET,
-) -> Response[PaginatedNewsletterList | PaginatedNewsletterListList]:
+) -> Response[PaginatedNewsletterListList]:
     """List or create newsletters (organization)
 
     Args:
@@ -150,7 +144,7 @@ async def asyncio_detailed(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[PaginatedNewsletterList | PaginatedNewsletterListList]
+        Response[PaginatedNewsletterListList]
     """
 
     kwargs = _get_kwargs(
@@ -170,7 +164,7 @@ async def asyncio(
     app: str | Unset = UNSET,
     organization: str | Unset = UNSET,
     page: int | Unset = UNSET,
-) -> PaginatedNewsletterList | PaginatedNewsletterListList | None:
+) -> PaginatedNewsletterListList | None:
     """List or create newsletters (organization)
 
     Args:
@@ -183,7 +177,7 @@ async def asyncio(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        PaginatedNewsletterList | PaginatedNewsletterListList
+        PaginatedNewsletterListList
     """
 
     return (

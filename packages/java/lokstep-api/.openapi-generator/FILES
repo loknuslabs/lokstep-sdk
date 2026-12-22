@@ -188,6 +188,11 @@ src/main/java/io/loknuslabs/lokstep/generated/model/DisableTwoFAResponse.java
 src/main/java/io/loknuslabs/lokstep/generated/model/DistributionEnum.java
 src/main/java/io/loknuslabs/lokstep/generated/model/EmailVerificationConfirmRequest.java
 src/main/java/io/loknuslabs/lokstep/generated/model/EmailVerificationStatus.java
+src/main/java/io/loknuslabs/lokstep/generated/model/EmbeddedAttachment.java
+src/main/java/io/loknuslabs/lokstep/generated/model/EmbeddedExternalLink.java
+src/main/java/io/loknuslabs/lokstep/generated/model/EmbeddedNotificationEndpoint.java
+src/main/java/io/loknuslabs/lokstep/generated/model/EmbeddedTag.java
+src/main/java/io/loknuslabs/lokstep/generated/model/EmbeddedUser.java
 src/main/java/io/loknuslabs/lokstep/generated/model/EnabledSourcesEnum.java
 src/main/java/io/loknuslabs/lokstep/generated/model/EntitlementAccess.java
 src/main/java/io/loknuslabs/lokstep/generated/model/ErrorEnum.java

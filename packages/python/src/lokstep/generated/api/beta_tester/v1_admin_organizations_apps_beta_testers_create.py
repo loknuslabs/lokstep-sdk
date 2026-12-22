@@ -9,7 +9,6 @@ from ... import errors
 from ...client import AuthenticatedClient, Client
 from ...models.beta_tester import BetaTester
 from ...models.beta_tester_request import BetaTesterRequest
-from ...models.paginated_beta_tester_list import PaginatedBetaTesterList
 from ...types import UNSET, Response, Unset
 
 
@@ -51,12 +50,7 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx2.Response
-) -> BetaTester | PaginatedBetaTesterList | None:
-    if response.status_code == 200:
-        response_200 = PaginatedBetaTesterList.from_dict(response.json())
-
-        return response_200
-
+) -> BetaTester | None:
     if response.status_code == 201:
         response_201 = BetaTester.from_dict(response.json())
 
@@ -70,7 +64,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx2.Response
-) -> Response[BetaTester | PaginatedBetaTesterList]:
+) -> Response[BetaTester]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -87,7 +81,7 @@ def sync_detailed(
     body: BetaTesterRequest | BetaTesterRequest | BetaTesterRequest | Unset = UNSET,
     beta_program: str | Unset = UNSET,
     page: int | Unset = UNSET,
-) -> Response[BetaTester | PaginatedBetaTesterList]:
+) -> Response[BetaTester]:
     """List or create beta testers (admin only)
 
      Scope admin views to an organization and application from URL path kwargs.
@@ -106,7 +100,7 @@ def sync_detailed(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[BetaTester | PaginatedBetaTesterList]
+        Response[BetaTester]
     """
 
     kwargs = _get_kwargs(
@@ -132,7 +126,7 @@ def sync(
     body: BetaTesterRequest | BetaTesterRequest | BetaTesterRequest | Unset = UNSET,
     beta_program: str | Unset = UNSET,
     page: int | Unset = UNSET,
-) -> BetaTester | PaginatedBetaTesterList | None:
+) -> BetaTester | None:
     """List or create beta testers (admin only)
 
      Scope admin views to an organization and application from URL path kwargs.
@@ -151,7 +145,7 @@ def sync(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        BetaTester | PaginatedBetaTesterList
+        BetaTester
     """
 
     return sync_detailed(
@@ -172,7 +166,7 @@ async def asyncio_detailed(
     body: BetaTesterRequest | BetaTesterRequest | BetaTesterRequest | Unset = UNSET,
     beta_program: str | Unset = UNSET,
     page: int | Unset = UNSET,
-) -> Response[BetaTester | PaginatedBetaTesterList]:
+) -> Response[BetaTester]:
     """List or create beta testers (admin only)
 
      Scope admin views to an organization and application from URL path kwargs.
@@ -191,7 +185,7 @@ async def asyncio_detailed(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[BetaTester | PaginatedBetaTesterList]
+        Response[BetaTester]
     """
 
     kwargs = _get_kwargs(
@@ -215,7 +209,7 @@ async def asyncio(
     body: BetaTesterRequest | BetaTesterRequest | BetaTesterRequest | Unset = UNSET,
     beta_program: str | Unset = UNSET,
     page: int | Unset = UNSET,
-) -> BetaTester | PaginatedBetaTesterList | None:
+) -> BetaTester | None:
     """List or create beta testers (admin only)
 
      Scope admin views to an organization and application from URL path kwargs.
@@ -234,7 +228,7 @@ async def asyncio(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        BetaTester | PaginatedBetaTesterList
+        BetaTester
     """
 
     return (

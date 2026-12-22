@@ -1800,7 +1800,7 @@ export interface paths {
         put?: never;
         /**
          * Check whether a newer build is available
-         * @description Called anonymously by `lokstep-runtime` at startup when the signed manifest enables update checks. "Newer" means a more recently released, registered, non-revoked, CI-signed build of the same app, track, distribution, platform and architecture. An unknown, unregistered, unsigned or revoked `build_id` answers 404 `BUILD_IDENTITY_INVALID` (no detail on which).
+         * @description Called anonymously by `lokstep-runtime` at startup when the signed manifest enables update checks, and by web, desktop and mobile apps. Browsers may call it from any origin, without credentials. "Newer" means a more recently released, registered, non-revoked, CI-signed build of the same app, track, component, distribution, platform and architecture. An unknown, unregistered, unsigned or revoked `build_id` answers 404 `BUILD_IDENTITY_INVALID` (no detail on which).
          */
         post: operations["v1_runtime_versions_check_create"];
         delete?: never;
@@ -2976,7 +2976,7 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Register a finalized CI build with its pushed image digests
+         * Register a finalized CI build with its image digests or artifact hash
          * @description A route on one build (``<uuid:pk>``). The build's app is the app the CI credential must be trusted for.
          */
         post: operations["v1_ci_builds_register_create"];
@@ -4647,7 +4647,7 @@ export interface paths {
         put?: never;
         /**
          * Query feedback items (admin only)
-         * @description Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `anonymous` (boolean), `assigned_to__email` (string), `category` (string), `created_at` (datetime), `feedback_type` (string), `priority` (string), `status` (string), `title` (string), `updated_at` (datetime), `user__email` (string). Optional `ordering` is one of `title`, `feedback_type`, `status`, `priority`, `category`, `anonymous`, `user__email`, `assigned_to__email`, `created_at`, `updated_at`, with an optional leading `-`.
+         * @description Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `anonymous` (boolean), `app` (uuid), `assigned_to__email` (string), `category` (string), `created_at` (datetime), `feedback_type` (string), `priority` (string), `status` (string), `title` (string), `updated_at` (datetime), `user__email` (string). Optional `ordering` is one of `app`, `title`, `feedback_type`, `status`, `priority`, `category`, `anonymous`, `user__email`, `assigned_to__email`, `created_at`, `updated_at`, with an optional leading `-`.
          */
         post: operations["v1_admin_organizations_apps_feedback_items_query_create"];
         delete?: never;
@@ -4719,7 +4719,7 @@ export interface paths {
         put?: never;
         /**
          * Query feedback items
-         * @description Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `anonymous` (boolean), `assigned_to__email` (string), `category` (string), `created_at` (datetime), `feedback_type` (string), `priority` (string), `status` (string), `title` (string), `updated_at` (datetime), `user__email` (string). Optional `ordering` is one of `title`, `feedback_type`, `status`, `priority`, `category`, `anonymous`, `user__email`, `assigned_to__email`, `created_at`, `updated_at`, with an optional leading `-`.
+         * @description Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `anonymous` (boolean), `app` (uuid), `assigned_to__email` (string), `category` (string), `created_at` (datetime), `feedback_type` (string), `priority` (string), `status` (string), `title` (string), `updated_at` (datetime), `user__email` (string). Optional `ordering` is one of `app`, `title`, `feedback_type`, `status`, `priority`, `category`, `anonymous`, `user__email`, `assigned_to__email`, `created_at`, `updated_at`, with an optional leading `-`.
          */
         post: operations["v1_feedback_items_query_create"];
         delete?: never;
@@ -4783,7 +4783,7 @@ export interface paths {
         put?: never;
         /**
          * Query support tickets (admin only)
-         * @description Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `assigned_to__email` (string), `category` (string), `created_at` (datetime), `priority` (string), `ticket_status` (string), `title` (string), `updated_at` (datetime), `user__email` (string). Optional `ordering` is one of `title`, `ticket_status`, `priority`, `category`, `user__email`, `assigned_to__email`, `created_at`, `updated_at`, with an optional leading `-`.
+         * @description Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `app` (uuid), `assigned_to__email` (string), `category` (string), `created_at` (datetime), `priority` (string), `ticket_status` (string), `title` (string), `updated_at` (datetime), `user__email` (string). Optional `ordering` is one of `app`, `title`, `ticket_status`, `priority`, `category`, `user__email`, `assigned_to__email`, `created_at`, `updated_at`, with an optional leading `-`.
          */
         post: operations["v1_admin_organizations_apps_support_tickets_query_create"];
         delete?: never;
@@ -4855,7 +4855,7 @@ export interface paths {
         put?: never;
         /**
          * Query support tickets
-         * @description Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `assigned_to__email` (string), `category` (string), `created_at` (datetime), `priority` (string), `ticket_status` (string), `title` (string), `updated_at` (datetime), `user__email` (string). Optional `ordering` is one of `title`, `ticket_status`, `priority`, `category`, `user__email`, `assigned_to__email`, `created_at`, `updated_at`, with an optional leading `-`.
+         * @description Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `app` (uuid), `assigned_to__email` (string), `category` (string), `created_at` (datetime), `priority` (string), `ticket_status` (string), `title` (string), `updated_at` (datetime), `user__email` (string). Optional `ordering` is one of `app`, `title`, `ticket_status`, `priority`, `category`, `user__email`, `assigned_to__email`, `created_at`, `updated_at`, with an optional leading `-`.
          */
         post: operations["v1_support_tickets_query_create"];
         delete?: never;
@@ -4919,7 +4919,7 @@ export interface paths {
         put?: never;
         /**
          * Query feature requests (admin only)
-         * @description Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `anonymous` (boolean), `assigned_to__email` (string), `category` (string), `created_at` (datetime), `priority` (string), `request_status` (string), `title` (string), `updated_at` (datetime), `user__email` (string). Optional `ordering` is one of `title`, `request_status`, `priority`, `category`, `anonymous`, `user__email`, `assigned_to__email`, `created_at`, `updated_at`, with an optional leading `-`.
+         * @description Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `anonymous` (boolean), `app` (uuid), `assigned_to__email` (string), `category` (string), `created_at` (datetime), `priority` (string), `request_status` (string), `title` (string), `updated_at` (datetime), `user__email` (string). Optional `ordering` is one of `app`, `title`, `request_status`, `priority`, `category`, `anonymous`, `user__email`, `assigned_to__email`, `created_at`, `updated_at`, with an optional leading `-`.
          */
         post: operations["v1_admin_organizations_apps_feature_requests_query_create"];
         delete?: never;
@@ -4991,7 +4991,7 @@ export interface paths {
         put?: never;
         /**
          * Query feature requests
-         * @description Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `anonymous` (boolean), `assigned_to__email` (string), `category` (string), `created_at` (datetime), `priority` (string), `request_status` (string), `title` (string), `updated_at` (datetime), `user__email` (string). Optional `ordering` is one of `title`, `request_status`, `priority`, `category`, `anonymous`, `user__email`, `assigned_to__email`, `created_at`, `updated_at`, with an optional leading `-`.
+         * @description Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `anonymous` (boolean), `app` (uuid), `assigned_to__email` (string), `category` (string), `created_at` (datetime), `priority` (string), `request_status` (string), `title` (string), `updated_at` (datetime), `user__email` (string). Optional `ordering` is one of `app`, `title`, `request_status`, `priority`, `category`, `anonymous`, `user__email`, `assigned_to__email`, `created_at`, `updated_at`, with an optional leading `-`.
          */
         post: operations["v1_feature_requests_query_create"];
         delete?: never;
@@ -9525,16 +9525,16 @@ export interface components {
         BetaFeedback: {
             /** Format: uuid */
             readonly id: string;
-            /** Format: uuid */
-            beta_program: string;
-            /** Format: uuid */
-            tester?: string | null;
-            /** Format: uuid */
-            readonly program_tester: string | null;
-            /** Format: uuid */
-            task_assignment?: string | null;
-            /** Format: uuid */
-            build?: string | null;
+            /** @description The id of the related record, or an object describing it when the caller may see it. */
+            beta_program: unknown;
+            /** @description The id of the related record, or an object describing it when the caller may see it. */
+            tester?: unknown;
+            /** @description The id of the related record, or an object describing it when the caller may see it. */
+            readonly program_tester: unknown;
+            /** @description The id of the related record, or an object describing it when the caller may see it. */
+            task_assignment?: unknown;
+            /** @description The id of the related record, or an object describing it when the caller may see it. */
+            build?: unknown;
             feedback_type?: components["schemas"]["BetaFeedbackFeedbackTypeEnum"];
             title: string;
             description: string;
@@ -9568,9 +9568,10 @@ export interface components {
         BetaFeedbackAttachment: {
             /** Format: uuid */
             readonly id: string;
-            /** Format: uuid */
-            feedback: string;
-            readonly uploaded_by: number | null;
+            /** @description The id of the related record, or an object describing it when the caller may see it. */
+            feedback: unknown;
+            /** @description The id of the related record, or an object describing it when the caller may see it. */
+            readonly uploaded_by: unknown;
             readonly file_name: string;
             readonly content_type: string;
             readonly file_size: number;
@@ -10080,6 +10081,7 @@ export interface components {
             readonly image_repository: string;
             readonly image_digest: string | null;
             readonly image_index_digest: string;
+            readonly artifact_sha256: string | null;
             readonly auth_method: string;
             readonly source_repository: string;
             readonly source_ref: string;
@@ -10176,6 +10178,7 @@ export interface components {
             readonly image_repository: string;
             readonly image_digest: string | null;
             readonly image_index_digest: string;
+            readonly artifact_sha256: string | null;
             /** Format: uri */
             readonly release_link: string;
             readonly release_notes: string;
@@ -10298,14 +10301,64 @@ export interface components {
         };
         /**
          * @description * `docker` - docker
+         *     * `electron` - electron
+         *     * `play` - play
          * @enum {string}
          */
-        DistributionEnum: "docker";
+        DistributionEnum: "docker" | "electron" | "play";
         EmailVerificationConfirmRequest: {
             token: string;
         };
         EmailVerificationStatus: {
             email_verified: boolean;
+        };
+        EmbeddedAttachment: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uri */
+            file: string | null;
+            filename: string;
+        };
+        EmbeddedExternalLink: {
+            /** Format: uuid */
+            readonly id: string;
+            provider: components["schemas"]["ProviderEnum"];
+            external_id: string;
+            /** Format: uri */
+            external_url?: string | null;
+        };
+        EmbeddedNotificationEndpoint: {
+            /** Format: uuid */
+            readonly id: string;
+            channel_type: components["schemas"]["ChannelTypeEnum"];
+            channel_id?: string;
+            enabled?: boolean;
+        };
+        EmbeddedTag: {
+            id: number;
+            name: string;
+            /** Format: date-time */
+            created_at?: string;
+        };
+        /**
+         * @description Documents a user inside another response. Never used to build one.
+         *
+         *     Which fields are present depends on the viewer: staff get the account details, owners get their own account, and
+         *     everyone else gets the public profile.
+         */
+        EmbeddedUser: {
+            /** Format: uuid */
+            id?: string;
+            /** Format: email */
+            email?: string;
+            email_verified?: boolean;
+            first_name?: string;
+            last_name?: string;
+            is_staff?: boolean;
+            is_active?: boolean;
+            /** Format: date-time */
+            date_joined?: string;
+            groups?: components["schemas"]["Group"][];
         };
         /**
          * @description * `feature_request` - Feature request
@@ -10353,12 +10406,12 @@ export interface components {
         ExternalSystemLink: {
             /** Format: uuid */
             readonly id: string;
-            /** Format: uuid */
-            feedback_item?: string | null;
-            /** Format: uuid */
-            support_ticket?: string | null;
-            /** Format: uuid */
-            feature_request?: string | null;
+            /** @description The id of the related record, or an object describing it when the caller may see it. */
+            feedback_item?: unknown;
+            /** @description The id of the related record, or an object describing it when the caller may see it. */
+            support_ticket?: unknown;
+            /** @description The id of the related record, or an object describing it when the caller may see it. */
+            feature_request?: unknown;
             provider: components["schemas"]["ProviderEnum"];
             external_id: string;
             /** Format: uri */
@@ -10424,12 +10477,14 @@ export interface components {
         FeatureRequest: {
             /** Format: uuid */
             readonly id: string;
-            user?: number | null;
+            user?: components["schemas"]["EmbeddedUser"] | null;
+            /** @description Application this is about. Without it, the submission does not appear in any application's lists. */
+            app?: unknown;
             title: string;
             description: string;
             priority?: components["schemas"]["PriorityE88Enum"];
             category?: string;
-            assigned_to?: number | null;
+            assigned_to?: components["schemas"]["EmbeddedUser"] | null;
             /** Format: date-time */
             readonly created_at: string;
             /** Format: date-time */
@@ -10438,19 +10493,21 @@ export interface components {
             /** Format: uri */
             ticket_link?: string | null;
             anonymous?: boolean;
-            tags?: number[];
-            readonly attachments: string[];
-            readonly external_links: string[];
-            readonly notification_endpoints: string[];
+            tags?: components["schemas"]["EmbeddedTag"][];
+            readonly attachments: components["schemas"]["EmbeddedAttachment"][];
+            readonly external_links: components["schemas"]["EmbeddedExternalLink"][];
+            readonly notification_endpoints: components["schemas"]["EmbeddedNotificationEndpoint"][];
         };
         FeatureRequestList: {
             /** Format: uuid */
             readonly id: string;
-            user?: number | null;
+            user?: components["schemas"]["EmbeddedUser"] | null;
+            /** @description Application this is about. Without it, the submission does not appear in any application's lists. */
+            app?: unknown;
             title: string;
             priority?: components["schemas"]["PriorityE88Enum"];
             category?: string;
-            assigned_to?: number | null;
+            assigned_to?: components["schemas"]["EmbeddedUser"] | null;
             /** Format: date-time */
             readonly created_at: string;
             /** Format: date-time */
@@ -10459,10 +10516,15 @@ export interface components {
             /** Format: uri */
             ticket_link?: string | null;
             anonymous?: boolean;
-            tags?: number[];
+            tags?: components["schemas"]["EmbeddedTag"][];
         };
         FeatureRequestRequest: {
             user?: number | null;
+            /**
+             * Format: uuid
+             * @description Application this is about. Without it, the submission does not appear in any application's lists.
+             */
+            app?: string | null;
             title: string;
             description: string;
             priority?: components["schemas"]["PriorityE88Enum"];
@@ -10477,17 +10539,17 @@ export interface components {
         FeedbackAttachment: {
             /** Format: uuid */
             readonly id: string;
-            /** Format: uuid */
-            feedback_item?: string | null;
-            /** Format: uuid */
-            support_ticket?: string | null;
-            /** Format: uuid */
-            feature_request?: string | null;
+            /** @description The id of the related record, or an object describing it when the caller may see it. */
+            feedback_item?: unknown;
+            /** @description The id of the related record, or an object describing it when the caller may see it. */
+            support_ticket?: unknown;
+            /** @description The id of the related record, or an object describing it when the caller may see it. */
+            feature_request?: unknown;
             /** Format: uri */
             file: string;
             readonly filename: string;
             readonly content_type: string;
-            uploaded_by?: number | null;
+            uploaded_by?: components["schemas"]["EmbeddedUser"] | null;
             /** Format: date-time */
             readonly created_at: string;
         };
@@ -10505,8 +10567,10 @@ export interface components {
         FeedbackItem: {
             /** Format: uuid */
             readonly id: string;
-            user?: number | null;
-            assigned_to?: number | null;
+            user?: components["schemas"]["EmbeddedUser"] | null;
+            /** @description Application this is about. Without it, the submission does not appear in any application's lists. */
+            app?: unknown;
+            assigned_to?: components["schemas"]["EmbeddedUser"] | null;
             title: string;
             description: string;
             feedback_type?: components["schemas"]["FeedbackTypeCb4Enum"];
@@ -10514,7 +10578,7 @@ export interface components {
             priority?: components["schemas"]["PriorityE88Enum"];
             category?: string;
             anonymous?: boolean;
-            tags?: number[];
+            tags?: components["schemas"]["EmbeddedTag"][];
             readonly attachments: components["schemas"]["FeedbackAttachment"][];
             readonly external_links: components["schemas"]["ExternalSystemLink"][];
             readonly notification_endpoints: components["schemas"]["NotificationEndpoint"][];
@@ -10526,15 +10590,17 @@ export interface components {
         FeedbackItemList: {
             /** Format: uuid */
             readonly id: string;
-            user?: number | null;
-            assigned_to?: number | null;
+            user?: components["schemas"]["EmbeddedUser"] | null;
+            /** @description Application this is about. Without it, the submission does not appear in any application's lists. */
+            app?: unknown;
+            assigned_to?: components["schemas"]["EmbeddedUser"] | null;
             title: string;
             feedback_type?: components["schemas"]["FeedbackTypeCb4Enum"];
             status?: components["schemas"]["Status4e4Enum"];
             priority?: components["schemas"]["PriorityE88Enum"];
             category?: string;
             anonymous?: boolean;
-            tags?: number[];
+            tags?: components["schemas"]["EmbeddedTag"][];
             /** Format: date-time */
             readonly created_at: string;
             /** Format: date-time */
@@ -10542,6 +10608,11 @@ export interface components {
         };
         FeedbackItemRequest: {
             user?: number | null;
+            /**
+             * Format: uuid
+             * @description Application this is about. Without it, the submission does not appear in any application's lists.
+             */
+            app?: string | null;
             assigned_to?: number | null;
             title: string;
             description: string;
@@ -11174,12 +11245,12 @@ export interface components {
         NotificationEndpoint: {
             /** Format: uuid */
             readonly id: string;
-            /** Format: uuid */
-            feedback_item?: string | null;
-            /** Format: uuid */
-            support_ticket?: string | null;
-            /** Format: uuid */
-            feature_request?: string | null;
+            /** @description The id of the related record, or an object describing it when the caller may see it. */
+            feedback_item?: unknown;
+            /** @description The id of the related record, or an object describing it when the caller may see it. */
+            support_ticket?: unknown;
+            /** @description The id of the related record, or an object describing it when the caller may see it. */
+            feature_request?: unknown;
             channel_type: components["schemas"]["ChannelTypeEnum"];
             /** Format: uri */
             webhook_url?: string;
@@ -12561,6 +12632,11 @@ export interface components {
         };
         PatchedFeatureRequestRequest: {
             user?: number | null;
+            /**
+             * Format: uuid
+             * @description Application this is about. Without it, the submission does not appear in any application's lists.
+             */
+            app?: string | null;
             title?: string;
             description?: string;
             priority?: components["schemas"]["PriorityE88Enum"];
@@ -12574,6 +12650,11 @@ export interface components {
         };
         PatchedFeedbackItemRequest: {
             user?: number | null;
+            /**
+             * Format: uuid
+             * @description Application this is about. Without it, the submission does not appear in any application's lists.
+             */
+            app?: string | null;
             assigned_to?: number | null;
             title?: string;
             description?: string;
@@ -12798,6 +12879,11 @@ export interface components {
         };
         PatchedSupportTicketRequest: {
             user?: number;
+            /**
+             * Format: uuid
+             * @description Application this is about. Without it, the submission does not appear in any application's lists.
+             */
+            app?: string | null;
             title?: string;
             description?: string;
             ticket_status?: components["schemas"]["TicketStatusEnum"];
@@ -13304,14 +13390,25 @@ export interface components {
          * @enum {string}
          */
         RefundStatusEnum: "pending" | "succeeded" | "failed" | "cancelled";
+        /**
+         * @description What a finalized build produced. A ``docker`` build needs ``image_repository`` and ``image_digest``; an
+         *     ``electron`` or ``play`` build needs ``artifact_sha256`` and at least one download link. The build's own
+         *     distribution decides; the body does not carry it.
+         */
         RegisterBuildRequestRequest: {
-            image_repository: string;
-            image_digest: string;
+            /** @description docker builds only, and required for them. */
+            image_repository?: string;
+            /** @description docker builds only, and required for them. */
+            image_digest?: string;
+            /** @description docker builds only. */
             image_index_digest?: string | null;
+            /** @description SHA-256 of the build's main artifact. electron and play builds only, and required for them. */
+            artifact_sha256?: string;
             /** Format: uri */
             release_link: string;
             /** @default  */
             release_notes: string;
+            /** @description At least one for electron and play builds. */
             download_links?: string[];
         };
         /** @description Registration payload. ``app`` and ``invitation_token`` only feed the registration gate and are never stored. */
@@ -13741,19 +13838,21 @@ export interface components {
         SupportTicket: {
             /** Format: uuid */
             readonly id: string;
-            user: number;
+            user: components["schemas"]["EmbeddedUser"];
+            /** @description Application this is about. Without it, the submission does not appear in any application's lists. */
+            app?: unknown;
             title: string;
             description: string;
             ticket_status?: components["schemas"]["TicketStatusEnum"];
             priority?: components["schemas"]["PriorityE88Enum"];
             category?: string;
-            assigned_to?: number | null;
-            /** Format: uuid */
-            build?: string | null;
-            tags?: number[];
-            readonly attachments: string[];
-            readonly external_links: string[];
-            readonly notification_endpoints: string[];
+            assigned_to?: components["schemas"]["EmbeddedUser"] | null;
+            /** @description The id of the related record, or an object describing it when the caller may see it. */
+            build?: unknown;
+            tags?: components["schemas"]["EmbeddedTag"][];
+            readonly attachments: components["schemas"]["EmbeddedAttachment"][];
+            readonly external_links: components["schemas"]["EmbeddedExternalLink"][];
+            readonly notification_endpoints: components["schemas"]["EmbeddedNotificationEndpoint"][];
             /** Format: date-time */
             readonly created_at: string;
             /** Format: date-time */
@@ -13764,15 +13863,17 @@ export interface components {
         SupportTicketList: {
             /** Format: uuid */
             readonly id: string;
-            user: number;
+            user: components["schemas"]["EmbeddedUser"];
+            /** @description Application this is about. Without it, the submission does not appear in any application's lists. */
+            app?: unknown;
             title: string;
             ticket_status?: components["schemas"]["TicketStatusEnum"];
             priority?: components["schemas"]["PriorityE88Enum"];
             category?: string;
-            assigned_to?: number | null;
-            /** Format: uuid */
-            build?: string | null;
-            tags?: number[];
+            assigned_to?: components["schemas"]["EmbeddedUser"] | null;
+            /** @description The id of the related record, or an object describing it when the caller may see it. */
+            build?: unknown;
+            tags?: components["schemas"]["EmbeddedTag"][];
             /** Format: date-time */
             readonly created_at: string;
             /** Format: date-time */
@@ -13782,6 +13883,11 @@ export interface components {
         };
         SupportTicketRequest: {
             user: number;
+            /**
+             * Format: uuid
+             * @description Application this is about. Without it, the submission does not appear in any application's lists.
+             */
+            app?: string | null;
             title: string;
             description: string;
             ticket_status?: components["schemas"]["TicketStatusEnum"];
@@ -13823,10 +13929,10 @@ export interface components {
         Testimonial: {
             /** Format: uuid */
             readonly id: string;
-            /** Format: uuid */
-            app: string;
+            /** @description The id of the related record, or an object describing it when the caller may see it. */
+            app: unknown;
             title: string;
-            user?: number | null;
+            user?: components["schemas"]["EmbeddedUser"] | null;
             content: string;
             rating?: components["schemas"]["RatingEnum"];
             /** Format: date-time */
@@ -13839,10 +13945,10 @@ export interface components {
         TestimonialList: {
             /** Format: uuid */
             readonly id: string;
-            /** Format: uuid */
-            app: string;
+            /** @description The id of the related record, or an object describing it when the caller may see it. */
+            app: unknown;
             title: string;
-            user?: number | null;
+            user?: components["schemas"]["EmbeddedUser"] | null;
             content: string;
             rating?: components["schemas"]["RatingEnum"];
             /** Format: date-time */
@@ -14840,7 +14946,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            201: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -14900,14 +15006,6 @@ export interface operations {
                     "application/json": components["schemas"]["PaginatedOrganizationModuleList"];
                 };
             };
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedOrganizationModuleList"];
-                };
-            };
         };
     };
     v1_organization_modules_create: {
@@ -14930,14 +15028,6 @@ export interface operations {
             };
         };
         responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedOrganizationModuleList"];
-                };
-            };
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -15092,14 +15182,6 @@ export interface operations {
                     "application/json": components["schemas"]["PaginatedOrganizationList"];
                 };
             };
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedOrganizationList"];
-                };
-            };
         };
     };
     v1_admin_organizations_create: {
@@ -15120,14 +15202,6 @@ export interface operations {
             };
         };
         responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedOrganizationList"];
-                };
-            };
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -15468,14 +15542,6 @@ export interface operations {
                     "application/json": components["schemas"]["PaginatedOrganizationMemberList"];
                 };
             };
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedOrganizationMemberList"];
-                };
-            };
         };
     };
     v1_admin_organizations_members_create: {
@@ -15498,14 +15564,6 @@ export interface operations {
             };
         };
         responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedOrganizationMemberList"];
-                };
-            };
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -15871,14 +15929,6 @@ export interface operations {
                     "application/json": components["schemas"]["PaginatedOrganizationList"];
                 };
             };
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedOrganizationList"];
-                };
-            };
         };
     };
     v1_organizations_create: {
@@ -15899,14 +15949,6 @@ export interface operations {
             };
         };
         responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedOrganizationList"];
-                };
-            };
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -16132,14 +16174,6 @@ export interface operations {
                     "application/json": components["schemas"]["PaginatedAppList"];
                 };
             };
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedAppList"];
-                };
-            };
         };
     };
     v1_apps_create: {
@@ -16162,14 +16196,6 @@ export interface operations {
             };
         };
         responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedAppList"];
-                };
-            };
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -16326,14 +16352,6 @@ export interface operations {
                     "application/json": components["schemas"]["PaginatedOrganizationMemberList"];
                 };
             };
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedOrganizationMemberList"];
-                };
-            };
         };
     };
     v1_organization_members_create: {
@@ -16356,14 +16374,6 @@ export interface operations {
             };
         };
         responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedOrganizationMemberList"];
-                };
-            };
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -17145,14 +17155,6 @@ export interface operations {
                     "application/json": components["schemas"]["PaginatedBuildList"];
                 };
             };
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedBuildList"];
-                };
-            };
         };
     };
     v1_builds_create: {
@@ -17177,14 +17179,6 @@ export interface operations {
             };
         };
         responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedBuildList"];
-                };
-            };
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -19847,14 +19841,6 @@ export interface operations {
                     "application/json": components["schemas"]["PaginatedPaymentList"];
                 };
             };
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedPaymentList"];
-                };
-            };
         };
     };
     v1_payments_create: {
@@ -19878,14 +19864,6 @@ export interface operations {
             };
         };
         responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedPaymentList"];
-                };
-            };
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -20812,14 +20790,6 @@ export interface operations {
                     "application/json": components["schemas"]["PaginatedSubscriptionPlanList"];
                 };
             };
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedSubscriptionPlanList"];
-                };
-            };
         };
     };
     v1_subscription_plans_create: {
@@ -20843,14 +20813,6 @@ export interface operations {
             };
         };
         responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedSubscriptionPlanList"];
-                };
-            };
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -21007,14 +20969,6 @@ export interface operations {
                     "application/json": components["schemas"]["PaginatedOrganizationSubscriptionList"];
                 };
             };
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedOrganizationSubscriptionList"];
-                };
-            };
         };
     };
     v1_organization_subscriptions_create: {
@@ -21037,14 +20991,6 @@ export interface operations {
             };
         };
         responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedOrganizationSubscriptionList"];
-                };
-            };
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -21202,14 +21148,6 @@ export interface operations {
                     "application/json": components["schemas"]["PaginatedAppSubscriptionList"];
                 };
             };
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedAppSubscriptionList"];
-                };
-            };
         };
     };
     v1_app_subscriptions_create: {
@@ -21233,14 +21171,6 @@ export interface operations {
             };
         };
         responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedAppSubscriptionList"];
-                };
-            };
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -21399,14 +21329,6 @@ export interface operations {
                     "application/json": components["schemas"]["PaginatedSubscriptionPlanList"];
                 };
             };
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedSubscriptionPlanList"];
-                };
-            };
         };
     };
     v1_admin_subscription_plans_create: {
@@ -21431,14 +21353,6 @@ export interface operations {
             };
         };
         responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedSubscriptionPlanList"];
-                };
-            };
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -21595,14 +21509,6 @@ export interface operations {
                     "application/json": components["schemas"]["PaginatedStripeAccountList"];
                 };
             };
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedStripeAccountList"];
-                };
-            };
         };
     };
     v1_admin_organizations_stripe_accounts_create: {
@@ -21625,14 +21531,6 @@ export interface operations {
             };
         };
         responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedStripeAccountList"];
-                };
-            };
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -21796,14 +21694,6 @@ export interface operations {
                     "application/json": components["schemas"]["PaginatedOrganizationSubscriptionList"];
                 };
             };
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedOrganizationSubscriptionList"];
-                };
-            };
         };
     };
     v1_admin_organizations_subscriptions_create: {
@@ -21827,14 +21717,6 @@ export interface operations {
             };
         };
         responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedOrganizationSubscriptionList"];
-                };
-            };
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -22000,14 +21882,6 @@ export interface operations {
                     "application/json": components["schemas"]["PaginatedPaymentList"];
                 };
             };
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedPaymentList"];
-                };
-            };
         };
     };
     v1_admin_organizations_apps_payments_create: {
@@ -22033,14 +21907,6 @@ export interface operations {
             };
         };
         responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedPaymentList"];
-                };
-            };
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -22780,14 +22646,6 @@ export interface operations {
                     "application/json": components["schemas"]["PaginatedRefundList"];
                 };
             };
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedRefundList"];
-                };
-            };
         };
     };
     v1_admin_organizations_apps_refunds_create: {
@@ -22812,14 +22670,6 @@ export interface operations {
             };
         };
         responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedRefundList"];
-                };
-            };
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -22989,14 +22839,6 @@ export interface operations {
                     "application/json": components["schemas"]["PaginatedAppSubscriptionList"];
                 };
             };
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedAppSubscriptionList"];
-                };
-            };
         };
     };
     v1_admin_organizations_apps_app_subscriptions_create: {
@@ -23021,14 +22863,6 @@ export interface operations {
             };
         };
         responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedAppSubscriptionList"];
-                };
-            };
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -23346,14 +23180,6 @@ export interface operations {
                     "application/json": components["schemas"]["PaginatedFeedbackItemListList"];
                 };
             };
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedFeedbackItemList"];
-                };
-            };
         };
     };
     v1_feedback_items_create: {
@@ -23374,14 +23200,6 @@ export interface operations {
             };
         };
         responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedFeedbackItemListList"];
-                };
-            };
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -23613,14 +23431,6 @@ export interface operations {
                     "application/json": components["schemas"]["PaginatedSupportTicketListList"];
                 };
             };
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedSupportTicketList"];
-                };
-            };
         };
     };
     v1_support_tickets_create: {
@@ -23641,14 +23451,6 @@ export interface operations {
             };
         };
         responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedSupportTicketListList"];
-                };
-            };
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -23880,14 +23682,6 @@ export interface operations {
                     "application/json": components["schemas"]["PaginatedFeatureRequestListList"];
                 };
             };
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedFeatureRequestList"];
-                };
-            };
         };
     };
     v1_feature_requests_create: {
@@ -23908,14 +23702,6 @@ export interface operations {
             };
         };
         responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedFeatureRequestListList"];
-                };
-            };
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -24019,14 +23805,6 @@ export interface operations {
                     "application/json": components["schemas"]["PaginatedBetaProgramList"];
                 };
             };
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedBetaProgramList"];
-                };
-            };
         };
     };
     v1_admin_organizations_apps_beta_programs_create: {
@@ -24050,14 +23828,6 @@ export interface operations {
             };
         };
         responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedBetaProgramList"];
-                };
-            };
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -24342,14 +24112,6 @@ export interface operations {
                     "application/json": components["schemas"]["PaginatedBetaBuildList"];
                 };
             };
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedBetaBuildList"];
-                };
-            };
         };
     };
     v1_admin_organizations_apps_beta_builds_create: {
@@ -24374,14 +24136,6 @@ export interface operations {
             };
         };
         responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedBetaBuildList"];
-                };
-            };
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -24551,14 +24305,6 @@ export interface operations {
                     "application/json": components["schemas"]["PaginatedBetaTesterList"];
                 };
             };
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedBetaTesterList"];
-                };
-            };
         };
     };
     v1_admin_organizations_apps_beta_testers_create: {
@@ -24583,14 +24329,6 @@ export interface operations {
             };
         };
         responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedBetaTesterList"];
-                };
-            };
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -24760,14 +24498,6 @@ export interface operations {
                     "application/json": components["schemas"]["PaginatedBetaInvitationList"];
                 };
             };
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedBetaInvitationList"];
-                };
-            };
         };
     };
     v1_admin_organizations_apps_beta_invitations_create: {
@@ -24792,14 +24522,6 @@ export interface operations {
             };
         };
         responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedBetaInvitationList"];
-                };
-            };
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -24969,14 +24691,6 @@ export interface operations {
                     "application/json": components["schemas"]["PaginatedBetaTaskList"];
                 };
             };
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedBetaTaskList"];
-                };
-            };
         };
     };
     v1_admin_organizations_apps_beta_tasks_create: {
@@ -25001,14 +24715,6 @@ export interface operations {
             };
         };
         responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedBetaTaskList"];
-                };
-            };
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -25179,14 +24885,6 @@ export interface operations {
                     "application/json": components["schemas"]["PaginatedBetaTaskAssignmentList"];
                 };
             };
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedBetaTaskAssignmentList"];
-                };
-            };
         };
     };
     v1_admin_organizations_apps_beta_task_assignments_create: {
@@ -25212,14 +24910,6 @@ export interface operations {
             };
         };
         responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedBetaTaskAssignmentList"];
-                };
-            };
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -25389,14 +25079,6 @@ export interface operations {
                     "application/json": components["schemas"]["PaginatedBetaFeedbackList"];
                 };
             };
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedBetaFeedbackList"];
-                };
-            };
         };
     };
     v1_admin_organizations_apps_beta_feedback_create: {
@@ -25421,14 +25103,6 @@ export interface operations {
             };
         };
         responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedBetaFeedbackList"];
-                };
-            };
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -25598,14 +25272,6 @@ export interface operations {
                     "application/json": components["schemas"]["PaginatedBetaFeedbackAttachmentList"];
                 };
             };
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedBetaFeedbackAttachmentList"];
-                };
-            };
         };
     };
     v1_admin_organizations_apps_beta_feedback_attachments_create: {
@@ -25630,14 +25296,6 @@ export interface operations {
             };
         };
         responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedBetaFeedbackAttachmentList"];
-                };
-            };
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -25750,14 +25408,6 @@ export interface operations {
                     "application/json": components["schemas"]["PaginatedBetaTesterActivityList"];
                 };
             };
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedBetaTesterActivityList"];
-                };
-            };
         };
     };
     v1_admin_organizations_apps_beta_tester_activity_create: {
@@ -25783,14 +25433,6 @@ export interface operations {
             };
         };
         responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedBetaTesterActivityList"];
-                };
-            };
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -25900,14 +25542,6 @@ export interface operations {
                     "application/json": components["schemas"]["PaginatedBetaProgramList"];
                 };
             };
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedBetaProgramList"];
-                };
-            };
         };
     };
     v1_beta_programs_create: {
@@ -25930,14 +25564,6 @@ export interface operations {
             };
         };
         responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedBetaProgramList"];
-                };
-            };
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -26316,14 +25942,6 @@ export interface operations {
                     "application/json": components["schemas"]["PaginatedBetaBuildList"];
                 };
             };
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedBetaBuildList"];
-                };
-            };
         };
     };
     v1_beta_builds_create: {
@@ -26345,14 +25963,6 @@ export interface operations {
             };
         };
         responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedBetaBuildList"];
-                };
-            };
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -26559,14 +26169,6 @@ export interface operations {
                     "application/json": components["schemas"]["PaginatedBetaTesterList"];
                 };
             };
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedBetaTesterList"];
-                };
-            };
         };
     };
     v1_beta_testers_create: {
@@ -26588,14 +26190,6 @@ export interface operations {
             };
         };
         responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedBetaTesterList"];
-                };
-            };
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -26822,14 +26416,6 @@ export interface operations {
                     "application/json": components["schemas"]["PaginatedBetaInvitationList"];
                 };
             };
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedBetaInvitationList"];
-                };
-            };
         };
     };
     v1_beta_invitations_create: {
@@ -26851,14 +26437,6 @@ export interface operations {
             };
         };
         responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedBetaInvitationList"];
-                };
-            };
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -27152,14 +26730,6 @@ export interface operations {
                     "application/json": components["schemas"]["PaginatedBetaTaskList"];
                 };
             };
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedBetaTaskList"];
-                };
-            };
         };
     };
     v1_beta_tasks_create: {
@@ -27181,14 +26751,6 @@ export interface operations {
             };
         };
         responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedBetaTaskList"];
-                };
-            };
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -27486,14 +27048,6 @@ export interface operations {
                     "application/json": components["schemas"]["PaginatedBetaTaskAssignmentList"];
                 };
             };
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedBetaTaskAssignmentList"];
-                };
-            };
         };
     };
     v1_beta_task_assignments_create: {
@@ -27516,14 +27070,6 @@ export interface operations {
             };
         };
         responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedBetaTaskAssignmentList"];
-                };
-            };
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -28123,14 +27669,6 @@ export interface operations {
                     "application/json": components["schemas"]["PaginatedBetaFeedbackList"];
                 };
             };
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedBetaFeedbackList"];
-                };
-            };
         };
     };
     v1_beta_tester_feedback_create: {
@@ -28152,14 +27690,6 @@ export interface operations {
             };
         };
         responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedBetaFeedbackList"];
-                };
-            };
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -28291,14 +27821,6 @@ export interface operations {
                     "application/json": components["schemas"]["PaginatedBetaFeedbackAttachmentList"];
                 };
             };
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedBetaFeedbackAttachmentList"];
-                };
-            };
         };
     };
     v1_beta_tester_feedback_attachments_create: {
@@ -28320,14 +27842,6 @@ export interface operations {
             };
         };
         responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedBetaFeedbackAttachmentList"];
-                };
-            };
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -28519,14 +28033,6 @@ export interface operations {
                     "application/json": components["schemas"]["PaginatedBlogPostListList"];
                 };
             };
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedBlogPostList"];
-                };
-            };
         };
     };
     v1_admin_organizations_apps_discover_blog_posts_create: {
@@ -28552,14 +28058,6 @@ export interface operations {
             };
         };
         responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedBlogPostListList"];
-                };
-            };
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -28730,14 +28228,6 @@ export interface operations {
                     "application/json": components["schemas"]["PaginatedTestimonialListList"];
                 };
             };
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedTestimonialList"];
-                };
-            };
         };
     };
     v1_admin_organizations_apps_discover_testimonials_create: {
@@ -28763,14 +28253,6 @@ export interface operations {
             };
         };
         responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedTestimonialListList"];
-                };
-            };
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -28941,14 +28423,6 @@ export interface operations {
                     "application/json": components["schemas"]["PaginatedNewsletterListList"];
                 };
             };
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedNewsletterList"];
-                };
-            };
         };
     };
     v1_admin_organizations_apps_discover_newsletters_create: {
@@ -28974,14 +28448,6 @@ export interface operations {
             };
         };
         responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedNewsletterListList"];
-                };
-            };
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -29152,14 +28618,6 @@ export interface operations {
                     "application/json": components["schemas"]["PaginatedNewsletterSubscriberList"];
                 };
             };
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedNewsletterSubscriberList"];
-                };
-            };
         };
     };
     v1_admin_organizations_apps_discover_newsletter_subscribers_create: {
@@ -29185,14 +28643,6 @@ export interface operations {
             };
         };
         responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedNewsletterSubscriberList"];
-                };
-            };
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -29363,14 +28813,6 @@ export interface operations {
                     "application/json": components["schemas"]["PaginatedFAQList"];
                 };
             };
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedFAQList"];
-                };
-            };
         };
     };
     v1_admin_organizations_apps_discover_faqs_create: {
@@ -29396,14 +28838,6 @@ export interface operations {
             };
         };
         responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedFAQList"];
-                };
-            };
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -29571,14 +29005,6 @@ export interface operations {
                     "application/json": components["schemas"]["PaginatedBlogPostListList"];
                 };
             };
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedBlogPostList"];
-                };
-            };
         };
     };
     v1_discover_blog_posts_create: {
@@ -29601,14 +29027,6 @@ export interface operations {
             };
         };
         responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedBlogPostListList"];
-                };
-            };
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -29811,14 +29229,6 @@ export interface operations {
                     "application/json": components["schemas"]["PaginatedTestimonialListList"];
                 };
             };
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedTestimonialList"];
-                };
-            };
         };
     };
     v1_discover_testimonials_create: {
@@ -29841,14 +29251,6 @@ export interface operations {
             };
         };
         responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedTestimonialListList"];
-                };
-            };
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -30004,14 +29406,6 @@ export interface operations {
                     "application/json": components["schemas"]["PaginatedTestimonialListList"];
                 };
             };
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedTestimonialList"];
-                };
-            };
         };
     };
     v1_my_discover_testimonials_create: {
@@ -30033,14 +29427,6 @@ export interface operations {
             };
         };
         responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedTestimonialListList"];
-                };
-            };
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -30216,14 +29602,6 @@ export interface operations {
                     "application/json": components["schemas"]["PaginatedNewsletterListList"];
                 };
             };
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedNewsletterList"];
-                };
-            };
         };
     };
     v1_discover_newsletters_create: {
@@ -30246,14 +29624,6 @@ export interface operations {
             };
         };
         responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedNewsletterListList"];
-                };
-            };
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -30456,14 +29826,6 @@ export interface operations {
                     "application/json": components["schemas"]["PaginatedNewsletterSubscriberList"];
                 };
             };
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedNewsletterSubscriberList"];
-                };
-            };
         };
     };
     v1_discover_newsletter_subscribers_create: {
@@ -30486,14 +29848,6 @@ export interface operations {
             };
         };
         responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedNewsletterSubscriberList"];
-                };
-            };
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -30725,14 +30079,6 @@ export interface operations {
                     "application/json": components["schemas"]["PaginatedFAQList"];
                 };
             };
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedFAQList"];
-                };
-            };
         };
     };
     v1_discover_faqs_create: {
@@ -30755,14 +30101,6 @@ export interface operations {
             };
         };
         responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedFAQList"];
-                };
-            };
             201: {
                 headers: {
                     [name: string]: unknown;

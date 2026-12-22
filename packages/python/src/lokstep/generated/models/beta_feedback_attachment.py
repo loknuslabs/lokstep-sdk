@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import datetime
 from collections.abc import Mapping
-from typing import Any, TypeVar, cast
+from typing import Any, TypeVar
 from uuid import UUID
 
 from attrs import define as _attrs_define
@@ -16,8 +16,8 @@ class BetaFeedbackAttachment:
     """
     Attributes:
         id (UUID):
-        feedback (UUID):
-        uploaded_by (int | None):
+        feedback (Any): The id of the related record, or an object describing it when the caller may see it.
+        uploaded_by (Any): The id of the related record, or an object describing it when the caller may see it.
         file_name (str):
         content_type (str):
         file_size (int):
@@ -26,8 +26,8 @@ class BetaFeedbackAttachment:
     """
 
     id: UUID
-    feedback: UUID
-    uploaded_by: int | None
+    feedback: Any
+    uploaded_by: Any
     file_name: str
     content_type: str
     file_size: int
@@ -38,9 +38,8 @@ class BetaFeedbackAttachment:
     def to_dict(self) -> dict[str, Any]:
         id = str(self.id)
 
-        feedback = str(self.feedback)
+        feedback = self.feedback
 
-        uploaded_by: int | None
         uploaded_by = self.uploaded_by
 
         file_name = self.file_name
@@ -75,14 +74,9 @@ class BetaFeedbackAttachment:
         d = dict(src_dict)
         id = UUID(d.pop("id"))
 
-        feedback = UUID(d.pop("feedback"))
+        feedback = d.pop("feedback")
 
-        def _parse_uploaded_by(data: object) -> int | None:
-            if data is None:
-                return data
-            return cast(int | None, data)
-
-        uploaded_by = _parse_uploaded_by(d.pop("uploaded_by"))
+        uploaded_by = d.pop("uploaded_by")
 
         file_name = d.pop("file_name")
 

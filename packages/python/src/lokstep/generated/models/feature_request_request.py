@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from typing import Any, TypeVar, cast
+from uuid import UUID
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
@@ -21,6 +22,8 @@ class FeatureRequestRequest:
         title (str):
         description (str):
         user (int | None | Unset):
+        app (None | Unset | UUID): Application this is about. Without it, the submission does not appear in any
+            application's lists.
         priority (PriorityE88Enum | Unset): * `low` - Low
             * `medium` - Medium
             * `high` - High
@@ -43,6 +46,7 @@ class FeatureRequestRequest:
     title: str
     description: str
     user: int | None | Unset = UNSET
+    app: None | Unset | UUID = UNSET
     priority: PriorityE88Enum | Unset = UNSET
     category: str | Unset = UNSET
     assigned_to: int | None | Unset = UNSET
@@ -62,6 +66,14 @@ class FeatureRequestRequest:
             user = UNSET
         else:
             user = self.user
+
+        app: None | str | Unset
+        if isinstance(self.app, Unset):
+            app = UNSET
+        elif isinstance(self.app, UUID):
+            app = str(self.app)
+        else:
+            app = self.app
 
         priority: str | Unset = UNSET
         if not isinstance(self.priority, Unset):
@@ -101,6 +113,8 @@ class FeatureRequestRequest:
         )
         if user is not UNSET:
             field_dict["user"] = user
+        if app is not UNSET:
+            field_dict["app"] = app
         if priority is not UNSET:
             field_dict["priority"] = priority
         if category is not UNSET:
@@ -130,6 +144,12 @@ class FeatureRequestRequest:
                 files.append(("user", (None, str(self.user).encode(), "text/plain")))
             else:
                 files.append(("user", (None, str(self.user).encode(), "text/plain")))
+
+        if not isinstance(self.app, Unset):
+            if isinstance(self.app, UUID):
+                files.append(("app", (None, str(self.app), "text/plain")))
+            else:
+                files.append(("app", (None, str(self.app).encode(), "text/plain")))
 
         if not isinstance(self.priority, Unset):
             files.append(("priority", (None, str(self.priority).encode(), "text/plain")))
@@ -182,6 +202,23 @@ class FeatureRequestRequest:
 
         user = _parse_user(d.pop("user", UNSET))
 
+        def _parse_app(data: object) -> None | Unset | UUID:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, str):
+                    raise TypeError()
+                app_type_0 = UUID(data)
+
+                return app_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(None | Unset | UUID, data)
+
+        app = _parse_app(d.pop("app", UNSET))
+
         _priority = d.pop("priority", UNSET)
         priority: PriorityE88Enum | Unset
         if isinstance(_priority, Unset):
@@ -224,6 +261,7 @@ class FeatureRequestRequest:
             title=title,
             description=description,
             user=user,
+            app=app,
             priority=priority,
             category=category,
             assigned_to=assigned_to,

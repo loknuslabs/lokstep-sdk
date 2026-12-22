@@ -5,7 +5,6 @@ import httpx2
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
-from ...models.paginated_subscription_plan_list import PaginatedSubscriptionPlanList
 from ...models.subscription_plan import SubscriptionPlan
 from ...models.subscription_plan_request import SubscriptionPlanRequest
 from ...types import UNSET, Response, Unset
@@ -56,12 +55,7 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx2.Response
-) -> PaginatedSubscriptionPlanList | SubscriptionPlan | None:
-    if response.status_code == 200:
-        response_200 = PaginatedSubscriptionPlanList.from_dict(response.json())
-
-        return response_200
-
+) -> SubscriptionPlan | None:
     if response.status_code == 201:
         response_201 = SubscriptionPlan.from_dict(response.json())
 
@@ -75,7 +69,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx2.Response
-) -> Response[PaginatedSubscriptionPlanList | SubscriptionPlan]:
+) -> Response[SubscriptionPlan]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -96,7 +90,7 @@ def sync_detailed(
     organization: str | Unset = UNSET,
     page: int | Unset = UNSET,
     scope: str | Unset = UNSET,
-) -> Response[PaginatedSubscriptionPlanList | SubscriptionPlan]:
+) -> Response[SubscriptionPlan]:
     """List or create subscription plans (admin only)
 
     Args:
@@ -114,7 +108,7 @@ def sync_detailed(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[PaginatedSubscriptionPlanList | SubscriptionPlan]
+        Response[SubscriptionPlan]
     """
 
     kwargs = _get_kwargs(
@@ -145,7 +139,7 @@ def sync(
     organization: str | Unset = UNSET,
     page: int | Unset = UNSET,
     scope: str | Unset = UNSET,
-) -> PaginatedSubscriptionPlanList | SubscriptionPlan | None:
+) -> SubscriptionPlan | None:
     """List or create subscription plans (admin only)
 
     Args:
@@ -163,7 +157,7 @@ def sync(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        PaginatedSubscriptionPlanList | SubscriptionPlan
+        SubscriptionPlan
     """
 
     return sync_detailed(
@@ -189,7 +183,7 @@ async def asyncio_detailed(
     organization: str | Unset = UNSET,
     page: int | Unset = UNSET,
     scope: str | Unset = UNSET,
-) -> Response[PaginatedSubscriptionPlanList | SubscriptionPlan]:
+) -> Response[SubscriptionPlan]:
     """List or create subscription plans (admin only)
 
     Args:
@@ -207,7 +201,7 @@ async def asyncio_detailed(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[PaginatedSubscriptionPlanList | SubscriptionPlan]
+        Response[SubscriptionPlan]
     """
 
     kwargs = _get_kwargs(
@@ -236,7 +230,7 @@ async def asyncio(
     organization: str | Unset = UNSET,
     page: int | Unset = UNSET,
     scope: str | Unset = UNSET,
-) -> PaginatedSubscriptionPlanList | SubscriptionPlan | None:
+) -> SubscriptionPlan | None:
     """List or create subscription plans (admin only)
 
     Args:
@@ -254,7 +248,7 @@ async def asyncio(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        PaginatedSubscriptionPlanList | SubscriptionPlan
+        SubscriptionPlan
     """
 
     return (

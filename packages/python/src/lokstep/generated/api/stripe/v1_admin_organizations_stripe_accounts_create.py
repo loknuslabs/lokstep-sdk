@@ -7,7 +7,6 @@ import httpx2
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
-from ...models.paginated_stripe_account_list import PaginatedStripeAccountList
 from ...models.stripe_account import StripeAccount
 from ...models.stripe_account_connect_request import StripeAccountConnectRequest
 from ...types import UNSET, Response, Unset
@@ -49,12 +48,7 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx2.Response
-) -> PaginatedStripeAccountList | StripeAccount | None:
-    if response.status_code == 200:
-        response_200 = PaginatedStripeAccountList.from_dict(response.json())
-
-        return response_200
-
+) -> StripeAccount | None:
     if response.status_code == 201:
         response_201 = StripeAccount.from_dict(response.json())
 
@@ -68,7 +62,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx2.Response
-) -> Response[PaginatedStripeAccountList | StripeAccount]:
+) -> Response[StripeAccount]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -86,7 +80,7 @@ def sync_detailed(
     | StripeAccountConnectRequest
     | Unset = UNSET,
     page: int | Unset = UNSET,
-) -> Response[PaginatedStripeAccountList | StripeAccount]:
+) -> Response[StripeAccount]:
     """List or create Stripe Connect accounts (admin only)
 
      ADMIN ONLY: List or create connected Stripe accounts for the selected organization.
@@ -109,7 +103,7 @@ def sync_detailed(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[PaginatedStripeAccountList | StripeAccount]
+        Response[StripeAccount]
     """
 
     kwargs = _get_kwargs(
@@ -134,7 +128,7 @@ def sync(
     | StripeAccountConnectRequest
     | Unset = UNSET,
     page: int | Unset = UNSET,
-) -> PaginatedStripeAccountList | StripeAccount | None:
+) -> StripeAccount | None:
     """List or create Stripe Connect accounts (admin only)
 
      ADMIN ONLY: List or create connected Stripe accounts for the selected organization.
@@ -157,7 +151,7 @@ def sync(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        PaginatedStripeAccountList | StripeAccount
+        StripeAccount
     """
 
     return sync_detailed(
@@ -177,7 +171,7 @@ async def asyncio_detailed(
     | StripeAccountConnectRequest
     | Unset = UNSET,
     page: int | Unset = UNSET,
-) -> Response[PaginatedStripeAccountList | StripeAccount]:
+) -> Response[StripeAccount]:
     """List or create Stripe Connect accounts (admin only)
 
      ADMIN ONLY: List or create connected Stripe accounts for the selected organization.
@@ -200,7 +194,7 @@ async def asyncio_detailed(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[PaginatedStripeAccountList | StripeAccount]
+        Response[StripeAccount]
     """
 
     kwargs = _get_kwargs(
@@ -223,7 +217,7 @@ async def asyncio(
     | StripeAccountConnectRequest
     | Unset = UNSET,
     page: int | Unset = UNSET,
-) -> PaginatedStripeAccountList | StripeAccount | None:
+) -> StripeAccount | None:
     """List or create Stripe Connect accounts (admin only)
 
      ADMIN ONLY: List or create connected Stripe accounts for the selected organization.
@@ -246,7 +240,7 @@ async def asyncio(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        PaginatedStripeAccountList | StripeAccount
+        StripeAccount
     """
 
     return (

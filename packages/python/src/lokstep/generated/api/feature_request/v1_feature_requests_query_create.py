@@ -82,11 +82,11 @@ def sync_detailed(
     `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than,
     greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are
     ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint:
-    `anonymous` (boolean), `assigned_to__email` (string), `category` (string), `created_at` (datetime),
-    `priority` (string), `request_status` (string), `title` (string), `updated_at` (datetime),
-    `user__email` (string). Optional `ordering` is one of `title`, `request_status`, `priority`,
-    `category`, `anonymous`, `user__email`, `assigned_to__email`, `created_at`, `updated_at`, with an
-    optional leading `-`.
+    `anonymous` (boolean), `app` (uuid), `assigned_to__email` (string), `category` (string),
+    `created_at` (datetime), `priority` (string), `request_status` (string), `title` (string),
+    `updated_at` (datetime), `user__email` (string). Optional `ordering` is one of `app`, `title`,
+    `request_status`, `priority`, `category`, `anonymous`, `user__email`, `assigned_to__email`,
+    `created_at`, `updated_at`, with an optional leading `-`.
 
     Args:
         page (int | Unset):
@@ -129,11 +129,11 @@ def sync(
     `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than,
     greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are
     ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint:
-    `anonymous` (boolean), `assigned_to__email` (string), `category` (string), `created_at` (datetime),
-    `priority` (string), `request_status` (string), `title` (string), `updated_at` (datetime),
-    `user__email` (string). Optional `ordering` is one of `title`, `request_status`, `priority`,
-    `category`, `anonymous`, `user__email`, `assigned_to__email`, `created_at`, `updated_at`, with an
-    optional leading `-`.
+    `anonymous` (boolean), `app` (uuid), `assigned_to__email` (string), `category` (string),
+    `created_at` (datetime), `priority` (string), `request_status` (string), `title` (string),
+    `updated_at` (datetime), `user__email` (string). Optional `ordering` is one of `app`, `title`,
+    `request_status`, `priority`, `category`, `anonymous`, `user__email`, `assigned_to__email`,
+    `created_at`, `updated_at`, with an optional leading `-`.
 
     Args:
         page (int | Unset):
@@ -171,11 +171,11 @@ async def asyncio_detailed(
     `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than,
     greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are
     ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint:
-    `anonymous` (boolean), `assigned_to__email` (string), `category` (string), `created_at` (datetime),
-    `priority` (string), `request_status` (string), `title` (string), `updated_at` (datetime),
-    `user__email` (string). Optional `ordering` is one of `title`, `request_status`, `priority`,
-    `category`, `anonymous`, `user__email`, `assigned_to__email`, `created_at`, `updated_at`, with an
-    optional leading `-`.
+    `anonymous` (boolean), `app` (uuid), `assigned_to__email` (string), `category` (string),
+    `created_at` (datetime), `priority` (string), `request_status` (string), `title` (string),
+    `updated_at` (datetime), `user__email` (string). Optional `ordering` is one of `app`, `title`,
+    `request_status`, `priority`, `category`, `anonymous`, `user__email`, `assigned_to__email`,
+    `created_at`, `updated_at`, with an optional leading `-`.
 
     Args:
         page (int | Unset):
@@ -216,11 +216,11 @@ async def asyncio(
     `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than,
     greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are
     ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint:
-    `anonymous` (boolean), `assigned_to__email` (string), `category` (string), `created_at` (datetime),
-    `priority` (string), `request_status` (string), `title` (string), `updated_at` (datetime),
-    `user__email` (string). Optional `ordering` is one of `title`, `request_status`, `priority`,
-    `category`, `anonymous`, `user__email`, `assigned_to__email`, `created_at`, `updated_at`, with an
-    optional leading `-`.
+    `anonymous` (boolean), `app` (uuid), `assigned_to__email` (string), `category` (string),
+    `created_at` (datetime), `priority` (string), `request_status` (string), `title` (string),
+    `updated_at` (datetime), `user__email` (string). Optional `ordering` is one of `app`, `title`,
+    `request_status`, `priority`, `category`, `anonymous`, `user__email`, `assigned_to__email`,
+    `created_at`, `updated_at`, with an optional leading `-`.
 
     Args:
         page (int | Unset):

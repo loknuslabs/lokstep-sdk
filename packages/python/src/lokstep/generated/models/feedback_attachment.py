@@ -2,13 +2,17 @@ from __future__ import annotations
 
 import datetime
 from collections.abc import Mapping
-from typing import Any, TypeVar, cast
+from typing import TYPE_CHECKING, Any, TypeVar, cast
 from uuid import UUID
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
 from ..types import UNSET, Unset
+
+if TYPE_CHECKING:
+    from ..models.embedded_user import EmbeddedUser
+
 
 T = TypeVar("T", bound="FeedbackAttachment")
 
@@ -22,10 +26,13 @@ class FeedbackAttachment:
         filename (str):
         content_type (str):
         created_at (datetime.datetime):
-        feedback_item (None | Unset | UUID):
-        support_ticket (None | Unset | UUID):
-        feature_request (None | Unset | UUID):
-        uploaded_by (int | None | Unset):
+        feedback_item (Any | Unset): The id of the related record, or an object describing it when the caller may see
+            it.
+        support_ticket (Any | Unset): The id of the related record, or an object describing it when the caller may see
+            it.
+        feature_request (Any | Unset): The id of the related record, or an object describing it when the caller may see
+            it.
+        uploaded_by (EmbeddedUser | None | Unset):
     """
 
     id: UUID
@@ -33,13 +40,15 @@ class FeedbackAttachment:
     filename: str
     content_type: str
     created_at: datetime.datetime
-    feedback_item: None | Unset | UUID = UNSET
-    support_ticket: None | Unset | UUID = UNSET
-    feature_request: None | Unset | UUID = UNSET
-    uploaded_by: int | None | Unset = UNSET
+    feedback_item: Any | Unset = UNSET
+    support_ticket: Any | Unset = UNSET
+    feature_request: Any | Unset = UNSET
+    uploaded_by: EmbeddedUser | None | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
+        from ..models.embedded_user import EmbeddedUser  # noqa: PLC0415
+
         id = str(self.id)
 
         file = self.file
@@ -50,33 +59,17 @@ class FeedbackAttachment:
 
         created_at = self.created_at.isoformat()
 
-        feedback_item: None | str | Unset
-        if isinstance(self.feedback_item, Unset):
-            feedback_item = UNSET
-        elif isinstance(self.feedback_item, UUID):
-            feedback_item = str(self.feedback_item)
-        else:
-            feedback_item = self.feedback_item
+        feedback_item = self.feedback_item
 
-        support_ticket: None | str | Unset
-        if isinstance(self.support_ticket, Unset):
-            support_ticket = UNSET
-        elif isinstance(self.support_ticket, UUID):
-            support_ticket = str(self.support_ticket)
-        else:
-            support_ticket = self.support_ticket
+        support_ticket = self.support_ticket
 
-        feature_request: None | str | Unset
-        if isinstance(self.feature_request, Unset):
-            feature_request = UNSET
-        elif isinstance(self.feature_request, UUID):
-            feature_request = str(self.feature_request)
-        else:
-            feature_request = self.feature_request
+        feature_request = self.feature_request
 
-        uploaded_by: int | None | Unset
+        uploaded_by: dict[str, Any] | None | Unset
         if isinstance(self.uploaded_by, Unset):
             uploaded_by = UNSET
+        elif isinstance(self.uploaded_by, EmbeddedUser):
+            uploaded_by = self.uploaded_by.to_dict()
         else:
             uploaded_by = self.uploaded_by
 
@@ -104,6 +97,8 @@ class FeedbackAttachment:
 
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
+        from ..models.embedded_user import EmbeddedUser  # noqa: PLC0415
+
         d = dict(src_dict)
         id = UUID(d.pop("id"))
 
@@ -115,63 +110,26 @@ class FeedbackAttachment:
 
         created_at = datetime.datetime.fromisoformat(d.pop("created_at"))
 
-        def _parse_feedback_item(data: object) -> None | Unset | UUID:
+        feedback_item = d.pop("feedback_item", UNSET)
+
+        support_ticket = d.pop("support_ticket", UNSET)
+
+        feature_request = d.pop("feature_request", UNSET)
+
+        def _parse_uploaded_by(data: object) -> EmbeddedUser | None | Unset:
             if data is None:
                 return data
             if isinstance(data, Unset):
                 return data
             try:
-                if not isinstance(data, str):
+                if not isinstance(data, dict):
                     raise TypeError()
-                feedback_item_type_0 = UUID(data)
+                uploaded_by_type_1 = EmbeddedUser.from_dict(data)
 
-                return feedback_item_type_0
+                return uploaded_by_type_1
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(None | Unset | UUID, data)
-
-        feedback_item = _parse_feedback_item(d.pop("feedback_item", UNSET))
-
-        def _parse_support_ticket(data: object) -> None | Unset | UUID:
-            if data is None:
-                return data
-            if isinstance(data, Unset):
-                return data
-            try:
-                if not isinstance(data, str):
-                    raise TypeError()
-                support_ticket_type_0 = UUID(data)
-
-                return support_ticket_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(None | Unset | UUID, data)
-
-        support_ticket = _parse_support_ticket(d.pop("support_ticket", UNSET))
-
-        def _parse_feature_request(data: object) -> None | Unset | UUID:
-            if data is None:
-                return data
-            if isinstance(data, Unset):
-                return data
-            try:
-                if not isinstance(data, str):
-                    raise TypeError()
-                feature_request_type_0 = UUID(data)
-
-                return feature_request_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(None | Unset | UUID, data)
-
-        feature_request = _parse_feature_request(d.pop("feature_request", UNSET))
-
-        def _parse_uploaded_by(data: object) -> int | None | Unset:
-            if data is None:
-                return data
-            if isinstance(data, Unset):
-                return data
-            return cast(int | None | Unset, data)
+            return cast(EmbeddedUser | None | Unset, data)
 
         uploaded_by = _parse_uploaded_by(d.pop("uploaded_by", UNSET))
 

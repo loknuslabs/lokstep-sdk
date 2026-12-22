@@ -22,6 +22,8 @@ class SupportTicketRequest:
         user (int):
         title (str):
         description (str):
+        app (None | Unset | UUID): Application this is about. Without it, the submission does not appear in any
+            application's lists.
         ticket_status (TicketStatusEnum | Unset): * `open` - Open
             * `in_progress` - In Progress
             * `resolved` - Resolved
@@ -40,6 +42,7 @@ class SupportTicketRequest:
     user: int
     title: str
     description: str
+    app: None | Unset | UUID = UNSET
     ticket_status: TicketStatusEnum | Unset = UNSET
     priority: PriorityE88Enum | Unset = UNSET
     category: str | Unset = UNSET
@@ -55,6 +58,14 @@ class SupportTicketRequest:
         title = self.title
 
         description = self.description
+
+        app: None | str | Unset
+        if isinstance(self.app, Unset):
+            app = UNSET
+        elif isinstance(self.app, UUID):
+            app = str(self.app)
+        else:
+            app = self.app
 
         ticket_status: str | Unset = UNSET
         if not isinstance(self.ticket_status, Unset):
@@ -99,6 +110,8 @@ class SupportTicketRequest:
                 "description": description,
             }
         )
+        if app is not UNSET:
+            field_dict["app"] = app
         if ticket_status is not UNSET:
             field_dict["ticket_status"] = ticket_status
         if priority is not UNSET:
@@ -124,6 +137,12 @@ class SupportTicketRequest:
         files.append(("title", (None, str(self.title).encode(), "text/plain")))
 
         files.append(("description", (None, str(self.description).encode(), "text/plain")))
+
+        if not isinstance(self.app, Unset):
+            if isinstance(self.app, UUID):
+                files.append(("app", (None, str(self.app), "text/plain")))
+            else:
+                files.append(("app", (None, str(self.app).encode(), "text/plain")))
 
         if not isinstance(self.ticket_status, Unset):
             files.append(("ticket_status", (None, str(self.ticket_status).encode(), "text/plain")))
@@ -169,6 +188,23 @@ class SupportTicketRequest:
         title = d.pop("title")
 
         description = d.pop("description")
+
+        def _parse_app(data: object) -> None | Unset | UUID:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, str):
+                    raise TypeError()
+                app_type_0 = UUID(data)
+
+                return app_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(None | Unset | UUID, data)
+
+        app = _parse_app(d.pop("app", UNSET))
 
         _ticket_status = d.pop("ticket_status", UNSET)
         ticket_status: TicketStatusEnum | Unset
@@ -227,6 +263,7 @@ class SupportTicketRequest:
             user=user,
             title=title,
             description=description,
+            app=app,
             ticket_status=ticket_status,
             priority=priority,
             category=category,
