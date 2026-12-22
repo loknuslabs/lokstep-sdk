@@ -7,6 +7,7 @@
 - Requests to `/api/v1/runtime/` never send `Authorization`, even when the client has an `apiKey` or `accessToken`.
 - `LokSTEPError.code` is now set for routes that answer `{"error": "SOME_CODE"}`, such as `BUILD_IDENTITY_INVALID`.
 - Works where `AbortSignal.any` is missing.
+- Fixed: TypeScript projects that compile to CommonJS (`module: node16`) could not import the SDK (TS1479). Each build now points to its own type declarations.
 - Fixed: `new LokSTEP()` threw `import_openapi_fetch.default is not a function` when the SDK was loaded with `require()`.
 
 ## 0.5.1

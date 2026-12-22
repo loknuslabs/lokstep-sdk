@@ -60,6 +60,7 @@ jobs:
           test -f dist/index.js
           test -f dist/index.d.ts
           yarn check:dist
+          yarn check:types
       # The build tools need a newer Node.js than the SDK does. Check that what they produce still
       # loads on the oldest version the SDK supports.
       - uses: actions/setup-node@v7
