@@ -7,7 +7,6 @@ from ... import errors
 from ...client import AuthenticatedClient, Client
 from ...models.app import App
 from ...models.app_request import AppRequest
-from ...models.paginated_app_list import PaginatedAppList
 from ...types import UNSET, Response, Unset
 
 
@@ -44,12 +43,7 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx2.Response
-) -> App | PaginatedAppList | None:
-    if response.status_code == 200:
-        response_200 = PaginatedAppList.from_dict(response.json())
-
-        return response_200
-
+) -> App | None:
     if response.status_code == 201:
         response_201 = App.from_dict(response.json())
 
@@ -63,7 +57,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx2.Response
-) -> Response[App | PaginatedAppList]:
+) -> Response[App]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -78,7 +72,7 @@ def sync_detailed(
     body: AppRequest | AppRequest | AppRequest | Unset = UNSET,
     organization: str | Unset = UNSET,
     page: int | Unset = UNSET,
-) -> Response[App | PaginatedAppList]:
+) -> Response[App]:
     """List or create apps (non-admin)
 
      NON-ADMIN: List apps you can read (owner, admin, or developer). Creating an app requires owner or
@@ -96,7 +90,7 @@ def sync_detailed(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[App | PaginatedAppList]
+        Response[App]
     """
 
     kwargs = _get_kwargs(
@@ -118,7 +112,7 @@ def sync(
     body: AppRequest | AppRequest | AppRequest | Unset = UNSET,
     organization: str | Unset = UNSET,
     page: int | Unset = UNSET,
-) -> App | PaginatedAppList | None:
+) -> App | None:
     """List or create apps (non-admin)
 
      NON-ADMIN: List apps you can read (owner, admin, or developer). Creating an app requires owner or
@@ -136,7 +130,7 @@ def sync(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        App | PaginatedAppList
+        App
     """
 
     return sync_detailed(
@@ -153,7 +147,7 @@ async def asyncio_detailed(
     body: AppRequest | AppRequest | AppRequest | Unset = UNSET,
     organization: str | Unset = UNSET,
     page: int | Unset = UNSET,
-) -> Response[App | PaginatedAppList]:
+) -> Response[App]:
     """List or create apps (non-admin)
 
      NON-ADMIN: List apps you can read (owner, admin, or developer). Creating an app requires owner or
@@ -171,7 +165,7 @@ async def asyncio_detailed(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[App | PaginatedAppList]
+        Response[App]
     """
 
     kwargs = _get_kwargs(
@@ -191,7 +185,7 @@ async def asyncio(
     body: AppRequest | AppRequest | AppRequest | Unset = UNSET,
     organization: str | Unset = UNSET,
     page: int | Unset = UNSET,
-) -> App | PaginatedAppList | None:
+) -> App | None:
     """List or create apps (non-admin)
 
      NON-ADMIN: List apps you can read (owner, admin, or developer). Creating an app requires owner or
@@ -209,7 +203,7 @@ async def asyncio(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        App | PaginatedAppList
+        App
     """
 
     return (

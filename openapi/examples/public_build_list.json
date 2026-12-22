@@ -1,0 +1,19 @@
+{
+  "count": 1,
+  "next": null,
+  "previous": null,
+  "results": [
+    {
+      "id": "eed4a855-2f05-4410-9fcc-3e76fe36783d",
+      "version_number": "1.0.0",
+      "release_notes": "Test release notes",
+      "release_link": "https://example.com/release",
+      "platform": "windows",
+      "deployment_type": "self_hosted",
+      "component": "client",
+      "released_at": "2026-12-22T21:26:27.017591",
+      "download_links": [],
+      "checksum": "chk-3efa8f0f918047f99648a210a9c38dd2"
+    }
+  ]
+}

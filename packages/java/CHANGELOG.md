@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.0
+
+- Fixed: creating anything through a list-and-create endpoint, such as a feature request or a beta problem report, threw an error after the server had saved it. These methods now return the created object instead of a page of results.
+- Fixed: every response with a date threw a `DateTimeParseException`, because the API sends UTC dates without an offset.
+- Regenerated from LokSTEP API 1.4.0.
+- Feature requests, feedback items and support tickets take an `app`. Send it: without it, the submission does not appear in any application's lists.
+- Response types now match what the API returns. `user` and `assigned_to` are objects, not numbers, and `tags` are objects with an id and a name. Related records such as `app` and `build` can be an id or an object, so they are `Object`.
+
 ## 1.0.0
 
 - First 1.0.0 release. The TypeScript, Python and Java SDKs and `lokstep-runtime` now share this version. No changes to the Java SDK since 0.5.0; 0.5.1 was never published.

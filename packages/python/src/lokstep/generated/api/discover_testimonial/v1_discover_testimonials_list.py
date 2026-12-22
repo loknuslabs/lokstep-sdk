@@ -5,7 +5,6 @@ import httpx2
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
-from ...models.paginated_testimonial_list import PaginatedTestimonialList
 from ...models.paginated_testimonial_list_list import PaginatedTestimonialListList
 from ...types import UNSET, Response, Unset
 
@@ -38,16 +37,11 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx2.Response
-) -> PaginatedTestimonialList | PaginatedTestimonialListList | None:
+) -> PaginatedTestimonialListList | None:
     if response.status_code == 200:
         response_200 = PaginatedTestimonialListList.from_dict(response.json())
 
         return response_200
-
-    if response.status_code == 201:
-        response_201 = PaginatedTestimonialList.from_dict(response.json())
-
-        return response_201
 
     if client.raise_on_unexpected_status:
         raise errors.UnexpectedStatus(response.status_code, response.content)
@@ -57,7 +51,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx2.Response
-) -> Response[PaginatedTestimonialList | PaginatedTestimonialListList]:
+) -> Response[PaginatedTestimonialListList]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -72,7 +66,7 @@ def sync_detailed(
     app: str | Unset = UNSET,
     organization: str | Unset = UNSET,
     page: int | Unset = UNSET,
-) -> Response[PaginatedTestimonialList | PaginatedTestimonialListList]:
+) -> Response[PaginatedTestimonialListList]:
     """List or create testimonials (organization)
 
     Args:
@@ -85,7 +79,7 @@ def sync_detailed(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[PaginatedTestimonialList | PaginatedTestimonialListList]
+        Response[PaginatedTestimonialListList]
     """
 
     kwargs = _get_kwargs(
@@ -107,7 +101,7 @@ def sync(
     app: str | Unset = UNSET,
     organization: str | Unset = UNSET,
     page: int | Unset = UNSET,
-) -> PaginatedTestimonialList | PaginatedTestimonialListList | None:
+) -> PaginatedTestimonialListList | None:
     """List or create testimonials (organization)
 
     Args:
@@ -120,7 +114,7 @@ def sync(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        PaginatedTestimonialList | PaginatedTestimonialListList
+        PaginatedTestimonialListList
     """
 
     return sync_detailed(
@@ -137,7 +131,7 @@ async def asyncio_detailed(
     app: str | Unset = UNSET,
     organization: str | Unset = UNSET,
     page: int | Unset = UNSET,
-) -> Response[PaginatedTestimonialList | PaginatedTestimonialListList]:
+) -> Response[PaginatedTestimonialListList]:
     """List or create testimonials (organization)
 
     Args:
@@ -150,7 +144,7 @@ async def asyncio_detailed(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[PaginatedTestimonialList | PaginatedTestimonialListList]
+        Response[PaginatedTestimonialListList]
     """
 
     kwargs = _get_kwargs(
@@ -170,7 +164,7 @@ async def asyncio(
     app: str | Unset = UNSET,
     organization: str | Unset = UNSET,
     page: int | Unset = UNSET,
-) -> PaginatedTestimonialList | PaginatedTestimonialListList | None:
+) -> PaginatedTestimonialListList | None:
     """List or create testimonials (organization)
 
     Args:
@@ -183,7 +177,7 @@ async def asyncio(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        PaginatedTestimonialList | PaginatedTestimonialListList
+        PaginatedTestimonialListList
     """
 
     return (

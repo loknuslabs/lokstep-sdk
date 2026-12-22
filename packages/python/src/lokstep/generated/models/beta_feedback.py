@@ -25,16 +25,17 @@ class BetaFeedback:
     """
     Attributes:
         id (UUID):
-        beta_program (UUID):
-        program_tester (None | UUID):
+        beta_program (Any): The id of the related record, or an object describing it when the caller may see it.
+        program_tester (Any): The id of the related record, or an object describing it when the caller may see it.
         title (str):
         description (str):
         resolved_at (datetime.datetime | None):
         created_at (datetime.datetime):
         updated_at (datetime.datetime):
-        tester (None | Unset | UUID):
-        task_assignment (None | Unset | UUID):
-        build (None | Unset | UUID):
+        tester (Any | Unset): The id of the related record, or an object describing it when the caller may see it.
+        task_assignment (Any | Unset): The id of the related record, or an object describing it when the caller may see
+            it.
+        build (Any | Unset): The id of the related record, or an object describing it when the caller may see it.
         feedback_type (BetaFeedbackFeedbackTypeEnum | Unset): * `bug` - Bug
             * `feature_request` - Feature request
             * `general_feedback` - General feedback
@@ -65,16 +66,16 @@ class BetaFeedback:
     """
 
     id: UUID
-    beta_program: UUID
-    program_tester: None | UUID
+    beta_program: Any
+    program_tester: Any
     title: str
     description: str
     resolved_at: datetime.datetime | None
     created_at: datetime.datetime
     updated_at: datetime.datetime
-    tester: None | Unset | UUID = UNSET
-    task_assignment: None | Unset | UUID = UNSET
-    build: None | Unset | UUID = UNSET
+    tester: Any | Unset = UNSET
+    task_assignment: Any | Unset = UNSET
+    build: Any | Unset = UNSET
     feedback_type: BetaFeedbackFeedbackTypeEnum | Unset = UNSET
     severity: PriorityE88Enum | Unset = UNSET
     priority: Priority1AfEnum | Unset = UNSET
@@ -89,13 +90,9 @@ class BetaFeedback:
     def to_dict(self) -> dict[str, Any]:
         id = str(self.id)
 
-        beta_program = str(self.beta_program)
+        beta_program = self.beta_program
 
-        program_tester: None | str
-        if isinstance(self.program_tester, UUID):
-            program_tester = str(self.program_tester)
-        else:
-            program_tester = self.program_tester
+        program_tester = self.program_tester
 
         title = self.title
 
@@ -111,29 +108,11 @@ class BetaFeedback:
 
         updated_at = self.updated_at.isoformat()
 
-        tester: None | str | Unset
-        if isinstance(self.tester, Unset):
-            tester = UNSET
-        elif isinstance(self.tester, UUID):
-            tester = str(self.tester)
-        else:
-            tester = self.tester
+        tester = self.tester
 
-        task_assignment: None | str | Unset
-        if isinstance(self.task_assignment, Unset):
-            task_assignment = UNSET
-        elif isinstance(self.task_assignment, UUID):
-            task_assignment = str(self.task_assignment)
-        else:
-            task_assignment = self.task_assignment
+        task_assignment = self.task_assignment
 
-        build: None | str | Unset
-        if isinstance(self.build, Unset):
-            build = UNSET
-        elif isinstance(self.build, UUID):
-            build = str(self.build)
-        else:
-            build = self.build
+        build = self.build
 
         feedback_type: str | Unset = UNSET
         if not isinstance(self.feedback_type, Unset):
@@ -207,22 +186,9 @@ class BetaFeedback:
         d = dict(src_dict)
         id = UUID(d.pop("id"))
 
-        beta_program = UUID(d.pop("beta_program"))
+        beta_program = d.pop("beta_program")
 
-        def _parse_program_tester(data: object) -> None | UUID:
-            if data is None:
-                return data
-            try:
-                if not isinstance(data, str):
-                    raise TypeError()
-                program_tester_type_0 = UUID(data)
-
-                return program_tester_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(None | UUID, data)
-
-        program_tester = _parse_program_tester(d.pop("program_tester"))
+        program_tester = d.pop("program_tester")
 
         title = d.pop("title")
 
@@ -247,56 +213,11 @@ class BetaFeedback:
 
         updated_at = datetime.datetime.fromisoformat(d.pop("updated_at"))
 
-        def _parse_tester(data: object) -> None | Unset | UUID:
-            if data is None:
-                return data
-            if isinstance(data, Unset):
-                return data
-            try:
-                if not isinstance(data, str):
-                    raise TypeError()
-                tester_type_0 = UUID(data)
+        tester = d.pop("tester", UNSET)
 
-                return tester_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(None | Unset | UUID, data)
+        task_assignment = d.pop("task_assignment", UNSET)
 
-        tester = _parse_tester(d.pop("tester", UNSET))
-
-        def _parse_task_assignment(data: object) -> None | Unset | UUID:
-            if data is None:
-                return data
-            if isinstance(data, Unset):
-                return data
-            try:
-                if not isinstance(data, str):
-                    raise TypeError()
-                task_assignment_type_0 = UUID(data)
-
-                return task_assignment_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(None | Unset | UUID, data)
-
-        task_assignment = _parse_task_assignment(d.pop("task_assignment", UNSET))
-
-        def _parse_build(data: object) -> None | Unset | UUID:
-            if data is None:
-                return data
-            if isinstance(data, Unset):
-                return data
-            try:
-                if not isinstance(data, str):
-                    raise TypeError()
-                build_type_0 = UUID(data)
-
-                return build_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(None | Unset | UUID, data)
-
-        build = _parse_build(d.pop("build", UNSET))
+        build = d.pop("build", UNSET)
 
         _feedback_type = d.pop("feedback_type", UNSET)
         feedback_type: BetaFeedbackFeedbackTypeEnum | Unset

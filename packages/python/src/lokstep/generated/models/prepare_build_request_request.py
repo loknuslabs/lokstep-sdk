@@ -32,6 +32,8 @@ class PrepareBuildRequestRequest:
             * `beta` - beta
             * `dev` - dev
         distribution (DistributionEnum): * `docker` - docker
+            * `electron` - electron
+            * `play` - play
         platform (PlatformEnum): * `macos_silicon` - MacOSX Silicon
             * `macos_intel` - MacOSX Intel
             * `windows` - Windows

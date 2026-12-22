@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import datetime
 from collections.abc import Mapping
-from typing import Any, TypeVar, cast
+from typing import TYPE_CHECKING, Any, TypeVar, cast
 from uuid import UUID
 
 from attrs import define as _attrs_define
@@ -12,6 +12,14 @@ from ..models.priority_e88_enum import PriorityE88Enum, check_priority_e88_enum
 from ..models.ticket_status_enum import TicketStatusEnum, check_ticket_status_enum
 from ..types import UNSET, Unset
 
+if TYPE_CHECKING:
+    from ..models.embedded_attachment import EmbeddedAttachment
+    from ..models.embedded_external_link import EmbeddedExternalLink
+    from ..models.embedded_notification_endpoint import EmbeddedNotificationEndpoint
+    from ..models.embedded_tag import EmbeddedTag
+    from ..models.embedded_user import EmbeddedUser
+
+
 T = TypeVar("T", bound="SupportTicket")
 
 
@@ -20,14 +28,19 @@ class SupportTicket:
     """
     Attributes:
         id (UUID):
-        user (int):
+        user (EmbeddedUser): Documents a user inside another response. Never used to build one.
+
+            Which fields are present depends on the viewer: staff get the account details, owners get their own account, and
+            everyone else gets the public profile.
         title (str):
         description (str):
-        attachments (list[UUID]):
-        external_links (list[UUID]):
-        notification_endpoints (list[UUID]):
+        attachments (list[EmbeddedAttachment]):
+        external_links (list[EmbeddedExternalLink]):
+        notification_endpoints (list[EmbeddedNotificationEndpoint]):
         created_at (datetime.datetime):
         updated_at (datetime.datetime):
+        app (Any | Unset): Application this is about. Without it, the submission does not appear in any application's
+            lists.
         ticket_status (TicketStatusEnum | Unset): * `open` - Open
             * `in_progress` - In Progress
             * `resolved` - Resolved
@@ -37,34 +50,37 @@ class SupportTicket:
             * `high` - High
             * `critical` - Critical
         category (str | Unset):
-        assigned_to (int | None | Unset):
-        build (None | Unset | UUID):
-        tags (list[int] | Unset):
+        assigned_to (EmbeddedUser | None | Unset):
+        build (Any | Unset): The id of the related record, or an object describing it when the caller may see it.
+        tags (list[EmbeddedTag] | Unset):
         ticket_link (None | str | Unset):
     """
 
     id: UUID
-    user: int
+    user: EmbeddedUser
     title: str
     description: str
-    attachments: list[UUID]
-    external_links: list[UUID]
-    notification_endpoints: list[UUID]
+    attachments: list[EmbeddedAttachment]
+    external_links: list[EmbeddedExternalLink]
+    notification_endpoints: list[EmbeddedNotificationEndpoint]
     created_at: datetime.datetime
     updated_at: datetime.datetime
+    app: Any | Unset = UNSET
     ticket_status: TicketStatusEnum | Unset = UNSET
     priority: PriorityE88Enum | Unset = UNSET
     category: str | Unset = UNSET
-    assigned_to: int | None | Unset = UNSET
-    build: None | Unset | UUID = UNSET
-    tags: list[int] | Unset = UNSET
+    assigned_to: EmbeddedUser | None | Unset = UNSET
+    build: Any | Unset = UNSET
+    tags: list[EmbeddedTag] | Unset = UNSET
     ticket_link: None | str | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
+        from ..models.embedded_user import EmbeddedUser  # noqa: PLC0415
+
         id = str(self.id)
 
-        user = self.user
+        user = self.user.to_dict()
 
         title = self.title
 
@@ -72,22 +88,24 @@ class SupportTicket:
 
         attachments = []
         for attachments_item_data in self.attachments:
-            attachments_item = str(attachments_item_data)
+            attachments_item = attachments_item_data.to_dict()
             attachments.append(attachments_item)
 
         external_links = []
         for external_links_item_data in self.external_links:
-            external_links_item = str(external_links_item_data)
+            external_links_item = external_links_item_data.to_dict()
             external_links.append(external_links_item)
 
         notification_endpoints = []
         for notification_endpoints_item_data in self.notification_endpoints:
-            notification_endpoints_item = str(notification_endpoints_item_data)
+            notification_endpoints_item = notification_endpoints_item_data.to_dict()
             notification_endpoints.append(notification_endpoints_item)
 
         created_at = self.created_at.isoformat()
 
         updated_at = self.updated_at.isoformat()
+
+        app = self.app
 
         ticket_status: str | Unset = UNSET
         if not isinstance(self.ticket_status, Unset):
@@ -99,23 +117,22 @@ class SupportTicket:
 
         category = self.category
 
-        assigned_to: int | None | Unset
+        assigned_to: dict[str, Any] | None | Unset
         if isinstance(self.assigned_to, Unset):
             assigned_to = UNSET
+        elif isinstance(self.assigned_to, EmbeddedUser):
+            assigned_to = self.assigned_to.to_dict()
         else:
             assigned_to = self.assigned_to
 
-        build: None | str | Unset
-        if isinstance(self.build, Unset):
-            build = UNSET
-        elif isinstance(self.build, UUID):
-            build = str(self.build)
-        else:
-            build = self.build
+        build = self.build
 
-        tags: list[int] | Unset = UNSET
+        tags: list[dict[str, Any]] | Unset = UNSET
         if not isinstance(self.tags, Unset):
-            tags = self.tags
+            tags = []
+            for tags_item_data in self.tags:
+                tags_item = tags_item_data.to_dict()
+                tags.append(tags_item)
 
         ticket_link: None | str | Unset
         if isinstance(self.ticket_link, Unset):
@@ -138,6 +155,8 @@ class SupportTicket:
                 "updated_at": updated_at,
             }
         )
+        if app is not UNSET:
+            field_dict["app"] = app
         if ticket_status is not UNSET:
             field_dict["ticket_status"] = ticket_status
         if priority is not UNSET:
@@ -157,10 +176,16 @@ class SupportTicket:
 
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
+        from ..models.embedded_attachment import EmbeddedAttachment  # noqa: PLC0415
+        from ..models.embedded_external_link import EmbeddedExternalLink  # noqa: PLC0415
+        from ..models.embedded_notification_endpoint import EmbeddedNotificationEndpoint  # noqa: PLC0415
+        from ..models.embedded_tag import EmbeddedTag  # noqa: PLC0415
+        from ..models.embedded_user import EmbeddedUser  # noqa: PLC0415
+
         d = dict(src_dict)
         id = UUID(d.pop("id"))
 
-        user = d.pop("user")
+        user = EmbeddedUser.from_dict(d.pop("user"))
 
         title = d.pop("title")
 
@@ -169,27 +194,31 @@ class SupportTicket:
         attachments = []
         _attachments = d.pop("attachments")
         for attachments_item_data in _attachments:
-            attachments_item = UUID(attachments_item_data)
+            attachments_item = EmbeddedAttachment.from_dict(attachments_item_data)
 
             attachments.append(attachments_item)
 
         external_links = []
         _external_links = d.pop("external_links")
         for external_links_item_data in _external_links:
-            external_links_item = UUID(external_links_item_data)
+            external_links_item = EmbeddedExternalLink.from_dict(external_links_item_data)
 
             external_links.append(external_links_item)
 
         notification_endpoints = []
         _notification_endpoints = d.pop("notification_endpoints")
         for notification_endpoints_item_data in _notification_endpoints:
-            notification_endpoints_item = UUID(notification_endpoints_item_data)
+            notification_endpoints_item = EmbeddedNotificationEndpoint.from_dict(
+                notification_endpoints_item_data
+            )
 
             notification_endpoints.append(notification_endpoints_item)
 
         created_at = datetime.datetime.fromisoformat(d.pop("created_at"))
 
         updated_at = datetime.datetime.fromisoformat(d.pop("updated_at"))
+
+        app = d.pop("app", UNSET)
 
         _ticket_status = d.pop("ticket_status", UNSET)
         ticket_status: TicketStatusEnum | Unset
@@ -207,33 +236,33 @@ class SupportTicket:
 
         category = d.pop("category", UNSET)
 
-        def _parse_assigned_to(data: object) -> int | None | Unset:
-            if data is None:
-                return data
-            if isinstance(data, Unset):
-                return data
-            return cast(int | None | Unset, data)
-
-        assigned_to = _parse_assigned_to(d.pop("assigned_to", UNSET))
-
-        def _parse_build(data: object) -> None | Unset | UUID:
+        def _parse_assigned_to(data: object) -> EmbeddedUser | None | Unset:
             if data is None:
                 return data
             if isinstance(data, Unset):
                 return data
             try:
-                if not isinstance(data, str):
+                if not isinstance(data, dict):
                     raise TypeError()
-                build_type_0 = UUID(data)
+                assigned_to_type_1 = EmbeddedUser.from_dict(data)
 
-                return build_type_0
+                return assigned_to_type_1
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(None | Unset | UUID, data)
+            return cast(EmbeddedUser | None | Unset, data)
 
-        build = _parse_build(d.pop("build", UNSET))
+        assigned_to = _parse_assigned_to(d.pop("assigned_to", UNSET))
 
-        tags = cast(list[int], d.pop("tags", UNSET))
+        build = d.pop("build", UNSET)
+
+        _tags = d.pop("tags", UNSET)
+        tags: list[EmbeddedTag] | Unset = UNSET
+        if _tags is not UNSET:
+            tags = []
+            for tags_item_data in _tags:
+                tags_item = EmbeddedTag.from_dict(tags_item_data)
+
+                tags.append(tags_item)
 
         def _parse_ticket_link(data: object) -> None | str | Unset:
             if data is None:
@@ -254,6 +283,7 @@ class SupportTicket:
             notification_endpoints=notification_endpoints,
             created_at=created_at,
             updated_at=updated_at,
+            app=app,
             ticket_status=ticket_status,
             priority=priority,
             category=category,

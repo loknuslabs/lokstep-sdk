@@ -9,7 +9,6 @@ from ... import errors
 from ...client import AuthenticatedClient, Client
 from ...models.beta_feedback_attachment import BetaFeedbackAttachment
 from ...models.beta_feedback_attachment_request import BetaFeedbackAttachmentRequest
-from ...models.paginated_beta_feedback_attachment_list import PaginatedBetaFeedbackAttachmentList
 from ...types import UNSET, Response, Unset
 
 
@@ -54,12 +53,7 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx2.Response
-) -> BetaFeedbackAttachment | PaginatedBetaFeedbackAttachmentList | None:
-    if response.status_code == 200:
-        response_200 = PaginatedBetaFeedbackAttachmentList.from_dict(response.json())
-
-        return response_200
-
+) -> BetaFeedbackAttachment | None:
     if response.status_code == 201:
         response_201 = BetaFeedbackAttachment.from_dict(response.json())
 
@@ -73,7 +67,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx2.Response
-) -> Response[BetaFeedbackAttachment | PaginatedBetaFeedbackAttachmentList]:
+) -> Response[BetaFeedbackAttachment]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -93,7 +87,7 @@ def sync_detailed(
     | Unset = UNSET,
     feedback: str | Unset = UNSET,
     page: int | Unset = UNSET,
-) -> Response[BetaFeedbackAttachment | PaginatedBetaFeedbackAttachmentList]:
+) -> Response[BetaFeedbackAttachment]:
     """List or create beta feedback attachments (admin only)
 
      Scope admin views to an organization and application from URL path kwargs.
@@ -112,7 +106,7 @@ def sync_detailed(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[BetaFeedbackAttachment | PaginatedBetaFeedbackAttachmentList]
+        Response[BetaFeedbackAttachment]
     """
 
     kwargs = _get_kwargs(
@@ -141,7 +135,7 @@ def sync(
     | Unset = UNSET,
     feedback: str | Unset = UNSET,
     page: int | Unset = UNSET,
-) -> BetaFeedbackAttachment | PaginatedBetaFeedbackAttachmentList | None:
+) -> BetaFeedbackAttachment | None:
     """List or create beta feedback attachments (admin only)
 
      Scope admin views to an organization and application from URL path kwargs.
@@ -160,7 +154,7 @@ def sync(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        BetaFeedbackAttachment | PaginatedBetaFeedbackAttachmentList
+        BetaFeedbackAttachment
     """
 
     return sync_detailed(
@@ -184,7 +178,7 @@ async def asyncio_detailed(
     | Unset = UNSET,
     feedback: str | Unset = UNSET,
     page: int | Unset = UNSET,
-) -> Response[BetaFeedbackAttachment | PaginatedBetaFeedbackAttachmentList]:
+) -> Response[BetaFeedbackAttachment]:
     """List or create beta feedback attachments (admin only)
 
      Scope admin views to an organization and application from URL path kwargs.
@@ -203,7 +197,7 @@ async def asyncio_detailed(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[BetaFeedbackAttachment | PaginatedBetaFeedbackAttachmentList]
+        Response[BetaFeedbackAttachment]
     """
 
     kwargs = _get_kwargs(
@@ -230,7 +224,7 @@ async def asyncio(
     | Unset = UNSET,
     feedback: str | Unset = UNSET,
     page: int | Unset = UNSET,
-) -> BetaFeedbackAttachment | PaginatedBetaFeedbackAttachmentList | None:
+) -> BetaFeedbackAttachment | None:
     """List or create beta feedback attachments (admin only)
 
      Scope admin views to an organization and application from URL path kwargs.
@@ -249,7 +243,7 @@ async def asyncio(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        BetaFeedbackAttachment | PaginatedBetaFeedbackAttachmentList
+        BetaFeedbackAttachment
     """
 
     return (

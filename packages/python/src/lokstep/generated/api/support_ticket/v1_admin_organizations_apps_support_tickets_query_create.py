@@ -90,11 +90,11 @@ def sync_detailed(
      Query list records with optional filters and pagination in the request body. Each filter object has
     `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than,
     greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are
-    ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint:
-    `assigned_to__email` (string), `category` (string), `created_at` (datetime), `priority` (string),
-    `ticket_status` (string), `title` (string), `updated_at` (datetime), `user__email` (string).
-    Optional `ordering` is one of `title`, `ticket_status`, `priority`, `category`, `user__email`,
-    `assigned_to__email`, `created_at`, `updated_at`, with an optional leading `-`.
+    ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `app`
+    (uuid), `assigned_to__email` (string), `category` (string), `created_at` (datetime), `priority`
+    (string), `ticket_status` (string), `title` (string), `updated_at` (datetime), `user__email`
+    (string). Optional `ordering` is one of `app`, `title`, `ticket_status`, `priority`, `category`,
+    `user__email`, `assigned_to__email`, `created_at`, `updated_at`, with an optional leading `-`.
 
     Args:
         organization_id (UUID):
@@ -142,11 +142,11 @@ def sync(
      Query list records with optional filters and pagination in the request body. Each filter object has
     `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than,
     greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are
-    ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint:
-    `assigned_to__email` (string), `category` (string), `created_at` (datetime), `priority` (string),
-    `ticket_status` (string), `title` (string), `updated_at` (datetime), `user__email` (string).
-    Optional `ordering` is one of `title`, `ticket_status`, `priority`, `category`, `user__email`,
-    `assigned_to__email`, `created_at`, `updated_at`, with an optional leading `-`.
+    ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `app`
+    (uuid), `assigned_to__email` (string), `category` (string), `created_at` (datetime), `priority`
+    (string), `ticket_status` (string), `title` (string), `updated_at` (datetime), `user__email`
+    (string). Optional `ordering` is one of `app`, `title`, `ticket_status`, `priority`, `category`,
+    `user__email`, `assigned_to__email`, `created_at`, `updated_at`, with an optional leading `-`.
 
     Args:
         organization_id (UUID):
@@ -189,11 +189,11 @@ async def asyncio_detailed(
      Query list records with optional filters and pagination in the request body. Each filter object has
     `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than,
     greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are
-    ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint:
-    `assigned_to__email` (string), `category` (string), `created_at` (datetime), `priority` (string),
-    `ticket_status` (string), `title` (string), `updated_at` (datetime), `user__email` (string).
-    Optional `ordering` is one of `title`, `ticket_status`, `priority`, `category`, `user__email`,
-    `assigned_to__email`, `created_at`, `updated_at`, with an optional leading `-`.
+    ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `app`
+    (uuid), `assigned_to__email` (string), `category` (string), `created_at` (datetime), `priority`
+    (string), `ticket_status` (string), `title` (string), `updated_at` (datetime), `user__email`
+    (string). Optional `ordering` is one of `app`, `title`, `ticket_status`, `priority`, `category`,
+    `user__email`, `assigned_to__email`, `created_at`, `updated_at`, with an optional leading `-`.
 
     Args:
         organization_id (UUID):
@@ -239,11 +239,11 @@ async def asyncio(
      Query list records with optional filters and pagination in the request body. Each filter object has
     `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than,
     greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are
-    ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint:
-    `assigned_to__email` (string), `category` (string), `created_at` (datetime), `priority` (string),
-    `ticket_status` (string), `title` (string), `updated_at` (datetime), `user__email` (string).
-    Optional `ordering` is one of `title`, `ticket_status`, `priority`, `category`, `user__email`,
-    `assigned_to__email`, `created_at`, `updated_at`, with an optional leading `-`.
+    ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `app`
+    (uuid), `assigned_to__email` (string), `category` (string), `created_at` (datetime), `priority`
+    (string), `ticket_status` (string), `title` (string), `updated_at` (datetime), `user__email`
+    (string). Optional `ordering` is one of `app`, `title`, `ticket_status`, `priority`, `category`,
+    `user__email`, `assigned_to__email`, `created_at`, `updated_at`, with an optional leading `-`.
 
     Args:
         organization_id (UUID):

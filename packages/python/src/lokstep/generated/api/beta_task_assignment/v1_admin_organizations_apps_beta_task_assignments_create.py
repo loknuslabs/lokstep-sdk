@@ -9,7 +9,6 @@ from ... import errors
 from ...client import AuthenticatedClient, Client
 from ...models.beta_task_assignment import BetaTaskAssignment
 from ...models.beta_task_assignment_request import BetaTaskAssignmentRequest
-from ...models.paginated_beta_task_assignment_list import PaginatedBetaTaskAssignmentList
 from ...types import UNSET, Response, Unset
 
 
@@ -57,12 +56,7 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx2.Response
-) -> BetaTaskAssignment | PaginatedBetaTaskAssignmentList | None:
-    if response.status_code == 200:
-        response_200 = PaginatedBetaTaskAssignmentList.from_dict(response.json())
-
-        return response_200
-
+) -> BetaTaskAssignment | None:
     if response.status_code == 201:
         response_201 = BetaTaskAssignment.from_dict(response.json())
 
@@ -76,7 +70,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx2.Response
-) -> Response[BetaTaskAssignment | PaginatedBetaTaskAssignmentList]:
+) -> Response[BetaTaskAssignment]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -97,7 +91,7 @@ def sync_detailed(
     beta_program: str | Unset = UNSET,
     page: int | Unset = UNSET,
     task: str | Unset = UNSET,
-) -> Response[BetaTaskAssignment | PaginatedBetaTaskAssignmentList]:
+) -> Response[BetaTaskAssignment]:
     """List or create beta task assignments (admin only)
 
      Scope admin views to an organization and application from URL path kwargs.
@@ -117,7 +111,7 @@ def sync_detailed(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[BetaTaskAssignment | PaginatedBetaTaskAssignmentList]
+        Response[BetaTaskAssignment]
     """
 
     kwargs = _get_kwargs(
@@ -148,7 +142,7 @@ def sync(
     beta_program: str | Unset = UNSET,
     page: int | Unset = UNSET,
     task: str | Unset = UNSET,
-) -> BetaTaskAssignment | PaginatedBetaTaskAssignmentList | None:
+) -> BetaTaskAssignment | None:
     """List or create beta task assignments (admin only)
 
      Scope admin views to an organization and application from URL path kwargs.
@@ -168,7 +162,7 @@ def sync(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        BetaTaskAssignment | PaginatedBetaTaskAssignmentList
+        BetaTaskAssignment
     """
 
     return sync_detailed(
@@ -194,7 +188,7 @@ async def asyncio_detailed(
     beta_program: str | Unset = UNSET,
     page: int | Unset = UNSET,
     task: str | Unset = UNSET,
-) -> Response[BetaTaskAssignment | PaginatedBetaTaskAssignmentList]:
+) -> Response[BetaTaskAssignment]:
     """List or create beta task assignments (admin only)
 
      Scope admin views to an organization and application from URL path kwargs.
@@ -214,7 +208,7 @@ async def asyncio_detailed(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[BetaTaskAssignment | PaginatedBetaTaskAssignmentList]
+        Response[BetaTaskAssignment]
     """
 
     kwargs = _get_kwargs(
@@ -243,7 +237,7 @@ async def asyncio(
     beta_program: str | Unset = UNSET,
     page: int | Unset = UNSET,
     task: str | Unset = UNSET,
-) -> BetaTaskAssignment | PaginatedBetaTaskAssignmentList | None:
+) -> BetaTaskAssignment | None:
     """List or create beta task assignments (admin only)
 
      Scope admin views to an organization and application from URL path kwargs.
@@ -263,7 +257,7 @@ async def asyncio(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        BetaTaskAssignment | PaginatedBetaTaskAssignmentList
+        BetaTaskAssignment
     """
 
     return (

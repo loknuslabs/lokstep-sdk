@@ -7,7 +7,6 @@ from ... import errors
 from ...client import AuthenticatedClient, Client
 from ...models.beta_task import BetaTask
 from ...models.beta_task_request import BetaTaskRequest
-from ...models.paginated_beta_task_list import PaginatedBetaTaskList
 from ...types import UNSET, Response, Unset
 
 
@@ -44,12 +43,7 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx2.Response
-) -> BetaTask | PaginatedBetaTaskList | None:
-    if response.status_code == 200:
-        response_200 = PaginatedBetaTaskList.from_dict(response.json())
-
-        return response_200
-
+) -> BetaTask | None:
     if response.status_code == 201:
         response_201 = BetaTask.from_dict(response.json())
 
@@ -63,7 +57,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx2.Response
-) -> Response[BetaTask | PaginatedBetaTaskList]:
+) -> Response[BetaTask]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -78,7 +72,7 @@ def sync_detailed(
     body: BetaTaskRequest | BetaTaskRequest | BetaTaskRequest | Unset = UNSET,
     beta_program: str | Unset = UNSET,
     page: int | Unset = UNSET,
-) -> Response[BetaTask | PaginatedBetaTaskList]:
+) -> Response[BetaTask]:
     """List or create beta tasks (organization)
 
     Args:
@@ -93,7 +87,7 @@ def sync_detailed(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[BetaTask | PaginatedBetaTaskList]
+        Response[BetaTask]
     """
 
     kwargs = _get_kwargs(
@@ -115,7 +109,7 @@ def sync(
     body: BetaTaskRequest | BetaTaskRequest | BetaTaskRequest | Unset = UNSET,
     beta_program: str | Unset = UNSET,
     page: int | Unset = UNSET,
-) -> BetaTask | PaginatedBetaTaskList | None:
+) -> BetaTask | None:
     """List or create beta tasks (organization)
 
     Args:
@@ -130,7 +124,7 @@ def sync(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        BetaTask | PaginatedBetaTaskList
+        BetaTask
     """
 
     return sync_detailed(
@@ -147,7 +141,7 @@ async def asyncio_detailed(
     body: BetaTaskRequest | BetaTaskRequest | BetaTaskRequest | Unset = UNSET,
     beta_program: str | Unset = UNSET,
     page: int | Unset = UNSET,
-) -> Response[BetaTask | PaginatedBetaTaskList]:
+) -> Response[BetaTask]:
     """List or create beta tasks (organization)
 
     Args:
@@ -162,7 +156,7 @@ async def asyncio_detailed(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[BetaTask | PaginatedBetaTaskList]
+        Response[BetaTask]
     """
 
     kwargs = _get_kwargs(
@@ -182,7 +176,7 @@ async def asyncio(
     body: BetaTaskRequest | BetaTaskRequest | BetaTaskRequest | Unset = UNSET,
     beta_program: str | Unset = UNSET,
     page: int | Unset = UNSET,
-) -> BetaTask | PaginatedBetaTaskList | None:
+) -> BetaTask | None:
     """List or create beta tasks (organization)
 
     Args:
@@ -197,7 +191,7 @@ async def asyncio(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        BetaTask | PaginatedBetaTaskList
+        BetaTask
     """
 
     return (

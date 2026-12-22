@@ -2,15 +2,14 @@
   "openapi": "3.0.3",
   "info": {
     "title": "LokStep API",
-    "version": "1.2.0",
+    "version": "1.4.0",
     "contact": {
       "name": "Loknus Labs LLC",
       "email": "support@lokstep.net",
       "url": "https://loknuslabs.io"
     },
     "license": {
-      "name": "GNU General Public License v3.0",
-      "url": "https://www.gnu.org/licenses/gpl-3.0.html"
+      "name": "Proprietary"
     }
   },
   "paths": {
@@ -1396,7 +1395,7 @@
           "Applications"
         ],
         "responses": {
-          "201": {
+          "200": {
             "content": {
               "application/json": {
                 "schema": {
@@ -1501,16 +1500,6 @@
               }
             },
             "description": ""
-          },
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedOrganizationModuleList"
-                }
-              }
-            },
-            "description": ""
           }
         }
       },
@@ -1561,16 +1550,6 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedOrganizationModuleList"
-                }
-              }
-            },
-            "description": ""
-          },
           "201": {
             "content": {
               "application/json": {
@@ -1830,16 +1809,6 @@
               }
             },
             "description": ""
-          },
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedOrganizationList"
-                }
-              }
-            },
-            "description": ""
           }
         }
       },
@@ -1882,16 +1851,6 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedOrganizationList"
-                }
-              }
-            },
-            "description": ""
-          },
           "201": {
             "content": {
               "application/json": {
@@ -2524,16 +2483,6 @@
               }
             },
             "description": ""
-          },
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedOrganizationMemberList"
-                }
-              }
-            },
-            "description": ""
           }
         }
       },
@@ -2585,16 +2534,6 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedOrganizationMemberList"
-                }
-              }
-            },
-            "description": ""
-          },
           "201": {
             "content": {
               "application/json": {
@@ -3296,16 +3235,6 @@
               }
             },
             "description": ""
-          },
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedOrganizationList"
-                }
-              }
-            },
-            "description": ""
           }
         }
       },
@@ -3348,16 +3277,6 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedOrganizationList"
-                }
-              }
-            },
-            "description": ""
-          },
           "201": {
             "content": {
               "application/json": {
@@ -3769,16 +3688,6 @@
               }
             },
             "description": ""
-          },
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedAppList"
-                }
-              }
-            },
-            "description": ""
           }
         }
       },
@@ -3829,16 +3738,6 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedAppList"
-                }
-              }
-            },
-            "description": ""
-          },
           "201": {
             "content": {
               "application/json": {
@@ -4106,16 +4005,6 @@
               }
             },
             "description": ""
-          },
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedOrganizationMemberList"
-                }
-              }
-            },
-            "description": ""
           }
         }
       },
@@ -4166,16 +4055,6 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedOrganizationMemberList"
-                }
-              }
-            },
-            "description": ""
-          },
           "201": {
             "content": {
               "application/json": {
@@ -5519,16 +5398,6 @@
               }
             },
             "description": ""
-          },
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedBuildList"
-                }
-              }
-            },
-            "description": ""
           }
         }
       },
@@ -5587,16 +5456,6 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedBuildList"
-                }
-              }
-            },
-            "description": ""
-          },
           "201": {
             "content": {
               "application/json": {
@@ -6124,7 +5983,7 @@
     "/api/v1/runtime/versions/check/": {
       "post": {
         "operationId": "v1_runtime_versions_check_create",
-        "description": "Called anonymously by `lokstep-runtime` at startup when the signed manifest enables update checks. \"Newer\" means a more recently released, registered, non-revoked, CI-signed build of the same app, track, distribution, platform and architecture. An unknown, unregistered, unsigned or revoked `build_id` answers 404 `BUILD_IDENTITY_INVALID` (no detail on which).",
+        "description": "Called anonymously by `lokstep-runtime` at startup when the signed manifest enables update checks, and by web, desktop and mobile apps. Browsers may call it from any origin, without credentials. \"Newer\" means a more recently released, registered, non-revoked, CI-signed build of the same app, track, component, distribution, platform and architecture. An unknown, unregistered, unsigned or revoked `build_id` answers 404 `BUILD_IDENTITY_INVALID` (no detail on which).",
         "summary": "Check whether a newer build is available",
         "tags": [
           "Runtime"
@@ -10287,7 +10146,7 @@
       "post": {
         "operationId": "v1_ci_builds_register_create",
         "description": "A route on one build (``<uuid:pk>``). The build's app is the app the CI credential must be trusted for.",
-        "summary": "Register a finalized CI build with its pushed image digests",
+        "summary": "Register a finalized CI build with its image digests or artifact hash",
         "parameters": [
           {
             "in": "path",
@@ -10550,16 +10409,6 @@
               }
             },
             "description": ""
-          },
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedPaymentList"
-                }
-              }
-            },
-            "description": ""
           }
         }
       },
@@ -10623,16 +10472,6 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedPaymentList"
-                }
-              }
-            },
-            "description": ""
-          },
           "201": {
             "content": {
               "application/json": {
@@ -12217,16 +12056,6 @@
               }
             },
             "description": ""
-          },
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedSubscriptionPlanList"
-                }
-              }
-            },
-            "description": ""
           }
         }
       },
@@ -12290,16 +12119,6 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedSubscriptionPlanList"
-                }
-              }
-            },
-            "description": ""
-          },
           "201": {
             "content": {
               "application/json": {
@@ -12569,16 +12388,6 @@
               }
             },
             "description": ""
-          },
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedOrganizationSubscriptionList"
-                }
-              }
-            },
-            "description": ""
           }
         }
       },
@@ -12635,16 +12444,6 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedOrganizationSubscriptionList"
-                }
-              }
-            },
-            "description": ""
-          },
           "201": {
             "content": {
               "application/json": {
@@ -12921,16 +12720,6 @@
               }
             },
             "description": ""
-          },
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedAppSubscriptionList"
-                }
-              }
-            },
-            "description": ""
           }
         }
       },
@@ -12994,16 +12783,6 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedAppSubscriptionList"
-                }
-              }
-            },
-            "description": ""
-          },
           "201": {
             "content": {
               "application/json": {
@@ -13286,16 +13065,6 @@
               }
             },
             "description": ""
-          },
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedSubscriptionPlanList"
-                }
-              }
-            },
-            "description": ""
           }
         }
       },
@@ -13365,16 +13134,6 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedSubscriptionPlanList"
-                }
-              }
-            },
-            "description": ""
-          },
           "201": {
             "content": {
               "application/json": {
@@ -13639,16 +13398,6 @@
               }
             },
             "description": ""
-          },
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedStripeAccountList"
-                }
-              }
-            },
-            "description": ""
           }
         }
       },
@@ -13700,16 +13449,6 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedStripeAccountList"
-                }
-              }
-            },
-            "description": ""
-          },
           "201": {
             "content": {
               "application/json": {
@@ -14030,16 +13769,6 @@
               }
             },
             "description": ""
-          },
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedOrganizationSubscriptionList"
-                }
-              }
-            },
-            "description": ""
           }
         }
       },
@@ -14098,16 +13827,6 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedOrganizationSubscriptionList"
-                }
-              }
-            },
-            "description": ""
-          },
           "201": {
             "content": {
               "application/json": {
@@ -14444,16 +14163,6 @@
               }
             },
             "description": ""
-          },
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedPaymentList"
-                }
-              }
-            },
-            "description": ""
           }
         }
       },
@@ -14528,16 +14237,6 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedPaymentList"
-                }
-              }
-            },
-            "description": ""
-          },
           "201": {
             "content": {
               "application/json": {
@@ -16139,16 +15838,6 @@
               }
             },
             "description": ""
-          },
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedRefundList"
-                }
-              }
-            },
-            "description": ""
           }
         }
       },
@@ -16216,16 +15905,6 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedRefundList"
-                }
-              }
-            },
-            "description": ""
-          },
           "201": {
             "content": {
               "application/json": {
@@ -16600,16 +16279,6 @@
               }
             },
             "description": ""
-          },
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedAppSubscriptionList"
-                }
-              }
-            },
-            "description": ""
           }
         }
       },
@@ -16677,16 +16346,6 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedAppSubscriptionList"
-                }
-              }
-            },
-            "description": ""
-          },
           "201": {
             "content": {
               "application/json": {
@@ -17094,7 +16753,7 @@
     "/api/v1/admin/organizations/{organization_id}/apps/{app_id}/feedback-items/query/": {
       "post": {
         "operationId": "v1_admin_organizations_apps_feedback_items_query_create",
-        "description": "Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `anonymous` (boolean), `assigned_to__email` (string), `category` (string), `created_at` (datetime), `feedback_type` (string), `priority` (string), `status` (string), `title` (string), `updated_at` (datetime), `user__email` (string). Optional `ordering` is one of `title`, `feedback_type`, `status`, `priority`, `category`, `anonymous`, `user__email`, `assigned_to__email`, `created_at`, `updated_at`, with an optional leading `-`.",
+        "description": "Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `anonymous` (boolean), `app` (uuid), `assigned_to__email` (string), `category` (string), `created_at` (datetime), `feedback_type` (string), `priority` (string), `status` (string), `title` (string), `updated_at` (datetime), `user__email` (string). Optional `ordering` is one of `app`, `title`, `feedback_type`, `status`, `priority`, `category`, `anonymous`, `user__email`, `assigned_to__email`, `created_at`, `updated_at`, with an optional leading `-`.",
         "summary": "Query feedback items (admin only)",
         "parameters": [
           {
@@ -17358,16 +17017,6 @@
               }
             },
             "description": ""
-          },
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedFeedbackItemList"
-                }
-              }
-            },
-            "description": ""
           }
         }
       },
@@ -17410,16 +17059,6 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedFeedbackItemListList"
-                }
-              }
-            },
-            "description": ""
-          },
           "201": {
             "content": {
               "application/json": {
@@ -17436,7 +17075,7 @@
     "/api/v1/feedback-items/query/": {
       "post": {
         "operationId": "v1_feedback_items_query_create",
-        "description": "Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `anonymous` (boolean), `assigned_to__email` (string), `category` (string), `created_at` (datetime), `feedback_type` (string), `priority` (string), `status` (string), `title` (string), `updated_at` (datetime), `user__email` (string). Optional `ordering` is one of `title`, `feedback_type`, `status`, `priority`, `category`, `anonymous`, `user__email`, `assigned_to__email`, `created_at`, `updated_at`, with an optional leading `-`.",
+        "description": "Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `anonymous` (boolean), `app` (uuid), `assigned_to__email` (string), `category` (string), `created_at` (datetime), `feedback_type` (string), `priority` (string), `status` (string), `title` (string), `updated_at` (datetime), `user__email` (string). Optional `ordering` is one of `app`, `title`, `feedback_type`, `status`, `priority`, `category`, `anonymous`, `user__email`, `assigned_to__email`, `created_at`, `updated_at`, with an optional leading `-`.",
         "summary": "Query feedback items",
         "parameters": [
           {
@@ -17603,7 +17242,7 @@
     "/api/v1/admin/organizations/{organization_id}/apps/{app_id}/support-tickets/query/": {
       "post": {
         "operationId": "v1_admin_organizations_apps_support_tickets_query_create",
-        "description": "Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `assigned_to__email` (string), `category` (string), `created_at` (datetime), `priority` (string), `ticket_status` (string), `title` (string), `updated_at` (datetime), `user__email` (string). Optional `ordering` is one of `title`, `ticket_status`, `priority`, `category`, `user__email`, `assigned_to__email`, `created_at`, `updated_at`, with an optional leading `-`.",
+        "description": "Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `app` (uuid), `assigned_to__email` (string), `category` (string), `created_at` (datetime), `priority` (string), `ticket_status` (string), `title` (string), `updated_at` (datetime), `user__email` (string). Optional `ordering` is one of `app`, `title`, `ticket_status`, `priority`, `category`, `user__email`, `assigned_to__email`, `created_at`, `updated_at`, with an optional leading `-`.",
         "summary": "Query support tickets (admin only)",
         "parameters": [
           {
@@ -17867,16 +17506,6 @@
               }
             },
             "description": ""
-          },
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedSupportTicketList"
-                }
-              }
-            },
-            "description": ""
           }
         }
       },
@@ -17919,16 +17548,6 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedSupportTicketListList"
-                }
-              }
-            },
-            "description": ""
-          },
           "201": {
             "content": {
               "application/json": {
@@ -17945,7 +17564,7 @@
     "/api/v1/support-tickets/query/": {
       "post": {
         "operationId": "v1_support_tickets_query_create",
-        "description": "Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `assigned_to__email` (string), `category` (string), `created_at` (datetime), `priority` (string), `ticket_status` (string), `title` (string), `updated_at` (datetime), `user__email` (string). Optional `ordering` is one of `title`, `ticket_status`, `priority`, `category`, `user__email`, `assigned_to__email`, `created_at`, `updated_at`, with an optional leading `-`.",
+        "description": "Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `app` (uuid), `assigned_to__email` (string), `category` (string), `created_at` (datetime), `priority` (string), `ticket_status` (string), `title` (string), `updated_at` (datetime), `user__email` (string). Optional `ordering` is one of `app`, `title`, `ticket_status`, `priority`, `category`, `user__email`, `assigned_to__email`, `created_at`, `updated_at`, with an optional leading `-`.",
         "summary": "Query support tickets",
         "parameters": [
           {
@@ -18112,7 +17731,7 @@
     "/api/v1/admin/organizations/{organization_id}/apps/{app_id}/feature-requests/query/": {
       "post": {
         "operationId": "v1_admin_organizations_apps_feature_requests_query_create",
-        "description": "Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `anonymous` (boolean), `assigned_to__email` (string), `category` (string), `created_at` (datetime), `priority` (string), `request_status` (string), `title` (string), `updated_at` (datetime), `user__email` (string). Optional `ordering` is one of `title`, `request_status`, `priority`, `category`, `anonymous`, `user__email`, `assigned_to__email`, `created_at`, `updated_at`, with an optional leading `-`.",
+        "description": "Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `anonymous` (boolean), `app` (uuid), `assigned_to__email` (string), `category` (string), `created_at` (datetime), `priority` (string), `request_status` (string), `title` (string), `updated_at` (datetime), `user__email` (string). Optional `ordering` is one of `app`, `title`, `request_status`, `priority`, `category`, `anonymous`, `user__email`, `assigned_to__email`, `created_at`, `updated_at`, with an optional leading `-`.",
         "summary": "Query feature requests (admin only)",
         "parameters": [
           {
@@ -18376,16 +17995,6 @@
               }
             },
             "description": ""
-          },
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedFeatureRequestList"
-                }
-              }
-            },
-            "description": ""
           }
         }
       },
@@ -18428,16 +18037,6 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedFeatureRequestListList"
-                }
-              }
-            },
-            "description": ""
-          },
           "201": {
             "content": {
               "application/json": {
@@ -18454,7 +18053,7 @@
     "/api/v1/feature-requests/query/": {
       "post": {
         "operationId": "v1_feature_requests_query_create",
-        "description": "Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `anonymous` (boolean), `assigned_to__email` (string), `category` (string), `created_at` (datetime), `priority` (string), `request_status` (string), `title` (string), `updated_at` (datetime), `user__email` (string). Optional `ordering` is one of `title`, `request_status`, `priority`, `category`, `anonymous`, `user__email`, `assigned_to__email`, `created_at`, `updated_at`, with an optional leading `-`.",
+        "description": "Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `anonymous` (boolean), `app` (uuid), `assigned_to__email` (string), `category` (string), `created_at` (datetime), `priority` (string), `request_status` (string), `title` (string), `updated_at` (datetime), `user__email` (string). Optional `ordering` is one of `app`, `title`, `request_status`, `priority`, `category`, `anonymous`, `user__email`, `assigned_to__email`, `created_at`, `updated_at`, with an optional leading `-`.",
         "summary": "Query feature requests",
         "parameters": [
           {
@@ -18614,16 +18213,6 @@
               }
             },
             "description": ""
-          },
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedBetaProgramList"
-                }
-              }
-            },
-            "description": ""
           }
         }
       },
@@ -18684,16 +18273,6 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedBetaProgramList"
-                }
-              }
-            },
-            "description": ""
-          },
           "201": {
             "content": {
               "application/json": {
@@ -19323,16 +18902,6 @@
               }
             },
             "description": ""
-          },
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedBetaBuildList"
-                }
-              }
-            },
-            "description": ""
           }
         }
       },
@@ -19400,16 +18969,6 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedBetaBuildList"
-                }
-              }
-            },
-            "description": ""
-          },
           "201": {
             "content": {
               "application/json": {
@@ -19784,16 +19343,6 @@
               }
             },
             "description": ""
-          },
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedBetaTesterList"
-                }
-              }
-            },
-            "description": ""
           }
         }
       },
@@ -19861,16 +19410,6 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedBetaTesterList"
-                }
-              }
-            },
-            "description": ""
-          },
           "201": {
             "content": {
               "application/json": {
@@ -20245,16 +19784,6 @@
               }
             },
             "description": ""
-          },
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedBetaInvitationList"
-                }
-              }
-            },
-            "description": ""
           }
         }
       },
@@ -20322,16 +19851,6 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedBetaInvitationList"
-                }
-              }
-            },
-            "description": ""
-          },
           "201": {
             "content": {
               "application/json": {
@@ -20706,16 +20225,6 @@
               }
             },
             "description": ""
-          },
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedBetaTaskList"
-                }
-              }
-            },
-            "description": ""
           }
         }
       },
@@ -20783,16 +20292,6 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedBetaTaskList"
-                }
-              }
-            },
-            "description": ""
-          },
           "201": {
             "content": {
               "application/json": {
@@ -21174,16 +20673,6 @@
               }
             },
             "description": ""
-          },
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedBetaTaskAssignmentList"
-                }
-              }
-            },
-            "description": ""
           }
         }
       },
@@ -21258,16 +20747,6 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedBetaTaskAssignmentList"
-                }
-              }
-            },
-            "description": ""
-          },
           "201": {
             "content": {
               "application/json": {
@@ -21642,16 +21121,6 @@
               }
             },
             "description": ""
-          },
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedBetaFeedbackList"
-                }
-              }
-            },
-            "description": ""
           }
         }
       },
@@ -21719,16 +21188,6 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedBetaFeedbackList"
-                }
-              }
-            },
-            "description": ""
-          },
           "201": {
             "content": {
               "application/json": {
@@ -22103,16 +21562,6 @@
               }
             },
             "description": ""
-          },
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedBetaFeedbackAttachmentList"
-                }
-              }
-            },
-            "description": ""
           }
         }
       },
@@ -22180,16 +21629,6 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedBetaFeedbackAttachmentList"
-                }
-              }
-            },
-            "description": ""
-          },
           "201": {
             "content": {
               "application/json": {
@@ -22434,16 +21873,6 @@
               }
             },
             "description": ""
-          },
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedBetaTesterActivityList"
-                }
-              }
-            },
-            "description": ""
           }
         }
       },
@@ -22518,16 +21947,6 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedBetaTesterActivityList"
-                }
-              }
-            },
-            "description": ""
-          },
           "201": {
             "content": {
               "application/json": {
@@ -22754,16 +22173,6 @@
               }
             },
             "description": ""
-          },
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedBetaProgramList"
-                }
-              }
-            },
-            "description": ""
           }
         }
       },
@@ -22820,16 +22229,6 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedBetaProgramList"
-                }
-              }
-            },
-            "description": ""
-          },
           "201": {
             "content": {
               "application/json": {
@@ -23468,16 +22867,6 @@
               }
             },
             "description": ""
-          },
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedBetaBuildList"
-                }
-              }
-            },
-            "description": ""
           }
         }
       },
@@ -23526,16 +22915,6 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedBetaBuildList"
-                }
-              }
-            },
-            "description": ""
-          },
           "201": {
             "content": {
               "application/json": {
@@ -23889,16 +23268,6 @@
               }
             },
             "description": ""
-          },
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedBetaTesterList"
-                }
-              }
-            },
-            "description": ""
           }
         }
       },
@@ -23947,16 +23316,6 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedBetaTesterList"
-                }
-              }
-            },
-            "description": ""
-          },
           "201": {
             "content": {
               "application/json": {
@@ -24334,16 +23693,6 @@
               }
             },
             "description": ""
-          },
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedBetaInvitationList"
-                }
-              }
-            },
-            "description": ""
           }
         }
       },
@@ -24392,16 +23741,6 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedBetaInvitationList"
-                }
-              }
-            },
-            "description": ""
-          },
           "201": {
             "content": {
               "application/json": {
@@ -24886,16 +24225,6 @@
               }
             },
             "description": ""
-          },
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedBetaTaskList"
-                }
-              }
-            },
-            "description": ""
           }
         }
       },
@@ -24944,16 +24273,6 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedBetaTaskList"
-                }
-              }
-            },
-            "description": ""
-          },
           "201": {
             "content": {
               "application/json": {
@@ -25461,16 +24780,6 @@
               }
             },
             "description": ""
-          },
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedBetaTaskAssignmentList"
-                }
-              }
-            },
-            "description": ""
           }
         }
       },
@@ -25526,16 +24835,6 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedBetaTaskAssignmentList"
-                }
-              }
-            },
-            "description": ""
-          },
           "201": {
             "content": {
               "application/json": {
@@ -26620,16 +25919,6 @@
               }
             },
             "description": ""
-          },
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedBetaFeedbackList"
-                }
-              }
-            },
-            "description": ""
           }
         }
       },
@@ -26678,16 +25967,6 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedBetaFeedbackList"
-                }
-              }
-            },
-            "description": ""
-          },
           "201": {
             "content": {
               "application/json": {
@@ -26911,16 +26190,6 @@
               }
             },
             "description": ""
-          },
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedBetaFeedbackAttachmentList"
-                }
-              }
-            },
-            "description": ""
           }
         }
       },
@@ -26969,16 +26238,6 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedBetaFeedbackAttachmentList"
-                }
-              }
-            },
-            "description": ""
-          },
           "201": {
             "content": {
               "application/json": {
@@ -27333,16 +26592,6 @@
               }
             },
             "description": ""
-          },
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedBlogPostList"
-                }
-              }
-            },
-            "description": ""
           }
         }
       },
@@ -27417,16 +26666,6 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedBlogPostListList"
-                }
-              }
-            },
-            "description": ""
-          },
           "201": {
             "content": {
               "application/json": {
@@ -27808,16 +27047,6 @@
               }
             },
             "description": ""
-          },
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedTestimonialList"
-                }
-              }
-            },
-            "description": ""
           }
         }
       },
@@ -27892,16 +27121,6 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedTestimonialListList"
-                }
-              }
-            },
-            "description": ""
-          },
           "201": {
             "content": {
               "application/json": {
@@ -28283,16 +27502,6 @@
               }
             },
             "description": ""
-          },
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedNewsletterList"
-                }
-              }
-            },
-            "description": ""
           }
         }
       },
@@ -28367,16 +27576,6 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedNewsletterListList"
-                }
-              }
-            },
-            "description": ""
-          },
           "201": {
             "content": {
               "application/json": {
@@ -28758,16 +27957,6 @@
               }
             },
             "description": ""
-          },
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedNewsletterSubscriberList"
-                }
-              }
-            },
-            "description": ""
           }
         }
       },
@@ -28842,16 +28031,6 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedNewsletterSubscriberList"
-                }
-              }
-            },
-            "description": ""
-          },
           "201": {
             "content": {
               "application/json": {
@@ -29233,16 +28412,6 @@
               }
             },
             "description": ""
-          },
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedFAQList"
-                }
-              }
-            },
-            "description": ""
           }
         }
       },
@@ -29317,16 +28486,6 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedFAQList"
-                }
-              }
-            },
-            "description": ""
-          },
           "201": {
             "content": {
               "application/json": {
@@ -29689,16 +28848,6 @@
               }
             },
             "description": ""
-          },
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedBlogPostList"
-                }
-              }
-            },
-            "description": ""
           }
         }
       },
@@ -29754,16 +28903,6 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedBlogPostListList"
-                }
-              }
-            },
-            "description": ""
-          },
           "201": {
             "content": {
               "application/json": {
@@ -30118,16 +29257,6 @@
               }
             },
             "description": ""
-          },
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedTestimonialList"
-                }
-              }
-            },
-            "description": ""
           }
         }
       },
@@ -30183,16 +29312,6 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedTestimonialListList"
-                }
-              }
-            },
-            "description": ""
-          },
           "201": {
             "content": {
               "application/json": {
@@ -30456,16 +29575,6 @@
               }
             },
             "description": ""
-          },
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedTestimonialList"
-                }
-              }
-            },
-            "description": ""
           }
         }
       },
@@ -30516,16 +29625,6 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedTestimonialListList"
-                }
-              }
-            },
-            "description": ""
-          },
           "201": {
             "content": {
               "application/json": {
@@ -30830,16 +29929,6 @@
               }
             },
             "description": ""
-          },
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedNewsletterList"
-                }
-              }
-            },
-            "description": ""
           }
         }
       },
@@ -30895,16 +29984,6 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedNewsletterListList"
-                }
-              }
-            },
-            "description": ""
-          },
           "201": {
             "content": {
               "application/json": {
@@ -31259,16 +30338,6 @@
               }
             },
             "description": ""
-          },
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedNewsletterSubscriberList"
-                }
-              }
-            },
-            "description": ""
           }
         }
       },
@@ -31324,16 +30393,6 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedNewsletterSubscriberList"
-                }
-              }
-            },
-            "description": ""
-          },
           "201": {
             "content": {
               "application/json": {
@@ -31736,16 +30795,6 @@
               }
             },
             "description": ""
-          },
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedFAQList"
-                }
-              }
-            },
-            "description": ""
           }
         }
       },
@@ -31801,16 +30850,6 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedFAQList"
-                }
-              }
-            },
-            "description": ""
-          },
           "201": {
             "content": {
               "application/json": {
@@ -36651,28 +35690,23 @@
             "readOnly": true
           },
           "beta_program": {
-            "type": "string",
-            "format": "uuid"
+            "description": "The id of the related record, or an object describing it when the caller may see it."
           },
           "tester": {
-            "type": "string",
-            "format": "uuid",
+            "description": "The id of the related record, or an object describing it when the caller may see it.",
             "nullable": true
           },
           "program_tester": {
-            "type": "string",
-            "format": "uuid",
+            "description": "The id of the related record, or an object describing it when the caller may see it.",
             "readOnly": true,
             "nullable": true
           },
           "task_assignment": {
-            "type": "string",
-            "format": "uuid",
+            "description": "The id of the related record, or an object describing it when the caller may see it.",
             "nullable": true
           },
           "build": {
-            "type": "string",
-            "format": "uuid",
+            "description": "The id of the related record, or an object describing it when the caller may see it.",
             "nullable": true
           },
           "feedback_type": {
@@ -36776,11 +35810,10 @@
             "readOnly": true
           },
           "feedback": {
-            "type": "string",
-            "format": "uuid"
+            "description": "The id of the related record, or an object describing it when the caller may see it."
           },
           "uploaded_by": {
-            "type": "integer",
+            "description": "The id of the related record, or an object describing it when the caller may see it.",
             "readOnly": true,
             "nullable": true
           },
@@ -38274,6 +37307,11 @@
             "type": "string",
             "readOnly": true
           },
+          "artifact_sha256": {
+            "type": "string",
+            "readOnly": true,
+            "nullable": true
+          },
           "auth_method": {
             "type": "string",
             "readOnly": true
@@ -38323,6 +37361,7 @@
         "required": [
           "app",
           "architecture",
+          "artifact_sha256",
           "auth_method",
           "checksum",
           "component",
@@ -38653,6 +37692,11 @@
             "type": "string",
             "readOnly": true
           },
+          "artifact_sha256": {
+            "type": "string",
+            "readOnly": true,
+            "nullable": true
+          },
           "release_link": {
             "type": "string",
             "format": "uri",
@@ -38709,6 +37753,7 @@
         "required": [
           "app",
           "architecture",
+          "artifact_sha256",
           "auth_method",
           "checksum",
           "component",
@@ -38984,10 +38029,12 @@
       },
       "DistributionEnum": {
         "enum": [
-          "docker"
+          "docker",
+          "electron",
+          "play"
         ],
         "type": "string",
-        "description": "* `docker` - docker"
+        "description": "* `docker` - docker\n* `electron` - electron\n* `play` - play"
       },
       "EmailVerificationConfirmRequest": {
         "type": "object",
@@ -39012,6 +38059,138 @@
         "required": [
           "email_verified"
         ]
+      },
+      "EmbeddedAttachment": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "file": {
+            "type": "string",
+            "format": "uri",
+            "nullable": true
+          },
+          "filename": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "file",
+          "filename",
+          "id"
+        ]
+      },
+      "EmbeddedExternalLink": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "readOnly": true
+          },
+          "provider": {
+            "$ref": "#/components/schemas/ProviderEnum"
+          },
+          "external_id": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "external_url": {
+            "type": "string",
+            "format": "uri",
+            "nullable": true,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "external_id",
+          "id",
+          "provider"
+        ]
+      },
+      "EmbeddedNotificationEndpoint": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "readOnly": true
+          },
+          "channel_type": {
+            "$ref": "#/components/schemas/ChannelTypeEnum"
+          },
+          "channel_id": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "enabled": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "channel_type",
+          "id"
+        ]
+      },
+      "EmbeddedTag": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "EmbeddedUser": {
+        "type": "object",
+        "description": "Documents a user inside another response. Never used to build one.\n\nWhich fields are present depends on the viewer: staff get the account details, owners get their own account, and\neveryone else gets the public profile.",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "email_verified": {
+            "type": "boolean"
+          },
+          "first_name": {
+            "type": "string"
+          },
+          "last_name": {
+            "type": "string"
+          },
+          "is_staff": {
+            "type": "boolean"
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "date_joined": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "groups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Group"
+            }
+          }
+        }
       },
       "EnabledSourcesEnum": {
         "enum": [
@@ -39098,18 +38277,15 @@
             "readOnly": true
           },
           "feedback_item": {
-            "type": "string",
-            "format": "uuid",
+            "description": "The id of the related record, or an object describing it when the caller may see it.",
             "nullable": true
           },
           "support_ticket": {
-            "type": "string",
-            "format": "uuid",
+            "description": "The id of the related record, or an object describing it when the caller may see it.",
             "nullable": true
           },
           "feature_request": {
-            "type": "string",
-            "format": "uuid",
+            "description": "The id of the related record, or an object describing it when the caller may see it.",
             "nullable": true
           },
           "provider": {
@@ -39322,7 +38498,15 @@
             "readOnly": true
           },
           "user": {
-            "type": "integer",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EmbeddedUser"
+              }
+            ],
+            "nullable": true
+          },
+          "app": {
+            "description": "Application this is about. Without it, the submission does not appear in any application's lists.",
             "nullable": true
           },
           "title": {
@@ -39340,7 +38524,11 @@
             "maxLength": 100
           },
           "assigned_to": {
-            "type": "integer",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EmbeddedUser"
+              }
+            ],
             "nullable": true
           },
           "created_at": {
@@ -39368,30 +38556,39 @@
           "tags": {
             "type": "array",
             "items": {
-              "type": "integer"
+              "$ref": "#/components/schemas/EmbeddedTag"
             }
           },
           "attachments": {
             "type": "array",
             "items": {
-              "type": "string",
-              "format": "uuid"
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/EmbeddedAttachment"
+                }
+              ]
             },
             "readOnly": true
           },
           "external_links": {
             "type": "array",
             "items": {
-              "type": "string",
-              "format": "uuid"
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/EmbeddedExternalLink"
+                }
+              ]
             },
             "readOnly": true
           },
           "notification_endpoints": {
             "type": "array",
             "items": {
-              "type": "string",
-              "format": "uuid"
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/EmbeddedNotificationEndpoint"
+                }
+              ]
             },
             "readOnly": true
           }
@@ -39416,7 +38613,15 @@
             "readOnly": true
           },
           "user": {
-            "type": "integer",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EmbeddedUser"
+              }
+            ],
+            "nullable": true
+          },
+          "app": {
+            "description": "Application this is about. Without it, the submission does not appear in any application's lists.",
             "nullable": true
           },
           "title": {
@@ -39431,7 +38636,11 @@
             "maxLength": 100
           },
           "assigned_to": {
-            "type": "integer",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EmbeddedUser"
+              }
+            ],
             "nullable": true
           },
           "created_at": {
@@ -39459,7 +38668,7 @@
           "tags": {
             "type": "array",
             "items": {
-              "type": "integer"
+              "$ref": "#/components/schemas/EmbeddedTag"
             }
           }
         },
@@ -39476,6 +38685,12 @@
           "user": {
             "type": "integer",
             "nullable": true
+          },
+          "app": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Application this is about. Without it, the submission does not appear in any application's lists."
           },
           "title": {
             "type": "string",
@@ -39530,18 +38745,15 @@
             "readOnly": true
           },
           "feedback_item": {
-            "type": "string",
-            "format": "uuid",
+            "description": "The id of the related record, or an object describing it when the caller may see it.",
             "nullable": true
           },
           "support_ticket": {
-            "type": "string",
-            "format": "uuid",
+            "description": "The id of the related record, or an object describing it when the caller may see it.",
             "nullable": true
           },
           "feature_request": {
-            "type": "string",
-            "format": "uuid",
+            "description": "The id of the related record, or an object describing it when the caller may see it.",
             "nullable": true
           },
           "file": {
@@ -39557,7 +38769,11 @@
             "readOnly": true
           },
           "uploaded_by": {
-            "type": "integer",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EmbeddedUser"
+              }
+            ],
             "nullable": true
           },
           "created_at": {
@@ -39614,11 +38830,23 @@
             "readOnly": true
           },
           "user": {
-            "type": "integer",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EmbeddedUser"
+              }
+            ],
+            "nullable": true
+          },
+          "app": {
+            "description": "Application this is about. Without it, the submission does not appear in any application's lists.",
             "nullable": true
           },
           "assigned_to": {
-            "type": "integer",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EmbeddedUser"
+              }
+            ],
             "nullable": true
           },
           "title": {
@@ -39647,7 +38875,7 @@
           "tags": {
             "type": "array",
             "items": {
-              "type": "integer"
+              "$ref": "#/components/schemas/EmbeddedTag"
             }
           },
           "attachments": {
@@ -39702,11 +38930,23 @@
             "readOnly": true
           },
           "user": {
-            "type": "integer",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EmbeddedUser"
+              }
+            ],
+            "nullable": true
+          },
+          "app": {
+            "description": "Application this is about. Without it, the submission does not appear in any application's lists.",
             "nullable": true
           },
           "assigned_to": {
-            "type": "integer",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EmbeddedUser"
+              }
+            ],
             "nullable": true
           },
           "title": {
@@ -39732,7 +38972,7 @@
           "tags": {
             "type": "array",
             "items": {
-              "type": "integer"
+              "$ref": "#/components/schemas/EmbeddedTag"
             }
           },
           "created_at": {
@@ -39759,6 +38999,12 @@
           "user": {
             "type": "integer",
             "nullable": true
+          },
+          "app": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Application this is about. Without it, the submission does not appear in any application's lists."
           },
           "assigned_to": {
             "type": "integer",
@@ -41810,18 +41056,15 @@
             "readOnly": true
           },
           "feedback_item": {
-            "type": "string",
-            "format": "uuid",
+            "description": "The id of the related record, or an object describing it when the caller may see it.",
             "nullable": true
           },
           "support_ticket": {
-            "type": "string",
-            "format": "uuid",
+            "description": "The id of the related record, or an object describing it when the caller may see it.",
             "nullable": true
           },
           "feature_request": {
-            "type": "string",
-            "format": "uuid",
+            "description": "The id of the related record, or an object describing it when the caller may see it.",
             "nullable": true
           },
           "channel_type": {
@@ -45175,6 +44418,12 @@
             "type": "integer",
             "nullable": true
           },
+          "app": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Application this is about. Without it, the submission does not appear in any application's lists."
+          },
           "title": {
             "type": "string",
             "minLength": 1,
@@ -45221,6 +44470,12 @@
           "user": {
             "type": "integer",
             "nullable": true
+          },
+          "app": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Application this is about. Without it, the submission does not appear in any application's lists."
           },
           "assigned_to": {
             "type": "integer",
@@ -45839,6 +45094,12 @@
         "properties": {
           "user": {
             "type": "integer"
+          },
+          "app": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Application this is about. Without it, the submission does not appear in any application's lists."
           },
           "title": {
             "type": "string",
@@ -47449,22 +46710,33 @@
       },
       "RegisterBuildRequestRequest": {
         "type": "object",
+        "description": "What a finalized build produced. A ``docker`` build needs ``image_repository`` and ``image_digest``; an\n``electron`` or ``play`` build needs ``artifact_sha256`` and at least one download link. The build's own\ndistribution decides; the body does not carry it.",
         "properties": {
           "image_repository": {
             "type": "string",
             "minLength": 1,
+            "description": "docker builds only, and required for them.",
             "pattern": "^[a-z0-9]+(?:[._-][a-z0-9]+)*(?::[0-9]+)?(?:/[a-z0-9]+(?:(?:[._]|__|-+)[a-z0-9]+)*)+$",
             "maxLength": 255
           },
           "image_digest": {
             "type": "string",
             "minLength": 1,
+            "description": "docker builds only, and required for them.",
             "pattern": "^sha256:[0-9a-f]{64}$",
             "maxLength": 128
           },
           "image_index_digest": {
             "type": "string",
             "nullable": true,
+            "description": "docker builds only.",
+            "pattern": "^sha256:[0-9a-f]{64}$",
+            "maxLength": 128
+          },
+          "artifact_sha256": {
+            "type": "string",
+            "minLength": 1,
+            "description": "SHA-256 of the build's main artifact. electron and play builds only, and required for them.",
             "pattern": "^sha256:[0-9a-f]{64}$",
             "maxLength": 128
           },
@@ -47487,12 +46759,11 @@
               "format": "uri",
               "maxLength": 500
             },
+            "description": "At least one for electron and play builds.",
             "maxItems": 50
           }
         },
         "required": [
-          "image_digest",
-          "image_repository",
           "release_link"
         ]
       },
@@ -48688,7 +47959,11 @@
             "readOnly": true
           },
           "user": {
-            "type": "integer"
+            "$ref": "#/components/schemas/EmbeddedUser"
+          },
+          "app": {
+            "description": "Application this is about. Without it, the submission does not appear in any application's lists.",
+            "nullable": true
           },
           "title": {
             "type": "string",
@@ -48708,41 +47983,53 @@
             "maxLength": 100
           },
           "assigned_to": {
-            "type": "integer",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EmbeddedUser"
+              }
+            ],
             "nullable": true
           },
           "build": {
-            "type": "string",
-            "format": "uuid",
+            "description": "The id of the related record, or an object describing it when the caller may see it.",
             "nullable": true
           },
           "tags": {
             "type": "array",
             "items": {
-              "type": "integer"
+              "$ref": "#/components/schemas/EmbeddedTag"
             }
           },
           "attachments": {
             "type": "array",
             "items": {
-              "type": "string",
-              "format": "uuid"
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/EmbeddedAttachment"
+                }
+              ]
             },
             "readOnly": true
           },
           "external_links": {
             "type": "array",
             "items": {
-              "type": "string",
-              "format": "uuid"
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/EmbeddedExternalLink"
+                }
+              ]
             },
             "readOnly": true
           },
           "notification_endpoints": {
             "type": "array",
             "items": {
-              "type": "string",
-              "format": "uuid"
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/EmbeddedNotificationEndpoint"
+                }
+              ]
             },
             "readOnly": true
           },
@@ -48784,7 +48071,11 @@
             "readOnly": true
           },
           "user": {
-            "type": "integer"
+            "$ref": "#/components/schemas/EmbeddedUser"
+          },
+          "app": {
+            "description": "Application this is about. Without it, the submission does not appear in any application's lists.",
+            "nullable": true
           },
           "title": {
             "type": "string",
@@ -48801,18 +48092,21 @@
             "maxLength": 100
           },
           "assigned_to": {
-            "type": "integer",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EmbeddedUser"
+              }
+            ],
             "nullable": true
           },
           "build": {
-            "type": "string",
-            "format": "uuid",
+            "description": "The id of the related record, or an object describing it when the caller may see it.",
             "nullable": true
           },
           "tags": {
             "type": "array",
             "items": {
-              "type": "integer"
+              "$ref": "#/components/schemas/EmbeddedTag"
             }
           },
           "created_at": {
@@ -48845,6 +48139,12 @@
         "properties": {
           "user": {
             "type": "integer"
+          },
+          "app": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Application this is about. Without it, the submission does not appear in any application's lists."
           },
           "title": {
             "type": "string",
@@ -48955,15 +48255,18 @@
             "readOnly": true
           },
           "app": {
-            "type": "string",
-            "format": "uuid"
+            "description": "The id of the related record, or an object describing it when the caller may see it."
           },
           "title": {
             "type": "string",
             "maxLength": 255
           },
           "user": {
-            "type": "integer",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EmbeddedUser"
+              }
+            ],
             "nullable": true
           },
           "content": {
@@ -49013,15 +48316,18 @@
             "readOnly": true
           },
           "app": {
-            "type": "string",
-            "format": "uuid"
+            "description": "The id of the related record, or an object describing it when the caller may see it."
           },
           "title": {
             "type": "string",
             "maxLength": 255
           },
           "user": {
-            "type": "integer",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EmbeddedUser"
+              }
+            ],
             "nullable": true
           },
           "content": {

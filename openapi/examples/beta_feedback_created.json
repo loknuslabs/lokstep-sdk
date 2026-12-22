@@ -1,0 +1,35 @@
+{
+  "id": "a8831359-a88b-428e-8f19-962e7c3cf73d",
+  "beta_program": "dc4ba722-15c2-49d9-b7f0-52c7ef5210b5",
+  "tester": "45135566-4eb5-4618-b7d0-bab377b497d2",
+  "program_tester": "e455857a-d5f6-4d87-82dc-497f6b9cf0d0",
+  "task_assignment": null,
+  "build": {
+    "id": "eed4a855-2f05-4410-9fcc-3e76fe36783d",
+    "status": "registered",
+    "version_number": "1.0.0",
+    "platform": "windows",
+    "track": "stable",
+    "component": "client",
+    "app": {
+      "id": "d93d4cf6-cfee-48af-990e-9acb324a5bba",
+      "name": "Test App",
+      "slug": "beta-app-cf469c4a",
+      "is_active": true
+    }
+  },
+  "feedback_type": "general_feedback",
+  "title": "UI glitch on settings page",
+  "description": "Toggle does not reflect saved state",
+  "severity": "medium",
+  "priority": "normal",
+  "status": "submitted",
+  "steps_to_reproduce": "",
+  "expected_behavior": "",
+  "actual_behavior": "",
+  "environment": {},
+  "is_public": false,
+  "resolved_at": null,
+  "created_at": "2026-12-22T21:26:27.700828",
+  "updated_at": "2026-12-22T21:26:27.700838"
+}

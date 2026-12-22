@@ -20,6 +20,8 @@ class PatchedSupportTicketRequest:
     """
     Attributes:
         user (int | Unset):
+        app (None | Unset | UUID): Application this is about. Without it, the submission does not appear in any
+            application's lists.
         title (str | Unset):
         description (str | Unset):
         ticket_status (TicketStatusEnum | Unset): * `open` - Open
@@ -38,6 +40,7 @@ class PatchedSupportTicketRequest:
     """
 
     user: int | Unset = UNSET
+    app: None | Unset | UUID = UNSET
     title: str | Unset = UNSET
     description: str | Unset = UNSET
     ticket_status: TicketStatusEnum | Unset = UNSET
@@ -51,6 +54,14 @@ class PatchedSupportTicketRequest:
 
     def to_dict(self) -> dict[str, Any]:
         user = self.user
+
+        app: None | str | Unset
+        if isinstance(self.app, Unset):
+            app = UNSET
+        elif isinstance(self.app, UUID):
+            app = str(self.app)
+        else:
+            app = self.app
 
         title = self.title
 
@@ -95,6 +106,8 @@ class PatchedSupportTicketRequest:
         field_dict.update({})
         if user is not UNSET:
             field_dict["user"] = user
+        if app is not UNSET:
+            field_dict["app"] = app
         if title is not UNSET:
             field_dict["title"] = title
         if description is not UNSET:
@@ -121,6 +134,12 @@ class PatchedSupportTicketRequest:
 
         if not isinstance(self.user, Unset):
             files.append(("user", (None, str(self.user).encode(), "text/plain")))
+
+        if not isinstance(self.app, Unset):
+            if isinstance(self.app, UUID):
+                files.append(("app", (None, str(self.app), "text/plain")))
+            else:
+                files.append(("app", (None, str(self.app).encode(), "text/plain")))
 
         if not isinstance(self.title, Unset):
             files.append(("title", (None, str(self.title).encode(), "text/plain")))
@@ -168,6 +187,23 @@ class PatchedSupportTicketRequest:
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         d = dict(src_dict)
         user = d.pop("user", UNSET)
+
+        def _parse_app(data: object) -> None | Unset | UUID:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, str):
+                    raise TypeError()
+                app_type_0 = UUID(data)
+
+                return app_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(None | Unset | UUID, data)
+
+        app = _parse_app(d.pop("app", UNSET))
 
         title = d.pop("title", UNSET)
 
@@ -228,6 +264,7 @@ class PatchedSupportTicketRequest:
 
         patched_support_ticket_request = cls(
             user=user,
+            app=app,
             title=title,
             description=description,
             ticket_status=ticket_status,

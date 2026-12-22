@@ -10,10 +10,27 @@ import io.loknuslabs.lokstep.core.LokSTEPConfig;
 import io.loknuslabs.lokstep.core.LokSTEPException;
 import io.loknuslabs.lokstep.core.LokSTEPLogger;
 import io.loknuslabs.lokstep.core.RegistrationClosedException;
+import io.loknuslabs.lokstep.generated.api.BetaFeedbackApi;
+import io.loknuslabs.lokstep.generated.api.DiscoverTestimonialApi;
+import io.loknuslabs.lokstep.generated.api.FeatureRequestApi;
+import io.loknuslabs.lokstep.generated.api.FeedbackItemApi;
+import io.loknuslabs.lokstep.generated.api.SupportTicketApi;
+import io.loknuslabs.lokstep.generated.model.BetaFeedback;
+import io.loknuslabs.lokstep.generated.model.BetaFeedbackRequest;
+import io.loknuslabs.lokstep.generated.model.FeatureRequest;
+import io.loknuslabs.lokstep.generated.model.FeatureRequestRequest;
+import io.loknuslabs.lokstep.generated.model.FeedbackItemRequest;
 import io.loknuslabs.lokstep.generated.model.RegisterUserRequest;
 import io.loknuslabs.lokstep.generated.model.RegistrationStatus;
+import io.loknuslabs.lokstep.generated.model.SupportTicketRequest;
+import io.loknuslabs.lokstep.generated.model.TestimonialRequest;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 import okhttp3.mockwebserver.MockResponse;
 import okhttp3.mockwebserver.MockWebServer;
@@ -47,7 +64,7 @@ class LokSTEPTest {
       RecordedRequest request = server.takeRequest();
       assertNull(request.getHeader("Authorization"));
       assertTrue(request.getPath().contains("app=" + APP_ID));
-      assertEquals("lokstep-sdk-java/1.0.0", request.getHeader("User-Agent"));
+      assertEquals("lokstep-sdk-java/1.1.0", request.getHeader("User-Agent"));
     }
   }
 
@@ -418,6 +435,105 @@ class LokSTEPTest {
       assertTrue(request.getPath().startsWith("/api/v1/apps/" + APP_ID + "/members/"));
       assertTrue(request.getBody().readUtf8().contains("dev@example.com"));
     }
+  }
+
+  @Test
+  void createsReturnTheCreatedObject() throws Exception {
+    try (MockWebServer server = new MockWebServer()) {
+      for (String name :
+          List.of(
+              "feature_request", "beta_feedback", "feedback_item", "support_ticket", "review")) {
+        server.enqueue(json(example(name + "_created")).setResponseCode(201));
+      }
+      server.start();
+      try (LokSTEP lokstep = client(server, LokSTEPConfig.builder(APP_ID).accessToken("jwt"))) {
+        FeatureRequest feature =
+            new FeatureRequestApi(lokstep.raw())
+                .v1FeatureRequestsCreate(
+                    new FeatureRequestRequest()
+                        .title("Dark mode support")
+                        .description("Please")
+                        .app(UUID.fromString(APP_ID)),
+                    null);
+        assertEquals("Dark mode support", feature.getTitle());
+        assertEquals("Tess", feature.getUser().getFirstName());
+        assertEquals("ui", feature.getTags().get(0).getName());
+        assertEquals(
+            OffsetDateTime.parse(createdAt("feature_request_created") + "Z"),
+            feature.getCreatedAt());
+
+        BetaFeedback report =
+            new BetaFeedbackApi(lokstep.raw())
+                .v1BetaTesterFeedbackCreate(
+                    new BetaFeedbackRequest()
+                        .title("UI glitch")
+                        .description("Toggle")
+                        .betaProgram(UUID.fromString(APP_ID)),
+                    null,
+                    null);
+        assertEquals("UI glitch on settings page", report.getTitle());
+        assertEquals("1.0.0", ((Map<?, ?>) report.getBuild()).get("version_number"));
+
+        assertEquals(
+            "Add keyboard shortcuts",
+            new FeedbackItemApi(lokstep.raw())
+                .v1FeedbackItemsCreate(
+                    new FeedbackItemRequest().title("Shortcuts").description("Please"), null)
+                .getTitle());
+        assertEquals(
+            "Login issue",
+            new SupportTicketApi(lokstep.raw())
+                .v1SupportTicketsCreate(
+                    new SupportTicketRequest().user(1).title("Login").description("Broken"), null)
+                .getTitle());
+        assertEquals(
+            "Tess",
+            new DiscoverTestimonialApi(lokstep.raw())
+                .v1MyDiscoverTestimonialsCreate(
+                    APP_ID,
+                    new TestimonialRequest()
+                        .app(UUID.fromString(APP_ID))
+                        .title("Great")
+                        .content("Works"),
+                    null)
+                .getUser()
+                .getFirstName());
+      }
+      String body = server.takeRequest().getBody().readUtf8();
+      assertTrue(body.contains("\"app\":\"" + APP_ID + "\""));
+    }
+  }
+
+  @Test
+  void listsReadDatesWithoutAnOffsetAsUtc() throws Exception {
+    try (MockWebServer server = new MockWebServer()) {
+      server.enqueue(json(example("public_build_list")));
+      server.enqueue(json(example("feedback_item_list")));
+      server.start();
+      try (LokSTEP lokstep = client(server, LokSTEPConfig.builder(APP_ID).accessToken("jwt"))) {
+        assertEquals(
+            0,
+            lokstep
+                .publicApi()
+                .changelog()
+                .list(null, null, null, null)
+                .getResults()
+                .get(0)
+                .getReleasedAt()
+                .getOffset()
+                .getTotalSeconds());
+        assertEquals(1, lokstep.feedback().list(null).getResults().size());
+      }
+    }
+  }
+
+  /** A real API response. See openapi/examples/README.md. */
+  private static String example(String name) throws Exception {
+    return Files.readString(Path.of("../../../openapi/examples", name + ".json"));
+  }
+
+  private static String createdAt(String name) throws Exception {
+    return example(name).split("\"created_at\": \"")[1].split("\"")[0];
   }
 
   private static LokSTEP client(MockWebServer server, LokSTEPConfig.Builder builder) {

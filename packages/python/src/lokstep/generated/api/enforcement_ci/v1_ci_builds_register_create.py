@@ -96,16 +96,28 @@ def sync_detailed(
     | RegisterBuildRequestRequest
     | Unset = UNSET,
 ) -> Response[Any | CIBuild]:
-    """Register a finalized CI build with its pushed image digests
+    """Register a finalized CI build with its image digests or artifact hash
 
      A route on one build (``<uuid:pk>``). The build's app is the app the CI credential must be trusted
     for.
 
     Args:
         id (UUID):
-        body (RegisterBuildRequestRequest):
-        body (RegisterBuildRequestRequest):
-        body (RegisterBuildRequestRequest):
+        body (RegisterBuildRequestRequest): What a finalized build produced. A ``docker`` build
+            needs ``image_repository`` and ``image_digest``; an
+            ``electron`` or ``play`` build needs ``artifact_sha256`` and at least one download link.
+            The build's own
+            distribution decides; the body does not carry it.
+        body (RegisterBuildRequestRequest): What a finalized build produced. A ``docker`` build
+            needs ``image_repository`` and ``image_digest``; an
+            ``electron`` or ``play`` build needs ``artifact_sha256`` and at least one download link.
+            The build's own
+            distribution decides; the body does not carry it.
+        body (RegisterBuildRequestRequest): What a finalized build produced. A ``docker`` build
+            needs ``image_repository`` and ``image_digest``; an
+            ``electron`` or ``play`` build needs ``artifact_sha256`` and at least one download link.
+            The build's own
+            distribution decides; the body does not carry it.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -136,16 +148,28 @@ def sync(
     | RegisterBuildRequestRequest
     | Unset = UNSET,
 ) -> Any | CIBuild | None:
-    """Register a finalized CI build with its pushed image digests
+    """Register a finalized CI build with its image digests or artifact hash
 
      A route on one build (``<uuid:pk>``). The build's app is the app the CI credential must be trusted
     for.
 
     Args:
         id (UUID):
-        body (RegisterBuildRequestRequest):
-        body (RegisterBuildRequestRequest):
-        body (RegisterBuildRequestRequest):
+        body (RegisterBuildRequestRequest): What a finalized build produced. A ``docker`` build
+            needs ``image_repository`` and ``image_digest``; an
+            ``electron`` or ``play`` build needs ``artifact_sha256`` and at least one download link.
+            The build's own
+            distribution decides; the body does not carry it.
+        body (RegisterBuildRequestRequest): What a finalized build produced. A ``docker`` build
+            needs ``image_repository`` and ``image_digest``; an
+            ``electron`` or ``play`` build needs ``artifact_sha256`` and at least one download link.
+            The build's own
+            distribution decides; the body does not carry it.
+        body (RegisterBuildRequestRequest): What a finalized build produced. A ``docker`` build
+            needs ``image_repository`` and ``image_digest``; an
+            ``electron`` or ``play`` build needs ``artifact_sha256`` and at least one download link.
+            The build's own
+            distribution decides; the body does not carry it.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -171,16 +195,28 @@ async def asyncio_detailed(
     | RegisterBuildRequestRequest
     | Unset = UNSET,
 ) -> Response[Any | CIBuild]:
-    """Register a finalized CI build with its pushed image digests
+    """Register a finalized CI build with its image digests or artifact hash
 
      A route on one build (``<uuid:pk>``). The build's app is the app the CI credential must be trusted
     for.
 
     Args:
         id (UUID):
-        body (RegisterBuildRequestRequest):
-        body (RegisterBuildRequestRequest):
-        body (RegisterBuildRequestRequest):
+        body (RegisterBuildRequestRequest): What a finalized build produced. A ``docker`` build
+            needs ``image_repository`` and ``image_digest``; an
+            ``electron`` or ``play`` build needs ``artifact_sha256`` and at least one download link.
+            The build's own
+            distribution decides; the body does not carry it.
+        body (RegisterBuildRequestRequest): What a finalized build produced. A ``docker`` build
+            needs ``image_repository`` and ``image_digest``; an
+            ``electron`` or ``play`` build needs ``artifact_sha256`` and at least one download link.
+            The build's own
+            distribution decides; the body does not carry it.
+        body (RegisterBuildRequestRequest): What a finalized build produced. A ``docker`` build
+            needs ``image_repository`` and ``image_digest``; an
+            ``electron`` or ``play`` build needs ``artifact_sha256`` and at least one download link.
+            The build's own
+            distribution decides; the body does not carry it.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -209,16 +245,28 @@ async def asyncio(
     | RegisterBuildRequestRequest
     | Unset = UNSET,
 ) -> Any | CIBuild | None:
-    """Register a finalized CI build with its pushed image digests
+    """Register a finalized CI build with its image digests or artifact hash
 
      A route on one build (``<uuid:pk>``). The build's app is the app the CI credential must be trusted
     for.
 
     Args:
         id (UUID):
-        body (RegisterBuildRequestRequest):
-        body (RegisterBuildRequestRequest):
-        body (RegisterBuildRequestRequest):
+        body (RegisterBuildRequestRequest): What a finalized build produced. A ``docker`` build
+            needs ``image_repository`` and ``image_digest``; an
+            ``electron`` or ``play`` build needs ``artifact_sha256`` and at least one download link.
+            The build's own
+            distribution decides; the body does not carry it.
+        body (RegisterBuildRequestRequest): What a finalized build produced. A ``docker`` build
+            needs ``image_repository`` and ``image_digest``; an
+            ``electron`` or ``play`` build needs ``artifact_sha256`` and at least one download link.
+            The build's own
+            distribution decides; the body does not carry it.
+        body (RegisterBuildRequestRequest): What a finalized build produced. A ``docker`` build
+            needs ``image_repository`` and ``image_digest``; an
+            ``electron`` or ``play`` build needs ``artifact_sha256`` and at least one download link.
+            The build's own
+            distribution decides; the body does not carry it.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.

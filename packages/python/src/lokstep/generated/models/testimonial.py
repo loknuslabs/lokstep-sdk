@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import datetime
 from collections.abc import Mapping
-from typing import Any, TypeVar, cast
+from typing import TYPE_CHECKING, Any, TypeVar, cast
 from uuid import UUID
 
 from attrs import define as _attrs_define
@@ -10,6 +10,10 @@ from attrs import field as _attrs_field
 
 from ..models.rating_enum import RatingEnum, check_rating_enum
 from ..types import UNSET, Unset
+
+if TYPE_CHECKING:
+    from ..models.embedded_user import EmbeddedUser
+
 
 T = TypeVar("T", bound="Testimonial")
 
@@ -19,12 +23,12 @@ class Testimonial:
     """
     Attributes:
         id (UUID):
-        app (UUID):
+        app (Any): The id of the related record, or an object describing it when the caller may see it.
         title (str):
         content (str):
         created_at (datetime.datetime):
         updated_at (datetime.datetime):
-        user (int | None | Unset):
+        user (EmbeddedUser | None | Unset):
         rating (RatingEnum | Unset): * `1` - 1
             * `2` - 2
             * `3` - 3
@@ -35,21 +39,23 @@ class Testimonial:
     """
 
     id: UUID
-    app: UUID
+    app: Any
     title: str
     content: str
     created_at: datetime.datetime
     updated_at: datetime.datetime
-    user: int | None | Unset = UNSET
+    user: EmbeddedUser | None | Unset = UNSET
     rating: RatingEnum | Unset = UNSET
     is_approved: bool | Unset = UNSET
     is_anonymous: bool | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
+        from ..models.embedded_user import EmbeddedUser  # noqa: PLC0415
+
         id = str(self.id)
 
-        app = str(self.app)
+        app = self.app
 
         title = self.title
 
@@ -59,9 +65,11 @@ class Testimonial:
 
         updated_at = self.updated_at.isoformat()
 
-        user: int | None | Unset
+        user: dict[str, Any] | None | Unset
         if isinstance(self.user, Unset):
             user = UNSET
+        elif isinstance(self.user, EmbeddedUser):
+            user = self.user.to_dict()
         else:
             user = self.user
 
@@ -98,10 +106,12 @@ class Testimonial:
 
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
+        from ..models.embedded_user import EmbeddedUser  # noqa: PLC0415
+
         d = dict(src_dict)
         id = UUID(d.pop("id"))
 
-        app = UUID(d.pop("app"))
+        app = d.pop("app")
 
         title = d.pop("title")
 
@@ -111,12 +121,20 @@ class Testimonial:
 
         updated_at = datetime.datetime.fromisoformat(d.pop("updated_at"))
 
-        def _parse_user(data: object) -> int | None | Unset:
+        def _parse_user(data: object) -> EmbeddedUser | None | Unset:
             if data is None:
                 return data
             if isinstance(data, Unset):
                 return data
-            return cast(int | None | Unset, data)
+            try:
+                if not isinstance(data, dict):
+                    raise TypeError()
+                user_type_1 = EmbeddedUser.from_dict(data)
+
+                return user_type_1
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(EmbeddedUser | None | Unset, data)
 
         user = _parse_user(d.pop("user", UNSET))
 

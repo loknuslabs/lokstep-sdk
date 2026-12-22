@@ -7,7 +7,6 @@ from ... import errors
 from ...client import AuthenticatedClient, Client
 from ...models.beta_program import BetaProgram
 from ...models.beta_program_request import BetaProgramRequest
-from ...models.paginated_beta_program_list import PaginatedBetaProgramList
 from ...types import UNSET, Response, Unset
 
 
@@ -47,12 +46,7 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx2.Response
-) -> BetaProgram | PaginatedBetaProgramList | None:
-    if response.status_code == 200:
-        response_200 = PaginatedBetaProgramList.from_dict(response.json())
-
-        return response_200
-
+) -> BetaProgram | None:
     if response.status_code == 201:
         response_201 = BetaProgram.from_dict(response.json())
 
@@ -66,7 +60,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx2.Response
-) -> Response[BetaProgram | PaginatedBetaProgramList]:
+) -> Response[BetaProgram]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -82,7 +76,7 @@ def sync_detailed(
     app: str | Unset = UNSET,
     organization: str | Unset = UNSET,
     page: int | Unset = UNSET,
-) -> Response[BetaProgram | PaginatedBetaProgramList]:
+) -> Response[BetaProgram]:
     """List or create beta programs (organization)
 
      ORGANIZATION: List beta programs for apps in organizations where you are owner, admin, or developer.
@@ -101,7 +95,7 @@ def sync_detailed(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[BetaProgram | PaginatedBetaProgramList]
+        Response[BetaProgram]
     """
 
     kwargs = _get_kwargs(
@@ -125,7 +119,7 @@ def sync(
     app: str | Unset = UNSET,
     organization: str | Unset = UNSET,
     page: int | Unset = UNSET,
-) -> BetaProgram | PaginatedBetaProgramList | None:
+) -> BetaProgram | None:
     """List or create beta programs (organization)
 
      ORGANIZATION: List beta programs for apps in organizations where you are owner, admin, or developer.
@@ -144,7 +138,7 @@ def sync(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        BetaProgram | PaginatedBetaProgramList
+        BetaProgram
     """
 
     return sync_detailed(
@@ -163,7 +157,7 @@ async def asyncio_detailed(
     app: str | Unset = UNSET,
     organization: str | Unset = UNSET,
     page: int | Unset = UNSET,
-) -> Response[BetaProgram | PaginatedBetaProgramList]:
+) -> Response[BetaProgram]:
     """List or create beta programs (organization)
 
      ORGANIZATION: List beta programs for apps in organizations where you are owner, admin, or developer.
@@ -182,7 +176,7 @@ async def asyncio_detailed(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[BetaProgram | PaginatedBetaProgramList]
+        Response[BetaProgram]
     """
 
     kwargs = _get_kwargs(
@@ -204,7 +198,7 @@ async def asyncio(
     app: str | Unset = UNSET,
     organization: str | Unset = UNSET,
     page: int | Unset = UNSET,
-) -> BetaProgram | PaginatedBetaProgramList | None:
+) -> BetaProgram | None:
     """List or create beta programs (organization)
 
      ORGANIZATION: List beta programs for apps in organizations where you are owner, admin, or developer.
@@ -223,7 +217,7 @@ async def asyncio(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        BetaProgram | PaginatedBetaProgramList
+        BetaProgram
     """
 
     return (

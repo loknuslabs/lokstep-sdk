@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import datetime
 from collections.abc import Mapping
-from typing import Any, TypeVar, cast
+from typing import TYPE_CHECKING, Any, TypeVar, cast
 from uuid import UUID
 
 from attrs import define as _attrs_define
@@ -12,6 +12,11 @@ from ..models.priority_e88_enum import PriorityE88Enum, check_priority_e88_enum
 from ..models.ticket_status_enum import TicketStatusEnum, check_ticket_status_enum
 from ..types import UNSET, Unset
 
+if TYPE_CHECKING:
+    from ..models.embedded_tag import EmbeddedTag
+    from ..models.embedded_user import EmbeddedUser
+
+
 T = TypeVar("T", bound="SupportTicketList")
 
 
@@ -20,10 +25,15 @@ class SupportTicketList:
     """
     Attributes:
         id (UUID):
-        user (int):
+        user (EmbeddedUser): Documents a user inside another response. Never used to build one.
+
+            Which fields are present depends on the viewer: staff get the account details, owners get their own account, and
+            everyone else gets the public profile.
         title (str):
         created_at (datetime.datetime):
         updated_at (datetime.datetime):
+        app (Any | Unset): Application this is about. Without it, the submission does not appear in any application's
+            lists.
         ticket_status (TicketStatusEnum | Unset): * `open` - Open
             * `in_progress` - In Progress
             * `resolved` - Resolved
@@ -33,36 +43,41 @@ class SupportTicketList:
             * `high` - High
             * `critical` - Critical
         category (str | Unset):
-        assigned_to (int | None | Unset):
-        build (None | Unset | UUID):
-        tags (list[int] | Unset):
+        assigned_to (EmbeddedUser | None | Unset):
+        build (Any | Unset): The id of the related record, or an object describing it when the caller may see it.
+        tags (list[EmbeddedTag] | Unset):
         ticket_link (None | str | Unset):
     """
 
     id: UUID
-    user: int
+    user: EmbeddedUser
     title: str
     created_at: datetime.datetime
     updated_at: datetime.datetime
+    app: Any | Unset = UNSET
     ticket_status: TicketStatusEnum | Unset = UNSET
     priority: PriorityE88Enum | Unset = UNSET
     category: str | Unset = UNSET
-    assigned_to: int | None | Unset = UNSET
-    build: None | Unset | UUID = UNSET
-    tags: list[int] | Unset = UNSET
+    assigned_to: EmbeddedUser | None | Unset = UNSET
+    build: Any | Unset = UNSET
+    tags: list[EmbeddedTag] | Unset = UNSET
     ticket_link: None | str | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
+        from ..models.embedded_user import EmbeddedUser  # noqa: PLC0415
+
         id = str(self.id)
 
-        user = self.user
+        user = self.user.to_dict()
 
         title = self.title
 
         created_at = self.created_at.isoformat()
 
         updated_at = self.updated_at.isoformat()
+
+        app = self.app
 
         ticket_status: str | Unset = UNSET
         if not isinstance(self.ticket_status, Unset):
@@ -74,23 +89,22 @@ class SupportTicketList:
 
         category = self.category
 
-        assigned_to: int | None | Unset
+        assigned_to: dict[str, Any] | None | Unset
         if isinstance(self.assigned_to, Unset):
             assigned_to = UNSET
+        elif isinstance(self.assigned_to, EmbeddedUser):
+            assigned_to = self.assigned_to.to_dict()
         else:
             assigned_to = self.assigned_to
 
-        build: None | str | Unset
-        if isinstance(self.build, Unset):
-            build = UNSET
-        elif isinstance(self.build, UUID):
-            build = str(self.build)
-        else:
-            build = self.build
+        build = self.build
 
-        tags: list[int] | Unset = UNSET
+        tags: list[dict[str, Any]] | Unset = UNSET
         if not isinstance(self.tags, Unset):
-            tags = self.tags
+            tags = []
+            for tags_item_data in self.tags:
+                tags_item = tags_item_data.to_dict()
+                tags.append(tags_item)
 
         ticket_link: None | str | Unset
         if isinstance(self.ticket_link, Unset):
@@ -109,6 +123,8 @@ class SupportTicketList:
                 "updated_at": updated_at,
             }
         )
+        if app is not UNSET:
+            field_dict["app"] = app
         if ticket_status is not UNSET:
             field_dict["ticket_status"] = ticket_status
         if priority is not UNSET:
@@ -128,16 +144,21 @@ class SupportTicketList:
 
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
+        from ..models.embedded_tag import EmbeddedTag  # noqa: PLC0415
+        from ..models.embedded_user import EmbeddedUser  # noqa: PLC0415
+
         d = dict(src_dict)
         id = UUID(d.pop("id"))
 
-        user = d.pop("user")
+        user = EmbeddedUser.from_dict(d.pop("user"))
 
         title = d.pop("title")
 
         created_at = datetime.datetime.fromisoformat(d.pop("created_at"))
 
         updated_at = datetime.datetime.fromisoformat(d.pop("updated_at"))
+
+        app = d.pop("app", UNSET)
 
         _ticket_status = d.pop("ticket_status", UNSET)
         ticket_status: TicketStatusEnum | Unset
@@ -155,33 +176,33 @@ class SupportTicketList:
 
         category = d.pop("category", UNSET)
 
-        def _parse_assigned_to(data: object) -> int | None | Unset:
-            if data is None:
-                return data
-            if isinstance(data, Unset):
-                return data
-            return cast(int | None | Unset, data)
-
-        assigned_to = _parse_assigned_to(d.pop("assigned_to", UNSET))
-
-        def _parse_build(data: object) -> None | Unset | UUID:
+        def _parse_assigned_to(data: object) -> EmbeddedUser | None | Unset:
             if data is None:
                 return data
             if isinstance(data, Unset):
                 return data
             try:
-                if not isinstance(data, str):
+                if not isinstance(data, dict):
                     raise TypeError()
-                build_type_0 = UUID(data)
+                assigned_to_type_1 = EmbeddedUser.from_dict(data)
 
-                return build_type_0
+                return assigned_to_type_1
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(None | Unset | UUID, data)
+            return cast(EmbeddedUser | None | Unset, data)
 
-        build = _parse_build(d.pop("build", UNSET))
+        assigned_to = _parse_assigned_to(d.pop("assigned_to", UNSET))
 
-        tags = cast(list[int], d.pop("tags", UNSET))
+        build = d.pop("build", UNSET)
+
+        _tags = d.pop("tags", UNSET)
+        tags: list[EmbeddedTag] | Unset = UNSET
+        if _tags is not UNSET:
+            tags = []
+            for tags_item_data in _tags:
+                tags_item = EmbeddedTag.from_dict(tags_item_data)
+
+                tags.append(tags_item)
 
         def _parse_ticket_link(data: object) -> None | str | Unset:
             if data is None:
@@ -198,6 +219,7 @@ class SupportTicketList:
             title=title,
             created_at=created_at,
             updated_at=updated_at,
+            app=app,
             ticket_status=ticket_status,
             priority=priority,
             category=category,

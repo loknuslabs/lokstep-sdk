@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import datetime
 from collections.abc import Mapping
-from typing import Any, TypeVar, cast
+from typing import Any, TypeVar
 from uuid import UUID
 
 from attrs import define as _attrs_define
@@ -22,9 +22,12 @@ class NotificationEndpoint:
         channel_type (ChannelTypeEnum): * `slack` - Slack
             * `discord` - Discord
         created_at (datetime.datetime):
-        feedback_item (None | Unset | UUID):
-        support_ticket (None | Unset | UUID):
-        feature_request (None | Unset | UUID):
+        feedback_item (Any | Unset): The id of the related record, or an object describing it when the caller may see
+            it.
+        support_ticket (Any | Unset): The id of the related record, or an object describing it when the caller may see
+            it.
+        feature_request (Any | Unset): The id of the related record, or an object describing it when the caller may see
+            it.
         webhook_url (str | Unset):
         channel_id (str | Unset):
         enabled (bool | Unset):
@@ -33,9 +36,9 @@ class NotificationEndpoint:
     id: UUID
     channel_type: ChannelTypeEnum
     created_at: datetime.datetime
-    feedback_item: None | Unset | UUID = UNSET
-    support_ticket: None | Unset | UUID = UNSET
-    feature_request: None | Unset | UUID = UNSET
+    feedback_item: Any | Unset = UNSET
+    support_ticket: Any | Unset = UNSET
+    feature_request: Any | Unset = UNSET
     webhook_url: str | Unset = UNSET
     channel_id: str | Unset = UNSET
     enabled: bool | Unset = UNSET
@@ -48,29 +51,11 @@ class NotificationEndpoint:
 
         created_at = self.created_at.isoformat()
 
-        feedback_item: None | str | Unset
-        if isinstance(self.feedback_item, Unset):
-            feedback_item = UNSET
-        elif isinstance(self.feedback_item, UUID):
-            feedback_item = str(self.feedback_item)
-        else:
-            feedback_item = self.feedback_item
+        feedback_item = self.feedback_item
 
-        support_ticket: None | str | Unset
-        if isinstance(self.support_ticket, Unset):
-            support_ticket = UNSET
-        elif isinstance(self.support_ticket, UUID):
-            support_ticket = str(self.support_ticket)
-        else:
-            support_ticket = self.support_ticket
+        support_ticket = self.support_ticket
 
-        feature_request: None | str | Unset
-        if isinstance(self.feature_request, Unset):
-            feature_request = UNSET
-        elif isinstance(self.feature_request, UUID):
-            feature_request = str(self.feature_request)
-        else:
-            feature_request = self.feature_request
+        feature_request = self.feature_request
 
         webhook_url = self.webhook_url
 
@@ -111,56 +96,11 @@ class NotificationEndpoint:
 
         created_at = datetime.datetime.fromisoformat(d.pop("created_at"))
 
-        def _parse_feedback_item(data: object) -> None | Unset | UUID:
-            if data is None:
-                return data
-            if isinstance(data, Unset):
-                return data
-            try:
-                if not isinstance(data, str):
-                    raise TypeError()
-                feedback_item_type_0 = UUID(data)
+        feedback_item = d.pop("feedback_item", UNSET)
 
-                return feedback_item_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(None | Unset | UUID, data)
+        support_ticket = d.pop("support_ticket", UNSET)
 
-        feedback_item = _parse_feedback_item(d.pop("feedback_item", UNSET))
-
-        def _parse_support_ticket(data: object) -> None | Unset | UUID:
-            if data is None:
-                return data
-            if isinstance(data, Unset):
-                return data
-            try:
-                if not isinstance(data, str):
-                    raise TypeError()
-                support_ticket_type_0 = UUID(data)
-
-                return support_ticket_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(None | Unset | UUID, data)
-
-        support_ticket = _parse_support_ticket(d.pop("support_ticket", UNSET))
-
-        def _parse_feature_request(data: object) -> None | Unset | UUID:
-            if data is None:
-                return data
-            if isinstance(data, Unset):
-                return data
-            try:
-                if not isinstance(data, str):
-                    raise TypeError()
-                feature_request_type_0 = UUID(data)
-
-                return feature_request_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(None | Unset | UUID, data)
-
-        feature_request = _parse_feature_request(d.pop("feature_request", UNSET))
+        feature_request = d.pop("feature_request", UNSET)
 
         webhook_url = d.pop("webhook_url", UNSET)
 

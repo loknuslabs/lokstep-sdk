@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from typing import Any, TypeVar, cast
+from uuid import UUID
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
@@ -22,6 +23,8 @@ class FeedbackItemRequest:
         title (str):
         description (str):
         user (int | None | Unset):
+        app (None | Unset | UUID): Application this is about. Without it, the submission does not appear in any
+            application's lists.
         assigned_to (int | None | Unset):
         feedback_type (FeedbackTypeCb4Enum | Unset): * `feedback` - Feedback
             * `support` - Support
@@ -44,6 +47,7 @@ class FeedbackItemRequest:
     title: str
     description: str
     user: int | None | Unset = UNSET
+    app: None | Unset | UUID = UNSET
     assigned_to: int | None | Unset = UNSET
     feedback_type: FeedbackTypeCb4Enum | Unset = UNSET
     status: Status4E4Enum | Unset = UNSET
@@ -63,6 +67,14 @@ class FeedbackItemRequest:
             user = UNSET
         else:
             user = self.user
+
+        app: None | str | Unset
+        if isinstance(self.app, Unset):
+            app = UNSET
+        elif isinstance(self.app, UUID):
+            app = str(self.app)
+        else:
+            app = self.app
 
         assigned_to: int | None | Unset
         if isinstance(self.assigned_to, Unset):
@@ -100,6 +112,8 @@ class FeedbackItemRequest:
         )
         if user is not UNSET:
             field_dict["user"] = user
+        if app is not UNSET:
+            field_dict["app"] = app
         if assigned_to is not UNSET:
             field_dict["assigned_to"] = assigned_to
         if feedback_type is not UNSET:
@@ -129,6 +143,12 @@ class FeedbackItemRequest:
                 files.append(("user", (None, str(self.user).encode(), "text/plain")))
             else:
                 files.append(("user", (None, str(self.user).encode(), "text/plain")))
+
+        if not isinstance(self.app, Unset):
+            if isinstance(self.app, UUID):
+                files.append(("app", (None, str(self.app), "text/plain")))
+            else:
+                files.append(("app", (None, str(self.app).encode(), "text/plain")))
 
         if not isinstance(self.assigned_to, Unset):
             if isinstance(self.assigned_to, int):
@@ -176,6 +196,23 @@ class FeedbackItemRequest:
 
         user = _parse_user(d.pop("user", UNSET))
 
+        def _parse_app(data: object) -> None | Unset | UUID:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, str):
+                    raise TypeError()
+                app_type_0 = UUID(data)
+
+                return app_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(None | Unset | UUID, data)
+
+        app = _parse_app(d.pop("app", UNSET))
+
         def _parse_assigned_to(data: object) -> int | None | Unset:
             if data is None:
                 return data
@@ -216,6 +253,7 @@ class FeedbackItemRequest:
             title=title,
             description=description,
             user=user,
+            app=app,
             assigned_to=assigned_to,
             feedback_type=feedback_type,
             status=status,

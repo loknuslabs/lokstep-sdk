@@ -1,0 +1,38 @@
+{
+  "id": "ed6d7c3c-c93d-47a4-8bd5-bcf44a74f7a1",
+  "user": {
+    "email": "tester@example.com",
+    "email_verified": false,
+    "first_name": "Tess",
+    "last_name": "",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-12-22T21:26:26.642203",
+    "groups": []
+  },
+  "app": {
+    "id": "d93d4cf6-cfee-48af-990e-9acb324a5bba",
+    "name": "Test App",
+    "slug": "beta-app-cf469c4a",
+    "is_active": true
+  },
+  "title": "Dark mode support",
+  "description": "Please add a dark mode toggle to the settings page.",
+  "priority": "medium",
+  "category": "ui",
+  "assigned_to": null,
+  "created_at": "2026-12-22T21:26:27.605718",
+  "updated_at": "2026-12-22T21:26:27.605735",
+  "request_status": "open",
+  "ticket_link": null,
+  "anonymous": false,
+  "tags": [
+    {
+      "id": 1,
+      "name": "ui"
+    }
+  ],
+  "attachments": [],
+  "external_links": [],
+  "notification_endpoints": []
+}

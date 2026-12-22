@@ -7,7 +7,6 @@ from ... import errors
 from ...client import AuthenticatedClient, Client
 from ...models.organization import Organization
 from ...models.organization_request import OrganizationRequest
-from ...models.paginated_organization_list import PaginatedOrganizationList
 from ...types import UNSET, Response, Unset
 
 
@@ -41,12 +40,7 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx2.Response
-) -> Organization | PaginatedOrganizationList | None:
-    if response.status_code == 200:
-        response_200 = PaginatedOrganizationList.from_dict(response.json())
-
-        return response_200
-
+) -> Organization | None:
     if response.status_code == 201:
         response_201 = Organization.from_dict(response.json())
 
@@ -60,7 +54,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx2.Response
-) -> Response[Organization | PaginatedOrganizationList]:
+) -> Response[Organization]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -74,7 +68,7 @@ def sync_detailed(
     client: AuthenticatedClient | Client,
     body: OrganizationRequest | OrganizationRequest | OrganizationRequest | Unset = UNSET,
     page: int | Unset = UNSET,
-) -> Response[Organization | PaginatedOrganizationList]:
+) -> Response[Organization]:
     """List or create organizations (non-admin)
 
      NON-ADMIN: List organizations where you are the owner or a member. Create a new organization by
@@ -91,7 +85,7 @@ def sync_detailed(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Organization | PaginatedOrganizationList]
+        Response[Organization]
     """
 
     kwargs = _get_kwargs(
@@ -111,7 +105,7 @@ def sync(
     client: AuthenticatedClient | Client,
     body: OrganizationRequest | OrganizationRequest | OrganizationRequest | Unset = UNSET,
     page: int | Unset = UNSET,
-) -> Organization | PaginatedOrganizationList | None:
+) -> Organization | None:
     """List or create organizations (non-admin)
 
      NON-ADMIN: List organizations where you are the owner or a member. Create a new organization by
@@ -128,7 +122,7 @@ def sync(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Organization | PaginatedOrganizationList
+        Organization
     """
 
     return sync_detailed(
@@ -143,7 +137,7 @@ async def asyncio_detailed(
     client: AuthenticatedClient | Client,
     body: OrganizationRequest | OrganizationRequest | OrganizationRequest | Unset = UNSET,
     page: int | Unset = UNSET,
-) -> Response[Organization | PaginatedOrganizationList]:
+) -> Response[Organization]:
     """List or create organizations (non-admin)
 
      NON-ADMIN: List organizations where you are the owner or a member. Create a new organization by
@@ -160,7 +154,7 @@ async def asyncio_detailed(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Organization | PaginatedOrganizationList]
+        Response[Organization]
     """
 
     kwargs = _get_kwargs(
@@ -178,7 +172,7 @@ async def asyncio(
     client: AuthenticatedClient | Client,
     body: OrganizationRequest | OrganizationRequest | OrganizationRequest | Unset = UNSET,
     page: int | Unset = UNSET,
-) -> Organization | PaginatedOrganizationList | None:
+) -> Organization | None:
     """List or create organizations (non-admin)
 
      NON-ADMIN: List organizations where you are the owner or a member. Create a new organization by
@@ -195,7 +189,7 @@ async def asyncio(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Organization | PaginatedOrganizationList
+        Organization
     """
 
     return (

@@ -9,7 +9,6 @@ from ... import errors
 from ...client import AuthenticatedClient, Client
 from ...models.app_subscription import AppSubscription
 from ...models.app_subscription_request import AppSubscriptionRequest
-from ...models.paginated_app_subscription_list import PaginatedAppSubscriptionList
 from ...types import UNSET, Response, Unset
 
 
@@ -51,12 +50,7 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx2.Response
-) -> AppSubscription | PaginatedAppSubscriptionList | None:
-    if response.status_code == 200:
-        response_200 = PaginatedAppSubscriptionList.from_dict(response.json())
-
-        return response_200
-
+) -> AppSubscription | None:
     if response.status_code == 201:
         response_201 = AppSubscription.from_dict(response.json())
 
@@ -70,7 +64,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx2.Response
-) -> Response[AppSubscription | PaginatedAppSubscriptionList]:
+) -> Response[AppSubscription]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -87,7 +81,7 @@ def sync_detailed(
     body: AppSubscriptionRequest | AppSubscriptionRequest | AppSubscriptionRequest | Unset = UNSET,
     page: int | Unset = UNSET,
     status: str | Unset = UNSET,
-) -> Response[AppSubscription | PaginatedAppSubscriptionList]:
+) -> Response[AppSubscription]:
     """List or create app subscriptions (admin only)
 
      ADMIN ONLY: List or create subscriptions for the selected application.
@@ -106,7 +100,7 @@ def sync_detailed(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[AppSubscription | PaginatedAppSubscriptionList]
+        Response[AppSubscription]
     """
 
     kwargs = _get_kwargs(
@@ -132,7 +126,7 @@ def sync(
     body: AppSubscriptionRequest | AppSubscriptionRequest | AppSubscriptionRequest | Unset = UNSET,
     page: int | Unset = UNSET,
     status: str | Unset = UNSET,
-) -> AppSubscription | PaginatedAppSubscriptionList | None:
+) -> AppSubscription | None:
     """List or create app subscriptions (admin only)
 
      ADMIN ONLY: List or create subscriptions for the selected application.
@@ -151,7 +145,7 @@ def sync(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        AppSubscription | PaginatedAppSubscriptionList
+        AppSubscription
     """
 
     return sync_detailed(
@@ -172,7 +166,7 @@ async def asyncio_detailed(
     body: AppSubscriptionRequest | AppSubscriptionRequest | AppSubscriptionRequest | Unset = UNSET,
     page: int | Unset = UNSET,
     status: str | Unset = UNSET,
-) -> Response[AppSubscription | PaginatedAppSubscriptionList]:
+) -> Response[AppSubscription]:
     """List or create app subscriptions (admin only)
 
      ADMIN ONLY: List or create subscriptions for the selected application.
@@ -191,7 +185,7 @@ async def asyncio_detailed(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[AppSubscription | PaginatedAppSubscriptionList]
+        Response[AppSubscription]
     """
 
     kwargs = _get_kwargs(
@@ -215,7 +209,7 @@ async def asyncio(
     body: AppSubscriptionRequest | AppSubscriptionRequest | AppSubscriptionRequest | Unset = UNSET,
     page: int | Unset = UNSET,
     status: str | Unset = UNSET,
-) -> AppSubscription | PaginatedAppSubscriptionList | None:
+) -> AppSubscription | None:
     """List or create app subscriptions (admin only)
 
      ADMIN ONLY: List or create subscriptions for the selected application.
@@ -234,7 +228,7 @@ async def asyncio(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        AppSubscription | PaginatedAppSubscriptionList
+        AppSubscription
     """
 
     return (

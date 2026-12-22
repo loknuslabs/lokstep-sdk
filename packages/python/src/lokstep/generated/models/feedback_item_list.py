@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import datetime
 from collections.abc import Mapping
-from typing import Any, TypeVar, cast
+from typing import TYPE_CHECKING, Any, TypeVar, cast
 from uuid import UUID
 
 from attrs import define as _attrs_define
@@ -12,6 +12,11 @@ from ..models.feedback_type_cb_4_enum import FeedbackTypeCb4Enum, check_feedback
 from ..models.priority_e88_enum import PriorityE88Enum, check_priority_e88_enum
 from ..models.status_4e4_enum import Status4E4Enum, check_status_4e4_enum
 from ..types import UNSET, Unset
+
+if TYPE_CHECKING:
+    from ..models.embedded_tag import EmbeddedTag
+    from ..models.embedded_user import EmbeddedUser
+
 
 T = TypeVar("T", bound="FeedbackItemList")
 
@@ -24,8 +29,10 @@ class FeedbackItemList:
         title (str):
         created_at (datetime.datetime):
         updated_at (datetime.datetime):
-        user (int | None | Unset):
-        assigned_to (int | None | Unset):
+        user (EmbeddedUser | None | Unset):
+        app (Any | Unset): Application this is about. Without it, the submission does not appear in any application's
+            lists.
+        assigned_to (EmbeddedUser | None | Unset):
         feedback_type (FeedbackTypeCb4Enum | Unset): * `feedback` - Feedback
             * `support` - Support
             * `feature_request` - Feature Request
@@ -41,24 +48,27 @@ class FeedbackItemList:
             * `critical` - Critical
         category (str | Unset):
         anonymous (bool | Unset):
-        tags (list[int] | Unset):
+        tags (list[EmbeddedTag] | Unset):
     """
 
     id: UUID
     title: str
     created_at: datetime.datetime
     updated_at: datetime.datetime
-    user: int | None | Unset = UNSET
-    assigned_to: int | None | Unset = UNSET
+    user: EmbeddedUser | None | Unset = UNSET
+    app: Any | Unset = UNSET
+    assigned_to: EmbeddedUser | None | Unset = UNSET
     feedback_type: FeedbackTypeCb4Enum | Unset = UNSET
     status: Status4E4Enum | Unset = UNSET
     priority: PriorityE88Enum | Unset = UNSET
     category: str | Unset = UNSET
     anonymous: bool | Unset = UNSET
-    tags: list[int] | Unset = UNSET
+    tags: list[EmbeddedTag] | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
+        from ..models.embedded_user import EmbeddedUser  # noqa: PLC0415
+
         id = str(self.id)
 
         title = self.title
@@ -67,15 +77,21 @@ class FeedbackItemList:
 
         updated_at = self.updated_at.isoformat()
 
-        user: int | None | Unset
+        user: dict[str, Any] | None | Unset
         if isinstance(self.user, Unset):
             user = UNSET
+        elif isinstance(self.user, EmbeddedUser):
+            user = self.user.to_dict()
         else:
             user = self.user
 
-        assigned_to: int | None | Unset
+        app = self.app
+
+        assigned_to: dict[str, Any] | None | Unset
         if isinstance(self.assigned_to, Unset):
             assigned_to = UNSET
+        elif isinstance(self.assigned_to, EmbeddedUser):
+            assigned_to = self.assigned_to.to_dict()
         else:
             assigned_to = self.assigned_to
 
@@ -95,9 +111,12 @@ class FeedbackItemList:
 
         anonymous = self.anonymous
 
-        tags: list[int] | Unset = UNSET
+        tags: list[dict[str, Any]] | Unset = UNSET
         if not isinstance(self.tags, Unset):
-            tags = self.tags
+            tags = []
+            for tags_item_data in self.tags:
+                tags_item = tags_item_data.to_dict()
+                tags.append(tags_item)
 
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
@@ -111,6 +130,8 @@ class FeedbackItemList:
         )
         if user is not UNSET:
             field_dict["user"] = user
+        if app is not UNSET:
+            field_dict["app"] = app
         if assigned_to is not UNSET:
             field_dict["assigned_to"] = assigned_to
         if feedback_type is not UNSET:
@@ -130,6 +151,9 @@ class FeedbackItemList:
 
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
+        from ..models.embedded_tag import EmbeddedTag  # noqa: PLC0415
+        from ..models.embedded_user import EmbeddedUser  # noqa: PLC0415
+
         d = dict(src_dict)
         id = UUID(d.pop("id"))
 
@@ -139,21 +163,39 @@ class FeedbackItemList:
 
         updated_at = datetime.datetime.fromisoformat(d.pop("updated_at"))
 
-        def _parse_user(data: object) -> int | None | Unset:
+        def _parse_user(data: object) -> EmbeddedUser | None | Unset:
             if data is None:
                 return data
             if isinstance(data, Unset):
                 return data
-            return cast(int | None | Unset, data)
+            try:
+                if not isinstance(data, dict):
+                    raise TypeError()
+                user_type_1 = EmbeddedUser.from_dict(data)
+
+                return user_type_1
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(EmbeddedUser | None | Unset, data)
 
         user = _parse_user(d.pop("user", UNSET))
 
-        def _parse_assigned_to(data: object) -> int | None | Unset:
+        app = d.pop("app", UNSET)
+
+        def _parse_assigned_to(data: object) -> EmbeddedUser | None | Unset:
             if data is None:
                 return data
             if isinstance(data, Unset):
                 return data
-            return cast(int | None | Unset, data)
+            try:
+                if not isinstance(data, dict):
+                    raise TypeError()
+                assigned_to_type_1 = EmbeddedUser.from_dict(data)
+
+                return assigned_to_type_1
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(EmbeddedUser | None | Unset, data)
 
         assigned_to = _parse_assigned_to(d.pop("assigned_to", UNSET))
 
@@ -182,7 +224,14 @@ class FeedbackItemList:
 
         anonymous = d.pop("anonymous", UNSET)
 
-        tags = cast(list[int], d.pop("tags", UNSET))
+        _tags = d.pop("tags", UNSET)
+        tags: list[EmbeddedTag] | Unset = UNSET
+        if _tags is not UNSET:
+            tags = []
+            for tags_item_data in _tags:
+                tags_item = EmbeddedTag.from_dict(tags_item_data)
+
+                tags.append(tags_item)
 
         feedback_item_list = cls(
             id=id,
@@ -190,6 +239,7 @@ class FeedbackItemList:
             created_at=created_at,
             updated_at=updated_at,
             user=user,
+            app=app,
             assigned_to=assigned_to,
             feedback_type=feedback_type,
             status=status,

@@ -57,6 +57,7 @@ class Build:
         image_repository (str):
         image_digest (None | str):
         image_index_digest (str):
+        artifact_sha256 (None | str):
         auth_method (str):
         source_repository (str):
         source_ref (str):
@@ -91,6 +92,7 @@ class Build:
     image_repository: str
     image_digest: None | str
     image_index_digest: str
+    artifact_sha256: None | str
     auth_method: str
     source_repository: str
     source_ref: str
@@ -143,6 +145,9 @@ class Build:
         image_digest = self.image_digest
 
         image_index_digest = self.image_index_digest
+
+        artifact_sha256: None | str
+        artifact_sha256 = self.artifact_sha256
 
         auth_method = self.auth_method
 
@@ -203,6 +208,7 @@ class Build:
                 "image_repository": image_repository,
                 "image_digest": image_digest,
                 "image_index_digest": image_index_digest,
+                "artifact_sha256": artifact_sha256,
                 "auth_method": auth_method,
                 "source_repository": source_repository,
                 "source_ref": source_ref,
@@ -270,6 +276,13 @@ class Build:
         image_digest = _parse_image_digest(d.pop("image_digest"))
 
         image_index_digest = d.pop("image_index_digest")
+
+        def _parse_artifact_sha256(data: object) -> None | str:
+            if data is None:
+                return data
+            return cast(None | str, data)
+
+        artifact_sha256 = _parse_artifact_sha256(d.pop("artifact_sha256"))
 
         auth_method = d.pop("auth_method")
 
@@ -350,6 +363,7 @@ class Build:
             image_repository=image_repository,
             image_digest=image_digest,
             image_index_digest=image_index_digest,
+            artifact_sha256=artifact_sha256,
             auth_method=auth_method,
             source_repository=source_repository,
             source_ref=source_ref,

@@ -1,9 +1,11 @@
 from typing import Literal
 
-DistributionEnum = Literal["docker"]
+DistributionEnum = Literal["docker", "electron", "play"]
 
 DISTRIBUTION_ENUM_VALUES: set[DistributionEnum] = {
     "docker",
+    "electron",
+    "play",
 }
 
 

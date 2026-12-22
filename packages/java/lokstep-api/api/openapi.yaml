@@ -5,10 +5,9 @@ info:
     name: Loknus Labs LLC
     url: https://loknuslabs.io
   license:
-    name: GNU General Public License v3.0
-    url: https://www.gnu.org/licenses/gpl-3.0.html
+    name: Proprietary
   title: LokStep API
-  version: 1.2.0
+  version: 1.4.0
 servers:
 - url: /
 paths:
@@ -1108,7 +1107,7 @@ paths:
       description: "NON-ADMIN: Fetch a list of active modules"
       operationId: v1_modules_list
       responses:
-        "201":
+        "200":
           content:
             application/json:
               schema:
@@ -1194,12 +1193,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/PaginatedOrganizationModuleList"
           description: ""
-        "201":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedOrganizationModuleList"
-          description: ""
       summary: List or create organization module assignments (non-admin)
       tags:
       - Applications
@@ -1239,12 +1232,6 @@ paths:
               $ref: "#/components/schemas/OrganizationModuleRequest"
         required: true
       responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedOrganizationModuleList"
-          description: ""
         "201":
           content:
             application/json:
@@ -1448,12 +1435,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/PaginatedOrganizationList"
           description: ""
-        "201":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedOrganizationList"
-          description: ""
       summary: List or create organizations (admin only)
       tags:
       - Organizations
@@ -1486,12 +1467,6 @@ paths:
               $ref: "#/components/schemas/OrganizationRequest"
         required: true
       responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedOrganizationList"
-          description: ""
         "201":
           content:
             application/json:
@@ -1991,12 +1966,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/PaginatedOrganizationMemberList"
           description: ""
-        "201":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedOrganizationMemberList"
-          description: ""
       summary: List or create organization members (admin only)
       tags:
       - Organizations
@@ -2036,12 +2005,6 @@ paths:
               $ref: "#/components/schemas/OrganizationMemberRequest"
         required: true
       responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedOrganizationMemberList"
-          description: ""
         "201":
           content:
             application/json:
@@ -2601,12 +2564,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/PaginatedOrganizationList"
           description: ""
-        "201":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedOrganizationList"
-          description: ""
       summary: List or create organizations (non-admin)
       tags:
       - Organizations
@@ -2639,12 +2596,6 @@ paths:
               $ref: "#/components/schemas/OrganizationRequest"
         required: true
       responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedOrganizationList"
-          description: ""
         "201":
           content:
             application/json:
@@ -2980,12 +2931,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/PaginatedAppList"
           description: ""
-        "201":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedAppList"
-          description: ""
       summary: List or create apps (non-admin)
       tags:
       - Applications
@@ -3025,12 +2970,6 @@ paths:
               $ref: "#/components/schemas/AppRequest"
         required: true
       responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedAppList"
-          description: ""
         "201":
           content:
             application/json:
@@ -3245,12 +3184,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/PaginatedOrganizationMemberList"
           description: ""
-        "201":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedOrganizationMemberList"
-          description: ""
       summary: List or create organization members (non-admin)
       tags:
       - Organizations
@@ -3290,12 +3223,6 @@ paths:
               $ref: "#/components/schemas/OrganizationMemberRequest"
         required: true
       responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedOrganizationMemberList"
-          description: ""
         "201":
           content:
             application/json:
@@ -4374,12 +4301,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/PaginatedBuildList"
           description: ""
-        "201":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedBuildList"
-          description: ""
       summary: List or create builds (non-admin)
       tags:
       - Builds
@@ -4428,12 +4349,6 @@ paths:
               $ref: "#/components/schemas/BuildRequest"
         required: true
       responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedBuildList"
-          description: ""
         "201":
           content:
             application/json:
@@ -4866,10 +4781,12 @@ paths:
   /api/v1/runtime/versions/check/:
     post:
       description: "Called anonymously by `lokstep-runtime` at startup when the signed\
-        \ manifest enables update checks. \"Newer\" means a more recently released,\
-        \ registered, non-revoked, CI-signed build of the same app, track, distribution,\
-        \ platform and architecture. An unknown, unregistered, unsigned or revoked\
-        \ `build_id` answers 404 `BUILD_IDENTITY_INVALID` (no detail on which)."
+        \ manifest enables update checks, and by web, desktop and mobile apps. Browsers\
+        \ may call it from any origin, without credentials. \"Newer\" means a more\
+        \ recently released, registered, non-revoked, CI-signed build of the same\
+        \ app, track, component, distribution, platform and architecture. An unknown,\
+        \ unregistered, unsigned or revoked `build_id` answers 404 `BUILD_IDENTITY_INVALID`\
+        \ (no detail on which)."
       operationId: v1_runtime_versions_check_create
       requestBody:
         content:
@@ -8253,7 +8170,7 @@ paths:
           description: Throttled
         "500":
           description: SIGNING_FAILED
-      summary: Register a finalized CI build with its pushed image digests
+      summary: Register a finalized CI build with its image digests or artifact hash
       tags:
       - Enforcement CI
       x-content-type: application/json
@@ -8405,12 +8322,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/PaginatedPaymentList"
           description: ""
-        "201":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedPaymentList"
-          description: ""
       summary: List or create payments (non-admin)
       tags:
       - Payments
@@ -8463,12 +8374,6 @@ paths:
               $ref: "#/components/schemas/PaymentRequest"
         required: true
       responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedPaymentList"
-          description: ""
         "201":
           content:
             application/json:
@@ -9721,12 +9626,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/PaginatedSubscriptionPlanList"
           description: ""
-        "201":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedSubscriptionPlanList"
-          description: ""
       summary: List or create subscription plans (non-admin)
       tags:
       - Subscriptions
@@ -9779,12 +9678,6 @@ paths:
               $ref: "#/components/schemas/SubscriptionPlanRequest"
         required: true
       responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedSubscriptionPlanList"
-          description: ""
         "201":
           content:
             application/json:
@@ -9996,12 +9889,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/PaginatedOrganizationSubscriptionList"
           description: ""
-        "201":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedOrganizationSubscriptionList"
-          description: ""
       summary: List or create organization subscriptions (non-admin)
       tags:
       - Subscriptions
@@ -10047,12 +9934,6 @@ paths:
               $ref: "#/components/schemas/OrganizationSubscriptionRequest"
         required: true
       responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedOrganizationSubscriptionList"
-          description: ""
         "201":
           content:
             application/json:
@@ -10272,12 +10153,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/PaginatedAppSubscriptionList"
           description: ""
-        "201":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedAppSubscriptionList"
-          description: ""
       summary: List or create app subscriptions (non-admin)
       tags:
       - Subscriptions
@@ -10330,12 +10205,6 @@ paths:
               $ref: "#/components/schemas/AppSubscriptionRequest"
         required: true
       responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedAppSubscriptionList"
-          description: ""
         "201":
           content:
             application/json:
@@ -10560,12 +10429,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/PaginatedSubscriptionPlanList"
           description: ""
-        "201":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedSubscriptionPlanList"
-          description: ""
       summary: List or create subscription plans (admin only)
       tags:
       - Subscriptions
@@ -10623,12 +10486,6 @@ paths:
               $ref: "#/components/schemas/SubscriptionPlanRequest"
         required: true
       responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedSubscriptionPlanList"
-          description: ""
         "201":
           content:
             application/json:
@@ -10834,12 +10691,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/PaginatedStripeAccountList"
           description: ""
-        "201":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedStripeAccountList"
-          description: ""
       summary: List or create Stripe Connect accounts (admin only)
       tags:
       - Stripe
@@ -10879,12 +10730,6 @@ paths:
               $ref: "#/components/schemas/StripeAccountConnectRequest"
         required: true
       responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedStripeAccountList"
-          description: ""
         "201":
           content:
             application/json:
@@ -11147,12 +10992,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/PaginatedOrganizationSubscriptionList"
           description: ""
-        "201":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedOrganizationSubscriptionList"
-          description: ""
       summary: List or create organization subscriptions (admin only)
       tags:
       - Subscriptions
@@ -11199,12 +11038,6 @@ paths:
               $ref: "#/components/schemas/OrganizationSubscriptionRequest"
         required: true
       responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedOrganizationSubscriptionList"
-          description: ""
         "201":
           content:
             application/json:
@@ -11476,12 +11309,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/PaginatedPaymentList"
           description: ""
-        "201":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedPaymentList"
-          description: ""
       summary: List or create payments (admin only)
       tags:
       - Payments
@@ -11542,12 +11369,6 @@ paths:
               $ref: "#/components/schemas/PaymentRequest"
         required: true
       responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedPaymentList"
-          description: ""
         "201":
           content:
             application/json:
@@ -12867,12 +12688,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/PaginatedRefundList"
           description: ""
-        "201":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedRefundList"
-          description: ""
       summary: List or create refunds (admin only)
       tags:
       - Payments
@@ -12927,12 +12742,6 @@ paths:
               $ref: "#/components/schemas/RefundRequest"
         required: true
       responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedRefundList"
-          description: ""
         "201":
           content:
             application/json:
@@ -13240,12 +13049,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/PaginatedAppSubscriptionList"
           description: ""
-        "201":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedAppSubscriptionList"
-          description: ""
       summary: List or create app subscriptions (admin only)
       tags:
       - Subscriptions
@@ -13299,12 +13102,6 @@ paths:
               $ref: "#/components/schemas/AppSubscriptionRequest"
         required: true
       responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedAppSubscriptionList"
-          description: ""
         "201":
           content:
             application/json:
@@ -13642,11 +13439,11 @@ paths:
         \ includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than,\
         \ less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple\
         \ properties within one filter are ORed. Allowed properties for this endpoint:\
-        \ `anonymous` (boolean), `assigned_to__email` (string), `category` (string),\
-        \ `created_at` (datetime), `feedback_type` (string), `priority` (string),\
-        \ `status` (string), `title` (string), `updated_at` (datetime), `user__email`\
-        \ (string). Optional `ordering` is one of `title`, `feedback_type`, `status`,\
-        \ `priority`, `category`, `anonymous`, `user__email`, `assigned_to__email`,\
+        \ `anonymous` (boolean), `app` (uuid), `assigned_to__email` (string), `category`\
+        \ (string), `created_at` (datetime), `feedback_type` (string), `priority`\
+        \ (string), `status` (string), `title` (string), `updated_at` (datetime),\
+        \ `user__email` (string). Optional `ordering` is one of `app`, `title`, `feedback_type`,\
+        \ `status`, `priority`, `category`, `anonymous`, `user__email`, `assigned_to__email`,\
         \ `created_at`, `updated_at`, with an optional leading `-`."
       operationId: v1_admin_organizations_apps_feedback_items_query_create
       parameters:
@@ -13856,12 +13653,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/PaginatedFeedbackItemListList"
           description: ""
-        "201":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedFeedbackItemList"
-          description: ""
       summary: List or create feedback items
       tags:
       - Feedback Item
@@ -13894,12 +13685,6 @@ paths:
               $ref: "#/components/schemas/FeedbackItemRequest"
         required: true
       responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedFeedbackItemListList"
-          description: ""
         "201":
           content:
             application/json:
@@ -13919,11 +13704,11 @@ paths:
         \ includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than,\
         \ less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple\
         \ properties within one filter are ORed. Allowed properties for this endpoint:\
-        \ `anonymous` (boolean), `assigned_to__email` (string), `category` (string),\
-        \ `created_at` (datetime), `feedback_type` (string), `priority` (string),\
-        \ `status` (string), `title` (string), `updated_at` (datetime), `user__email`\
-        \ (string). Optional `ordering` is one of `title`, `feedback_type`, `status`,\
-        \ `priority`, `category`, `anonymous`, `user__email`, `assigned_to__email`,\
+        \ `anonymous` (boolean), `app` (uuid), `assigned_to__email` (string), `category`\
+        \ (string), `created_at` (datetime), `feedback_type` (string), `priority`\
+        \ (string), `status` (string), `title` (string), `updated_at` (datetime),\
+        \ `user__email` (string). Optional `ordering` is one of `app`, `title`, `feedback_type`,\
+        \ `status`, `priority`, `category`, `anonymous`, `user__email`, `assigned_to__email`,\
         \ `created_at`, `updated_at`, with an optional leading `-`."
       operationId: v1_feedback_items_query_create
       parameters:
@@ -14058,11 +13843,12 @@ paths:
         \ includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than,\
         \ less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple\
         \ properties within one filter are ORed. Allowed properties for this endpoint:\
-        \ `assigned_to__email` (string), `category` (string), `created_at` (datetime),\
-        \ `priority` (string), `ticket_status` (string), `title` (string), `updated_at`\
-        \ (datetime), `user__email` (string). Optional `ordering` is one of `title`,\
-        \ `ticket_status`, `priority`, `category`, `user__email`, `assigned_to__email`,\
-        \ `created_at`, `updated_at`, with an optional leading `-`."
+        \ `app` (uuid), `assigned_to__email` (string), `category` (string), `created_at`\
+        \ (datetime), `priority` (string), `ticket_status` (string), `title` (string),\
+        \ `updated_at` (datetime), `user__email` (string). Optional `ordering` is\
+        \ one of `app`, `title`, `ticket_status`, `priority`, `category`, `user__email`,\
+        \ `assigned_to__email`, `created_at`, `updated_at`, with an optional leading\
+        \ `-`."
       operationId: v1_admin_organizations_apps_support_tickets_query_create
       parameters:
       - explode: false
@@ -14271,12 +14057,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/PaginatedSupportTicketListList"
           description: ""
-        "201":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedSupportTicketList"
-          description: ""
       summary: List or create support tickets
       tags:
       - Support Ticket
@@ -14309,12 +14089,6 @@ paths:
               $ref: "#/components/schemas/SupportTicketRequest"
         required: true
       responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedSupportTicketListList"
-          description: ""
         "201":
           content:
             application/json:
@@ -14334,11 +14108,12 @@ paths:
         \ includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than,\
         \ less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple\
         \ properties within one filter are ORed. Allowed properties for this endpoint:\
-        \ `assigned_to__email` (string), `category` (string), `created_at` (datetime),\
-        \ `priority` (string), `ticket_status` (string), `title` (string), `updated_at`\
-        \ (datetime), `user__email` (string). Optional `ordering` is one of `title`,\
-        \ `ticket_status`, `priority`, `category`, `user__email`, `assigned_to__email`,\
-        \ `created_at`, `updated_at`, with an optional leading `-`."
+        \ `app` (uuid), `assigned_to__email` (string), `category` (string), `created_at`\
+        \ (datetime), `priority` (string), `ticket_status` (string), `title` (string),\
+        \ `updated_at` (datetime), `user__email` (string). Optional `ordering` is\
+        \ one of `app`, `title`, `ticket_status`, `priority`, `category`, `user__email`,\
+        \ `assigned_to__email`, `created_at`, `updated_at`, with an optional leading\
+        \ `-`."
       operationId: v1_support_tickets_query_create
       parameters:
       - description: A page number within the paginated result set.
@@ -14472,12 +14247,12 @@ paths:
         \ includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than,\
         \ less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple\
         \ properties within one filter are ORed. Allowed properties for this endpoint:\
-        \ `anonymous` (boolean), `assigned_to__email` (string), `category` (string),\
-        \ `created_at` (datetime), `priority` (string), `request_status` (string),\
-        \ `title` (string), `updated_at` (datetime), `user__email` (string). Optional\
-        \ `ordering` is one of `title`, `request_status`, `priority`, `category`,\
-        \ `anonymous`, `user__email`, `assigned_to__email`, `created_at`, `updated_at`,\
-        \ with an optional leading `-`."
+        \ `anonymous` (boolean), `app` (uuid), `assigned_to__email` (string), `category`\
+        \ (string), `created_at` (datetime), `priority` (string), `request_status`\
+        \ (string), `title` (string), `updated_at` (datetime), `user__email` (string).\
+        \ Optional `ordering` is one of `app`, `title`, `request_status`, `priority`,\
+        \ `category`, `anonymous`, `user__email`, `assigned_to__email`, `created_at`,\
+        \ `updated_at`, with an optional leading `-`."
       operationId: v1_admin_organizations_apps_feature_requests_query_create
       parameters:
       - explode: false
@@ -14686,12 +14461,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/PaginatedFeatureRequestListList"
           description: ""
-        "201":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedFeatureRequestList"
-          description: ""
       summary: List or create feature requests
       tags:
       - Feature Request
@@ -14724,12 +14493,6 @@ paths:
               $ref: "#/components/schemas/FeatureRequestRequest"
         required: true
       responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedFeatureRequestListList"
-          description: ""
         "201":
           content:
             application/json:
@@ -14749,12 +14512,12 @@ paths:
         \ includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than,\
         \ less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple\
         \ properties within one filter are ORed. Allowed properties for this endpoint:\
-        \ `anonymous` (boolean), `assigned_to__email` (string), `category` (string),\
-        \ `created_at` (datetime), `priority` (string), `request_status` (string),\
-        \ `title` (string), `updated_at` (datetime), `user__email` (string). Optional\
-        \ `ordering` is one of `title`, `request_status`, `priority`, `category`,\
-        \ `anonymous`, `user__email`, `assigned_to__email`, `created_at`, `updated_at`,\
-        \ with an optional leading `-`."
+        \ `anonymous` (boolean), `app` (uuid), `assigned_to__email` (string), `category`\
+        \ (string), `created_at` (datetime), `priority` (string), `request_status`\
+        \ (string), `title` (string), `updated_at` (datetime), `user__email` (string).\
+        \ Optional `ordering` is one of `app`, `title`, `request_status`, `priority`,\
+        \ `category`, `anonymous`, `user__email`, `assigned_to__email`, `created_at`,\
+        \ `updated_at`, with an optional leading `-`."
       operationId: v1_feature_requests_query_create
       parameters:
       - description: A page number within the paginated result set.
@@ -14876,12 +14639,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/PaginatedBetaProgramList"
           description: ""
-        "201":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedBetaProgramList"
-          description: ""
       summary: List or create beta programs (admin only)
       tags:
       - Beta Program
@@ -14928,12 +14685,6 @@ paths:
               $ref: "#/components/schemas/BetaProgramRequest"
         required: true
       responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedBetaProgramList"
-          description: ""
         "201":
           content:
             application/json:
@@ -15454,12 +15205,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/PaginatedBetaBuildList"
           description: ""
-        "201":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedBetaBuildList"
-          description: ""
       summary: List or create beta builds (admin only)
       tags:
       - Beta Build
@@ -15514,12 +15259,6 @@ paths:
               $ref: "#/components/schemas/BetaBuildRequest"
         required: true
       responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedBetaBuildList"
-          description: ""
         "201":
           content:
             application/json:
@@ -15828,12 +15567,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/PaginatedBetaTesterList"
           description: ""
-        "201":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedBetaTesterList"
-          description: ""
       summary: List or create beta testers (admin only)
       tags:
       - Beta Tester
@@ -15888,12 +15621,6 @@ paths:
               $ref: "#/components/schemas/BetaTesterRequest"
         required: true
       responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedBetaTesterList"
-          description: ""
         "201":
           content:
             application/json:
@@ -16203,12 +15930,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/PaginatedBetaInvitationList"
           description: ""
-        "201":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedBetaInvitationList"
-          description: ""
       summary: List or create beta invitations (admin only)
       tags:
       - Beta Invitation
@@ -16263,12 +15984,6 @@ paths:
               $ref: "#/components/schemas/BetaInvitationRequest"
         required: true
       responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedBetaInvitationList"
-          description: ""
         "201":
           content:
             application/json:
@@ -16576,12 +16291,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/PaginatedBetaTaskList"
           description: ""
-        "201":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedBetaTaskList"
-          description: ""
       summary: List or create beta tasks (admin only)
       tags:
       - Beta Task
@@ -16636,12 +16345,6 @@ paths:
               $ref: "#/components/schemas/BetaTaskRequest"
         required: true
       responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedBetaTaskList"
-          description: ""
         "201":
           content:
             application/json:
@@ -16959,12 +16662,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/PaginatedBetaTaskAssignmentList"
           description: ""
-        "201":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedBetaTaskAssignmentList"
-          description: ""
       summary: List or create beta task assignments (admin only)
       tags:
       - Beta Task Assignment
@@ -17026,12 +16723,6 @@ paths:
               $ref: "#/components/schemas/BetaTaskAssignmentRequest"
         required: true
       responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedBetaTaskAssignmentList"
-          description: ""
         "201":
           content:
             application/json:
@@ -17339,12 +17030,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/PaginatedBetaFeedbackList"
           description: ""
-        "201":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedBetaFeedbackList"
-          description: ""
       summary: List or create beta feedback (admin only)
       tags:
       - Beta Feedback
@@ -17399,12 +17084,6 @@ paths:
               $ref: "#/components/schemas/BetaFeedbackRequest"
         required: true
       responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedBetaFeedbackList"
-          description: ""
         "201":
           content:
             application/json:
@@ -17714,12 +17393,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/PaginatedBetaFeedbackAttachmentList"
           description: ""
-        "201":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedBetaFeedbackAttachmentList"
-          description: ""
       summary: List or create beta feedback attachments (admin only)
       tags:
       - Beta Feedback Attachment
@@ -17774,12 +17447,6 @@ paths:
               $ref: "#/components/schemas/BetaFeedbackAttachmentRequest"
         required: true
       responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedBetaFeedbackAttachmentList"
-          description: ""
         "201":
           content:
             application/json:
@@ -17985,12 +17652,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/PaginatedBetaTesterActivityList"
           description: ""
-        "201":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedBetaTesterActivityList"
-          description: ""
       summary: List or create beta tester activity (admin only)
       tags:
       - Beta Tester Activity
@@ -18052,12 +17713,6 @@ paths:
               $ref: "#/components/schemas/BetaTesterActivityRequest"
         required: true
       responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedBetaTesterActivityList"
-          description: ""
         "201":
           content:
             application/json:
@@ -18249,12 +17904,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/PaginatedBetaProgramList"
           description: ""
-        "201":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedBetaProgramList"
-          description: ""
       summary: List or create beta programs (organization)
       tags:
       - Beta Program
@@ -18301,12 +17950,6 @@ paths:
               $ref: "#/components/schemas/BetaProgramRequest"
         required: true
       responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedBetaProgramList"
-          description: ""
         "201":
           content:
             application/json:
@@ -18814,12 +18457,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/PaginatedBetaBuildList"
           description: ""
-        "201":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedBetaBuildList"
-          description: ""
       summary: List or create beta builds (organization)
       tags:
       - Beta Build
@@ -18856,12 +18493,6 @@ paths:
               $ref: "#/components/schemas/BetaBuildRequest"
         required: true
       responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedBetaBuildList"
-          description: ""
         "201":
           content:
             application/json:
@@ -19143,12 +18774,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/PaginatedBetaTesterList"
           description: ""
-        "201":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedBetaTesterList"
-          description: ""
       summary: List or create beta testers (organization)
       tags:
       - Beta Tester
@@ -19185,12 +18810,6 @@ paths:
               $ref: "#/components/schemas/BetaTesterRequest"
         required: true
       responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedBetaTesterList"
-          description: ""
         "201":
           content:
             application/json:
@@ -19489,12 +19108,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/PaginatedBetaInvitationList"
           description: ""
-        "201":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedBetaInvitationList"
-          description: ""
       summary: List or create beta invitations (organization)
       tags:
       - Beta Invitation
@@ -19531,12 +19144,6 @@ paths:
               $ref: "#/components/schemas/BetaInvitationRequest"
         required: true
       responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedBetaInvitationList"
-          description: ""
         "201":
           content:
             application/json:
@@ -19908,12 +19515,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/PaginatedBetaTaskList"
           description: ""
-        "201":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedBetaTaskList"
-          description: ""
       summary: List or create beta tasks (organization)
       tags:
       - Beta Task
@@ -19950,12 +19551,6 @@ paths:
               $ref: "#/components/schemas/BetaTaskRequest"
         required: true
       responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedBetaTaskList"
-          description: ""
         "201":
           content:
             application/json:
@@ -20355,12 +19950,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/PaginatedBetaTaskAssignmentList"
           description: ""
-        "201":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedBetaTaskAssignmentList"
-          description: ""
       summary: List or create beta task assignments (organization)
       tags:
       - Beta Task Assignment
@@ -20404,12 +19993,6 @@ paths:
               $ref: "#/components/schemas/BetaTaskAssignmentRequest"
         required: true
       responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedBetaTaskAssignmentList"
-          description: ""
         "201":
           content:
             application/json:
@@ -21256,12 +20839,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/PaginatedBetaFeedbackList"
           description: ""
-        "201":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedBetaFeedbackList"
-          description: ""
       summary: List or create beta feedback (tester)
       tags:
       - Beta Feedback
@@ -21298,12 +20875,6 @@ paths:
               $ref: "#/components/schemas/BetaFeedbackRequest"
         required: true
       responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedBetaFeedbackList"
-          description: ""
         "201":
           content:
             application/json:
@@ -21487,12 +21058,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/PaginatedBetaFeedbackAttachmentList"
           description: ""
-        "201":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedBetaFeedbackAttachmentList"
-          description: ""
       summary: List or create beta feedback attachments (tester)
       tags:
       - Beta Feedback Attachment
@@ -21529,12 +21094,6 @@ paths:
               $ref: "#/components/schemas/BetaFeedbackAttachmentRequest"
         required: true
       responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedBetaFeedbackAttachmentList"
-          description: ""
         "201":
           content:
             application/json:
@@ -21825,12 +21384,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/PaginatedBlogPostListList"
           description: ""
-        "201":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedBlogPostList"
-          description: ""
       summary: List or create blog posts (admin only)
       tags:
       - Discover Blog Post
@@ -21892,12 +21445,6 @@ paths:
               $ref: "#/components/schemas/BlogPostRequest"
         required: true
       responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedBlogPostListList"
-          description: ""
         "201":
           content:
             application/json:
@@ -22212,12 +21759,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/PaginatedTestimonialListList"
           description: ""
-        "201":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedTestimonialList"
-          description: ""
       summary: List or create testimonials (admin only)
       tags:
       - Discover Testimonial
@@ -22279,12 +21820,6 @@ paths:
               $ref: "#/components/schemas/TestimonialRequest"
         required: true
       responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedTestimonialListList"
-          description: ""
         "201":
           content:
             application/json:
@@ -22600,12 +22135,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/PaginatedNewsletterListList"
           description: ""
-        "201":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedNewsletterList"
-          description: ""
       summary: List or create newsletters (admin only)
       tags:
       - Discover Newsletter
@@ -22667,12 +22196,6 @@ paths:
               $ref: "#/components/schemas/NewsletterRequest"
         required: true
       responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedNewsletterListList"
-          description: ""
         "201":
           content:
             application/json:
@@ -22987,12 +22510,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/PaginatedNewsletterSubscriberList"
           description: ""
-        "201":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedNewsletterSubscriberList"
-          description: ""
       summary: List or create newsletter subscribers (admin only)
       tags:
       - Discover Newsletter Subscriber
@@ -23054,12 +22571,6 @@ paths:
               $ref: "#/components/schemas/NewsletterSubscriberRequest"
         required: true
       responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedNewsletterSubscriberList"
-          description: ""
         "201":
           content:
             application/json:
@@ -23373,12 +22884,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/PaginatedFAQList"
           description: ""
-        "201":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedFAQList"
-          description: ""
       summary: List or create FAQs (admin only)
       tags:
       - Discover FAQ
@@ -23440,12 +22945,6 @@ paths:
               $ref: "#/components/schemas/FAQRequest"
         required: true
       responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedFAQList"
-          description: ""
         "201":
           content:
             application/json:
@@ -23742,12 +23241,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/PaginatedBlogPostListList"
           description: ""
-        "201":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedBlogPostList"
-          description: ""
       summary: List or create blog posts (organization)
       tags:
       - Discover Blog Post
@@ -23791,12 +23284,6 @@ paths:
               $ref: "#/components/schemas/BlogPostRequest"
         required: true
       responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedBlogPostListList"
-          description: ""
         "201":
           content:
             application/json:
@@ -24071,12 +23558,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/PaginatedTestimonialListList"
           description: ""
-        "201":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedTestimonialList"
-          description: ""
       summary: List or create testimonials (organization)
       tags:
       - Discover Testimonial
@@ -24120,12 +23601,6 @@ paths:
               $ref: "#/components/schemas/TestimonialRequest"
         required: true
       responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedTestimonialListList"
-          description: ""
         "201":
           content:
             application/json:
@@ -24329,12 +23804,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/PaginatedTestimonialListList"
           description: ""
-        "201":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedTestimonialList"
-          description: ""
       summary: List or submit a testimonial (authenticated user)
       tags:
       - Discover Testimonial
@@ -24372,12 +23841,6 @@ paths:
               $ref: "#/components/schemas/TestimonialRequest"
         required: true
       responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedTestimonialListList"
-          description: ""
         "201":
           content:
             application/json:
@@ -24617,12 +24080,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/PaginatedNewsletterListList"
           description: ""
-        "201":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedNewsletterList"
-          description: ""
       summary: List or create newsletters (organization)
       tags:
       - Discover Newsletter
@@ -24666,12 +24123,6 @@ paths:
               $ref: "#/components/schemas/NewsletterRequest"
         required: true
       responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedNewsletterListList"
-          description: ""
         "201":
           content:
             application/json:
@@ -24946,12 +24397,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/PaginatedNewsletterSubscriberList"
           description: ""
-        "201":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedNewsletterSubscriberList"
-          description: ""
       summary: List or create newsletter subscribers (organization)
       tags:
       - Discover Newsletter Subscriber
@@ -24995,12 +24440,6 @@ paths:
               $ref: "#/components/schemas/NewsletterSubscriberRequest"
         required: true
       responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedNewsletterSubscriberList"
-          description: ""
         "201":
           content:
             application/json:
@@ -25306,12 +24745,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/PaginatedFAQList"
           description: ""
-        "201":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedFAQList"
-          description: ""
       summary: List or create FAQs (organization)
       tags:
       - Discover FAQ
@@ -25355,12 +24788,6 @@ paths:
               $ref: "#/components/schemas/FAQRequest"
         required: true
       responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PaginatedFAQList"
-          description: ""
         "201":
           content:
             application/json:
@@ -28079,6 +27506,7 @@ components:
           image_repository: image_repository
           image_digest: image_digest
           image_index_digest: image_index_digest
+          artifact_sha256: artifact_sha256
           auth_method: auth_method
           source_repository: source_repository
           source_ref: source_ref
@@ -28111,6 +27539,7 @@ components:
           image_repository: image_repository
           image_digest: image_digest
           image_index_digest: image_index_digest
+          artifact_sha256: artifact_sha256
           auth_method: auth_method
           source_repository: source_repository
           source_ref: source_ref
@@ -29598,11 +29027,11 @@ components:
     BetaFeedback:
       example:
         id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-        beta_program: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-        tester: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-        program_tester: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-        task_assignment: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-        build: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        beta_program: ""
+        tester: ""
+        program_tester: ""
+        task_assignment: ""
+        build: ""
         feedback_type: bug
         title: title
         description: description
@@ -29623,25 +29052,25 @@ components:
           readOnly: true
           type: string
         beta_program:
-          format: uuid
-          type: string
+          description: "The id of the related record, or an object describing it when\
+            \ the caller may see it."
         tester:
-          format: uuid
+          description: "The id of the related record, or an object describing it when\
+            \ the caller may see it."
           nullable: true
-          type: string
         program_tester:
-          format: uuid
+          description: "The id of the related record, or an object describing it when\
+            \ the caller may see it."
           nullable: true
           readOnly: true
-          type: string
         task_assignment:
-          format: uuid
+          description: "The id of the related record, or an object describing it when\
+            \ the caller may see it."
           nullable: true
-          type: string
         build:
-          format: uuid
+          description: "The id of the related record, or an object describing it when\
+            \ the caller may see it."
           nullable: true
-          type: string
         feedback_type:
           $ref: "#/components/schemas/BetaFeedbackFeedbackTypeEnum"
         title:
@@ -29720,11 +29149,11 @@ components:
     BetaFeedbackAttachment:
       example:
         id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-        feedback: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-        uploaded_by: 0
+        feedback: ""
+        uploaded_by: ""
         file_name: file_name
         content_type: content_type
-        file_size: 6
+        file_size: 0
         checksum: checksum
         uploaded_at: 2000-01-23T04:56:07.000+00:00
       properties:
@@ -29733,12 +29162,13 @@ components:
           readOnly: true
           type: string
         feedback:
-          format: uuid
-          type: string
+          description: "The id of the related record, or an object describing it when\
+            \ the caller may see it."
         uploaded_by:
+          description: "The id of the related record, or an object describing it when\
+            \ the caller may see it."
           nullable: true
           readOnly: true
-          type: integer
         file_name:
           readOnly: true
           type: string
@@ -31127,6 +30557,7 @@ components:
         image_repository: image_repository
         image_digest: image_digest
         image_index_digest: image_index_digest
+        artifact_sha256: artifact_sha256
         auth_method: auth_method
         source_repository: source_repository
         source_ref: source_ref
@@ -31203,6 +30634,10 @@ components:
         image_index_digest:
           readOnly: true
           type: string
+        artifact_sha256:
+          nullable: true
+          readOnly: true
+          type: string
         auth_method:
           readOnly: true
           type: string
@@ -31241,6 +30676,7 @@ components:
       required:
       - app
       - architecture
+      - artifact_sha256
       - auth_method
       - checksum
       - component
@@ -31496,6 +30932,7 @@ components:
           image_repository: image_repository
           image_digest: image_digest
           image_index_digest: image_index_digest
+          artifact_sha256: artifact_sha256
           auth_method: auth_method
           source_repository: source_repository
           source_ref: source_ref
@@ -31528,6 +30965,7 @@ components:
           image_repository: image_repository
           image_digest: image_digest
           image_index_digest: image_index_digest
+          artifact_sha256: artifact_sha256
           auth_method: auth_method
           source_repository: source_repository
           source_ref: source_ref
@@ -31574,6 +31012,7 @@ components:
         image_repository: image_repository
         image_digest: image_digest
         image_index_digest: image_index_digest
+        artifact_sha256: artifact_sha256
         release_link: https://openapi-generator.tech
         release_notes: release_notes
         download_links: ""
@@ -31634,6 +31073,10 @@ components:
         image_index_digest:
           readOnly: true
           type: string
+        artifact_sha256:
+          nullable: true
+          readOnly: true
+          type: string
         release_link:
           format: uri
           readOnly: true
@@ -31677,6 +31120,7 @@ components:
       required:
       - app
       - architecture
+      - artifact_sha256
       - auth_method
       - checksum
       - component
@@ -32016,9 +31460,14 @@ components:
       - message
       type: object
     DistributionEnum:
-      description: '* `docker` - docker'
+      description: |-
+        * `docker` - docker
+        * `electron` - electron
+        * `play` - play
       enum:
       - docker
+      - electron
+      - play
       type: string
     EmailVerificationConfirmRequest:
       example:
@@ -32039,6 +31488,120 @@ components:
           type: boolean
       required:
       - email_verified
+      type: object
+    EmbeddedAttachment:
+      properties:
+        id:
+          format: uuid
+          type: string
+        file:
+          format: uri
+          nullable: true
+          type: string
+        filename:
+          type: string
+      required:
+      - file
+      - filename
+      - id
+      type: object
+    EmbeddedExternalLink:
+      properties:
+        id:
+          format: uuid
+          readOnly: true
+          type: string
+        provider:
+          $ref: "#/components/schemas/ProviderEnum"
+        external_id:
+          maxLength: 255
+          type: string
+        external_url:
+          format: uri
+          maxLength: 200
+          nullable: true
+          type: string
+      required:
+      - external_id
+      - id
+      - provider
+      type: object
+    EmbeddedNotificationEndpoint:
+      properties:
+        id:
+          format: uuid
+          readOnly: true
+          type: string
+        channel_type:
+          $ref: "#/components/schemas/ChannelTypeEnum"
+        channel_id:
+          maxLength: 255
+          type: string
+        enabled:
+          type: boolean
+      required:
+      - channel_type
+      - id
+      type: object
+    EmbeddedTag:
+      example:
+        id: 0
+        name: name
+        created_at: 2000-01-23T04:56:07.000+00:00
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        created_at:
+          format: date-time
+          type: string
+      required:
+      - id
+      - name
+      type: object
+    EmbeddedUser:
+      description: |-
+        Documents a user inside another response. Never used to build one.
+
+        Which fields are present depends on the viewer: staff get the account details, owners get their own account, and
+        everyone else gets the public profile.
+      example:
+        id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        email: email
+        email_verified: true
+        first_name: first_name
+        last_name: last_name
+        is_staff: true
+        is_active: true
+        date_joined: 2000-01-23T04:56:07.000+00:00
+        groups:
+        - name: name
+        - name: name
+      properties:
+        id:
+          format: uuid
+          type: string
+        email:
+          format: email
+          type: string
+        email_verified:
+          type: boolean
+        first_name:
+          type: string
+        last_name:
+          type: string
+        is_staff:
+          type: boolean
+        is_active:
+          type: boolean
+        date_joined:
+          format: date-time
+          type: string
+        groups:
+          items:
+            $ref: "#/components/schemas/Group"
+          type: array
       type: object
     EnabledSourcesEnum:
       description: |-
@@ -32125,9 +31688,9 @@ components:
     ExternalSystemLink:
       example:
         id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-        feedback_item: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-        support_ticket: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-        feature_request: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        feedback_item: ""
+        support_ticket: ""
+        feature_request: ""
         provider: github
         external_id: external_id
         external_url: https://openapi-generator.tech
@@ -32144,17 +31707,17 @@ components:
           readOnly: true
           type: string
         feedback_item:
-          format: uuid
+          description: "The id of the related record, or an object describing it when\
+            \ the caller may see it."
           nullable: true
-          type: string
         support_ticket:
-          format: uuid
+          description: "The id of the related record, or an object describing it when\
+            \ the caller may see it."
           nullable: true
-          type: string
         feature_request:
-          format: uuid
+          description: "The id of the related record, or an object describing it when\
+            \ the caller may see it."
           nullable: true
-          type: string
         provider:
           $ref: "#/components/schemas/ProviderEnum"
         external_id:
@@ -32331,37 +31894,47 @@ components:
     FeatureRequest:
       example:
         id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-        user: 0
+        user: ""
+        app: ""
         title: title
         description: description
         priority: low
         category: category
-        assigned_to: 6
+        assigned_to: ""
         created_at: 2000-01-23T04:56:07.000+00:00
         updated_at: 2000-01-23T04:56:07.000+00:00
         request_status: open
         ticket_link: https://openapi-generator.tech
         anonymous: true
         tags:
-        - 1
-        - 1
+        - id: 0
+          name: name
+          created_at: 2000-01-23T04:56:07.000+00:00
+        - id: 0
+          name: name
+          created_at: 2000-01-23T04:56:07.000+00:00
         attachments:
-        - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-        - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        - ""
+        - ""
         external_links:
-        - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-        - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        - ""
+        - ""
         notification_endpoints:
-        - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-        - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        - ""
+        - ""
       properties:
         id:
           format: uuid
           readOnly: true
           type: string
         user:
+          allOf:
+          - $ref: "#/components/schemas/EmbeddedUser"
           nullable: true
-          type: integer
+        app:
+          description: "Application this is about. Without it, the submission does\
+            \ not appear in any application's lists."
+          nullable: true
         title:
           maxLength: 255
           type: string
@@ -32373,8 +31946,9 @@ components:
           maxLength: 100
           type: string
         assigned_to:
+          allOf:
+          - $ref: "#/components/schemas/EmbeddedUser"
           nullable: true
-          type: integer
         created_at:
           format: date-time
           readOnly: true
@@ -32394,24 +31968,24 @@ components:
           type: boolean
         tags:
           items:
-            type: integer
+            $ref: "#/components/schemas/EmbeddedTag"
           type: array
         attachments:
           items:
-            format: uuid
-            type: string
+            allOf:
+            - $ref: "#/components/schemas/EmbeddedAttachment"
           readOnly: true
           type: array
         external_links:
           items:
-            format: uuid
-            type: string
+            allOf:
+            - $ref: "#/components/schemas/EmbeddedExternalLink"
           readOnly: true
           type: array
         notification_endpoints:
           items:
-            format: uuid
-            type: string
+            allOf:
+            - $ref: "#/components/schemas/EmbeddedNotificationEndpoint"
           readOnly: true
           type: array
       required:
@@ -32427,27 +32001,37 @@ components:
     FeatureRequestList:
       example:
         id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-        user: 0
+        user: ""
+        app: ""
         title: title
         priority: low
         category: category
-        assigned_to: 6
+        assigned_to: ""
         created_at: 2000-01-23T04:56:07.000+00:00
         updated_at: 2000-01-23T04:56:07.000+00:00
         request_status: open
         ticket_link: https://openapi-generator.tech
         anonymous: true
         tags:
-        - 1
-        - 1
+        - id: 0
+          name: name
+          created_at: 2000-01-23T04:56:07.000+00:00
+        - id: 0
+          name: name
+          created_at: 2000-01-23T04:56:07.000+00:00
       properties:
         id:
           format: uuid
           readOnly: true
           type: string
         user:
+          allOf:
+          - $ref: "#/components/schemas/EmbeddedUser"
           nullable: true
-          type: integer
+        app:
+          description: "Application this is about. Without it, the submission does\
+            \ not appear in any application's lists."
+          nullable: true
         title:
           maxLength: 255
           type: string
@@ -32457,8 +32041,9 @@ components:
           maxLength: 100
           type: string
         assigned_to:
+          allOf:
+          - $ref: "#/components/schemas/EmbeddedUser"
           nullable: true
-          type: integer
         created_at:
           format: date-time
           readOnly: true
@@ -32478,7 +32063,7 @@ components:
           type: boolean
         tags:
           items:
-            type: integer
+            $ref: "#/components/schemas/EmbeddedTag"
           type: array
       required:
       - created_at
@@ -32489,6 +32074,7 @@ components:
     FeatureRequestRequest:
       example:
         user: 0
+        app: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
         title: title
         description: description
         priority: low
@@ -32504,6 +32090,12 @@ components:
         user:
           nullable: true
           type: integer
+        app:
+          description: "Application this is about. Without it, the submission does\
+            \ not appear in any application's lists."
+          format: uuid
+          nullable: true
+          type: string
         title:
           maxLength: 255
           minLength: 1
@@ -32539,13 +32131,13 @@ components:
     FeedbackAttachment:
       example:
         id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-        feedback_item: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-        support_ticket: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-        feature_request: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        feedback_item: ""
+        support_ticket: ""
+        feature_request: ""
         file: https://openapi-generator.tech
         filename: filename
         content_type: content_type
-        uploaded_by: 5
+        uploaded_by: ""
         created_at: 2000-01-23T04:56:07.000+00:00
       properties:
         id:
@@ -32553,17 +32145,17 @@ components:
           readOnly: true
           type: string
         feedback_item:
-          format: uuid
+          description: "The id of the related record, or an object describing it when\
+            \ the caller may see it."
           nullable: true
-          type: string
         support_ticket:
-          format: uuid
+          description: "The id of the related record, or an object describing it when\
+            \ the caller may see it."
           nullable: true
-          type: string
         feature_request:
-          format: uuid
+          description: "The id of the related record, or an object describing it when\
+            \ the caller may see it."
           nullable: true
-          type: string
         file:
           format: uri
           type: string
@@ -32574,8 +32166,9 @@ components:
           readOnly: true
           type: string
         uploaded_by:
+          allOf:
+          - $ref: "#/components/schemas/EmbeddedUser"
           nullable: true
-          type: integer
         created_at:
           format: date-time
           readOnly: true
@@ -32613,8 +32206,9 @@ components:
     FeedbackItem:
       example:
         id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-        user: 0
-        assigned_to: 6
+        user: ""
+        app: ""
+        assigned_to: ""
         title: title
         description: description
         feedback_type: feedback
@@ -32623,32 +32217,36 @@ components:
         category: category
         anonymous: true
         tags:
-        - 1
-        - 1
+        - id: 0
+          name: name
+          created_at: 2000-01-23T04:56:07.000+00:00
+        - id: 0
+          name: name
+          created_at: 2000-01-23T04:56:07.000+00:00
         attachments:
         - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          feedback_item: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          support_ticket: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          feature_request: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          feedback_item: ""
+          support_ticket: ""
+          feature_request: ""
           file: https://openapi-generator.tech
           filename: filename
           content_type: content_type
-          uploaded_by: 5
+          uploaded_by: ""
           created_at: 2000-01-23T04:56:07.000+00:00
         - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          feedback_item: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          support_ticket: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          feature_request: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          feedback_item: ""
+          support_ticket: ""
+          feature_request: ""
           file: https://openapi-generator.tech
           filename: filename
           content_type: content_type
-          uploaded_by: 5
+          uploaded_by: ""
           created_at: 2000-01-23T04:56:07.000+00:00
         external_links:
         - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          feedback_item: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          support_ticket: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          feature_request: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          feedback_item: ""
+          support_ticket: ""
+          feature_request: ""
           provider: github
           external_id: external_id
           external_url: https://openapi-generator.tech
@@ -32660,9 +32258,9 @@ components:
           created_at: 2000-01-23T04:56:07.000+00:00
           updated_at: 2000-01-23T04:56:07.000+00:00
         - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          feedback_item: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          support_ticket: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          feature_request: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          feedback_item: ""
+          support_ticket: ""
+          feature_request: ""
           provider: github
           external_id: external_id
           external_url: https://openapi-generator.tech
@@ -32675,18 +32273,18 @@ components:
           updated_at: 2000-01-23T04:56:07.000+00:00
         notification_endpoints:
         - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          feedback_item: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          support_ticket: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          feature_request: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          feedback_item: ""
+          support_ticket: ""
+          feature_request: ""
           channel_type: slack
           webhook_url: https://openapi-generator.tech
           channel_id: channel_id
           enabled: true
           created_at: 2000-01-23T04:56:07.000+00:00
         - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          feedback_item: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          support_ticket: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          feature_request: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          feedback_item: ""
+          support_ticket: ""
+          feature_request: ""
           channel_type: slack
           webhook_url: https://openapi-generator.tech
           channel_id: channel_id
@@ -32700,11 +32298,17 @@ components:
           readOnly: true
           type: string
         user:
+          allOf:
+          - $ref: "#/components/schemas/EmbeddedUser"
           nullable: true
-          type: integer
+        app:
+          description: "Application this is about. Without it, the submission does\
+            \ not appear in any application's lists."
+          nullable: true
         assigned_to:
+          allOf:
+          - $ref: "#/components/schemas/EmbeddedUser"
           nullable: true
-          type: integer
         title:
           maxLength: 255
           type: string
@@ -32723,7 +32327,7 @@ components:
           type: boolean
         tags:
           items:
-            type: integer
+            $ref: "#/components/schemas/EmbeddedTag"
           type: array
         attachments:
           items:
@@ -32761,8 +32365,9 @@ components:
     FeedbackItemList:
       example:
         id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-        user: 0
-        assigned_to: 6
+        user: ""
+        app: ""
+        assigned_to: ""
         title: title
         feedback_type: feedback
         status: open
@@ -32770,8 +32375,12 @@ components:
         category: category
         anonymous: true
         tags:
-        - 1
-        - 1
+        - id: 0
+          name: name
+          created_at: 2000-01-23T04:56:07.000+00:00
+        - id: 0
+          name: name
+          created_at: 2000-01-23T04:56:07.000+00:00
         created_at: 2000-01-23T04:56:07.000+00:00
         updated_at: 2000-01-23T04:56:07.000+00:00
       properties:
@@ -32780,11 +32389,17 @@ components:
           readOnly: true
           type: string
         user:
+          allOf:
+          - $ref: "#/components/schemas/EmbeddedUser"
           nullable: true
-          type: integer
+        app:
+          description: "Application this is about. Without it, the submission does\
+            \ not appear in any application's lists."
+          nullable: true
         assigned_to:
+          allOf:
+          - $ref: "#/components/schemas/EmbeddedUser"
           nullable: true
-          type: integer
         title:
           maxLength: 255
           type: string
@@ -32801,7 +32416,7 @@ components:
           type: boolean
         tags:
           items:
-            type: integer
+            $ref: "#/components/schemas/EmbeddedTag"
           type: array
         created_at:
           format: date-time
@@ -32820,6 +32435,7 @@ components:
     FeedbackItemRequest:
       example:
         user: 0
+        app: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
         assigned_to: 6
         title: title
         description: description
@@ -32835,6 +32451,12 @@ components:
         user:
           nullable: true
           type: integer
+        app:
+          description: "Application this is about. Without it, the submission does\
+            \ not appear in any application's lists."
+          format: uuid
+          nullable: true
+          type: string
         assigned_to:
           nullable: true
           type: integer
@@ -34988,9 +34610,9 @@ components:
     NotificationEndpoint:
       example:
         id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-        feedback_item: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-        support_ticket: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-        feature_request: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        feedback_item: ""
+        support_ticket: ""
+        feature_request: ""
         channel_type: slack
         webhook_url: https://openapi-generator.tech
         channel_id: channel_id
@@ -35002,17 +34624,17 @@ components:
           readOnly: true
           type: string
         feedback_item:
-          format: uuid
+          description: "The id of the related record, or an object describing it when\
+            \ the caller may see it."
           nullable: true
-          type: string
         support_ticket:
-          format: uuid
+          description: "The id of the related record, or an object describing it when\
+            \ the caller may see it."
           nullable: true
-          type: string
         feature_request:
-          format: uuid
+          description: "The id of the related record, or an object describing it when\
+            \ the caller may see it."
           nullable: true
-          type: string
         channel_type:
           $ref: "#/components/schemas/ChannelTypeEnum"
         webhook_url:
@@ -36439,19 +36061,19 @@ components:
         previous: http://api.example.org/accounts/?page=2
         results:
         - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          feedback: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          uploaded_by: 0
+          feedback: ""
+          uploaded_by: ""
           file_name: file_name
           content_type: content_type
-          file_size: 6
+          file_size: 0
           checksum: checksum
           uploaded_at: 2000-01-23T04:56:07.000+00:00
         - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          feedback: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          uploaded_by: 0
+          feedback: ""
+          uploaded_by: ""
           file_name: file_name
           content_type: content_type
-          file_size: 6
+          file_size: 0
           checksum: checksum
           uploaded_at: 2000-01-23T04:56:07.000+00:00
       properties:
@@ -36483,11 +36105,11 @@ components:
         previous: http://api.example.org/accounts/?page=2
         results:
         - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          beta_program: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          tester: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          program_tester: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          task_assignment: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          build: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          beta_program: ""
+          tester: ""
+          program_tester: ""
+          task_assignment: ""
+          build: ""
           feedback_type: bug
           title: title
           description: description
@@ -36503,11 +36125,11 @@ components:
           created_at: 2000-01-23T04:56:07.000+00:00
           updated_at: 2000-01-23T04:56:07.000+00:00
         - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          beta_program: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          tester: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          program_tester: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          task_assignment: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          build: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          beta_program: ""
+          tester: ""
+          program_tester: ""
+          task_assignment: ""
+          build: ""
           feedback_type: bug
           title: title
           description: description
@@ -36883,35 +36505,6 @@ components:
       - results
       type: object
     PaginatedBlogPostList:
-      example:
-        count: 123
-        next: http://api.example.org/accounts/?page=4
-        previous: http://api.example.org/accounts/?page=2
-        results:
-        - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          app: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          title: title
-          tagline: tagline
-          content: content
-          content_format: markdown
-          rendered_html: rendered_html
-          image_link: https://openapi-generator.tech
-          created_at: 2000-01-23T04:56:07.000+00:00
-          updated_at: 2000-01-23T04:56:07.000+00:00
-          author: 0
-          blog_status: draft
-        - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          app: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          title: title
-          tagline: tagline
-          content: content
-          content_format: markdown
-          rendered_html: rendered_html
-          image_link: https://openapi-generator.tech
-          created_at: 2000-01-23T04:56:07.000+00:00
-          updated_at: 2000-01-23T04:56:07.000+00:00
-          author: 0
-          blog_status: draft
       properties:
         count:
           example: 123
@@ -37006,6 +36599,7 @@ components:
           image_repository: image_repository
           image_digest: image_digest
           image_index_digest: image_index_digest
+          artifact_sha256: artifact_sha256
           auth_method: auth_method
           source_repository: source_repository
           source_ref: source_ref
@@ -37038,6 +36632,7 @@ components:
           image_repository: image_repository
           image_digest: image_digest
           image_index_digest: image_index_digest
+          artifact_sha256: artifact_sha256
           auth_method: auth_method
           source_repository: source_repository
           source_ref: source_ref
@@ -37119,59 +36714,6 @@ components:
       - results
       type: object
     PaginatedFeatureRequestList:
-      example:
-        count: 123
-        next: http://api.example.org/accounts/?page=4
-        previous: http://api.example.org/accounts/?page=2
-        results:
-        - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          user: 0
-          title: title
-          description: description
-          priority: low
-          category: category
-          assigned_to: 6
-          created_at: 2000-01-23T04:56:07.000+00:00
-          updated_at: 2000-01-23T04:56:07.000+00:00
-          request_status: open
-          ticket_link: https://openapi-generator.tech
-          anonymous: true
-          tags:
-          - 1
-          - 1
-          attachments:
-          - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          external_links:
-          - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          notification_endpoints:
-          - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-        - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          user: 0
-          title: title
-          description: description
-          priority: low
-          category: category
-          assigned_to: 6
-          created_at: 2000-01-23T04:56:07.000+00:00
-          updated_at: 2000-01-23T04:56:07.000+00:00
-          request_status: open
-          ticket_link: https://openapi-generator.tech
-          anonymous: true
-          tags:
-          - 1
-          - 1
-          attachments:
-          - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          external_links:
-          - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          notification_endpoints:
-          - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
       properties:
         count:
           example: 123
@@ -37201,33 +36743,43 @@ components:
         previous: http://api.example.org/accounts/?page=2
         results:
         - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          user: 0
+          user: ""
+          app: ""
           title: title
           priority: low
           category: category
-          assigned_to: 6
+          assigned_to: ""
           created_at: 2000-01-23T04:56:07.000+00:00
           updated_at: 2000-01-23T04:56:07.000+00:00
           request_status: open
           ticket_link: https://openapi-generator.tech
           anonymous: true
           tags:
-          - 1
-          - 1
+          - id: 0
+            name: name
+            created_at: 2000-01-23T04:56:07.000+00:00
+          - id: 0
+            name: name
+            created_at: 2000-01-23T04:56:07.000+00:00
         - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          user: 0
+          user: ""
+          app: ""
           title: title
           priority: low
           category: category
-          assigned_to: 6
+          assigned_to: ""
           created_at: 2000-01-23T04:56:07.000+00:00
           updated_at: 2000-01-23T04:56:07.000+00:00
           request_status: open
           ticket_link: https://openapi-generator.tech
           anonymous: true
           tags:
-          - 1
-          - 1
+          - id: 0
+            name: name
+            created_at: 2000-01-23T04:56:07.000+00:00
+          - id: 0
+            name: name
+            created_at: 2000-01-23T04:56:07.000+00:00
       properties:
         count:
           example: 123
@@ -37251,175 +36803,6 @@ components:
       - results
       type: object
     PaginatedFeedbackItemList:
-      example:
-        count: 123
-        next: http://api.example.org/accounts/?page=4
-        previous: http://api.example.org/accounts/?page=2
-        results:
-        - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          user: 0
-          assigned_to: 6
-          title: title
-          description: description
-          feedback_type: feedback
-          status: open
-          priority: low
-          category: category
-          anonymous: true
-          tags:
-          - 1
-          - 1
-          attachments:
-          - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-            feedback_item: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-            support_ticket: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-            feature_request: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-            file: https://openapi-generator.tech
-            filename: filename
-            content_type: content_type
-            uploaded_by: 5
-            created_at: 2000-01-23T04:56:07.000+00:00
-          - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-            feedback_item: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-            support_ticket: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-            feature_request: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-            file: https://openapi-generator.tech
-            filename: filename
-            content_type: content_type
-            uploaded_by: 5
-            created_at: 2000-01-23T04:56:07.000+00:00
-          external_links:
-          - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-            feedback_item: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-            support_ticket: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-            feature_request: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-            provider: github
-            external_id: external_id
-            external_url: https://openapi-generator.tech
-            sync_direction: inbound
-            remote_status: remote_status
-            remote_assignee: remote_assignee
-            last_synced_at: 2000-01-23T04:56:07.000+00:00
-            last_sync_error: last_sync_error
-            created_at: 2000-01-23T04:56:07.000+00:00
-            updated_at: 2000-01-23T04:56:07.000+00:00
-          - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-            feedback_item: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-            support_ticket: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-            feature_request: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-            provider: github
-            external_id: external_id
-            external_url: https://openapi-generator.tech
-            sync_direction: inbound
-            remote_status: remote_status
-            remote_assignee: remote_assignee
-            last_synced_at: 2000-01-23T04:56:07.000+00:00
-            last_sync_error: last_sync_error
-            created_at: 2000-01-23T04:56:07.000+00:00
-            updated_at: 2000-01-23T04:56:07.000+00:00
-          notification_endpoints:
-          - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-            feedback_item: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-            support_ticket: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-            feature_request: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-            channel_type: slack
-            webhook_url: https://openapi-generator.tech
-            channel_id: channel_id
-            enabled: true
-            created_at: 2000-01-23T04:56:07.000+00:00
-          - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-            feedback_item: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-            support_ticket: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-            feature_request: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-            channel_type: slack
-            webhook_url: https://openapi-generator.tech
-            channel_id: channel_id
-            enabled: true
-            created_at: 2000-01-23T04:56:07.000+00:00
-          created_at: 2000-01-23T04:56:07.000+00:00
-          updated_at: 2000-01-23T04:56:07.000+00:00
-        - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          user: 0
-          assigned_to: 6
-          title: title
-          description: description
-          feedback_type: feedback
-          status: open
-          priority: low
-          category: category
-          anonymous: true
-          tags:
-          - 1
-          - 1
-          attachments:
-          - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-            feedback_item: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-            support_ticket: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-            feature_request: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-            file: https://openapi-generator.tech
-            filename: filename
-            content_type: content_type
-            uploaded_by: 5
-            created_at: 2000-01-23T04:56:07.000+00:00
-          - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-            feedback_item: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-            support_ticket: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-            feature_request: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-            file: https://openapi-generator.tech
-            filename: filename
-            content_type: content_type
-            uploaded_by: 5
-            created_at: 2000-01-23T04:56:07.000+00:00
-          external_links:
-          - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-            feedback_item: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-            support_ticket: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-            feature_request: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-            provider: github
-            external_id: external_id
-            external_url: https://openapi-generator.tech
-            sync_direction: inbound
-            remote_status: remote_status
-            remote_assignee: remote_assignee
-            last_synced_at: 2000-01-23T04:56:07.000+00:00
-            last_sync_error: last_sync_error
-            created_at: 2000-01-23T04:56:07.000+00:00
-            updated_at: 2000-01-23T04:56:07.000+00:00
-          - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-            feedback_item: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-            support_ticket: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-            feature_request: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-            provider: github
-            external_id: external_id
-            external_url: https://openapi-generator.tech
-            sync_direction: inbound
-            remote_status: remote_status
-            remote_assignee: remote_assignee
-            last_synced_at: 2000-01-23T04:56:07.000+00:00
-            last_sync_error: last_sync_error
-            created_at: 2000-01-23T04:56:07.000+00:00
-            updated_at: 2000-01-23T04:56:07.000+00:00
-          notification_endpoints:
-          - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-            feedback_item: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-            support_ticket: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-            feature_request: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-            channel_type: slack
-            webhook_url: https://openapi-generator.tech
-            channel_id: channel_id
-            enabled: true
-            created_at: 2000-01-23T04:56:07.000+00:00
-          - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-            feedback_item: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-            support_ticket: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-            feature_request: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-            channel_type: slack
-            webhook_url: https://openapi-generator.tech
-            channel_id: channel_id
-            enabled: true
-            created_at: 2000-01-23T04:56:07.000+00:00
-          created_at: 2000-01-23T04:56:07.000+00:00
-          updated_at: 2000-01-23T04:56:07.000+00:00
       properties:
         count:
           example: 123
@@ -37449,8 +36832,9 @@ components:
         previous: http://api.example.org/accounts/?page=2
         results:
         - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          user: 0
-          assigned_to: 6
+          user: ""
+          app: ""
+          assigned_to: ""
           title: title
           feedback_type: feedback
           status: open
@@ -37458,13 +36842,18 @@ components:
           category: category
           anonymous: true
           tags:
-          - 1
-          - 1
+          - id: 0
+            name: name
+            created_at: 2000-01-23T04:56:07.000+00:00
+          - id: 0
+            name: name
+            created_at: 2000-01-23T04:56:07.000+00:00
           created_at: 2000-01-23T04:56:07.000+00:00
           updated_at: 2000-01-23T04:56:07.000+00:00
         - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          user: 0
-          assigned_to: 6
+          user: ""
+          app: ""
+          assigned_to: ""
           title: title
           feedback_type: feedback
           status: open
@@ -37472,8 +36861,12 @@ components:
           category: category
           anonymous: true
           tags:
-          - 1
-          - 1
+          - id: 0
+            name: name
+            created_at: 2000-01-23T04:56:07.000+00:00
+          - id: 0
+            name: name
+            created_at: 2000-01-23T04:56:07.000+00:00
           created_at: 2000-01-23T04:56:07.000+00:00
           updated_at: 2000-01-23T04:56:07.000+00:00
       properties:
@@ -37767,33 +37160,6 @@ components:
       - results
       type: object
     PaginatedNewsletterList:
-      example:
-        count: 123
-        next: http://api.example.org/accounts/?page=4
-        previous: http://api.example.org/accounts/?page=2
-        results:
-        - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          app: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          title: title
-          subtitle: subtitle
-          content: content
-          content_format: markdown
-          rendered_html: rendered_html
-          created: 2000-01-23T04:56:07.000+00:00
-          updated: 2000-01-23T04:56:07.000+00:00
-          draft: true
-          sent: true
-        - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          app: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          title: title
-          subtitle: subtitle
-          content: content
-          content_format: markdown
-          rendered_html: rendered_html
-          created: 2000-01-23T04:56:07.000+00:00
-          updated: 2000-01-23T04:56:07.000+00:00
-          draft: true
-          sent: true
       properties:
         count:
           example: 123
@@ -38921,59 +38287,6 @@ components:
       - results
       type: object
     PaginatedSupportTicketList:
-      example:
-        count: 123
-        next: http://api.example.org/accounts/?page=4
-        previous: http://api.example.org/accounts/?page=2
-        results:
-        - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          user: 0
-          title: title
-          description: description
-          ticket_status: open
-          priority: low
-          category: category
-          assigned_to: 6
-          build: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          tags:
-          - 1
-          - 1
-          attachments:
-          - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          external_links:
-          - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          notification_endpoints:
-          - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          created_at: 2000-01-23T04:56:07.000+00:00
-          updated_at: 2000-01-23T04:56:07.000+00:00
-          ticket_link: https://openapi-generator.tech
-        - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          user: 0
-          title: title
-          description: description
-          ticket_status: open
-          priority: low
-          category: category
-          assigned_to: 6
-          build: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          tags:
-          - 1
-          - 1
-          attachments:
-          - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          external_links:
-          - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          notification_endpoints:
-          - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          created_at: 2000-01-23T04:56:07.000+00:00
-          updated_at: 2000-01-23T04:56:07.000+00:00
-          ticket_link: https://openapi-generator.tech
       properties:
         count:
           example: 123
@@ -39003,30 +38316,62 @@ components:
         previous: http://api.example.org/accounts/?page=2
         results:
         - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          user: 0
+          user:
+            id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            email: email
+            email_verified: true
+            first_name: first_name
+            last_name: last_name
+            is_staff: true
+            is_active: true
+            date_joined: 2000-01-23T04:56:07.000+00:00
+            groups:
+            - name: name
+            - name: name
+          app: ""
           title: title
           ticket_status: open
           priority: low
           category: category
-          assigned_to: 6
-          build: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          assigned_to: ""
+          build: ""
           tags:
-          - 1
-          - 1
+          - id: 0
+            name: name
+            created_at: 2000-01-23T04:56:07.000+00:00
+          - id: 0
+            name: name
+            created_at: 2000-01-23T04:56:07.000+00:00
           created_at: 2000-01-23T04:56:07.000+00:00
           updated_at: 2000-01-23T04:56:07.000+00:00
           ticket_link: https://openapi-generator.tech
         - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          user: 0
+          user:
+            id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            email: email
+            email_verified: true
+            first_name: first_name
+            last_name: last_name
+            is_staff: true
+            is_active: true
+            date_joined: 2000-01-23T04:56:07.000+00:00
+            groups:
+            - name: name
+            - name: name
+          app: ""
           title: title
           ticket_status: open
           priority: low
           category: category
-          assigned_to: 6
-          build: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          assigned_to: ""
+          build: ""
           tags:
-          - 1
-          - 1
+          - id: 0
+            name: name
+            created_at: 2000-01-23T04:56:07.000+00:00
+          - id: 0
+            name: name
+            created_at: 2000-01-23T04:56:07.000+00:00
           created_at: 2000-01-23T04:56:07.000+00:00
           updated_at: 2000-01-23T04:56:07.000+00:00
           ticket_link: https://openapi-generator.tech
@@ -39053,31 +38398,6 @@ components:
       - results
       type: object
     PaginatedTestimonialList:
-      example:
-        count: 123
-        next: http://api.example.org/accounts/?page=4
-        previous: http://api.example.org/accounts/?page=2
-        results:
-        - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          app: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          title: title
-          user: 6
-          content: content
-          rating: ""
-          created_at: 2000-01-23T04:56:07.000+00:00
-          updated_at: 2000-01-23T04:56:07.000+00:00
-          is_approved: true
-          is_anonymous: true
-        - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          app: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          title: title
-          user: 6
-          content: content
-          rating: ""
-          created_at: 2000-01-23T04:56:07.000+00:00
-          updated_at: 2000-01-23T04:56:07.000+00:00
-          is_approved: true
-          is_anonymous: true
       properties:
         count:
           example: 123
@@ -39107,9 +38427,9 @@ components:
         previous: http://api.example.org/accounts/?page=2
         results:
         - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          app: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          app: ""
           title: title
-          user: 0
+          user: ""
           content: content
           rating: ""
           created_at: 2000-01-23T04:56:07.000+00:00
@@ -39117,9 +38437,9 @@ components:
           is_approved: true
           is_anonymous: true
         - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          app: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          app: ""
           title: title
-          user: 0
+          user: ""
           content: content
           rating: ""
           created_at: 2000-01-23T04:56:07.000+00:00
@@ -39917,6 +39237,7 @@ components:
     PatchedFeatureRequestRequest:
       example:
         user: 0
+        app: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
         title: title
         description: description
         priority: low
@@ -39932,6 +39253,12 @@ components:
         user:
           nullable: true
           type: integer
+        app:
+          description: "Application this is about. Without it, the submission does\
+            \ not appear in any application's lists."
+          format: uuid
+          nullable: true
+          type: string
         title:
           maxLength: 255
           minLength: 1
@@ -39964,6 +39291,7 @@ components:
     PatchedFeedbackItemRequest:
       example:
         user: 0
+        app: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
         assigned_to: 6
         title: title
         description: description
@@ -39979,6 +39307,12 @@ components:
         user:
           nullable: true
           type: integer
+        app:
+          description: "Application this is about. Without it, the submission does\
+            \ not appear in any application's lists."
+          format: uuid
+          nullable: true
+          type: string
         assigned_to:
           nullable: true
           type: integer
@@ -40596,6 +39930,7 @@ components:
     PatchedSupportTicketRequest:
       example:
         user: 0
+        app: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
         title: title
         description: description
         ticket_status: open
@@ -40610,6 +39945,12 @@ components:
       properties:
         user:
           type: integer
+        app:
+          description: "Application this is about. Without it, the submission does\
+            \ not appear in any application's lists."
+          format: uuid
+          nullable: true
+          type: string
         title:
           maxLength: 255
           minLength: 1
@@ -41410,13 +40751,12 @@ components:
         distribution:
           enum:
           - docker
+          - electron
+          - play
           - null
           nullable: true
           readOnly: true
           type: string
-          x-enum-descriptions:
-          - '* `docker` - docker'
-          - ""
         version:
           nullable: true
           readOnly: true
@@ -42296,10 +41636,15 @@ components:
       - cancelled
       type: string
     RegisterBuildRequestRequest:
+      description: |-
+        What a finalized build produced. A ``docker`` build needs ``image_repository`` and ``image_digest``; an
+        ``electron`` or ``play`` build needs ``artifact_sha256`` and at least one download link. The build's own
+        distribution decides; the body does not carry it.
       example:
         image_repository: image_repository
         image_digest: image_digest
         image_index_digest: image_index_digest
+        artifact_sha256: artifact_sha256
         release_link: https://openapi-generator.tech
         release_notes: ""
         download_links:
@@ -42310,18 +41655,28 @@ components:
         - https://openapi-generator.tech
       properties:
         image_repository:
+          description: "docker builds only, and required for them."
           maxLength: 255
           minLength: 1
           pattern: "^[a-z0-9]+(?:[._-][a-z0-9]+)*(?::[0-9]+)?(?:/[a-z0-9]+(?:(?:[._]|__|-+)[a-z0-9]+)*)+$"
           type: string
         image_digest:
+          description: "docker builds only, and required for them."
           maxLength: 128
           minLength: 1
           pattern: "^sha256:[0-9a-f]{64}$"
           type: string
         image_index_digest:
+          description: docker builds only.
           maxLength: 128
           nullable: true
+          pattern: "^sha256:[0-9a-f]{64}$"
+          type: string
+        artifact_sha256:
+          description: "SHA-256 of the build's main artifact. electron and play builds\
+            \ only, and required for them."
+          maxLength: 128
+          minLength: 1
           pattern: "^sha256:[0-9a-f]{64}$"
           type: string
         release_link:
@@ -42334,6 +41689,7 @@ components:
           maxLength: 20000
           type: string
         download_links:
+          description: At least one for electron and play builds.
           items:
             format: uri
             maxLength: 500
@@ -42342,8 +41698,6 @@ components:
           maxItems: 50
           type: array
       required:
-      - image_digest
-      - image_repository
       - release_link
       type: object
     RegisterUserRequest:
@@ -43521,26 +42875,42 @@ components:
     SupportTicket:
       example:
         id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-        user: 0
+        user:
+          id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          email: email
+          email_verified: true
+          first_name: first_name
+          last_name: last_name
+          is_staff: true
+          is_active: true
+          date_joined: 2000-01-23T04:56:07.000+00:00
+          groups:
+          - name: name
+          - name: name
+        app: ""
         title: title
         description: description
         ticket_status: open
         priority: low
         category: category
-        assigned_to: 6
-        build: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        assigned_to: ""
+        build: ""
         tags:
-        - 1
-        - 1
+        - id: 0
+          name: name
+          created_at: 2000-01-23T04:56:07.000+00:00
+        - id: 0
+          name: name
+          created_at: 2000-01-23T04:56:07.000+00:00
         attachments:
-        - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-        - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        - ""
+        - ""
         external_links:
-        - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-        - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        - ""
+        - ""
         notification_endpoints:
-        - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-        - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        - ""
+        - ""
         created_at: 2000-01-23T04:56:07.000+00:00
         updated_at: 2000-01-23T04:56:07.000+00:00
         ticket_link: https://openapi-generator.tech
@@ -43550,7 +42920,11 @@ components:
           readOnly: true
           type: string
         user:
-          type: integer
+          $ref: "#/components/schemas/EmbeddedUser"
+        app:
+          description: "Application this is about. Without it, the submission does\
+            \ not appear in any application's lists."
+          nullable: true
         title:
           maxLength: 255
           type: string
@@ -43564,32 +42938,33 @@ components:
           maxLength: 100
           type: string
         assigned_to:
+          allOf:
+          - $ref: "#/components/schemas/EmbeddedUser"
           nullable: true
-          type: integer
         build:
-          format: uuid
+          description: "The id of the related record, or an object describing it when\
+            \ the caller may see it."
           nullable: true
-          type: string
         tags:
           items:
-            type: integer
+            $ref: "#/components/schemas/EmbeddedTag"
           type: array
         attachments:
           items:
-            format: uuid
-            type: string
+            allOf:
+            - $ref: "#/components/schemas/EmbeddedAttachment"
           readOnly: true
           type: array
         external_links:
           items:
-            format: uuid
-            type: string
+            allOf:
+            - $ref: "#/components/schemas/EmbeddedExternalLink"
           readOnly: true
           type: array
         notification_endpoints:
           items:
-            format: uuid
-            type: string
+            allOf:
+            - $ref: "#/components/schemas/EmbeddedNotificationEndpoint"
           readOnly: true
           type: array
         created_at:
@@ -43619,16 +42994,32 @@ components:
     SupportTicketList:
       example:
         id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-        user: 0
+        user:
+          id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          email: email
+          email_verified: true
+          first_name: first_name
+          last_name: last_name
+          is_staff: true
+          is_active: true
+          date_joined: 2000-01-23T04:56:07.000+00:00
+          groups:
+          - name: name
+          - name: name
+        app: ""
         title: title
         ticket_status: open
         priority: low
         category: category
-        assigned_to: 6
-        build: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        assigned_to: ""
+        build: ""
         tags:
-        - 1
-        - 1
+        - id: 0
+          name: name
+          created_at: 2000-01-23T04:56:07.000+00:00
+        - id: 0
+          name: name
+          created_at: 2000-01-23T04:56:07.000+00:00
         created_at: 2000-01-23T04:56:07.000+00:00
         updated_at: 2000-01-23T04:56:07.000+00:00
         ticket_link: https://openapi-generator.tech
@@ -43638,7 +43029,11 @@ components:
           readOnly: true
           type: string
         user:
-          type: integer
+          $ref: "#/components/schemas/EmbeddedUser"
+        app:
+          description: "Application this is about. Without it, the submission does\
+            \ not appear in any application's lists."
+          nullable: true
         title:
           maxLength: 255
           type: string
@@ -43650,15 +43045,16 @@ components:
           maxLength: 100
           type: string
         assigned_to:
+          allOf:
+          - $ref: "#/components/schemas/EmbeddedUser"
           nullable: true
-          type: integer
         build:
-          format: uuid
+          description: "The id of the related record, or an object describing it when\
+            \ the caller may see it."
           nullable: true
-          type: string
         tags:
           items:
-            type: integer
+            $ref: "#/components/schemas/EmbeddedTag"
           type: array
         created_at:
           format: date-time
@@ -43683,6 +43079,7 @@ components:
     SupportTicketRequest:
       example:
         user: 0
+        app: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
         title: title
         description: description
         ticket_status: open
@@ -43697,6 +43094,12 @@ components:
       properties:
         user:
           type: integer
+        app:
+          description: "Application this is about. Without it, the submission does\
+            \ not appear in any application's lists."
+          format: uuid
+          nullable: true
+          type: string
         title:
           maxLength: 255
           minLength: 1
@@ -43790,9 +43193,9 @@ components:
     Testimonial:
       example:
         id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-        app: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        app: ""
         title: title
-        user: 6
+        user: ""
         content: content
         rating: ""
         created_at: 2000-01-23T04:56:07.000+00:00
@@ -43805,14 +43208,15 @@ components:
           readOnly: true
           type: string
         app:
-          format: uuid
-          type: string
+          description: "The id of the related record, or an object describing it when\
+            \ the caller may see it."
         title:
           maxLength: 255
           type: string
         user:
+          allOf:
+          - $ref: "#/components/schemas/EmbeddedUser"
           nullable: true
-          type: integer
         content:
           type: string
         rating:
@@ -43843,9 +43247,9 @@ components:
     TestimonialList:
       example:
         id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-        app: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        app: ""
         title: title
-        user: 0
+        user: ""
         content: content
         rating: ""
         created_at: 2000-01-23T04:56:07.000+00:00
@@ -43858,14 +43262,15 @@ components:
           readOnly: true
           type: string
         app:
-          format: uuid
-          type: string
+          description: "The id of the related record, or an object describing it when\
+            \ the caller may see it."
         title:
           maxLength: 255
           type: string
         user:
+          allOf:
+          - $ref: "#/components/schemas/EmbeddedUser"
           nullable: true
-          type: integer
         content:
           type: string
         rating:
