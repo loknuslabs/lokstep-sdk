@@ -8,6 +8,13 @@ policy requires one.
 Requires Python 3.11+. Dependencies: `cryptography` and `httpx` only. It does not depend on
 `loknuslabs-lokstep-sdk`.
 
+```bash
+pip install "loknuslabs-lokstep-runtime[django]"   # from PyPI; drop [django] outside Django
+```
+
+It is also on GitHub Packages as `ghcr.io/loknuslabs/lokstep-sdk/loknuslabs-lokstep-runtime`. In a Docker
+build, pin it with `--require-hashes` (see [docs/enforced-builds.md](../../docs/enforced-builds.md)).
+
 ## Status
 
 `0.1.0` ships the manifest layer, integrity verification, licensing and startup validation:

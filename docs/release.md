@@ -27,18 +27,18 @@ CI checks the version strings and changelog headings on every pull request and p
 
 ## Where packages go
 
-The workflow uses `GITHUB_TOKEN`. No extra registry secret is required. The token needs `contents: write` and `packages: write`, which the workflow requests.
+The workflow uses `GITHUB_TOKEN` for GitHub Packages. The token needs `contents: write` and `packages: write`, which the workflow requests. The Python SDK and the Python runtime also go to PyPI with `twine`, using the repository secrets `PYPI_USERNAME` and `PYPI_PASSWORD` as `TWINE_USERNAME` and `TWINE_PASSWORD`: the same secrets django-lokdown and django-lokconfig use.
 
 | SDK | Destination |
 | --- | --- |
 | TypeScript | GitHub Packages npm, `@loknuslabs/lokstep-sdk` |
 | Java | GitHub Packages Maven, `https://maven.pkg.github.com/loknuslabs/lokstep-sdk` |
-| Python | GitHub Packages, `ghcr.io/loknuslabs/lokstep-sdk/loknuslabs-lokstep-sdk` |
-| Python runtime | GitHub Packages, `ghcr.io/loknuslabs/lokstep-sdk/loknuslabs-lokstep-runtime` |
+| Python | PyPI, `loknuslabs-lokstep-sdk`; GitHub Packages, `ghcr.io/loknuslabs/lokstep-sdk/loknuslabs-lokstep-sdk` |
+| Python runtime | PyPI, `loknuslabs-lokstep-runtime`; GitHub Packages, `ghcr.io/loknuslabs/lokstep-sdk/loknuslabs-lokstep-runtime` |
 
-GitHub Packages has no PyPI index. The Python and runtime jobs publish the wheel and sdist as one package artifact on `ghcr.io`. The git tags are still `python-vX.Y.Z` and `runtime-vX.Y.Z`.
+GitHub Packages has no PyPI index, so the Python and runtime jobs also push the wheel and sdist as one package artifact on `ghcr.io`. The build runs `twine check --strict` before either upload. PyPI never accepts a re-upload of a version, so a rerun skips files PyPI already has. The git tags are still `python-vX.Y.Z` and `runtime-vX.Y.Z`.
 
-Before the first production release of the runtime, add the production root key to `PRODUCTION_ROOTS` in `packages/python-runtime/src/lokstep_runtime/manifest/keyring.py`. The keyring ships empty, so a runtime without it refuses every manifest. See [packages/python-runtime/README.md](../packages/python-runtime/README.md).
+Before the first release of the runtime, add the production root key to `PRODUCTION_ROOTS` in `packages/python-runtime/src/lokstep_runtime/manifest/keyring.py`. The keyring ships empty, so a runtime without it refuses every manifest. PyPI releases are permanent: a runtime version published with an empty keyring stays unusable, and its number cannot be reused. See [packages/python-runtime/README.md](../packages/python-runtime/README.md).
 
 ## What the workflow does
 

@@ -2,6 +2,7 @@
 
 ## 0.1.0
 
+- Published to PyPI (`pip install loknuslabs-lokstep-runtime`) as well as GitHub Packages.
 - New package `loknuslabs-lokstep-runtime` (import `lokstep_runtime`). Dependencies: `cryptography` and `httpx` only; it does not depend on the generated SDK client.
 - `ErrorCode` with every runtime error code of the build enforcement design, and `ValidationFailure(code, detail)`.
 - Canonical JSON (`canonicalize`) identical to LokSTEP's, checked against the shared vectors in `tests/vectors/canonical.json`.

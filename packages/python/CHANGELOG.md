@@ -1,7 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.4.0
 
+- Published to PyPI (`pip install loknuslabs-lokstep-sdk`) as well as GitHub Packages.
 - Regenerated for the build enforcement API (`/api/v1/runtime/license/validate/`, `/api/v1/runtime/versions/check/`, `/api/v1/ci/builds/...`, enforcement admin APIs).
 - **Breaking:** removed `licensing.validate()`. `PATCH /api/v1/license/validate/` no longer exists; runtime license validation and version checks now belong to the separate `lokstep-runtime` package. The generated runtime operations stay reachable through the raw client.
 - **Breaking:** `licensing.update_rules()` no longer accepts `max_activations` (removed from `LicenseRules`).
