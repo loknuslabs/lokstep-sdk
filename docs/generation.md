@@ -64,7 +64,7 @@ Use the image tag recorded as `openapiGeneratorImage`. JDK 17 or newer is requir
 
 ## Schema gaps
 
-The backend currently publishes the schema with `SPECTACULAR_SETTINGS['AUTHENTICATION_CLASSES']` empty, so `components.securitySchemes` is absent. The handwritten SDKs still send `Authorization: Api-Key <key>` or `Authorization: Bearer <jwt>`, which is the contract documented by the service. Public operations are those whose path contains `/api/v1/public/` and `PATCH /api/v1/license/validate/`, which the schema marks with an empty security requirement. The backend should add the real security schemes to OpenAPI so the generators can describe them.
+The backend currently publishes the schema with `SPECTACULAR_SETTINGS['AUTHENTICATION_CLASSES']` empty, so `components.securitySchemes` is absent. The handwritten SDKs still send `Authorization: Api-Key <key>` or `Authorization: Bearer <jwt>`, which is the contract documented by the service. Public operations are those whose path contains `/api/v1/public/`. The backend should add the real security schemes to OpenAPI so the generators can describe them.
 
 `GET /api/v1/public/apps/{app_id}/registration/` (registration status) is public too, and `POST /api/v1/user/register/` is sent without credentials by the handwritten SDKs so the registration gate sees an anonymous caller. The `registration` module in each SDK wraps both.
 

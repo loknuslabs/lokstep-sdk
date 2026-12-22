@@ -292,11 +292,6 @@ export class LicensingModule {
       }),
     );
   }
-
-  async validate(body: components["schemas"]["PatchedLicenseKeyAndChecksumValidateRequest"]) {
-    const result = await this.ctx.client.PATCH("/api/v1/license/validate/", { body });
-    return result.data ?? null;
-  }
 }
 
 export class BuildsModule {

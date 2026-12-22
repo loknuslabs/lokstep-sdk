@@ -7,6 +7,8 @@ Two kinds of reusable workflow live in `.github/workflows/`. Call them from your
 | `publish-build.yml` | Sends one build (version, links, checksum) to the LokSTEP API. |
 | `build-info-javascript.yml`, `build-info-python.yml`, `build-info-java.yml` | Work out those values from a JavaScript/TypeScript, Python, or Java project, so you do not type them in. |
 
+Docker images that LokSTEP signs and the app verifies at startup are built by a different workflow, `lokstep-docker-build.yml` (and `lokstep-promote.yml`); see [enforced-builds.md](enforced-builds.md). Use `publish-build.yml` for everything else.
+
 You can use `publish-build.yml` alone and supply every value yourself. The `build-info-*` workflows are optional helpers whose outputs plug into it.
 
 ## What you need

@@ -8,8 +8,6 @@ from uuid import UUID
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
-from ..models.blank_enum import BlankEnum, check_blank_enum
-from ..models.checksum_policy_enum import ChecksumPolicyEnum, check_checksum_policy_enum
 from ..models.license_type_enum import LicenseTypeEnum, check_license_type_enum
 from ..types import UNSET, Unset
 
@@ -27,8 +25,6 @@ class LicenseKey:
         key (str):
         app (UUID):
         is_unclaimed (bool):
-        effective_max_activations (int):
-        effective_checksum_policy (str):
         created_at (datetime.datetime):
         activations (list[LicenseActivation]):
         user (int | None | Unset):
@@ -40,7 +36,6 @@ class LicenseKey:
             * `development` - Development
         note (str | Unset):
         max_activations (int | None | Unset):
-        checksum_policy (BlankEnum | ChecksumPolicyEnum | None | Unset):
         is_active (bool | Unset):
         expires_at (datetime.datetime | None | Unset):
         last_validated (datetime.datetime | None | Unset):
@@ -49,8 +44,6 @@ class LicenseKey:
     key: str
     app: UUID
     is_unclaimed: bool
-    effective_max_activations: int
-    effective_checksum_policy: str
     created_at: datetime.datetime
     activations: list[LicenseActivation]
     user: int | None | Unset = UNSET
@@ -58,7 +51,6 @@ class LicenseKey:
     license_type: LicenseTypeEnum | Unset = UNSET
     note: str | Unset = UNSET
     max_activations: int | None | Unset = UNSET
-    checksum_policy: BlankEnum | ChecksumPolicyEnum | None | Unset = UNSET
     is_active: bool | Unset = UNSET
     expires_at: datetime.datetime | None | Unset = UNSET
     last_validated: datetime.datetime | None | Unset = UNSET
@@ -70,10 +62,6 @@ class LicenseKey:
         app = str(self.app)
 
         is_unclaimed = self.is_unclaimed
-
-        effective_max_activations = self.effective_max_activations
-
-        effective_checksum_policy = self.effective_checksum_policy
 
         created_at = self.created_at.isoformat()
 
@@ -102,16 +90,6 @@ class LicenseKey:
         else:
             max_activations = self.max_activations
 
-        checksum_policy: None | str | Unset
-        if isinstance(self.checksum_policy, Unset):
-            checksum_policy = UNSET
-        elif isinstance(self.checksum_policy, str):
-            checksum_policy = self.checksum_policy
-        elif isinstance(self.checksum_policy, str):
-            checksum_policy = self.checksum_policy
-        else:
-            checksum_policy = self.checksum_policy
-
         is_active = self.is_active
 
         expires_at: None | str | Unset
@@ -137,8 +115,6 @@ class LicenseKey:
                 "key": key,
                 "app": app,
                 "is_unclaimed": is_unclaimed,
-                "effective_max_activations": effective_max_activations,
-                "effective_checksum_policy": effective_checksum_policy,
                 "created_at": created_at,
                 "activations": activations,
             }
@@ -153,8 +129,6 @@ class LicenseKey:
             field_dict["note"] = note
         if max_activations is not UNSET:
             field_dict["max_activations"] = max_activations
-        if checksum_policy is not UNSET:
-            field_dict["checksum_policy"] = checksum_policy
         if is_active is not UNSET:
             field_dict["is_active"] = is_active
         if expires_at is not UNSET:
@@ -174,10 +148,6 @@ class LicenseKey:
         app = UUID(d.pop("app"))
 
         is_unclaimed = d.pop("is_unclaimed")
-
-        effective_max_activations = d.pop("effective_max_activations")
-
-        effective_checksum_policy = d.pop("effective_checksum_policy")
 
         created_at = datetime.datetime.fromisoformat(d.pop("created_at"))
 
@@ -216,31 +186,6 @@ class LicenseKey:
             return cast(int | None | Unset, data)
 
         max_activations = _parse_max_activations(d.pop("max_activations", UNSET))
-
-        def _parse_checksum_policy(data: object) -> BlankEnum | ChecksumPolicyEnum | None | Unset:
-            if data is None:
-                return data
-            if isinstance(data, Unset):
-                return data
-            try:
-                if not isinstance(data, str):
-                    raise TypeError()
-                checksum_policy_type_0 = check_checksum_policy_enum(data)
-
-                return checksum_policy_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            try:
-                if not isinstance(data, str):
-                    raise TypeError()
-                checksum_policy_type_1 = check_blank_enum(data)
-
-                return checksum_policy_type_1
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(BlankEnum | ChecksumPolicyEnum | None | Unset, data)
-
-        checksum_policy = _parse_checksum_policy(d.pop("checksum_policy", UNSET))
 
         is_active = d.pop("is_active", UNSET)
 
@@ -282,8 +227,6 @@ class LicenseKey:
             key=key,
             app=app,
             is_unclaimed=is_unclaimed,
-            effective_max_activations=effective_max_activations,
-            effective_checksum_policy=effective_checksum_policy,
             created_at=created_at,
             activations=activations,
             user=user,
@@ -291,7 +234,6 @@ class LicenseKey:
             license_type=license_type,
             note=note,
             max_activations=max_activations,
-            checksum_policy=checksum_policy,
             is_active=is_active,
             expires_at=expires_at,
             last_validated=last_validated,

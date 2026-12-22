@@ -121,8 +121,6 @@ def test_start_trial_posts_the_configured_app() -> None:
         "key": "k",
         "app": APP_ID,
         "is_unclaimed": False,
-        "effective_max_activations": 1,
-        "effective_checksum_policy": "strict",
         "created_at": "2026-01-01T00:00:00Z",
         "activations": [],
     }
@@ -152,8 +150,6 @@ def test_claim_posts_the_key() -> None:
         "key": "abc",
         "app": APP_ID,
         "is_unclaimed": False,
-        "effective_max_activations": 1,
-        "effective_checksum_policy": "strict",
         "created_at": "2026-01-01T00:00:00Z",
         "activations": [],
     }
@@ -240,7 +236,7 @@ def test_authenticated_call_requires_credentials() -> None:
     lokstep.close()
 
 
-def test_retries_rate_limit_for_get_only() -> None:
+def test_retries_get_but_not_post() -> None:
     calls: list[httpx2.Request] = []
 
     def handler(request: httpx2.Request) -> httpx2.Response:
@@ -264,24 +260,25 @@ def test_retries_rate_limit_for_get_only() -> None:
         lokstep.builds.list()
     assert len(calls) == 2
 
-    validate_calls: list[httpx2.Request] = []
+    claim_calls: list[httpx2.Request] = []
 
-    def validate_handler(request: httpx2.Request) -> httpx2.Response:
-        validate_calls.append(request)
+    def claim_handler(request: httpx2.Request) -> httpx2.Response:
+        claim_calls.append(request)
         return _json({"detail": "unavailable"}, status=503)
 
     with LokSTEP(
         APP_ID,
         base_url="https://api.example.com",
+        api_key="lk_prefix.secret",
         retries=2,
         retry_base_delay_ms=0,
-        transport=httpx2.MockTransport(validate_handler),
+        transport=httpx2.MockTransport(claim_handler),
     ) as lokstep:
         with pytest.raises(LokSTEPError) as caught:
-            lokstep.licensing.validate(license_key="00000000-0000-4000-8000-000000000000")
+            lokstep.licensing.claim("00000000-0000-4000-8000-000000000000")
     assert caught.value.status == 503
-    assert len(validate_calls) == 1
-    assert "authorization" not in validate_calls[0].headers
+    assert len(claim_calls) == 1
+    assert claim_calls[0].headers["authorization"] == "Api-Key lk_prefix.secret"
 
 
 def test_timeout() -> None:

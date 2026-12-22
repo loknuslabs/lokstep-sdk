@@ -8,7 +8,7 @@ info:
     name: GNU General Public License v3.0
     url: https://www.gnu.org/licenses/gpl-3.0.html
   title: LokStep API
-  version: 1.0.1
+  version: 1.1.0
 servers:
 - url: /
 paths:
@@ -3972,13 +3972,12 @@ paths:
         \ includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than,\
         \ less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple\
         \ properties within one filter are ORed. Allowed properties for this endpoint:\
-        \ `checksum_policy` (string), `created_at` (datetime), `expires_at` (datetime),\
-        \ `is_active` (boolean), `key` (string), `last_validated` (datetime), `license_type`\
-        \ (string), `max_activations` (int), `note` (string), `recipient_email` (string),\
-        \ `user__email` (string). Optional `ordering` is one of `key`, `user__email`,\
-        \ `recipient_email`, `license_type`, `note`, `max_activations`, `checksum_policy`,\
-        \ `is_active`, `created_at`, `expires_at`, `last_validated`, with an optional\
-        \ leading `-`."
+        \ `created_at` (datetime), `expires_at` (datetime), `is_active` (boolean),\
+        \ `key` (string), `last_validated` (datetime), `license_type` (string), `max_activations`\
+        \ (int), `note` (string), `recipient_email` (string), `user__email` (string).\
+        \ Optional `ordering` is one of `key`, `user__email`, `recipient_email`, `license_type`,\
+        \ `note`, `max_activations`, `is_active`, `created_at`, `expires_at`, `last_validated`,\
+        \ with an optional leading `-`."
       operationId: v1_licenses_query_create
       parameters:
       - description: A page number within the paginated result set.
@@ -4455,11 +4454,11 @@ paths:
         \ less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple\
         \ properties within one filter are ORed. Allowed properties for this endpoint:\
         \ `checksum` (string), `component` (string), `created_at` (datetime), `deployment_type`\
-        \ (string), `platform` (string), `released_at` (datetime), `track` (string),\
-        \ `updated_at` (datetime), `version_number` (string). Optional `ordering`\
-        \ is one of `version_number`, `track`, `platform`, `deployment_type`, `component`,\
-        \ `checksum`, `released_at`, `created_at`, `updated_at`, with an optional\
-        \ leading `-`."
+        \ (string), `platform` (string), `released_at` (datetime), `status` (string),\
+        \ `track` (string), `updated_at` (datetime), `version_number` (string). Optional\
+        \ `ordering` is one of `status`, `version_number`, `track`, `platform`, `deployment_type`,\
+        \ `component`, `checksum`, `released_at`, `created_at`, `updated_at`, with\
+        \ an optional leading `-`."
       operationId: v1_builds_query_create
       parameters:
       - description: A page number within the paginated result set.
@@ -4551,6 +4550,9 @@ paths:
               schema:
                 $ref: "#/components/schemas/Build"
           description: ""
+        "409":
+          description: "`{error: BUILD_IMMUTABLE}`: the build came through the CI\
+            \ build flow"
       summary: "Retrieve, update, or delete a build (non-admin)"
       tags:
       - Builds
@@ -4577,6 +4579,9 @@ paths:
               schema:
                 $ref: "#/components/schemas/Build"
           description: ""
+        "409":
+          description: "`{error: BUILD_IMMUTABLE}`: the build came through the CI\
+            \ build flow"
       summary: "Retrieve, update, or delete a build (non-admin)"
       tags:
       - Builds
@@ -4614,6 +4619,9 @@ paths:
               schema:
                 $ref: "#/components/schemas/Build"
           description: ""
+        "409":
+          description: "`{error: BUILD_IMMUTABLE}`: the build came through the CI\
+            \ build flow"
       summary: "Retrieve, update, or delete a build (non-admin)"
       tags:
       - Builds
@@ -4653,6 +4661,9 @@ paths:
               schema:
                 $ref: "#/components/schemas/Build"
           description: ""
+        "409":
+          description: "`{error: BUILD_IMMUTABLE}`: the build came through the CI\
+            \ build flow"
       summary: "Retrieve, update, or delete a build (non-admin)"
       tags:
       - Builds
@@ -4691,60 +4702,201 @@ paths:
       x-content-type: application/json
       x-accepts:
       - application/json
-  /api/v1/license/validate/:
-    patch:
-      description: Validate License Key And Checksum
-      operationId: v1_license_validate_partial_update
+  /api/v1/runtime/license/validate/:
+    post:
+      description: "Called by `lokstep-runtime` at startup and every `revalidate_after`\
+        \ when the build's signed manifest requires licensing. The answer is signed\
+        \ with an app signing key (verify it against the pinned root, then check `nonce`,\
+        \ `build_id` and `installation_id`). Error codes: `LICENSE_INVALID` (unknown,\
+        \ inactive or expired key, or a channel the key does not grant; one uniform\
+        \ answer), `LICENSE_REVOKED` (this installation was deactivated), `BUILD_IDENTITY_INVALID`,\
+        \ `BUILD_REVOKED`, `ACTIVATION_LIMIT_REACHED`, `DEV_MODE_LICENSE_REQUIRED`.\
+        \ `LICENSE_INVALID` with no known build is returned unsigned (`payload` only)."
+      operationId: v1_runtime_license_validate_create
       requestBody:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/PatchedLicenseKeyAndChecksumValidateRequest"
+              $ref: "#/components/schemas/RuntimeLicenseValidateRequestRequest"
           application/x-www-form-urlencoded:
             schema:
-              $ref: "#/components/schemas/PatchedLicenseKeyAndChecksumValidateRequest"
+              $ref: "#/components/schemas/RuntimeLicenseValidateRequestRequest"
           multipart/form-data:
             schema:
-              $ref: "#/components/schemas/PatchedLicenseKeyAndChecksumValidateRequest"
-      responses:
-        "204":
-          description: License Validated
-        "400":
-          description: Invalid build checksum
-        "403":
-          description: "License is not valid (unknown, inactive, expired, or activation\
-            \ limit)"
-      security:
-      - {}
-      summary: Validate License Key And Checksum
-      tags:
-      - License
-      x-content-type: application/json
-      x-accepts:
-      - application/json
-  /api/v1/builds/version-upgrade-check/:
-    post:
-      description: "Check for available upgrades based on server and client checksums.\
-        \ Returns compatibility matrix filtered by inferred platforms, application,\
-        \ and license access level."
-      operationId: v1_builds_version_upgrade_check_create
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/v1_builds_version_upgrade_check_create_request"
+              $ref: "#/components/schemas/RuntimeLicenseValidateRequestRequest"
+        required: true
       responses:
         "200":
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/BuildVersionCompatibilityResponse"
-          description: ""
+                $ref: "#/components/schemas/RuntimeLicenseEnvelope"
+          description: "Signed `valid: true`"
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RuntimeLicenseEnvelope"
+          description: "Signed `BUILD_IDENTITY_INVALID`, or an unsigned `{error: validation_error}`"
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RuntimeLicenseEnvelope"
+          description: "Signed `valid: false`"
       security:
       - {}
-      summary: Version Upgrade Check
+      summary: Validate a license for a running build
       tags:
-      - Build Version Compatibility
+      - Runtime
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /api/v1/apps/{app_id}/license-validation-events/:
+    get:
+      description: "User-scoped access: 404 for non-members, 403 when the role lacks\
+        \ the needed capability."
+      operationId: v1_apps_license_validation_events_list
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - explode: true
+        in: query
+        name: build
+        required: false
+        schema:
+          format: uuid
+          type: string
+        style: form
+      - description: Last four characters of the key
+        explode: true
+        in: query
+        name: license_last4
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: VALID or an error code
+        explode: true
+        in: query
+        name: outcome
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: A page number within the paginated result set.
+        explode: true
+        in: query
+        name: page
+        required: false
+        schema:
+          type: integer
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedLicenseValidationEventList"
+          description: ""
+      summary: List license validation calls
+      tags:
+      - License Key
+      x-accepts:
+      - application/json
+  /api/v1/apps/{app_id}/license-validation-events/query/:
+    post:
+      description: "Query list records with optional filters and pagination in the\
+        \ request body. Each filter object has `value`, `filter_type` (starts_with,\
+        \ includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than,\
+        \ less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple\
+        \ properties within one filter are ORed. Allowed properties for this endpoint:\
+        \ `at` (datetime), `build` (uuid), `dev_mode` (boolean), `installation_id`\
+        \ (string), `license_last4` (string), `outcome` (string). Optional `ordering`\
+        \ is one of `outcome`, `build`, `license_last4`, `installation_id`, `dev_mode`,\
+        \ `at`, with an optional leading `-`."
+      operationId: v1_apps_license_validation_events_query_create
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - description: A page number within the paginated result set.
+        explode: true
+        in: query
+        name: page
+        required: false
+        schema:
+          type: integer
+        style: form
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ListQueryRequestRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/ListQueryRequestRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/ListQueryRequestRequest"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedLicenseValidationEventList"
+          description: ""
+      summary: Query license validation calls
+      tags:
+      - License Key
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /api/v1/runtime/versions/check/:
+    post:
+      description: "Called anonymously by `lokstep-runtime` at startup when the signed\
+        \ manifest enables update checks. \"Newer\" means a more recently released,\
+        \ registered, non-revoked, CI-signed build of the same app, track, distribution,\
+        \ platform and architecture. An unknown, unregistered, unsigned or revoked\
+        \ `build_id` answers 404 `BUILD_IDENTITY_INVALID` (no detail on which)."
+      operationId: v1_runtime_versions_check_create
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RuntimeVersionCheckRequestRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/RuntimeVersionCheckRequestRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/RuntimeVersionCheckRequestRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RuntimeVersionCheckResponse"
+          description: ""
+        "404":
+          description: "`{error: BUILD_IDENTITY_INVALID}`"
+      security:
+      - {}
+      summary: Check whether a newer build is available
+      tags:
+      - Runtime
       x-content-type: application/json
       x-accepts:
       - application/json
@@ -5156,6 +5308,133 @@ paths:
       x-content-type: application/json
       x-accepts:
       - application/json
+  /api/v1/admin/organizations/{organization_id}/apps/{app_id}/license-validation-events/:
+    get:
+      description: Scope admin views to an organization and application from URL path
+        kwargs.
+      operationId: v1_admin_organizations_apps_license_validation_events_list
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - explode: true
+        in: query
+        name: build
+        required: false
+        schema:
+          format: uuid
+          type: string
+        style: form
+      - description: Last four characters of the key
+        explode: true
+        in: query
+        name: license_last4
+        required: false
+        schema:
+          type: string
+        style: form
+      - explode: false
+        in: path
+        name: organization_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - description: VALID or an error code
+        explode: true
+        in: query
+        name: outcome
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: A page number within the paginated result set.
+        explode: true
+        in: query
+        name: page
+        required: false
+        schema:
+          type: integer
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedLicenseValidationEventList"
+          description: ""
+      summary: List license validation calls (admin only)
+      tags:
+      - License Key
+      x-accepts:
+      - application/json
+  /api/v1/admin/organizations/{organization_id}/apps/{app_id}/license-validation-events/query/:
+    post:
+      description: "Query list records with optional filters and pagination in the\
+        \ request body. Each filter object has `value`, `filter_type` (starts_with,\
+        \ includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than,\
+        \ less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple\
+        \ properties within one filter are ORed. Allowed properties for this endpoint:\
+        \ `at` (datetime), `build` (uuid), `dev_mode` (boolean), `installation_id`\
+        \ (string), `license_last4` (string), `outcome` (string). Optional `ordering`\
+        \ is one of `outcome`, `build`, `license_last4`, `installation_id`, `dev_mode`,\
+        \ `at`, with an optional leading `-`."
+      operationId: v1_admin_organizations_apps_license_validation_events_query_create
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: organization_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - description: A page number within the paginated result set.
+        explode: true
+        in: query
+        name: page
+        required: false
+        schema:
+          type: integer
+        style: form
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ListQueryRequestRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/ListQueryRequestRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/ListQueryRequestRequest"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedLicenseValidationEventList"
+          description: ""
+      summary: Query license validation calls (admin only)
+      tags:
+      - License Key
+      x-content-type: application/json
+      x-accepts:
+      - application/json
   /api/v1/admin/organizations/{organization_id}/apps/{app_id}/licenses/query/:
     post:
       description: "Query list records with optional filters and pagination in the\
@@ -5163,13 +5442,12 @@ paths:
         \ includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than,\
         \ less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple\
         \ properties within one filter are ORed. Allowed properties for this endpoint:\
-        \ `checksum_policy` (string), `created_at` (datetime), `expires_at` (datetime),\
-        \ `is_active` (boolean), `key` (string), `last_validated` (datetime), `license_type`\
-        \ (string), `max_activations` (int), `note` (string), `recipient_email` (string),\
-        \ `user__email` (string). Optional `ordering` is one of `key`, `user__email`,\
-        \ `recipient_email`, `license_type`, `note`, `max_activations`, `checksum_policy`,\
-        \ `is_active`, `created_at`, `expires_at`, `last_validated`, with an optional\
-        \ leading `-`."
+        \ `created_at` (datetime), `expires_at` (datetime), `is_active` (boolean),\
+        \ `key` (string), `last_validated` (datetime), `license_type` (string), `max_activations`\
+        \ (int), `note` (string), `recipient_email` (string), `user__email` (string).\
+        \ Optional `ordering` is one of `key`, `user__email`, `recipient_email`, `license_type`,\
+        \ `note`, `max_activations`, `is_active`, `created_at`, `expires_at`, `last_validated`,\
+        \ with an optional leading `-`."
       operationId: v1_admin_organizations_apps_licenses_query_create
       parameters:
       - explode: false
@@ -5461,58 +5739,12 @@ paths:
       x-content-type: application/json
       x-accepts:
       - application/json
-  /api/v1/admin/organizations/{organization_id}/apps/{app_id}/builds/promote/version/:
-    post:
-      description: "ADMIN ONLY: Promote all existing promotable builds within the\
-        \ selected application by version number and component to beta or stable."
-      operationId: v1_admin_organizations_apps_builds_promote_version_create
-      parameters:
-      - explode: false
-        in: path
-        name: app_id
-        required: true
-        schema:
-          format: uuid
-          type: string
-        style: simple
-      - explode: false
-        in: path
-        name: organization_id
-        required: true
-        schema:
-          format: uuid
-          type: string
-        style: simple
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/BuildRequest"
-          application/x-www-form-urlencoded:
-            schema:
-              $ref: "#/components/schemas/BuildRequest"
-          multipart/form-data:
-            schema:
-              $ref: "#/components/schemas/BuildRequest"
-        required: true
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/BuildPromotionByVersionResponse"
-          description: ""
-      summary: Promote Local Builds By Version Number
-      tags:
-      - Builds
-      x-content-type: application/json
-      x-accepts:
-      - application/json
   /api/v1/admin/organizations/{organization_id}/apps/{app_id}/builds/promote/:
     post:
-      description: "ADMIN ONLY: Promote an existing windows, macos_silicon, macos_intel,\
-        \ linux_arch, or linux_deb build within the selected application to beta or\
-        \ stable."
+      description: "ADMIN ONLY: Validate a promotion and return the inputs for the\
+        \ `lokstep-promote.yml` workflow, which rebuilds the source build's tag for\
+        \ the target channel. Nothing is created here; the rebuild registers the new\
+        \ build."
       operationId: v1_admin_organizations_apps_builds_promote_create
       parameters:
       - explode: false
@@ -5535,22 +5767,61 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/BuildRequest"
+              $ref: "#/components/schemas/PromoteBuildRequestRequest"
           application/x-www-form-urlencoded:
             schema:
-              $ref: "#/components/schemas/BuildRequest"
+              $ref: "#/components/schemas/PromoteBuildRequestRequest"
           multipart/form-data:
             schema:
-              $ref: "#/components/schemas/BuildRequest"
+              $ref: "#/components/schemas/PromoteBuildRequestRequest"
         required: true
       responses:
         "200":
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Build"
+                $ref: "#/components/schemas/PromoteBuildResponse"
           description: ""
-      summary: Promote Local Build
+      summary: Promote a build (admin only)
+      tags:
+      - Builds
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /api/v1/apps/{app_id}/builds/promote/:
+    post:
+      description: "Like the admin route, for owners and admins of the application\
+        \ (`builds.manage`)."
+      operationId: v1_apps_builds_promote_create
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PromoteBuildRequestRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/PromoteBuildRequestRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/PromoteBuildRequestRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PromoteBuildResponse"
+          description: ""
+      summary: Promote a build
       tags:
       - Builds
       x-content-type: application/json
@@ -5558,7 +5829,8 @@ paths:
       - application/json
   /api/v1/admin/organizations/{organization_id}/apps/{app_id}/builds/:
     get:
-      description: "ADMIN ONLY: List builds for the selected application."
+      description: "ADMIN ONLY: List builds of every status for the selected application.\
+        \ Filter with `status`."
       operationId: v1_admin_organizations_apps_builds_list
       parameters:
       - explode: false
@@ -5585,6 +5857,14 @@ paths:
         schema:
           type: integer
         style: form
+      - description: "prepared, finalized, registered, abandoned or revoked"
+        explode: true
+        in: query
+        name: status
+        required: false
+        schema:
+          type: string
+        style: form
       responses:
         "200":
           content:
@@ -5605,11 +5885,11 @@ paths:
         \ less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple\
         \ properties within one filter are ORed. Allowed properties for this endpoint:\
         \ `checksum` (string), `component` (string), `created_at` (datetime), `deployment_type`\
-        \ (string), `platform` (string), `released_at` (datetime), `track` (string),\
-        \ `updated_at` (datetime), `version_number` (string). Optional `ordering`\
-        \ is one of `version_number`, `track`, `platform`, `deployment_type`, `component`,\
-        \ `checksum`, `released_at`, `created_at`, `updated_at`, with an optional\
-        \ leading `-`."
+        \ (string), `platform` (string), `released_at` (datetime), `status` (string),\
+        \ `track` (string), `updated_at` (datetime), `version_number` (string). Optional\
+        \ `ordering` is one of `status`, `version_number`, `track`, `platform`, `deployment_type`,\
+        \ `component`, `checksum`, `released_at`, `created_at`, `updated_at`, with\
+        \ an optional leading `-`."
       operationId: v1_admin_organizations_apps_builds_query_create
       parameters:
       - explode: false
@@ -5697,6 +5977,9 @@ paths:
               schema:
                 $ref: "#/components/schemas/Build"
           description: ""
+        "409":
+          description: "`{error: BUILD_IMMUTABLE}`: the build came through the CI\
+            \ build flow"
       summary: "Retrieve, update, or delete a build (admin only)"
       tags:
       - Builds
@@ -5738,6 +6021,9 @@ paths:
               schema:
                 $ref: "#/components/schemas/Build"
           description: ""
+        "409":
+          description: "`{error: BUILD_IMMUTABLE}`: the build came through the CI\
+            \ build flow"
       summary: "Retrieve, update, or delete a build (admin only)"
       tags:
       - Builds
@@ -5790,6 +6076,9 @@ paths:
               schema:
                 $ref: "#/components/schemas/Build"
           description: ""
+        "409":
+          description: "`{error: BUILD_IMMUTABLE}`: the build came through the CI\
+            \ build flow"
       summary: "Retrieve, update, or delete a build (admin only)"
       tags:
       - Builds
@@ -5844,6 +6133,9 @@ paths:
               schema:
                 $ref: "#/components/schemas/Build"
           description: ""
+        "409":
+          description: "`{error: BUILD_IMMUTABLE}`: the build came through the CI\
+            \ build flow"
       summary: "Retrieve, update, or delete a build (admin only)"
       tags:
       - Builds
@@ -5997,6 +6289,2021 @@ paths:
       summary: "[ADMIN] Create Build Version Compatibility Record"
       tags:
       - Build Version Compatibility
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /api/v1/admin/organizations/{organization_id}/apps/{app_id}/enforcement/policy/:
+    get:
+      description: Scope admin views to an organization and application from URL path
+        kwargs.
+      operationId: v1_admin_organizations_apps_enforcement_policy_retrieve
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: organization_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PolicyNodeListResponse"
+          description: ""
+      summary: List or create policy nodes (admin only)
+      tags:
+      - Enforcement
+      x-accepts:
+      - application/json
+    post:
+      description: Scope admin views to an organization and application from URL path
+        kwargs.
+      operationId: v1_admin_organizations_apps_enforcement_policy_create
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: organization_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PolicyNodeCreateRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/PolicyNodeCreateRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/PolicyNodeCreateRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PolicyNode"
+          description: ""
+      summary: List or create policy nodes (admin only)
+      tags:
+      - Enforcement
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /api/v1/apps/{app_id}/enforcement/policy/:
+    get:
+      description: "User-scoped access: 404 for non-members, 403 when the role lacks\
+        \ the needed capability."
+      operationId: v1_apps_enforcement_policy_retrieve
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PolicyNodeListResponse"
+          description: ""
+      summary: List or create policy nodes
+      tags:
+      - Enforcement
+      x-accepts:
+      - application/json
+    post:
+      description: "User-scoped access: 404 for non-members, 403 when the role lacks\
+        \ the needed capability."
+      operationId: v1_apps_enforcement_policy_create
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PolicyNodeCreateRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/PolicyNodeCreateRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/PolicyNodeCreateRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PolicyNode"
+          description: ""
+      summary: List or create policy nodes
+      tags:
+      - Enforcement
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /api/v1/admin/organizations/{organization_id}/apps/{app_id}/enforcement/policy/query/:
+    post:
+      description: "Query list records with optional filters and pagination in the\
+        \ request body. Each filter object has `value`, `filter_type` (starts_with,\
+        \ includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than,\
+        \ less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple\
+        \ properties within one filter are ORed. Allowed properties for this endpoint:\
+        \ `channel` (string), `distribution` (string), `version` (string). Optional\
+        \ `ordering` is one of `channel`, `distribution`, `version`, with an optional\
+        \ leading `-`."
+      operationId: v1_admin_organizations_apps_enforcement_policy_query_create
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: organization_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - description: A page number within the paginated result set.
+        explode: true
+        in: query
+        name: page
+        required: false
+        schema:
+          type: integer
+        style: form
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ListQueryRequestRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/ListQueryRequestRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/ListQueryRequestRequest"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedPolicyNodeList"
+          description: ""
+      summary: Query policy nodes (admin only)
+      tags:
+      - Enforcement
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /api/v1/apps/{app_id}/enforcement/policy/query/:
+    post:
+      description: "Query list records with optional filters and pagination in the\
+        \ request body. Each filter object has `value`, `filter_type` (starts_with,\
+        \ includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than,\
+        \ less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple\
+        \ properties within one filter are ORed. Allowed properties for this endpoint:\
+        \ `channel` (string), `distribution` (string), `version` (string). Optional\
+        \ `ordering` is one of `channel`, `distribution`, `version`, with an optional\
+        \ leading `-`."
+      operationId: v1_apps_enforcement_policy_query_create
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - description: A page number within the paginated result set.
+        explode: true
+        in: query
+        name: page
+        required: false
+        schema:
+          type: integer
+        style: form
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ListQueryRequestRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/ListQueryRequestRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/ListQueryRequestRequest"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedPolicyNodeList"
+          description: ""
+      summary: Query policy nodes
+      tags:
+      - Enforcement
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /api/v1/admin/organizations/{organization_id}/apps/{app_id}/enforcement/policy/resolve/:
+    get:
+      description: Scope admin views to an organization and application from URL path
+        kwargs.
+      operationId: v1_admin_organizations_apps_enforcement_policy_resolve_retrieve
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - description: "stable, beta or dev"
+        explode: true
+        in: query
+        name: channel
+        required: true
+        schema:
+          type: string
+        style: form
+      - explode: true
+        in: query
+        name: distribution
+        required: false
+        schema:
+          type: string
+        style: form
+      - explode: false
+        in: path
+        name: organization_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - explode: true
+        in: query
+        name: version
+        required: false
+        schema:
+          type: string
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResolvedPolicyResponse"
+          description: ""
+      summary: Resolve policy for a scope (admin only)
+      tags:
+      - Enforcement
+      x-accepts:
+      - application/json
+  /api/v1/apps/{app_id}/enforcement/policy/resolve/:
+    get:
+      description: "User-scoped access: 404 for non-members, 403 when the role lacks\
+        \ the needed capability."
+      operationId: v1_apps_enforcement_policy_resolve_retrieve
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - description: "stable, beta or dev"
+        explode: true
+        in: query
+        name: channel
+        required: true
+        schema:
+          type: string
+        style: form
+      - explode: true
+        in: query
+        name: distribution
+        required: false
+        schema:
+          type: string
+        style: form
+      - explode: true
+        in: query
+        name: version
+        required: false
+        schema:
+          type: string
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResolvedPolicyResponse"
+          description: ""
+      summary: Resolve policy for a scope
+      tags:
+      - Enforcement
+      x-accepts:
+      - application/json
+  /api/v1/admin/organizations/{organization_id}/apps/{app_id}/enforcement/policy/{id}/:
+    delete:
+      description: Scope admin views to an organization and application from URL path
+        kwargs.
+      operationId: v1_admin_organizations_apps_enforcement_policy_destroy
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: organization_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PolicyNode"
+          description: ""
+        "204":
+          description: No response body
+      summary: Update or delete a policy node (admin only)
+      tags:
+      - Enforcement
+      x-accepts:
+      - application/json
+    patch:
+      description: Scope admin views to an organization and application from URL path
+        kwargs.
+      operationId: v1_admin_organizations_apps_enforcement_policy_partial_update
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: organization_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PatchedPolicyNodeUpdateRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/PatchedPolicyNodeUpdateRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/PatchedPolicyNodeUpdateRequest"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PolicyNode"
+          description: ""
+        "204":
+          description: No response body
+      summary: Update or delete a policy node (admin only)
+      tags:
+      - Enforcement
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /api/v1/apps/{app_id}/enforcement/policy/{id}/:
+    delete:
+      description: "User-scoped access: 404 for non-members, 403 when the role lacks\
+        \ the needed capability."
+      operationId: v1_apps_enforcement_policy_destroy
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PolicyNode"
+          description: ""
+        "204":
+          description: No response body
+      summary: Update or delete a policy node
+      tags:
+      - Enforcement
+      x-accepts:
+      - application/json
+    patch:
+      description: "User-scoped access: 404 for non-members, 403 when the role lacks\
+        \ the needed capability."
+      operationId: v1_apps_enforcement_policy_partial_update
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PatchedPolicyNodeUpdateRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/PatchedPolicyNodeUpdateRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/PatchedPolicyNodeUpdateRequest"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PolicyNode"
+          description: ""
+        "204":
+          description: No response body
+      summary: Update or delete a policy node
+      tags:
+      - Enforcement
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /api/v1/admin/organizations/{organization_id}/apps/{app_id}/enforcement/revisions/:
+    get:
+      description: Scope admin views to an organization and application from URL path
+        kwargs.
+      operationId: v1_admin_organizations_apps_enforcement_revisions_list
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: organization_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - description: A page number within the paginated result set.
+        explode: true
+        in: query
+        name: page
+        required: false
+        schema:
+          type: integer
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedPolicyRevisionList"
+          description: ""
+      summary: List policy revisions (admin only)
+      tags:
+      - Enforcement
+      x-accepts:
+      - application/json
+  /api/v1/apps/{app_id}/enforcement/revisions/:
+    get:
+      description: "User-scoped access: 404 for non-members, 403 when the role lacks\
+        \ the needed capability."
+      operationId: v1_apps_enforcement_revisions_list
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - description: A page number within the paginated result set.
+        explode: true
+        in: query
+        name: page
+        required: false
+        schema:
+          type: integer
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedPolicyRevisionList"
+          description: ""
+      summary: List policy revisions
+      tags:
+      - Enforcement
+      x-accepts:
+      - application/json
+  /api/v1/admin/organizations/{organization_id}/apps/{app_id}/enforcement/revisions/query/:
+    post:
+      description: "Query list records with optional filters and pagination in the\
+        \ request body. Each filter object has `value`, `filter_type` (starts_with,\
+        \ includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than,\
+        \ less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple\
+        \ properties within one filter are ORed. Allowed properties for this endpoint:\
+        \ `changed_at` (datetime), `revision` (int), `scope_key` (string). Optional\
+        \ `ordering` is one of `scope_key`, `revision`, `changed_at`, with an optional\
+        \ leading `-`."
+      operationId: v1_admin_organizations_apps_enforcement_revisions_query_create
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: organization_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - description: A page number within the paginated result set.
+        explode: true
+        in: query
+        name: page
+        required: false
+        schema:
+          type: integer
+        style: form
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ListQueryRequestRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/ListQueryRequestRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/ListQueryRequestRequest"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedPolicyRevisionList"
+          description: ""
+      summary: Query policy revisions (admin only)
+      tags:
+      - Enforcement
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /api/v1/apps/{app_id}/enforcement/revisions/query/:
+    post:
+      description: "Query list records with optional filters and pagination in the\
+        \ request body. Each filter object has `value`, `filter_type` (starts_with,\
+        \ includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than,\
+        \ less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple\
+        \ properties within one filter are ORed. Allowed properties for this endpoint:\
+        \ `changed_at` (datetime), `revision` (int), `scope_key` (string). Optional\
+        \ `ordering` is one of `scope_key`, `revision`, `changed_at`, with an optional\
+        \ leading `-`."
+      operationId: v1_apps_enforcement_revisions_query_create
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - description: A page number within the paginated result set.
+        explode: true
+        in: query
+        name: page
+        required: false
+        schema:
+          type: integer
+        style: form
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ListQueryRequestRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/ListQueryRequestRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/ListQueryRequestRequest"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedPolicyRevisionList"
+          description: ""
+      summary: Query policy revisions
+      tags:
+      - Enforcement
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /api/v1/admin/organizations/{organization_id}/apps/{app_id}/enforcement/signing-keys/:
+    get:
+      description: Scope admin views to an organization and application from URL path
+        kwargs.
+      operationId: v1_admin_organizations_apps_enforcement_signing_keys_list
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: organization_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - description: A page number within the paginated result set.
+        explode: true
+        in: query
+        name: page
+        required: false
+        schema:
+          type: integer
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedAppSigningKeyList"
+          description: ""
+      summary: List app signing keys (admin only)
+      tags:
+      - Enforcement
+      x-accepts:
+      - application/json
+  /api/v1/apps/{app_id}/enforcement/signing-keys/:
+    get:
+      description: "Signing keys are admin material: every route, reads included,\
+        \ needs ``enforcement.manage``."
+      operationId: v1_apps_enforcement_signing_keys_list
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - description: A page number within the paginated result set.
+        explode: true
+        in: query
+        name: page
+        required: false
+        schema:
+          type: integer
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedAppSigningKeyList"
+          description: ""
+      summary: List app signing keys
+      tags:
+      - Enforcement
+      x-accepts:
+      - application/json
+  /api/v1/admin/organizations/{organization_id}/apps/{app_id}/enforcement/signing-keys/query/:
+    post:
+      description: "Query list records with optional filters and pagination in the\
+        \ request body. Each filter object has `value`, `filter_type` (starts_with,\
+        \ includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than,\
+        \ less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple\
+        \ properties within one filter are ORed. Allowed properties for this endpoint:\
+        \ `created_at` (datetime), `kid` (string), `status` (string). Optional `ordering`\
+        \ is one of `kid`, `status`, `created_at`, with an optional leading `-`."
+      operationId: v1_admin_organizations_apps_enforcement_signing_keys_query_create
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: organization_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - description: A page number within the paginated result set.
+        explode: true
+        in: query
+        name: page
+        required: false
+        schema:
+          type: integer
+        style: form
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ListQueryRequestRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/ListQueryRequestRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/ListQueryRequestRequest"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedAppSigningKeyList"
+          description: ""
+      summary: Query app signing keys (admin only)
+      tags:
+      - Enforcement
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /api/v1/apps/{app_id}/enforcement/signing-keys/query/:
+    post:
+      description: "Query list records with optional filters and pagination in the\
+        \ request body. Each filter object has `value`, `filter_type` (starts_with,\
+        \ includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than,\
+        \ less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple\
+        \ properties within one filter are ORed. Allowed properties for this endpoint:\
+        \ `created_at` (datetime), `kid` (string), `status` (string). Optional `ordering`\
+        \ is one of `kid`, `status`, `created_at`, with an optional leading `-`."
+      operationId: v1_apps_enforcement_signing_keys_query_create
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - description: A page number within the paginated result set.
+        explode: true
+        in: query
+        name: page
+        required: false
+        schema:
+          type: integer
+        style: form
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ListQueryRequestRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/ListQueryRequestRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/ListQueryRequestRequest"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedAppSigningKeyList"
+          description: ""
+      summary: Query app signing keys
+      tags:
+      - Enforcement
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /api/v1/admin/organizations/{organization_id}/apps/{app_id}/enforcement/signing-keys/rotate/:
+    post:
+      description: Scope admin views to an organization and application from URL path
+        kwargs.
+      operationId: v1_admin_organizations_apps_enforcement_signing_keys_rotate_create
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: organization_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AppSigningKey"
+          description: ""
+      summary: Rotate the app signing key (admin only)
+      tags:
+      - Enforcement
+      x-accepts:
+      - application/json
+  /api/v1/apps/{app_id}/enforcement/signing-keys/rotate/:
+    post:
+      description: "Signing keys are admin material: every route, reads included,\
+        \ needs ``enforcement.manage``."
+      operationId: v1_apps_enforcement_signing_keys_rotate_create
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AppSigningKey"
+          description: ""
+      summary: Rotate the app signing key
+      tags:
+      - Enforcement
+      x-accepts:
+      - application/json
+  /api/v1/admin/organizations/{organization_id}/apps/{app_id}/enforcement/signing-keys/{id}/revoke/:
+    post:
+      description: Scope admin views to an organization and application from URL path
+        kwargs.
+      operationId: v1_admin_organizations_apps_enforcement_signing_keys_revoke_create
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: organization_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AppSigningKeyRevokeRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/AppSigningKeyRevokeRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/AppSigningKeyRevokeRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AppSigningKey"
+          description: ""
+      summary: Revoke an app signing key (admin only)
+      tags:
+      - Enforcement
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /api/v1/apps/{app_id}/enforcement/signing-keys/{id}/revoke/:
+    post:
+      description: "Signing keys are admin material: every route, reads included,\
+        \ needs ``enforcement.manage``."
+      operationId: v1_apps_enforcement_signing_keys_revoke_create
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AppSigningKeyRevokeRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/AppSigningKeyRevokeRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/AppSigningKeyRevokeRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AppSigningKey"
+          description: ""
+      summary: Revoke an app signing key
+      tags:
+      - Enforcement
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /api/v1/admin/organizations/{organization_id}/apps/{app_id}/enforcement/ci/trust/:
+    get:
+      description: Scope admin views to an organization and application from URL path
+        kwargs.
+      operationId: v1_admin_organizations_apps_enforcement_ci_trust_retrieve
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: organization_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CITrustResponse"
+          description: ""
+      summary: Get the app's GitHub OIDC CI trust (admin only)
+      tags:
+      - Enforcement
+      x-accepts:
+      - application/json
+    put:
+      description: Scope admin views to an organization and application from URL path
+        kwargs.
+      operationId: v1_admin_organizations_apps_enforcement_ci_trust_update
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: organization_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CITrustUpdateRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/CITrustUpdateRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/CITrustUpdateRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CITrustResponse"
+          description: ""
+      summary: Replace the app's GitHub OIDC CI trust (admin only)
+      tags:
+      - Enforcement
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /api/v1/apps/{app_id}/enforcement/ci/trust/:
+    get:
+      description: "CI credentials can sign builds, so reads need ``ci.manage`` too."
+      operationId: v1_apps_enforcement_ci_trust_retrieve
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CITrustResponse"
+          description: ""
+      summary: Get the app's GitHub OIDC CI trust
+      tags:
+      - Enforcement
+      x-accepts:
+      - application/json
+    put:
+      description: "CI credentials can sign builds, so reads need ``ci.manage`` too."
+      operationId: v1_apps_enforcement_ci_trust_update
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CITrustUpdateRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/CITrustUpdateRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/CITrustUpdateRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CITrustResponse"
+          description: ""
+      summary: Replace the app's GitHub OIDC CI trust
+      tags:
+      - Enforcement
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /api/v1/admin/organizations/{organization_id}/apps/{app_id}/enforcement/ci/trust/{id}/reset-pin/:
+    post:
+      description: Scope admin views to an organization and application from URL path
+        kwargs.
+      operationId: v1_admin_organizations_apps_enforcement_ci_trust_reset_pin_create
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: organization_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AppCITrust"
+          description: ""
+      summary: Reset a CI trust's pinned GitHub repository ids (admin only)
+      tags:
+      - Enforcement
+      x-accepts:
+      - application/json
+  /api/v1/apps/{app_id}/enforcement/ci/trust/{id}/reset-pin/:
+    post:
+      description: "CI credentials can sign builds, so reads need ``ci.manage`` too."
+      operationId: v1_apps_enforcement_ci_trust_reset_pin_create
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AppCITrust"
+          description: ""
+      summary: Reset a CI trust's pinned GitHub repository ids
+      tags:
+      - Enforcement
+      x-accepts:
+      - application/json
+  /api/v1/admin/organizations/{organization_id}/apps/{app_id}/enforcement/ci/keys/:
+    get:
+      description: Scope admin views to an organization and application from URL path
+        kwargs.
+      operationId: v1_admin_organizations_apps_enforcement_ci_keys_list
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: organization_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - description: A page number within the paginated result set.
+        explode: true
+        in: query
+        name: page
+        required: false
+        schema:
+          type: integer
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedAppCIKeyList"
+          description: ""
+      summary: List app CI keys (admin only)
+      tags:
+      - Enforcement
+      x-accepts:
+      - application/json
+    post:
+      description: Scope admin views to an organization and application from URL path
+        kwargs.
+      operationId: v1_admin_organizations_apps_enforcement_ci_keys_create
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: organization_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AppCIKeyCreateRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/AppCIKeyCreateRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/AppCIKeyCreateRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AppCIKeyCreated"
+          description: ""
+      summary: Create an app CI key (admin only)
+      tags:
+      - Enforcement
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /api/v1/apps/{app_id}/enforcement/ci/keys/:
+    get:
+      description: "CI credentials can sign builds, so reads need ``ci.manage`` too."
+      operationId: v1_apps_enforcement_ci_keys_list
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - description: A page number within the paginated result set.
+        explode: true
+        in: query
+        name: page
+        required: false
+        schema:
+          type: integer
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedAppCIKeyList"
+          description: ""
+      summary: List app CI keys
+      tags:
+      - Enforcement
+      x-accepts:
+      - application/json
+    post:
+      description: "CI credentials can sign builds, so reads need ``ci.manage`` too."
+      operationId: v1_apps_enforcement_ci_keys_create
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AppCIKeyCreateRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/AppCIKeyCreateRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/AppCIKeyCreateRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AppCIKeyCreated"
+          description: ""
+      summary: Create an app CI key
+      tags:
+      - Enforcement
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /api/v1/admin/organizations/{organization_id}/apps/{app_id}/enforcement/ci/keys/query/:
+    post:
+      description: "Query list records with optional filters and pagination in the\
+        \ request body. Each filter object has `value`, `filter_type` (starts_with,\
+        \ includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than,\
+        \ less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple\
+        \ properties within one filter are ORed. Allowed properties for this endpoint:\
+        \ `created_at` (datetime), `name` (string), `prefix` (string), `revoked_at`\
+        \ (datetime). Optional `ordering` is one of `name`, `prefix`, `created_at`,\
+        \ `revoked_at`, with an optional leading `-`."
+      operationId: v1_admin_organizations_apps_enforcement_ci_keys_query_create
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: organization_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - description: A page number within the paginated result set.
+        explode: true
+        in: query
+        name: page
+        required: false
+        schema:
+          type: integer
+        style: form
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ListQueryRequestRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/ListQueryRequestRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/ListQueryRequestRequest"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedAppCIKeyList"
+          description: ""
+      summary: Query app CI keys (admin only)
+      tags:
+      - Enforcement
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /api/v1/apps/{app_id}/enforcement/ci/keys/query/:
+    post:
+      description: "Query list records with optional filters and pagination in the\
+        \ request body. Each filter object has `value`, `filter_type` (starts_with,\
+        \ includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than,\
+        \ less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple\
+        \ properties within one filter are ORed. Allowed properties for this endpoint:\
+        \ `created_at` (datetime), `name` (string), `prefix` (string), `revoked_at`\
+        \ (datetime). Optional `ordering` is one of `name`, `prefix`, `created_at`,\
+        \ `revoked_at`, with an optional leading `-`."
+      operationId: v1_apps_enforcement_ci_keys_query_create
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - description: A page number within the paginated result set.
+        explode: true
+        in: query
+        name: page
+        required: false
+        schema:
+          type: integer
+        style: form
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ListQueryRequestRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/ListQueryRequestRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/ListQueryRequestRequest"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedAppCIKeyList"
+          description: ""
+      summary: Query app CI keys
+      tags:
+      - Enforcement
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /api/v1/admin/organizations/{organization_id}/apps/{app_id}/enforcement/ci/keys/{id}/revoke/:
+    post:
+      description: Scope admin views to an organization and application from URL path
+        kwargs.
+      operationId: v1_admin_organizations_apps_enforcement_ci_keys_revoke_create
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: organization_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AppCIKey"
+          description: ""
+      summary: Revoke an app CI key (admin only)
+      tags:
+      - Enforcement
+      x-accepts:
+      - application/json
+  /api/v1/apps/{app_id}/enforcement/ci/keys/{id}/revoke/:
+    post:
+      description: "CI credentials can sign builds, so reads need ``ci.manage`` too."
+      operationId: v1_apps_enforcement_ci_keys_revoke_create
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AppCIKey"
+          description: ""
+      summary: Revoke an app CI key
+      tags:
+      - Enforcement
+      x-accepts:
+      - application/json
+  /api/v1/admin/organizations/{organization_id}/apps/{app_id}/builds/{id}/enforcement/:
+    get:
+      description: Scope admin views to an organization and application from URL path
+        kwargs.
+      operationId: v1_admin_organizations_apps_builds_enforcement_retrieve
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: organization_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BuildEnforcementSnapshot"
+          description: ""
+      summary: Get a build's enforcement snapshot (admin only)
+      tags:
+      - Enforcement
+      x-accepts:
+      - application/json
+  /api/v1/apps/{app_id}/builds/{id}/enforcement/:
+    get:
+      description: "User-scoped access: 404 for non-members, 403 when the role lacks\
+        \ the needed capability."
+      operationId: v1_apps_builds_enforcement_retrieve
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BuildEnforcementSnapshot"
+          description: ""
+      summary: Get a build's enforcement snapshot
+      tags:
+      - Enforcement
+      x-accepts:
+      - application/json
+  /api/v1/admin/organizations/{organization_id}/apps/{app_id}/builds/{id}/revoke/:
+    post:
+      description: Scope admin views to an organization and application from URL path
+        kwargs.
+      operationId: v1_admin_organizations_apps_builds_revoke_create
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: organization_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RevokeBuildRequestRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/RevokeBuildRequestRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/RevokeBuildRequestRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Build"
+          description: ""
+        "409":
+          description: "BUILD_STATE_INVALID: only registered builds can be revoked"
+      summary: Revoke a registered build (admin only)
+      tags:
+      - Enforcement
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /api/v1/apps/{app_id}/builds/{id}/revoke/:
+    post:
+      description: "User-scoped access: 404 for non-members, 403 when the role lacks\
+        \ the needed capability."
+      operationId: v1_apps_builds_revoke_create
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RevokeBuildRequestRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/RevokeBuildRequestRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/RevokeBuildRequestRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Build"
+          description: ""
+        "409":
+          description: "BUILD_STATE_INVALID: only registered builds can be revoked"
+      summary: Revoke a registered build
+      tags:
+      - Enforcement
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /api/v1/ci/builds/prepare/:
+    post:
+      operationId: v1_ci_builds_prepare_create
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PrepareBuildRequestRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/PrepareBuildRequestRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/PrepareBuildRequestRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PrepareBuildResponse"
+          description: ""
+        "400":
+          description: "validation_error, BUILD_STATE_INVALID (promotion)"
+        "401":
+          description: CI_AUTH_INVALID
+        "403":
+          description: "CI_APP_MISMATCH, CI_SCOPE_MISSING, CI_NOT_ALLOWED_FOR_CHANNEL,\
+            \ CI_IDENTITY_MISMATCH"
+        "409":
+          description: "BUILD_STATE_INVALID, DIGEST_ALREADY_REGISTERED, POLICY_RESOLUTION_FAILED"
+        "429":
+          description: Throttled
+        "500":
+          description: SIGNING_FAILED
+      summary: "Prepare a CI build: resolve its policy and sign its runtime manifest"
+      tags:
+      - Enforcement CI
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /api/v1/ci/builds/{id}/finalize/:
+    post:
+      description: A route on one build (``<uuid:pk>``). The build's app is the app
+        the CI credential must be trusted for.
+      operationId: v1_ci_builds_finalize_create
+      parameters:
+      - explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FinalizeBuildRequestRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/FinalizeBuildRequestRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/FinalizeBuildRequestRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FinalizeBuildResponse"
+          description: ""
+        "400":
+          description: "validation_error, BUILD_STATE_INVALID (promotion)"
+        "401":
+          description: CI_AUTH_INVALID
+        "403":
+          description: "CI_APP_MISMATCH, CI_SCOPE_MISSING, CI_NOT_ALLOWED_FOR_CHANNEL,\
+            \ CI_IDENTITY_MISMATCH"
+        "409":
+          description: "BUILD_STATE_INVALID, DIGEST_ALREADY_REGISTERED, POLICY_RESOLUTION_FAILED"
+        "429":
+          description: Throttled
+        "500":
+          description: SIGNING_FAILED
+      summary: "Finalize a CI build: sign the checksum manifest of its hashed image\
+        \ tree"
+      tags:
+      - Enforcement CI
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /api/v1/ci/builds/{id}/register/:
+    post:
+      description: A route on one build (``<uuid:pk>``). The build's app is the app
+        the CI credential must be trusted for.
+      operationId: v1_ci_builds_register_create
+      parameters:
+      - explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterBuildRequestRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/RegisterBuildRequestRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/RegisterBuildRequestRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CIBuild"
+          description: ""
+        "400":
+          description: "validation_error, BUILD_STATE_INVALID (promotion)"
+        "401":
+          description: CI_AUTH_INVALID
+        "403":
+          description: "CI_APP_MISMATCH, CI_SCOPE_MISSING, CI_NOT_ALLOWED_FOR_CHANNEL,\
+            \ CI_IDENTITY_MISMATCH"
+        "409":
+          description: "BUILD_STATE_INVALID, DIGEST_ALREADY_REGISTERED, POLICY_RESOLUTION_FAILED"
+        "429":
+          description: Throttled
+        "500":
+          description: SIGNING_FAILED
+      summary: Register a finalized CI build with its pushed image digests
+      tags:
+      - Enforcement CI
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /api/v1/ci/builds/{id}/abandon/:
+    post:
+      description: A route on one build (``<uuid:pk>``). The build's app is the app
+        the CI credential must be trusted for.
+      operationId: v1_ci_builds_abandon_create
+      parameters:
+      - explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AbandonBuildRequestRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/AbandonBuildRequestRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/AbandonBuildRequestRequest"
+      responses:
+        "204":
+          description: No response body
+        "400":
+          description: "validation_error, BUILD_STATE_INVALID (promotion)"
+        "401":
+          description: CI_AUTH_INVALID
+        "403":
+          description: "CI_APP_MISMATCH, CI_SCOPE_MISSING, CI_NOT_ALLOWED_FOR_CHANNEL,\
+            \ CI_IDENTITY_MISMATCH"
+        "409":
+          description: "BUILD_STATE_INVALID, DIGEST_ALREADY_REGISTERED, POLICY_RESOLUTION_FAILED"
+        "429":
+          description: Throttled
+        "500":
+          description: SIGNING_FAILED
+      summary: Abandon a prepared or finalized CI build
+      tags:
+      - Enforcement CI
       x-content-type: application/json
       x-accepts:
       - application/json
@@ -25675,6 +27982,15 @@ paths:
       - application/json
 components:
   schemas:
+    AbandonBuildRequestRequest:
+      example:
+        reason: ""
+      properties:
+        reason:
+          default: ""
+          maxLength: 500
+          type: string
+      type: object
     AccountTypeEnum:
       description: |-
         * `standard` - Standard
@@ -25758,6 +28074,22 @@ components:
           - https://openapi-generator.tech
           - https://openapi-generator.tech
           checksum: checksum
+          status: ""
+          distribution: distribution
+          architecture: architecture
+          image_repository: image_repository
+          image_digest: image_digest
+          image_index_digest: image_index_digest
+          auth_method: auth_method
+          source_repository: source_repository
+          source_ref: source_ref
+          source_sha: source_sha
+          workflow: workflow
+          run_id: run_id
+          promoted_from: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          revoked_at: 2000-01-23T04:56:07.000+00:00
+          revoked_by: 0
+          revoked_reason: revoked_reason
         - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
           app: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
           version_number: version_number
@@ -25774,6 +28106,22 @@ components:
           - https://openapi-generator.tech
           - https://openapi-generator.tech
           checksum: checksum
+          status: ""
+          distribution: distribution
+          architecture: architecture
+          image_repository: image_repository
+          image_digest: image_digest
+          image_index_digest: image_index_digest
+          auth_method: auth_method
+          source_repository: source_repository
+          source_ref: source_ref
+          source_sha: source_sha
+          workflow: workflow
+          run_id: run_id
+          promoted_from: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          revoked_at: 2000-01-23T04:56:07.000+00:00
+          revoked_by: 0
+          revoked_reason: revoked_reason
       properties:
         client_compatibility:
           items:
@@ -25821,6 +28169,11 @@ components:
       - rp_id
       - timeout
       type: object
+    AlgorithmEnum:
+      description: '* `sha256` - sha256'
+      enum:
+      - sha256
+      type: string
     AllStatistics:
       example:
         weekly:
@@ -26213,6 +28566,224 @@ components:
       - name
       - organization
       - slug
+      - updated_at
+      type: object
+    AppCIKey:
+      description: A CI key without its secret. The hash is never serialized.
+      example:
+        id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        name: name
+        prefix: prefix
+        scopes: ""
+        allowed_channels: ""
+        created_by: 0
+        created_at: 2000-01-23T04:56:07.000+00:00
+        last_used_at: 2000-01-23T04:56:07.000+00:00
+        revoked_at: 2000-01-23T04:56:07.000+00:00
+        revoked_by: 6
+      properties:
+        id:
+          format: uuid
+          readOnly: true
+          type: string
+        name:
+          readOnly: true
+          type: string
+        prefix:
+          readOnly: true
+          type: string
+        scopes:
+          readOnly: true
+        allowed_channels:
+          readOnly: true
+        created_by:
+          nullable: true
+          readOnly: true
+          type: integer
+        created_at:
+          format: date-time
+          readOnly: true
+          type: string
+        last_used_at:
+          format: date-time
+          nullable: true
+          readOnly: true
+          type: string
+        revoked_at:
+          format: date-time
+          nullable: true
+          readOnly: true
+          type: string
+        revoked_by:
+          nullable: true
+          readOnly: true
+          type: integer
+      required:
+      - allowed_channels
+      - created_at
+      - created_by
+      - id
+      - last_used_at
+      - name
+      - prefix
+      - revoked_at
+      - revoked_by
+      - scopes
+      type: object
+    AppCIKeyCreateRequest:
+      example:
+        name: ""
+        scopes:
+        - scopes
+        - scopes
+        allowed_channels:
+        - allowed_channels
+        - allowed_channels
+      properties:
+        name:
+          default: ""
+          maxLength: 100
+          type: string
+        scopes:
+          items:
+            maxLength: 32
+            minLength: 1
+            type: string
+          type: array
+        allowed_channels:
+          items:
+            maxLength: 16
+            minLength: 1
+            type: string
+          type: array
+      required:
+      - allowed_channels
+      - scopes
+      type: object
+    AppCIKeyCreated:
+      description: A CI key without its secret. The hash is never serialized.
+      example:
+        id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        name: name
+        prefix: prefix
+        scopes: ""
+        allowed_channels: ""
+        created_by: 0
+        created_at: 2000-01-23T04:56:07.000+00:00
+        last_used_at: 2000-01-23T04:56:07.000+00:00
+        revoked_at: 2000-01-23T04:56:07.000+00:00
+        revoked_by: 6
+        key: key
+      properties:
+        id:
+          format: uuid
+          readOnly: true
+          type: string
+        name:
+          readOnly: true
+          type: string
+        prefix:
+          readOnly: true
+          type: string
+        scopes:
+          readOnly: true
+        allowed_channels:
+          readOnly: true
+        created_by:
+          nullable: true
+          readOnly: true
+          type: integer
+        created_at:
+          format: date-time
+          readOnly: true
+          type: string
+        last_used_at:
+          format: date-time
+          nullable: true
+          readOnly: true
+          type: string
+        revoked_at:
+          format: date-time
+          nullable: true
+          readOnly: true
+          type: string
+        revoked_by:
+          nullable: true
+          readOnly: true
+          type: integer
+        key:
+          description: The full CI key. Shown only in this response.
+          readOnly: true
+          type: string
+      required:
+      - allowed_channels
+      - created_at
+      - created_by
+      - id
+      - key
+      - last_used_at
+      - name
+      - prefix
+      - revoked_at
+      - revoked_by
+      - scopes
+      type: object
+    AppCITrust:
+      example:
+        id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        repository: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        repository_full_name: repository_full_name
+        allowed_refs: ""
+        allowed_workflows: ""
+        allowed_channels: ""
+        pinned_repository_id: pinned_repository_id
+        pinned_repository_owner_id: pinned_repository_owner_id
+        created_at: 2000-01-23T04:56:07.000+00:00
+        updated_at: 2000-01-23T04:56:07.000+00:00
+      properties:
+        id:
+          format: uuid
+          readOnly: true
+          type: string
+        repository:
+          format: uuid
+          readOnly: true
+          type: string
+        repository_full_name:
+          readOnly: true
+          type: string
+        allowed_refs:
+          readOnly: true
+        allowed_workflows:
+          readOnly: true
+        allowed_channels:
+          readOnly: true
+        pinned_repository_id:
+          nullable: true
+          readOnly: true
+          type: string
+        pinned_repository_owner_id:
+          nullable: true
+          readOnly: true
+          type: string
+        created_at:
+          format: date-time
+          readOnly: true
+          type: string
+        updated_at:
+          format: date-time
+          readOnly: true
+          type: string
+      required:
+      - allowed_channels
+      - allowed_refs
+      - allowed_workflows
+      - created_at
+      - id
+      - pinned_repository_id
+      - pinned_repository_owner_id
+      - repository
+      - repository_full_name
       - updated_at
       type: object
     AppEntitlement:
@@ -26674,6 +29245,95 @@ components:
       - name
       - organization
       type: object
+    AppSigningKey:
+      description: Public view of a signing key. The private key is never serialized.
+      example:
+        id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        kid: kid
+        status: ""
+        public_key: public_key
+        certificate: ""
+        certificate_signature: certificate_signature
+        created_at: 2000-01-23T04:56:07.000+00:00
+        updated_at: 2000-01-23T04:56:07.000+00:00
+        retired_at: 2000-01-23T04:56:07.000+00:00
+        revoked_at: 2000-01-23T04:56:07.000+00:00
+        revoked_reason: revoked_reason
+      properties:
+        id:
+          format: uuid
+          readOnly: true
+          type: string
+        kid:
+          readOnly: true
+          type: string
+        status:
+          allOf:
+          - $ref: "#/components/schemas/AppSigningKeyStatusEnum"
+          readOnly: true
+        public_key:
+          readOnly: true
+          type: string
+        certificate:
+          readOnly: true
+        certificate_signature:
+          readOnly: true
+          type: string
+        created_at:
+          format: date-time
+          readOnly: true
+          type: string
+        updated_at:
+          format: date-time
+          readOnly: true
+          type: string
+        retired_at:
+          format: date-time
+          nullable: true
+          readOnly: true
+          type: string
+        revoked_at:
+          format: date-time
+          nullable: true
+          readOnly: true
+          type: string
+        revoked_reason:
+          readOnly: true
+          type: string
+      required:
+      - certificate
+      - certificate_signature
+      - created_at
+      - id
+      - kid
+      - public_key
+      - retired_at
+      - revoked_at
+      - revoked_reason
+      - status
+      - updated_at
+      type: object
+    AppSigningKeyRevokeRequest:
+      example:
+        reason: reason
+      properties:
+        reason:
+          maxLength: 255
+          minLength: 1
+          type: string
+      required:
+      - reason
+      type: object
+    AppSigningKeyStatusEnum:
+      description: |-
+        * `active` - active
+        * `retired` - retired
+        * `revoked` - revoked
+      enum:
+      - active
+      - retired
+      - revoked
+      type: string
     AppSubscription:
       example:
         id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
@@ -28462,6 +31122,22 @@ components:
         - https://openapi-generator.tech
         - https://openapi-generator.tech
         checksum: checksum
+        status: ""
+        distribution: distribution
+        architecture: architecture
+        image_repository: image_repository
+        image_digest: image_digest
+        image_index_digest: image_index_digest
+        auth_method: auth_method
+        source_repository: source_repository
+        source_ref: source_ref
+        source_sha: source_sha
+        workflow: workflow
+        run_id: run_id
+        promoted_from: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        revoked_at: 2000-01-23T04:56:07.000+00:00
+        revoked_by: 0
+        revoked_reason: revoked_reason
       properties:
         id:
           format: uuid
@@ -28471,7 +31147,7 @@ components:
           format: uuid
           type: string
         version_number:
-          maxLength: 10
+          maxLength: 64
           type: string
         release_notes:
           type: string
@@ -28507,171 +31183,180 @@ components:
         checksum:
           maxLength: 64
           type: string
+        status:
+          allOf:
+          - $ref: "#/components/schemas/BuildStatusEnum"
+          readOnly: true
+        distribution:
+          nullable: true
+          readOnly: true
+          type: string
+        architecture:
+          readOnly: true
+          type: string
+        image_repository:
+          readOnly: true
+          type: string
+        image_digest:
+          nullable: true
+          readOnly: true
+          type: string
+        image_index_digest:
+          readOnly: true
+          type: string
+        auth_method:
+          readOnly: true
+          type: string
+        source_repository:
+          readOnly: true
+          type: string
+        source_ref:
+          readOnly: true
+          type: string
+        source_sha:
+          readOnly: true
+          type: string
+        workflow:
+          readOnly: true
+          type: string
+        run_id:
+          readOnly: true
+          type: string
+        promoted_from:
+          format: uuid
+          nullable: true
+          readOnly: true
+          type: string
+        revoked_at:
+          format: date-time
+          nullable: true
+          readOnly: true
+          type: string
+        revoked_by:
+          nullable: true
+          readOnly: true
+          type: integer
+        revoked_reason:
+          readOnly: true
+          type: string
       required:
       - app
+      - architecture
+      - auth_method
       - checksum
       - component
       - created_at
+      - distribution
       - id
+      - image_digest
+      - image_index_digest
+      - image_repository
       - platform
+      - promoted_from
       - release_link
       - release_notes
       - released_at
+      - revoked_at
+      - revoked_by
+      - revoked_reason
+      - run_id
+      - source_ref
+      - source_repository
+      - source_sha
+      - status
       - track
       - updated_at
       - version_number
+      - workflow
       type: object
-    BuildPromotionByVersionResponse:
-      description: Serializer for bulk build promotion response
+    BuildEnforcementSnapshot:
+      description: "What LokSTEP applied to a build and signed. Carries the public\
+        \ key id only, never key material."
       example:
-        version_number: version_number
-        promoted:
-        - original_build:
-            id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-            app: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-            version_number: version_number
-            release_notes: release_notes
-            release_link: https://openapi-generator.tech
-            track: stable
-            platform: macos_silicon
-            deployment_type: self_hosted
-            component: server
-            released_at: 2000-01-23T04:56:07.000+00:00
-            created_at: 2000-01-23T04:56:07.000+00:00
-            updated_at: 2000-01-23T04:56:07.000+00:00
-            download_links:
-            - https://openapi-generator.tech
-            - https://openapi-generator.tech
-            checksum: checksum
-          promoted_build:
-            id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-            app: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-            version_number: version_number
-            release_notes: release_notes
-            release_link: https://openapi-generator.tech
-            track: stable
-            platform: macos_silicon
-            deployment_type: self_hosted
-            component: server
-            released_at: 2000-01-23T04:56:07.000+00:00
-            created_at: 2000-01-23T04:56:07.000+00:00
-            updated_at: 2000-01-23T04:56:07.000+00:00
-            download_links:
-            - https://openapi-generator.tech
-            - https://openapi-generator.tech
-            checksum: checksum
-          from_track: from_track
-          to_track: to_track
-        - original_build:
-            id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-            app: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-            version_number: version_number
-            release_notes: release_notes
-            release_link: https://openapi-generator.tech
-            track: stable
-            platform: macos_silicon
-            deployment_type: self_hosted
-            component: server
-            released_at: 2000-01-23T04:56:07.000+00:00
-            created_at: 2000-01-23T04:56:07.000+00:00
-            updated_at: 2000-01-23T04:56:07.000+00:00
-            download_links:
-            - https://openapi-generator.tech
-            - https://openapi-generator.tech
-            checksum: checksum
-          promoted_build:
-            id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-            app: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-            version_number: version_number
-            release_notes: release_notes
-            release_link: https://openapi-generator.tech
-            track: stable
-            platform: macos_silicon
-            deployment_type: self_hosted
-            component: server
-            released_at: 2000-01-23T04:56:07.000+00:00
-            created_at: 2000-01-23T04:56:07.000+00:00
-            updated_at: 2000-01-23T04:56:07.000+00:00
-            download_links:
-            - https://openapi-generator.tech
-            - https://openapi-generator.tech
-            checksum: checksum
-          from_track: from_track
-          to_track: to_track
-        skipped:
-        - key: skipped
-        - key: skipped
+        build_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        schema_version: 0
+        resolved_settings: ""
+        ci_settings: ""
+        contributing_nodes: ""
+        runtime_manifest: runtime_manifest
+        runtime_manifest_sha256: runtime_manifest_sha256
+        checksum_manifest_sha256: checksum_manifest_sha256
+        kid: kid
+        created_at: 2000-01-23T04:56:07.000+00:00
+        finalized_at: 2000-01-23T04:56:07.000+00:00
       properties:
-        version_number:
+        build_id:
+          format: uuid
+          readOnly: true
           type: string
-        promoted:
-          items:
-            $ref: "#/components/schemas/BuildPromotionResult"
-          type: array
-        skipped:
-          items:
-            additionalProperties:
-              type: string
-            type: object
-          type: array
-      required:
-      - promoted
-      - skipped
-      - version_number
-      type: object
-    BuildPromotionResult:
-      description: Serializer for individual build promotion result
-      example:
-        original_build:
-          id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          app: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          version_number: version_number
-          release_notes: release_notes
-          release_link: https://openapi-generator.tech
-          track: stable
-          platform: macos_silicon
-          deployment_type: self_hosted
-          component: server
-          released_at: 2000-01-23T04:56:07.000+00:00
-          created_at: 2000-01-23T04:56:07.000+00:00
-          updated_at: 2000-01-23T04:56:07.000+00:00
-          download_links:
-          - https://openapi-generator.tech
-          - https://openapi-generator.tech
-          checksum: checksum
-        promoted_build:
-          id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          app: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          version_number: version_number
-          release_notes: release_notes
-          release_link: https://openapi-generator.tech
-          track: stable
-          platform: macos_silicon
-          deployment_type: self_hosted
-          component: server
-          released_at: 2000-01-23T04:56:07.000+00:00
-          created_at: 2000-01-23T04:56:07.000+00:00
-          updated_at: 2000-01-23T04:56:07.000+00:00
-          download_links:
-          - https://openapi-generator.tech
-          - https://openapi-generator.tech
-          checksum: checksum
-        from_track: from_track
-        to_track: to_track
-      properties:
-        original_build:
-          $ref: "#/components/schemas/Build"
-        promoted_build:
-          $ref: "#/components/schemas/Build"
-        from_track:
+        schema_version:
+          readOnly: true
+          type: integer
+        resolved_settings:
+          readOnly: true
+        ci_settings:
+          readOnly: true
+        contributing_nodes:
+          readOnly: true
+        runtime_manifest:
+          readOnly: true
           type: string
-        to_track:
+        runtime_manifest_sha256:
+          readOnly: true
+          type: string
+        checksum_manifest_sha256:
+          readOnly: true
+          type: string
+        kid:
+          readOnly: true
+          type: string
+        created_at:
+          format: date-time
+          readOnly: true
+          type: string
+        finalized_at:
+          format: date-time
+          nullable: true
+          readOnly: true
           type: string
       required:
-      - from_track
-      - original_build
-      - promoted_build
-      - to_track
+      - build_id
+      - checksum_manifest_sha256
+      - ci_settings
+      - contributing_nodes
+      - created_at
+      - finalized_at
+      - kid
+      - resolved_settings
+      - runtime_manifest
+      - runtime_manifest_sha256
+      - schema_version
+      type: object
+    BuildMetadataRequest:
+      description: Provenance reported by CI. Recorded for CI key builds only; OIDC
+        builds take it from the token's claims.
+      example:
+        source_repository: source_repository
+        source_ref: source_ref
+        source_sha: source_sha
+        workflow: workflow
+        run_id: run_id
+      properties:
+        source_repository:
+          maxLength: 255
+          type: string
+        source_ref:
+          maxLength: 255
+          type: string
+        source_sha:
+          maxLength: 64
+          type: string
+        workflow:
+          maxLength: 255
+          type: string
+        run_id:
+          maxLength: 64
+          type: string
       type: object
     BuildRequest:
       example:
@@ -28693,7 +31378,7 @@ components:
           format: uuid
           type: string
         version_number:
-          maxLength: 10
+          maxLength: 64
           minLength: 1
           type: string
         release_notes:
@@ -28738,6 +31423,20 @@ components:
       - track
       - version_number
       type: object
+    BuildStatusEnum:
+      description: |-
+        * `prepared` - Prepared
+        * `finalized` - Finalized
+        * `registered` - Registered
+        * `abandoned` - Abandoned
+        * `revoked` - Revoked
+      enum:
+      - prepared
+      - finalized
+      - registered
+      - abandoned
+      - revoked
+      type: string
     BuildVersionCompatibility:
       example:
         server_version: ""
@@ -28792,6 +31491,22 @@ components:
           - https://openapi-generator.tech
           - https://openapi-generator.tech
           checksum: checksum
+          status: ""
+          distribution: distribution
+          architecture: architecture
+          image_repository: image_repository
+          image_digest: image_digest
+          image_index_digest: image_index_digest
+          auth_method: auth_method
+          source_repository: source_repository
+          source_ref: source_ref
+          source_sha: source_sha
+          workflow: workflow
+          run_id: run_id
+          promoted_from: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          revoked_at: 2000-01-23T04:56:07.000+00:00
+          revoked_by: 0
+          revoked_reason: revoked_reason
         - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
           app: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
           version_number: version_number
@@ -28808,6 +31523,22 @@ components:
           - https://openapi-generator.tech
           - https://openapi-generator.tech
           checksum: checksum
+          status: ""
+          distribution: distribution
+          architecture: architecture
+          image_repository: image_repository
+          image_digest: image_digest
+          image_index_digest: image_index_digest
+          auth_method: auth_method
+          source_repository: source_repository
+          source_ref: source_ref
+          source_sha: source_sha
+          workflow: workflow
+          run_id: run_id
+          promoted_from: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          revoked_at: 2000-01-23T04:56:07.000+00:00
+          revoked_by: 0
+          revoked_reason: revoked_reason
         compatible_builds:
         - client_build: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
           server_build: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
@@ -28827,6 +31558,276 @@ components:
       required:
       - builds
       - compatible_builds
+      type: object
+    CIBuild:
+      description: The build record returned by ``register``.
+      example:
+        id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        app: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        version_number: version_number
+        track: ""
+        platform: ""
+        distribution: distribution
+        architecture: architecture
+        component: ""
+        status: ""
+        checksum: checksum
+        image_repository: image_repository
+        image_digest: image_digest
+        image_index_digest: image_index_digest
+        release_link: https://openapi-generator.tech
+        release_notes: release_notes
+        download_links: ""
+        auth_method: auth_method
+        source_repository: source_repository
+        source_ref: source_ref
+        source_sha: source_sha
+        workflow: workflow
+        run_id: run_id
+        promoted_from: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        released_at: 2000-01-23T04:56:07.000+00:00
+        created_at: 2000-01-23T04:56:07.000+00:00
+      properties:
+        id:
+          format: uuid
+          readOnly: true
+          type: string
+        app:
+          format: uuid
+          readOnly: true
+          type: string
+        version_number:
+          readOnly: true
+          type: string
+        track:
+          allOf:
+          - $ref: "#/components/schemas/TrackEnum"
+          readOnly: true
+        platform:
+          allOf:
+          - $ref: "#/components/schemas/PlatformEnum"
+          readOnly: true
+        distribution:
+          nullable: true
+          readOnly: true
+          type: string
+        architecture:
+          readOnly: true
+          type: string
+        component:
+          allOf:
+          - $ref: "#/components/schemas/ComponentEnum"
+          readOnly: true
+        status:
+          allOf:
+          - $ref: "#/components/schemas/BuildStatusEnum"
+          readOnly: true
+        checksum:
+          readOnly: true
+          type: string
+        image_repository:
+          readOnly: true
+          type: string
+        image_digest:
+          nullable: true
+          readOnly: true
+          type: string
+        image_index_digest:
+          readOnly: true
+          type: string
+        release_link:
+          format: uri
+          readOnly: true
+          type: string
+        release_notes:
+          readOnly: true
+          type: string
+        download_links:
+          readOnly: true
+        auth_method:
+          readOnly: true
+          type: string
+        source_repository:
+          readOnly: true
+          type: string
+        source_ref:
+          readOnly: true
+          type: string
+        source_sha:
+          readOnly: true
+          type: string
+        workflow:
+          readOnly: true
+          type: string
+        run_id:
+          readOnly: true
+          type: string
+        promoted_from:
+          format: uuid
+          nullable: true
+          readOnly: true
+          type: string
+        released_at:
+          format: date-time
+          readOnly: true
+          type: string
+        created_at:
+          format: date-time
+          readOnly: true
+          type: string
+      required:
+      - app
+      - architecture
+      - auth_method
+      - checksum
+      - component
+      - created_at
+      - distribution
+      - download_links
+      - id
+      - image_digest
+      - image_index_digest
+      - image_repository
+      - platform
+      - promoted_from
+      - release_link
+      - release_notes
+      - released_at
+      - run_id
+      - source_ref
+      - source_repository
+      - source_sha
+      - status
+      - track
+      - version_number
+      - workflow
+      type: object
+    CITrustEntryRequest:
+      example:
+        repository: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        allowed_refs:
+        - allowed_refs
+        - allowed_refs
+        - allowed_refs
+        - allowed_refs
+        - allowed_refs
+        allowed_workflows:
+        - allowed_workflows
+        - allowed_workflows
+        - allowed_workflows
+        - allowed_workflows
+        - allowed_workflows
+        allowed_channels:
+        - allowed_channels
+        - allowed_channels
+      properties:
+        repository:
+          description: An AppGitHubRepository linked to this app.
+          format: uuid
+          type: string
+        allowed_refs:
+          description: Ref globs such as refs/tags/v* or refs/heads/main. At least
+            one.
+          items:
+            maxLength: 255
+            minLength: 1
+            type: string
+          maxItems: 50
+          type: array
+        allowed_workflows:
+          description: "Workflow paths: .github/workflows/<file> in this repository,\
+            \ or <owner>/<repo>/.github/workflows/<file>[@<ref glob>]. Empty allows\
+            \ any workflow."
+          items:
+            maxLength: 255
+            minLength: 1
+            type: string
+          maxItems: 50
+          type: array
+        allowed_channels:
+          items:
+            maxLength: 16
+            minLength: 1
+            type: string
+          type: array
+      required:
+      - allowed_channels
+      - allowed_refs
+      - repository
+      type: object
+    CITrustResponse:
+      example:
+        trusts:
+        - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          repository: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          repository_full_name: repository_full_name
+          allowed_refs: ""
+          allowed_workflows: ""
+          allowed_channels: ""
+          pinned_repository_id: pinned_repository_id
+          pinned_repository_owner_id: pinned_repository_owner_id
+          created_at: 2000-01-23T04:56:07.000+00:00
+          updated_at: 2000-01-23T04:56:07.000+00:00
+        - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          repository: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          repository_full_name: repository_full_name
+          allowed_refs: ""
+          allowed_workflows: ""
+          allowed_channels: ""
+          pinned_repository_id: pinned_repository_id
+          pinned_repository_owner_id: pinned_repository_owner_id
+          created_at: 2000-01-23T04:56:07.000+00:00
+          updated_at: 2000-01-23T04:56:07.000+00:00
+      properties:
+        trusts:
+          items:
+            $ref: "#/components/schemas/AppCITrust"
+          type: array
+      required:
+      - trusts
+      type: object
+    CITrustUpdateRequest:
+      example:
+        trusts:
+        - repository: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          allowed_refs:
+          - allowed_refs
+          - allowed_refs
+          - allowed_refs
+          - allowed_refs
+          - allowed_refs
+          allowed_workflows:
+          - allowed_workflows
+          - allowed_workflows
+          - allowed_workflows
+          - allowed_workflows
+          - allowed_workflows
+          allowed_channels:
+          - allowed_channels
+          - allowed_channels
+        - repository: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          allowed_refs:
+          - allowed_refs
+          - allowed_refs
+          - allowed_refs
+          - allowed_refs
+          - allowed_refs
+          allowed_workflows:
+          - allowed_workflows
+          - allowed_workflows
+          - allowed_workflows
+          - allowed_workflows
+          - allowed_workflows
+          allowed_channels:
+          - allowed_channels
+          - allowed_channels
+      properties:
+        trusts:
+          items:
+            $ref: "#/components/schemas/CITrustEntryRequest"
+          type: array
+      required:
+      - trusts
       type: object
     CategoryEnum:
       description: |-
@@ -28853,6 +31854,16 @@ components:
       - security
       - business
       - other
+      type: string
+    ChannelEnum:
+      description: |-
+        * `stable` - stable
+        * `beta` - beta
+        * `dev` - dev
+      enum:
+      - stable
+      - beta
+      - dev
       type: string
     ChannelTypeEnum:
       description: |-
@@ -28894,14 +31905,6 @@ components:
       - checkout_url
       - session_id
       type: object
-    ChecksumPolicyEnum:
-      description: |-
-        * `strict` - Strict (enforce build checksum)
-        * `allow_any` - Allow any build (skip checksum validation)
-      enum:
-      - strict
-      - allow_any
-      type: string
     CompatibilityObj:
       example:
         client_build: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
@@ -29013,6 +32016,11 @@ components:
       required:
       - message
       type: object
+    DistributionEnum:
+      description: '* `docker` - docker'
+      enum:
+      - docker
+      type: string
     EmailVerificationConfirmRequest:
       example:
         token: token
@@ -29064,6 +32072,22 @@ components:
       - read
       - update
       type: object
+    ErrorEnum:
+      description: |-
+        * `LICENSE_INVALID` - LICENSE_INVALID
+        * `LICENSE_REVOKED` - LICENSE_REVOKED
+        * `BUILD_IDENTITY_INVALID` - BUILD_IDENTITY_INVALID
+        * `BUILD_REVOKED` - BUILD_REVOKED
+        * `ACTIVATION_LIMIT_REACHED` - ACTIVATION_LIMIT_REACHED
+        * `DEV_MODE_LICENSE_REQUIRED` - DEV_MODE_LICENSE_REQUIRED
+      enum:
+      - LICENSE_INVALID
+      - LICENSE_REVOKED
+      - BUILD_IDENTITY_INVALID
+      - BUILD_REVOKED
+      - ACTIVATION_LIMIT_REACHED
+      - DEV_MODE_LICENSE_REQUIRED
+      type: string
     ErrorResponse:
       example:
         error: error
@@ -29871,6 +32895,80 @@ components:
       - less_than
       - less_than_or_equal_to
       type: string
+    FinalizeBuildRequestRequest:
+      example:
+        algorithm: sha256
+        files:
+          key: files
+        include:
+        - include
+        - include
+        - include
+        - include
+        - include
+        exclude:
+        - exclude
+        - exclude
+        - exclude
+        - exclude
+        - exclude
+        runtime_manifest_sha256: runtime_manifest_sha256
+      properties:
+        algorithm:
+          $ref: "#/components/schemas/AlgorithmEnum"
+        files:
+          additionalProperties:
+            description: "sha256 hex, or link:<target> for a symlink"
+            type: string
+          description: "Protected files: path relative to /app -> sha256 hex or link:<target>."
+          type: object
+        include:
+          items:
+            maxLength: 512
+            minLength: 1
+            type: string
+          maxItems: 200
+          type: array
+        exclude:
+          items:
+            maxLength: 512
+            minLength: 1
+            type: string
+          maxItems: 200
+          type: array
+        runtime_manifest_sha256:
+          maxLength: 64
+          minLength: 1
+          pattern: "^[0-9a-f]{64}$"
+          type: string
+      required:
+      - algorithm
+      - files
+      - runtime_manifest_sha256
+      type: object
+    FinalizeBuildResponse:
+      example:
+        checksum_manifest:
+          key: ""
+        checksum_manifest_sig: ""
+        checksum_manifest_sha256: checksum_manifest_sha256
+      properties:
+        checksum_manifest:
+          additionalProperties: {}
+          description: Write canonicalize(checksum_manifest) as checksums.json.
+          type: object
+        checksum_manifest_sig:
+          allOf:
+          - $ref: "#/components/schemas/SignatureEnvelope"
+          description: Write as checksums.json.sig.
+        checksum_manifest_sha256:
+          description: SHA-256 of the canonical bytes; the build checksum.
+          type: string
+      required:
+      - checksum_manifest
+      - checksum_manifest_sha256
+      - checksum_manifest_sig
+      type: object
     GitHubAppInfo:
       example:
         configured: true
@@ -30833,7 +33931,6 @@ components:
         count: 1
         expires_at: 2000-01-23T04:56:07.000+00:00
         max_activations: 1
-        checksum_policy: strict
         note: note
         send_email: true
       properties:
@@ -30861,13 +33958,6 @@ components:
           minimum: 1
           nullable: true
           type: integer
-        checksum_policy:
-          enum:
-          - strict
-          - allow_any
-          - null
-          nullable: true
-          type: string
         note:
           type: string
         send_email:
@@ -30886,9 +33976,6 @@ components:
           license_type: paid
           note: note
           max_activations: 5559347081229897728
-          effective_max_activations: 1
-          checksum_policy: strict
-          effective_checksum_policy: effective_checksum_policy
           is_active: true
           created_at: 2000-01-23T04:56:07.000+00:00
           expires_at: 2000-01-23T04:56:07.000+00:00
@@ -30912,9 +33999,6 @@ components:
           license_type: paid
           note: note
           max_activations: 5559347081229897728
-          effective_max_activations: 1
-          checksum_policy: strict
-          effective_checksum_policy: effective_checksum_policy
           is_active: true
           created_at: 2000-01-23T04:56:07.000+00:00
           expires_at: 2000-01-23T04:56:07.000+00:00
@@ -30961,9 +34045,6 @@ components:
         license_type: paid
         note: note
         max_activations: 5559347081229897728
-        effective_max_activations: 1
-        checksum_policy: strict
-        effective_checksum_policy: effective_checksum_policy
         is_active: true
         created_at: 2000-01-23T04:56:07.000+00:00
         expires_at: 2000-01-23T04:56:07.000+00:00
@@ -31005,20 +34086,6 @@ components:
           minimum: 0
           nullable: true
           type: integer
-        effective_max_activations:
-          readOnly: true
-          type: integer
-        checksum_policy:
-          enum:
-          - strict
-          - allow_any
-          - ""
-          - null
-          nullable: true
-          type: string
-        effective_checksum_policy:
-          readOnly: true
-          type: string
         is_active:
           type: boolean
         created_at:
@@ -31042,8 +34109,6 @@ components:
       - activations
       - app
       - created_at
-      - effective_checksum_policy
-      - effective_max_activations
       - is_unclaimed
       - key
       type: object
@@ -31055,7 +34120,6 @@ components:
         license_type: paid
         note: note
         max_activations: 5559347081229897728
-        checksum_policy: strict
         is_active: true
         expires_at: 2000-01-23T04:56:07.000+00:00
         last_validated: 2000-01-23T04:56:07.000+00:00
@@ -31079,14 +34143,6 @@ components:
           minimum: 0
           nullable: true
           type: integer
-        checksum_policy:
-          enum:
-          - strict
-          - allow_any
-          - ""
-          - null
-          nullable: true
-          type: string
         is_active:
           type: boolean
         expires_at:
@@ -31104,10 +34160,8 @@ components:
       example:
         id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
         app: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-        max_activations: 1
         expiration_policy: never
-        default_expiration_days: 5559347081229897728
-        checksum_policy: strict
+        default_expiration_days: 738633633822310400
         allow_free_trial: true
         trial_days: 1
         is_active: true
@@ -31122,9 +34176,6 @@ components:
           format: uuid
           readOnly: true
           type: string
-        max_activations:
-          minimum: 1
-          type: integer
         expiration_policy:
           $ref: "#/components/schemas/ExpirationPolicyEnum"
         default_expiration_days:
@@ -31134,8 +34185,6 @@ components:
           minimum: 0
           nullable: true
           type: integer
-        checksum_policy:
-          $ref: "#/components/schemas/ChecksumPolicyEnum"
         allow_free_trial:
           description: Let signed-in users start one self-service free trial license
             for this application.
@@ -31161,17 +34210,12 @@ components:
       type: object
     LicenseRulesRequest:
       example:
-        max_activations: 1
         expiration_policy: never
-        default_expiration_days: 5559347081229897728
-        checksum_policy: strict
+        default_expiration_days: 738633633822310400
         allow_free_trial: true
         trial_days: 1
         is_active: true
       properties:
-        max_activations:
-          minimum: 1
-          type: integer
         expiration_policy:
           $ref: "#/components/schemas/ExpirationPolicyEnum"
         default_expiration_days:
@@ -31181,8 +34225,6 @@ components:
           minimum: 0
           nullable: true
           type: integer
-        checksum_policy:
-          $ref: "#/components/schemas/ChecksumPolicyEnum"
         allow_free_trial:
           description: Let signed-in users start one self-service free trial license
             for this application.
@@ -31217,6 +34259,67 @@ components:
       - beta
       - development
       type: string
+    LicenseValidationEvent:
+      description: |-
+        Admin view of a validation call. The license appears only as its last four characters.
+
+        A plain Serializer on purpose: ``core`` expands related objects in every ModelSerializer, and the expansion of
+        ``activation`` would include its license, whose primary key is the full key.
+      example:
+        id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        at: 2000-01-23T04:56:07.000+00:00
+        outcome: outcome
+        license_last4: license_last4
+        build: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        activation: 0
+        installation_id: installation_id
+        dev_mode: true
+        ip: ip
+      properties:
+        id:
+          format: uuid
+          readOnly: true
+          type: string
+        at:
+          format: date-time
+          readOnly: true
+          type: string
+        outcome:
+          readOnly: true
+          type: string
+        license_last4:
+          readOnly: true
+          type: string
+        build:
+          format: uuid
+          nullable: true
+          readOnly: true
+          type: string
+        activation:
+          nullable: true
+          readOnly: true
+          type: integer
+        installation_id:
+          readOnly: true
+          type: string
+        dev_mode:
+          readOnly: true
+          type: boolean
+        ip:
+          nullable: true
+          readOnly: true
+          type: string
+      required:
+      - activation
+      - at
+      - build
+      - dev_mode
+      - id
+      - installation_id
+      - ip
+      - license_last4
+      - outcome
+      type: object
     ListFilterItemRequest:
       example:
         value: ""
@@ -32904,6 +36007,54 @@ components:
       - success
       - failed
       type: string
+    PaginatedAppCIKeyList:
+      example:
+        count: 123
+        next: http://api.example.org/accounts/?page=4
+        previous: http://api.example.org/accounts/?page=2
+        results:
+        - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          name: name
+          prefix: prefix
+          scopes: ""
+          allowed_channels: ""
+          created_by: 0
+          created_at: 2000-01-23T04:56:07.000+00:00
+          last_used_at: 2000-01-23T04:56:07.000+00:00
+          revoked_at: 2000-01-23T04:56:07.000+00:00
+          revoked_by: 6
+        - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          name: name
+          prefix: prefix
+          scopes: ""
+          allowed_channels: ""
+          created_by: 0
+          created_at: 2000-01-23T04:56:07.000+00:00
+          last_used_at: 2000-01-23T04:56:07.000+00:00
+          revoked_at: 2000-01-23T04:56:07.000+00:00
+          revoked_by: 6
+      properties:
+        count:
+          example: 123
+          type: integer
+        next:
+          example: http://api.example.org/accounts/?page=4
+          format: uri
+          nullable: true
+          type: string
+        previous:
+          example: http://api.example.org/accounts/?page=2
+          format: uri
+          nullable: true
+          type: string
+        results:
+          items:
+            $ref: "#/components/schemas/AppCIKey"
+          type: array
+      required:
+      - count
+      - results
+      type: object
     PaginatedAppList:
       example:
         count: 123
@@ -33149,6 +36300,56 @@ components:
         results:
           items:
             $ref: "#/components/schemas/AppPaymentSettings"
+          type: array
+      required:
+      - count
+      - results
+      type: object
+    PaginatedAppSigningKeyList:
+      example:
+        count: 123
+        next: http://api.example.org/accounts/?page=4
+        previous: http://api.example.org/accounts/?page=2
+        results:
+        - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          kid: kid
+          status: ""
+          public_key: public_key
+          certificate: ""
+          certificate_signature: certificate_signature
+          created_at: 2000-01-23T04:56:07.000+00:00
+          updated_at: 2000-01-23T04:56:07.000+00:00
+          retired_at: 2000-01-23T04:56:07.000+00:00
+          revoked_at: 2000-01-23T04:56:07.000+00:00
+          revoked_reason: revoked_reason
+        - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          kid: kid
+          status: ""
+          public_key: public_key
+          certificate: ""
+          certificate_signature: certificate_signature
+          created_at: 2000-01-23T04:56:07.000+00:00
+          updated_at: 2000-01-23T04:56:07.000+00:00
+          retired_at: 2000-01-23T04:56:07.000+00:00
+          revoked_at: 2000-01-23T04:56:07.000+00:00
+          revoked_reason: revoked_reason
+      properties:
+        count:
+          example: 123
+          type: integer
+        next:
+          example: http://api.example.org/accounts/?page=4
+          format: uri
+          nullable: true
+          type: string
+        previous:
+          example: http://api.example.org/accounts/?page=2
+          format: uri
+          nullable: true
+          type: string
+        results:
+          items:
+            $ref: "#/components/schemas/AppSigningKey"
           type: array
       required:
       - count
@@ -33820,6 +37021,22 @@ components:
           - https://openapi-generator.tech
           - https://openapi-generator.tech
           checksum: checksum
+          status: ""
+          distribution: distribution
+          architecture: architecture
+          image_repository: image_repository
+          image_digest: image_digest
+          image_index_digest: image_index_digest
+          auth_method: auth_method
+          source_repository: source_repository
+          source_ref: source_ref
+          source_sha: source_sha
+          workflow: workflow
+          run_id: run_id
+          promoted_from: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          revoked_at: 2000-01-23T04:56:07.000+00:00
+          revoked_by: 0
+          revoked_reason: revoked_reason
         - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
           app: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
           version_number: version_number
@@ -33836,6 +37053,22 @@ components:
           - https://openapi-generator.tech
           - https://openapi-generator.tech
           checksum: checksum
+          status: ""
+          distribution: distribution
+          architecture: architecture
+          image_repository: image_repository
+          image_digest: image_digest
+          image_index_digest: image_index_digest
+          auth_method: auth_method
+          source_repository: source_repository
+          source_ref: source_ref
+          source_sha: source_sha
+          workflow: workflow
+          run_id: run_id
+          promoted_from: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          revoked_at: 2000-01-23T04:56:07.000+00:00
+          revoked_by: 0
+          revoked_reason: revoked_reason
       properties:
         count:
           example: 123
@@ -34408,9 +37641,6 @@ components:
           license_type: paid
           note: note
           max_activations: 5559347081229897728
-          effective_max_activations: 1
-          checksum_policy: strict
-          effective_checksum_policy: effective_checksum_policy
           is_active: true
           created_at: 2000-01-23T04:56:07.000+00:00
           expires_at: 2000-01-23T04:56:07.000+00:00
@@ -34434,9 +37664,6 @@ components:
           license_type: paid
           note: note
           max_activations: 5559347081229897728
-          effective_max_activations: 1
-          checksum_policy: strict
-          effective_checksum_policy: effective_checksum_policy
           is_active: true
           created_at: 2000-01-23T04:56:07.000+00:00
           expires_at: 2000-01-23T04:56:07.000+00:00
@@ -34469,6 +37696,52 @@ components:
         results:
           items:
             $ref: "#/components/schemas/LicenseKey"
+          type: array
+      required:
+      - count
+      - results
+      type: object
+    PaginatedLicenseValidationEventList:
+      example:
+        count: 123
+        next: http://api.example.org/accounts/?page=4
+        previous: http://api.example.org/accounts/?page=2
+        results:
+        - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          at: 2000-01-23T04:56:07.000+00:00
+          outcome: outcome
+          license_last4: license_last4
+          build: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          activation: 0
+          installation_id: installation_id
+          dev_mode: true
+          ip: ip
+        - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          at: 2000-01-23T04:56:07.000+00:00
+          outcome: outcome
+          license_last4: license_last4
+          build: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          activation: 0
+          installation_id: installation_id
+          dev_mode: true
+          ip: ip
+      properties:
+        count:
+          example: 123
+          type: integer
+        next:
+          example: http://api.example.org/accounts/?page=4
+          format: uri
+          nullable: true
+          type: string
+        previous:
+          example: http://api.example.org/accounts/?page=2
+          format: uri
+          nullable: true
+          type: string
+        results:
+          items:
+            $ref: "#/components/schemas/LicenseValidationEvent"
           type: array
       required:
       - count
@@ -35189,6 +38462,96 @@ components:
         results:
           items:
             $ref: "#/components/schemas/PaymentSubscription"
+          type: array
+      required:
+      - count
+      - results
+      type: object
+    PaginatedPolicyNodeList:
+      example:
+        count: 123
+        next: http://api.example.org/accounts/?page=4
+        previous: http://api.example.org/accounts/?page=2
+        results:
+        - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          channel: stable
+          distribution: docker
+          version: version
+          settings:
+            key: ""
+          resolved:
+            key: ""
+          revision: 0
+        - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          channel: stable
+          distribution: docker
+          version: version
+          settings:
+            key: ""
+          resolved:
+            key: ""
+          revision: 0
+      properties:
+        count:
+          example: 123
+          type: integer
+        next:
+          example: http://api.example.org/accounts/?page=4
+          format: uri
+          nullable: true
+          type: string
+        previous:
+          example: http://api.example.org/accounts/?page=2
+          format: uri
+          nullable: true
+          type: string
+        results:
+          items:
+            $ref: "#/components/schemas/PolicyNode"
+          type: array
+      required:
+      - count
+      - results
+      type: object
+    PaginatedPolicyRevisionList:
+      example:
+        count: 123
+        next: http://api.example.org/accounts/?page=4
+        previous: http://api.example.org/accounts/?page=2
+        results:
+        - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          node_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          scope_key: scope_key
+          revision: 0
+          previous: ""
+          new: ""
+          changed_by: changed_by
+          changed_at: 2000-01-23T04:56:07.000+00:00
+        - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          node_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          scope_key: scope_key
+          revision: 0
+          previous: ""
+          new: ""
+          changed_by: changed_by
+          changed_at: 2000-01-23T04:56:07.000+00:00
+      properties:
+        count:
+          example: 123
+          type: integer
+        next:
+          example: http://api.example.org/accounts/?page=4
+          format: uri
+          nullable: true
+          type: string
+        previous:
+          example: http://api.example.org/accounts/?page=2
+          format: uri
+          nullable: true
+          type: string
+        results:
+          items:
+            $ref: "#/components/schemas/PolicyRevision"
           type: array
       required:
       - count
@@ -36461,7 +39824,7 @@ components:
           format: uuid
           type: string
         version_number:
-          maxLength: 10
+          maxLength: 64
           minLength: 1
           type: string
         component:
@@ -36491,7 +39854,7 @@ components:
           format: uuid
           type: string
         version_number:
-          maxLength: 10
+          maxLength: 64
           minLength: 1
           type: string
         release_notes:
@@ -36804,22 +40167,6 @@ components:
           type: string
           writeOnly: true
       type: object
-    PatchedLicenseKeyAndChecksumValidateRequest:
-      example:
-        license_key: license_key
-        machine_id: machine_id
-        build_checksum: build_checksum
-      properties:
-        license_key:
-          minLength: 1
-          type: string
-        machine_id:
-          minLength: 1
-          type: string
-        build_checksum:
-          minLength: 1
-          type: string
-      type: object
     PatchedLicenseKeyRequest:
       example:
         app: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
@@ -36828,7 +40175,6 @@ components:
         license_type: paid
         note: note
         max_activations: 5559347081229897728
-        checksum_policy: strict
         is_active: true
         expires_at: 2000-01-23T04:56:07.000+00:00
         last_validated: 2000-01-23T04:56:07.000+00:00
@@ -36852,14 +40198,6 @@ components:
           minimum: 0
           nullable: true
           type: integer
-        checksum_policy:
-          enum:
-          - strict
-          - allow_any
-          - ""
-          - null
-          nullable: true
-          type: string
         is_active:
           type: boolean
         expires_at:
@@ -36873,17 +40211,12 @@ components:
       type: object
     PatchedLicenseRulesRequest:
       example:
-        max_activations: 1
         expiration_policy: never
-        default_expiration_days: 5559347081229897728
-        checksum_policy: strict
+        default_expiration_days: 738633633822310400
         allow_free_trial: true
         trial_days: 1
         is_active: true
       properties:
-        max_activations:
-          minimum: 1
-          type: integer
         expiration_policy:
           $ref: "#/components/schemas/ExpirationPolicyEnum"
         default_expiration_days:
@@ -36893,8 +40226,6 @@ components:
           minimum: 0
           nullable: true
           type: integer
-        checksum_policy:
-          $ref: "#/components/schemas/ChecksumPolicyEnum"
         allow_free_trial:
           description: Let signed-in users start one self-service free trial license
             for this application.
@@ -37167,6 +40498,21 @@ components:
           type: string
         payment_status:
           $ref: "#/components/schemas/PaymentStatusEnum"
+      type: object
+    PatchedPolicyNodeUpdateRequest:
+      example:
+        settings:
+          licensing_required: true
+          integrity_required: true
+          update_check_enabled: true
+          update_check_on_startup: true
+          license_grace_hours: 0
+          require_oidc: true
+          require_promotion: true
+          max_activations: 0
+      properties:
+        settings:
+          $ref: "#/components/schemas/PolicySettingsRequest"
       type: object
     PatchedPublicNewsletterTokenRequest:
       example:
@@ -38044,6 +41390,7 @@ components:
         * `android` - Android
         * `ios` - iOS
         * `docker` - Docker
+        * `linux` - Linux
       enum:
       - macos_silicon
       - macos_intel
@@ -38054,7 +41401,215 @@ components:
       - android
       - ios
       - docker
+      - linux
       type: string
+    PolicyNode:
+      example:
+        id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        channel: stable
+        distribution: docker
+        version: version
+        settings:
+          key: ""
+        resolved:
+          key: ""
+        revision: 0
+      properties:
+        id:
+          format: uuid
+          readOnly: true
+          type: string
+        channel:
+          enum:
+          - stable
+          - beta
+          - dev
+          - null
+          nullable: true
+          readOnly: true
+          type: string
+        distribution:
+          enum:
+          - docker
+          - null
+          nullable: true
+          readOnly: true
+          type: string
+          x-enum-descriptions:
+          - '* `docker` - docker'
+          - ""
+        version:
+          nullable: true
+          readOnly: true
+          type: string
+        settings:
+          additionalProperties: {}
+          readOnly: true
+          type: object
+        resolved:
+          additionalProperties: {}
+          readOnly: true
+          type: object
+        revision:
+          readOnly: true
+          type: integer
+      required:
+      - channel
+      - distribution
+      - id
+      - resolved
+      - revision
+      - settings
+      - version
+      type: object
+    PolicyNodeCreateRequest:
+      example:
+        channel: channel
+        distribution: distribution
+        version: version
+        settings:
+          licensing_required: true
+          integrity_required: true
+          update_check_enabled: true
+          update_check_on_startup: true
+          license_grace_hours: 0
+          require_oidc: true
+          require_promotion: true
+          max_activations: 0
+      properties:
+        channel:
+          minLength: 1
+          type: string
+        distribution:
+          minLength: 1
+          nullable: true
+          type: string
+        version:
+          maxLength: 64
+          minLength: 1
+          nullable: true
+          type: string
+        settings:
+          $ref: "#/components/schemas/PolicySettingsRequest"
+      required:
+      - channel
+      type: object
+    PolicyNodeListResponse:
+      example:
+        nodes:
+        - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          channel: stable
+          distribution: docker
+          version: version
+          settings:
+            key: ""
+          resolved:
+            key: ""
+          revision: 0
+        - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          channel: stable
+          distribution: docker
+          version: version
+          settings:
+            key: ""
+          resolved:
+            key: ""
+          revision: 0
+      properties:
+        nodes:
+          items:
+            $ref: "#/components/schemas/PolicyNode"
+          type: array
+      required:
+      - nodes
+      type: object
+    PolicyRevision:
+      example:
+        id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        node_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        scope_key: scope_key
+        revision: 0
+        previous: ""
+        new: ""
+        changed_by: changed_by
+        changed_at: 2000-01-23T04:56:07.000+00:00
+      properties:
+        id:
+          format: uuid
+          readOnly: true
+          type: string
+        node_id:
+          format: uuid
+          readOnly: true
+          type: string
+        scope_key:
+          readOnly: true
+          type: string
+        revision:
+          readOnly: true
+          type: integer
+        previous:
+          readOnly: true
+        new:
+          readOnly: true
+        changed_by:
+          format: email
+          nullable: true
+          readOnly: true
+          type: string
+        changed_at:
+          format: date-time
+          readOnly: true
+          type: string
+      required:
+      - changed_at
+      - changed_by
+      - id
+      - new
+      - node_id
+      - previous
+      - revision
+      - scope_key
+      type: object
+    PolicySettingsRequest:
+      description: Writable settings; every field is optional and null means "inherit".
+      example:
+        licensing_required: true
+        integrity_required: true
+        update_check_enabled: true
+        update_check_on_startup: true
+        license_grace_hours: 0
+        require_oidc: true
+        require_promotion: true
+        max_activations: 0
+      properties:
+        licensing_required:
+          nullable: true
+          type: boolean
+        integrity_required:
+          nullable: true
+          type: boolean
+        update_check_enabled:
+          nullable: true
+          type: boolean
+        update_check_on_startup:
+          nullable: true
+          type: boolean
+        license_grace_hours:
+          minimum: 0
+          nullable: true
+          type: integer
+        require_oidc:
+          nullable: true
+          type: boolean
+        require_promotion:
+          nullable: true
+          type: boolean
+        max_activations:
+          minimum: 0
+          nullable: true
+          type: integer
+      type: object
     Pre2FALoginResponse:
       example:
         session_id: session_id
@@ -38079,6 +41634,87 @@ components:
       - requires_2fa
       - session_id
       - totp_enabled
+      type: object
+    PrepareBuildRequestRequest:
+      example:
+        app_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        version: version
+        channel: stable
+        distribution: docker
+        platform: macos_silicon
+        architecture: architecture
+        component: server
+        promoted_from: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        metadata:
+          source_repository: source_repository
+          source_ref: source_ref
+          source_sha: source_sha
+          workflow: workflow
+          run_id: run_id
+      properties:
+        app_id:
+          format: uuid
+          type: string
+        version:
+          maxLength: 64
+          minLength: 1
+          pattern: "^[0-9A-Za-z][0-9A-Za-z.+_-]{0,63}$"
+          type: string
+        channel:
+          $ref: "#/components/schemas/ChannelEnum"
+        distribution:
+          $ref: "#/components/schemas/DistributionEnum"
+        platform:
+          $ref: "#/components/schemas/PlatformEnum"
+        architecture:
+          maxLength: 20
+          minLength: 1
+          pattern: "^[a-z0-9][a-z0-9_.-]{0,19}$"
+          type: string
+        component:
+          $ref: "#/components/schemas/ComponentEnum"
+        promoted_from:
+          format: uuid
+          nullable: true
+          type: string
+        metadata:
+          $ref: "#/components/schemas/BuildMetadataRequest"
+      required:
+      - app_id
+      - architecture
+      - channel
+      - component
+      - distribution
+      - platform
+      - version
+      type: object
+    PrepareBuildResponse:
+      example:
+        build_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        runtime_manifest:
+          key: ""
+        runtime_manifest_sig: ""
+        runtime_manifest_sha256: runtime_manifest_sha256
+      properties:
+        build_id:
+          format: uuid
+          type: string
+        runtime_manifest:
+          additionalProperties: {}
+          description: Write canonicalize(runtime_manifest) as runtime-manifest.json.
+          type: object
+        runtime_manifest_sig:
+          allOf:
+          - $ref: "#/components/schemas/SignatureEnvelope"
+          description: Write as runtime-manifest.json.sig.
+        runtime_manifest_sha256:
+          description: SHA-256 of the canonical runtime manifest bytes.
+          type: string
+      required:
+      - build_id
+      - runtime_manifest
+      - runtime_manifest_sha256
+      - runtime_manifest_sig
       type: object
     Priority1afEnum:
       description: |-
@@ -38192,6 +41828,56 @@ components:
       - message
       - payment
       - refund
+      type: object
+    PromoteBuildRequestRequest:
+      example:
+        build_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        target_channel: target_channel
+      properties:
+        build_id:
+          format: uuid
+          type: string
+        target_channel:
+          description: "One of `stable`, `beta` or `dev`; it must be above the source's."
+          minLength: 1
+          type: string
+      required:
+      - build_id
+      - target_channel
+      type: object
+    PromoteBuildResponse:
+      example:
+        workflow: workflow
+        inputs:
+          tag: tag
+          channel: channel
+          promoted_from: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+      properties:
+        workflow:
+          type: string
+        inputs:
+          $ref: "#/components/schemas/PromotionInputs"
+      required:
+      - inputs
+      - workflow
+      type: object
+    PromotionInputs:
+      example:
+        tag: tag
+        channel: channel
+        promoted_from: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+      properties:
+        tag:
+          type: string
+        channel:
+          type: string
+        promoted_from:
+          format: uuid
+          type: string
+      required:
+      - channel
+      - promoted_from
+      - tag
       type: object
     ProviderEnum:
       description: |-
@@ -38630,6 +42316,57 @@ components:
       - failed
       - cancelled
       type: string
+    RegisterBuildRequestRequest:
+      example:
+        image_repository: image_repository
+        image_digest: image_digest
+        image_index_digest: image_index_digest
+        release_link: https://openapi-generator.tech
+        release_notes: ""
+        download_links:
+        - https://openapi-generator.tech
+        - https://openapi-generator.tech
+        - https://openapi-generator.tech
+        - https://openapi-generator.tech
+        - https://openapi-generator.tech
+      properties:
+        image_repository:
+          maxLength: 255
+          minLength: 1
+          pattern: "^[a-z0-9]+(?:[._-][a-z0-9]+)*(?::[0-9]+)?(?:/[a-z0-9]+(?:(?:[._]|__|-+)[a-z0-9]+)*)+$"
+          type: string
+        image_digest:
+          maxLength: 128
+          minLength: 1
+          pattern: "^sha256:[0-9a-f]{64}$"
+          type: string
+        image_index_digest:
+          maxLength: 128
+          nullable: true
+          pattern: "^sha256:[0-9a-f]{64}$"
+          type: string
+        release_link:
+          format: uri
+          maxLength: 200
+          minLength: 1
+          type: string
+        release_notes:
+          default: ""
+          maxLength: 20000
+          type: string
+        download_links:
+          items:
+            format: uri
+            maxLength: 500
+            minLength: 1
+            type: string
+          maxItems: 50
+          type: array
+      required:
+      - image_digest
+      - image_repository
+      - release_link
+      type: object
     RegisterUserRequest:
       description: Registration payload. ``app`` and ``invitation_token`` only feed
         the registration gate and are never stored.
@@ -38770,6 +42507,93 @@ components:
       - rejected
       - canceled
       type: string
+    ResolveContributing:
+      example:
+        node_id: node_id
+        revision: 0
+      properties:
+        node_id:
+          type: string
+        revision:
+          type: integer
+      required:
+      - node_id
+      - revision
+      type: object
+    ResolveGroups:
+      example:
+        frozen:
+        - frozen
+        - frozen
+        ci:
+        - ci
+        - ci
+        live:
+        - live
+        - live
+      properties:
+        frozen:
+          items:
+            type: string
+          type: array
+        ci:
+          items:
+            type: string
+          type: array
+        live:
+          items:
+            type: string
+          type: array
+      required:
+      - ci
+      - frozen
+      - live
+      type: object
+    ResolvedPolicyResponse:
+      example:
+        settings:
+          key: ""
+        contributing:
+        - node_id: node_id
+          revision: 0
+        - node_id: node_id
+          revision: 0
+        groups:
+          frozen:
+          - frozen
+          - frozen
+          ci:
+          - ci
+          - ci
+          live:
+          - live
+          - live
+      properties:
+        settings:
+          additionalProperties: {}
+          type: object
+        contributing:
+          items:
+            $ref: "#/components/schemas/ResolveContributing"
+          type: array
+        groups:
+          $ref: "#/components/schemas/ResolveGroups"
+      required:
+      - contributing
+      - groups
+      - settings
+      type: object
+    RevokeBuildRequestRequest:
+      example:
+        reason: reason
+      properties:
+        reason:
+          maxLength: 500
+          minLength: 1
+          type: string
+      required:
+      - reason
+      type: object
     RichTextFormatEnum:
       description: |-
         * `markdown` - Markdown
@@ -38790,6 +42614,178 @@ components:
       - beta_tester
       - user
       type: string
+    RuntimeLatestBuild:
+      properties:
+        build_id:
+          format: uuid
+          type: string
+        version:
+          type: string
+        release_link:
+          format: uri
+          type: string
+        released_at:
+          format: date-time
+          type: string
+      required:
+      - build_id
+      - release_link
+      - released_at
+      - version
+      type: object
+    RuntimeLicenseEnvelope:
+      description: Documentation only. The unsigned ``LICENSE_INVALID`` answer carries
+        ``payload`` alone (see the service).
+      example:
+        payload:
+          valid: true
+          error: LICENSE_INVALID
+          app_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          build_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          installation_id: installation_id
+          nonce: nonce
+          issued_at: issued_at
+          revalidate_after: revalidate_after
+          license_expires_at: license_expires_at
+        schema_version: 0
+        kid: kid
+        alg: alg
+        signature: signature
+        certificate:
+          key: ""
+        certificate_signature: certificate_signature
+      properties:
+        payload:
+          $ref: "#/components/schemas/RuntimeLicensePayload"
+        schema_version:
+          type: integer
+        kid:
+          type: string
+        alg:
+          type: string
+        signature:
+          type: string
+        certificate:
+          additionalProperties: {}
+          type: object
+        certificate_signature:
+          type: string
+      required:
+      - payload
+      type: object
+    RuntimeLicensePayload:
+      description: "Documentation only: the signed payload. Failures carry ``error``\
+        \ instead of the last two fields."
+      example:
+        valid: true
+        error: LICENSE_INVALID
+        app_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        build_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        installation_id: installation_id
+        nonce: nonce
+        issued_at: issued_at
+        revalidate_after: revalidate_after
+        license_expires_at: license_expires_at
+      properties:
+        valid:
+          type: boolean
+        error:
+          $ref: "#/components/schemas/ErrorEnum"
+        app_id:
+          format: uuid
+          type: string
+        build_id:
+          format: uuid
+          nullable: true
+          type: string
+        installation_id:
+          type: string
+        nonce:
+          type: string
+        issued_at:
+          description: "UTC, YYYY-MM-DDTHH:MM:SSZ"
+          type: string
+        revalidate_after:
+          description: issued_at + 24h; success only
+          type: string
+        license_expires_at:
+          description: Success only
+          nullable: true
+          type: string
+      required:
+      - app_id
+      - build_id
+      - installation_id
+      - issued_at
+      - nonce
+      - valid
+      type: object
+    RuntimeLicenseValidateRequestRequest:
+      example:
+        license_key: license_key
+        installation_id: installation_id
+        build_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        runtime_manifest_sha256: runtime_manifest_sha256
+        nonce: nonce
+        dev_mode: true
+      properties:
+        license_key:
+          maxLength: 255
+          minLength: 1
+          type: string
+        installation_id:
+          maxLength: 64
+          minLength: 1
+          pattern: "^[A-Za-z0-9-]{1,64}$"
+          type: string
+        build_id:
+          format: uuid
+          nullable: true
+          type: string
+        runtime_manifest_sha256:
+          minLength: 1
+          nullable: true
+          pattern: "^[0-9a-f]{64}$"
+          type: string
+        nonce:
+          maxLength: 128
+          minLength: 1
+          pattern: "^[A-Za-z0-9_-]{16,128}$"
+          type: string
+        dev_mode:
+          type: boolean
+      required:
+      - dev_mode
+      - installation_id
+      - license_key
+      - nonce
+      type: object
+    RuntimeVersionCheckRequestRequest:
+      example:
+        build_id: build_id
+      properties:
+        build_id:
+          maxLength: 36
+          minLength: 1
+          type: string
+      required:
+      - build_id
+      type: object
+    RuntimeVersionCheckResponse:
+      example:
+        update_available: true
+        latest: ""
+      properties:
+        update_available:
+          type: boolean
+        latest:
+          allOf:
+          - $ref: "#/components/schemas/RuntimeLatestBuild"
+          nullable: true
+      required:
+      - latest
+      - update_available
+      type: object
     ScopedLogEntry:
       example:
         id: 0
@@ -38892,6 +42888,31 @@ components:
       - organization
       - application
       type: string
+    SignatureEnvelope:
+      description: "The ``.sig`` file content: signature by the app key, plus the\
+        \ app key certificate signed by the root."
+      properties:
+        schema_version:
+          type: integer
+        kid:
+          type: string
+        alg:
+          type: string
+        signature:
+          type: string
+        certificate:
+          additionalProperties: {}
+          type: object
+        certificate_signature:
+          type: string
+      required:
+      - alg
+      - certificate
+      - certificate_signature
+      - kid
+      - schema_version
+      - signature
+      type: object
     SignedMediaDownload:
       example:
         url: https://openapi-generator.tech
@@ -40317,17 +44338,4 @@ components:
       - private
       - invitation
       type: string
-    v1_builds_version_upgrade_check_create_request:
-      properties:
-        server_checksum:
-          type: string
-        client_checksum:
-          type: string
-        license_key:
-          nullable: true
-          type: string
-      required:
-      - client_checksum
-      - server_checksum
-      type: object
 

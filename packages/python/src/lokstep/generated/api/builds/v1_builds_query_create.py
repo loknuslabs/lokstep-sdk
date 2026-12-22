@@ -83,10 +83,10 @@ def sync_detailed(
     greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are
     ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint:
     `checksum` (string), `component` (string), `created_at` (datetime), `deployment_type` (string),
-    `platform` (string), `released_at` (datetime), `track` (string), `updated_at` (datetime),
-    `version_number` (string). Optional `ordering` is one of `version_number`, `track`, `platform`,
-    `deployment_type`, `component`, `checksum`, `released_at`, `created_at`, `updated_at`, with an
-    optional leading `-`.
+    `platform` (string), `released_at` (datetime), `status` (string), `track` (string), `updated_at`
+    (datetime), `version_number` (string). Optional `ordering` is one of `status`, `version_number`,
+    `track`, `platform`, `deployment_type`, `component`, `checksum`, `released_at`, `created_at`,
+    `updated_at`, with an optional leading `-`.
 
     Args:
         page (int | Unset):
@@ -130,10 +130,10 @@ def sync(
     greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are
     ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint:
     `checksum` (string), `component` (string), `created_at` (datetime), `deployment_type` (string),
-    `platform` (string), `released_at` (datetime), `track` (string), `updated_at` (datetime),
-    `version_number` (string). Optional `ordering` is one of `version_number`, `track`, `platform`,
-    `deployment_type`, `component`, `checksum`, `released_at`, `created_at`, `updated_at`, with an
-    optional leading `-`.
+    `platform` (string), `released_at` (datetime), `status` (string), `track` (string), `updated_at`
+    (datetime), `version_number` (string). Optional `ordering` is one of `status`, `version_number`,
+    `track`, `platform`, `deployment_type`, `component`, `checksum`, `released_at`, `created_at`,
+    `updated_at`, with an optional leading `-`.
 
     Args:
         page (int | Unset):
@@ -172,10 +172,10 @@ async def asyncio_detailed(
     greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are
     ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint:
     `checksum` (string), `component` (string), `created_at` (datetime), `deployment_type` (string),
-    `platform` (string), `released_at` (datetime), `track` (string), `updated_at` (datetime),
-    `version_number` (string). Optional `ordering` is one of `version_number`, `track`, `platform`,
-    `deployment_type`, `component`, `checksum`, `released_at`, `created_at`, `updated_at`, with an
-    optional leading `-`.
+    `platform` (string), `released_at` (datetime), `status` (string), `track` (string), `updated_at`
+    (datetime), `version_number` (string). Optional `ordering` is one of `status`, `version_number`,
+    `track`, `platform`, `deployment_type`, `component`, `checksum`, `released_at`, `created_at`,
+    `updated_at`, with an optional leading `-`.
 
     Args:
         page (int | Unset):
@@ -217,10 +217,10 @@ async def asyncio(
     greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are
     ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint:
     `checksum` (string), `component` (string), `created_at` (datetime), `deployment_type` (string),
-    `platform` (string), `released_at` (datetime), `track` (string), `updated_at` (datetime),
-    `version_number` (string). Optional `ordering` is one of `version_number`, `track`, `platform`,
-    `deployment_type`, `component`, `checksum`, `released_at`, `created_at`, `updated_at`, with an
-    optional leading `-`.
+    `platform` (string), `released_at` (datetime), `status` (string), `track` (string), `updated_at`
+    (datetime), `version_number` (string). Optional `ordering` is one of `status`, `version_number`,
+    `track`, `platform`, `deployment_type`, `component`, `checksum`, `released_at`, `created_at`,
+    `updated_at`, with an optional leading `-`.
 
     Args:
         page (int | Unset):

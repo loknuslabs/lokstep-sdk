@@ -1,0 +1,57 @@
+name: LokSTEP abandon build
+description: >
+  Abandon a prepared or finalized build, typically from an `if: failure()` or `if: cancelled()`
+  step. A connection error to LokSTEP is retried (the request may not have arrived). Needs
+  `id-token: write` unless ci_key is given.
+inputs:
+  api_url:
+    description: LokSTEP API origin (https, bare origin).
+    required: true
+  audience:
+    description: OIDC audience; must equal the backend's GITHUB_OIDC_AUDIENCE. Defaults to api_url.
+    required: false
+    default: ""
+  build_id:
+    description: Build ID from the prepare action.
+    required: true
+  reason:
+    description: Why the build is abandoned (max 500 characters).
+    required: false
+    default: ""
+  ci_key:
+    description: LokSTEP CI key (lkci_...). Used only when no OIDC token can be requested.
+    required: false
+    default: ""
+runs:
+  using: composite
+  steps:
+    - id: install
+      shell: bash
+      # No secrets in this step's environment: it runs pip.
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+      run: |
+        set -euo pipefail
+        bin="$("$ACTION_PATH/../scripts/install-runtime.sh")"
+        "$ACTION_PATH/../scripts/set-output.sh" bin "$bin"
+    - shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+        BIN: ${{ steps.install.outputs.bin }}
+        API_URL: ${{ inputs.api_url }}
+        AUDIENCE: ${{ inputs.audience || inputs.api_url }}
+        LOKSTEP_CI_KEY: ${{ inputs.ci_key }}
+        BUILD_ID: ${{ inputs.build_id }}
+        REASON: ${{ inputs.reason }}
+      run: |
+        set -euo pipefail
+        export LOKSTEP_PYTHON="$BIN/python"
+        extra=()
+        [ -n "$REASON" ] && extra+=(--reason "$REASON")
+        token_file="$RUNNER_TEMP/lokstep-oidc-token"
+        trap 'rm -f "$token_file"' EXIT
+        if [ -n "${ACTIONS_ID_TOKEN_REQUEST_URL:-}" ]; then
+          "$ACTION_PATH/../scripts/mint-oidc-token.sh" "$token_file"
+          extra+=(--oidc-token-file "$token_file")
+        fi
+        "$BIN/lokstep-runtime" abandon --api "$API_URL" --build-id "$BUILD_ID" "${extra[@]}"

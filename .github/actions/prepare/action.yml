@@ -1,0 +1,113 @@
+name: LokSTEP prepare build
+description: >
+  Resolve the build's enforcement policy and write the signed runtime manifest
+  (runtime-manifest.json and .sig) for the image build context. Needs `id-token: write`
+  unless ci_key is given. If both are available, OIDC is preferred.
+inputs:
+  api_url:
+    description: LokSTEP API origin, e.g. https://api.lokstep.example (https, bare origin).
+    required: true
+  audience:
+    description: OIDC audience; must equal the backend's GITHUB_OIDC_AUDIENCE. Defaults to api_url.
+    required: false
+    default: ""
+  app_id:
+    description: LokSTEP app UUID.
+    required: true
+  version:
+    description: Build version.
+    required: true
+  channel:
+    description: dev, beta or stable.
+    required: true
+  distribution:
+    description: Distribution.
+    required: false
+    default: docker
+  platform:
+    description: Platform.
+    required: false
+    default: linux
+  architecture:
+    description: Architecture, e.g. amd64.
+    required: true
+  component:
+    description: server, client or other.
+    required: true
+  promoted_from:
+    description: Build ID this build promotes (optional).
+    required: false
+    default: ""
+  out:
+    description: Directory to write the manifest into (inside the Docker build context).
+    required: false
+    default: lokstep
+  ci_key:
+    description: LokSTEP CI key (lkci_...). Used only when no OIDC token can be requested.
+    required: false
+    default: ""
+  verify:
+    description: Verify the written manifest against the production keyring ("false" to skip).
+    required: false
+    default: "true"
+outputs:
+  build_id:
+    description: The prepared build's ID.
+    value: ${{ steps.run.outputs.build_id }}
+  manifest_dir:
+    description: Absolute path of the directory holding the manifest.
+    value: ${{ steps.run.outputs.manifest_dir }}
+  runtime_manifest_sha256:
+    description: SHA-256 of the written runtime manifest.
+    value: ${{ steps.run.outputs.runtime_manifest_sha256 }}
+runs:
+  using: composite
+  steps:
+    - id: install
+      shell: bash
+      # No secrets in this step's environment: it runs pip.
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+      run: |
+        set -euo pipefail
+        bin="$("$ACTION_PATH/../scripts/install-runtime.sh")"
+        "$ACTION_PATH/../scripts/set-output.sh" bin "$bin"
+    - id: run
+      shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+        BIN: ${{ steps.install.outputs.bin }}
+        API_URL: ${{ inputs.api_url }}
+        AUDIENCE: ${{ inputs.audience || inputs.api_url }}
+        LOKSTEP_CI_KEY: ${{ inputs.ci_key }}
+        APP_ID: ${{ inputs.app_id }}
+        VERSION: ${{ inputs.version }}
+        CHANNEL: ${{ inputs.channel }}
+        DISTRIBUTION: ${{ inputs.distribution }}
+        PLATFORM: ${{ inputs.platform }}
+        ARCHITECTURE: ${{ inputs.architecture }}
+        COMPONENT: ${{ inputs.component }}
+        PROMOTED_FROM: ${{ inputs.promoted_from }}
+        OUT_DIR: ${{ inputs.out }}
+        VERIFY: ${{ inputs.verify }}
+      run: |
+        set -euo pipefail
+        export LOKSTEP_PYTHON="$BIN/python"
+        extra=()
+        [ -n "$PROMOTED_FROM" ] && extra+=(--promoted-from "$PROMOTED_FROM")
+        [ "$VERIFY" = "false" ] && extra+=(--no-verify)
+        token_file="$RUNNER_TEMP/lokstep-oidc-token"
+        trap 'rm -f "$token_file"' EXIT
+        if [ -n "${ACTIONS_ID_TOKEN_REQUEST_URL:-}" ]; then
+          "$ACTION_PATH/../scripts/mint-oidc-token.sh" "$token_file"
+          extra+=(--oidc-token-file "$token_file")
+        fi
+        mkdir -p "$OUT_DIR"
+        "$BIN/lokstep-runtime" prepare --api "$API_URL" --app-id "$APP_ID" \
+          --version "$VERSION" --channel "$CHANNEL" --distribution "$DISTRIBUTION" \
+          --platform "$PLATFORM" --architecture "$ARCHITECTURE" --component "$COMPONENT" \
+          --out "$OUT_DIR" "${extra[@]}" > "$RUNNER_TEMP/lokstep-prepare.out"
+        while IFS='=' read -r key value; do
+          "$ACTION_PATH/../scripts/set-output.sh" "$key" "$value"
+        done < <(grep -E '^(build_id|runtime_manifest_sha256)=' "$RUNNER_TEMP/lokstep-prepare.out")
+        "$ACTION_PATH/../scripts/set-output.sh" manifest_dir "$(cd "$OUT_DIR" && pwd)"

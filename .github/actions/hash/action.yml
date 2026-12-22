@@ -1,0 +1,42 @@
+name: LokSTEP hash tree
+description: >
+  Hash the protected tree described by lokstep.toml and write files.json for the finalize action.
+  Run it against the tree that ships in the image (for example inside the built image).
+  Needs no credentials.
+inputs:
+  config:
+    description: Path to lokstep.toml.
+    required: false
+    default: lokstep.toml
+  out:
+    description: File to write the hash output to.
+    required: false
+    default: files.json
+outputs:
+  files_json:
+    description: Absolute path of the written hash output.
+    value: ${{ steps.run.outputs.files_json }}
+runs:
+  using: composite
+  steps:
+    - id: install
+      shell: bash
+      # No secrets in this step's environment: it runs pip.
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+      run: |
+        set -euo pipefail
+        bin="$("$ACTION_PATH/../scripts/install-runtime.sh")"
+        "$ACTION_PATH/../scripts/set-output.sh" bin "$bin"
+    - id: run
+      shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+        BIN: ${{ steps.install.outputs.bin }}
+        CONFIG: ${{ inputs.config }}
+        OUT_FILE: ${{ inputs.out }}
+      run: |
+        set -euo pipefail
+        "$BIN/lokstep-runtime" hash --config "$CONFIG" > "$OUT_FILE"
+        "$ACTION_PATH/../scripts/set-output.sh" files_json \
+          "$(cd "$(dirname "$OUT_FILE")" && pwd)/$(basename "$OUT_FILE")"

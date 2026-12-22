@@ -1,0 +1,251 @@
+# Promote: rebuild a git tag for a new channel, recording the source build (promoted_from).
+# Run by a person (workflow_dispatch) or from your own workflow; LokSTEP never triggers it.
+# It must run ON the tag: "Run workflow -> Use workflow from: Tags: <tag>" (gh workflow run
+# --ref <tag>), so github.ref is refs/tags/<tag> and github.sha is the tag's commit. The OIDC
+# token, the trust's allowed_refs and the signed provenance all describe the triggering ref, so a
+# promote dispatched from a branch is refused rather than signing the tag's code under the
+# branch's provenance.
+# Callers of workflow_dispatch need a copy of this file (or a thin wrapper) in their repository.
+# See docs/enforced-builds.md. A reusable workflow cannot be called at a dynamic ref, so the build
+# workflow below is called at the immutable tag ci-v1.0.0 (never move it). The build workflow
+# then runs its own actions from the commit it was called at. Release bumps edit this tag, the
+# default of `actions_ref` in lokstep-docker-build.yml, and the docs together (a test checks it).
+name: LokSTEP promote
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        description: Git tag to build, e.g. v1.2.3.
+        type: string
+        required: true
+      channel:
+        description: Target channel (beta or stable).
+        type: string
+        required: true
+      promoted_from:
+        description: Build ID of the build being promoted.
+        type: string
+        required: true
+      app_id:
+        description: LokSTEP app UUID.
+        type: string
+        required: true
+      component:
+        description: server, client or other.
+        type: string
+        required: true
+      api_url:
+        description: LokSTEP API origin.
+        type: string
+        required: true
+      image:
+        description: Image path without registry, lower case.
+        type: string
+        required: true
+      audience:
+        description: OIDC audience (default api_url).
+        type: string
+        default: ""
+      registry:
+        description: Container registry host.
+        type: string
+        default: ghcr.io
+      context:
+        type: string
+        default: .
+        description: Docker build context.
+      dockerfile:
+        type: string
+        default: Dockerfile
+        description: Dockerfile path.
+      target:
+        type: string
+        default: app
+        description: Dockerfile target.
+      platforms:
+        type: string
+        default: '["linux/amd64","linux/arm64"]'
+        description: JSON list of platforms.
+      release_link:
+        type: string
+        default: ""
+        description: URL of the release.
+      verify:
+        type: boolean
+        default: false
+        description: Verify manifests and the sealed image (see lokstep-docker-build.yml).
+      registry_username:
+        type: string
+        default: ""
+        description: Registry user (default github.actor).
+      actions_ref:
+        type: string
+        default: ci-v1.0.0
+        description: Immutable SDK tag, used only when no OIDC token is available.
+    secrets:
+      registry_password:
+        required: false
+      lokstep_ci_key:
+        required: false
+    outputs:
+      build_ids:
+        description: JSON map of architecture to LokSTEP build ID.
+        value: ${{ jobs.build.outputs.build_ids }}
+      image_index_digest:
+        description: Digest of the multi-arch image index.
+        value: ${{ jobs.build.outputs.image_index_digest }}
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Git tag to build, e.g. v1.2.3.
+        type: string
+        required: true
+      channel:
+        description: Target channel (beta or stable).
+        type: string
+        required: true
+      promoted_from:
+        description: Build ID of the build being promoted.
+        type: string
+        required: true
+      app_id:
+        description: LokSTEP app UUID.
+        type: string
+        required: true
+      component:
+        description: server, client or other.
+        type: string
+        required: true
+      api_url:
+        description: LokSTEP API origin.
+        type: string
+        required: true
+      image:
+        description: Image path without registry, lower case.
+        type: string
+        required: true
+      audience:
+        description: OIDC audience (default api_url).
+        type: string
+        default: ""
+      registry:
+        description: Container registry host.
+        type: string
+        default: ghcr.io
+      context:
+        type: string
+        default: .
+        description: Docker build context.
+      dockerfile:
+        type: string
+        default: Dockerfile
+        description: Dockerfile path.
+      target:
+        type: string
+        default: app
+        description: Dockerfile target.
+      platforms:
+        type: string
+        default: '["linux/amd64","linux/arm64"]'
+        description: JSON list of platforms.
+      release_link:
+        type: string
+        default: ""
+        description: URL of the release.
+      verify:
+        type: boolean
+        default: false
+        description: Verify manifests and the sealed image (see lokstep-docker-build.yml).
+      registry_username:
+        type: string
+        default: ""
+        description: Registry user (default github.actor).
+      actions_ref:
+        type: string
+        default: ci-v1.0.0
+        description: Immutable SDK tag, used only when no OIDC token is available.
+
+permissions:
+  id-token: write
+  contents: read
+  packages: write
+
+jobs:
+  check-tag:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - name: Refuse untrusted events
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          IS_FORK: ${{ github.event.pull_request.head.repo.fork }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" = "pull_request_target" ] || [ "$IS_FORK" = "true" ]; then
+            echo "::error::this workflow must not run for fork pull requests or pull_request_target"
+            exit 1
+          fi
+      - name: Require the run to be on the tag
+        shell: bash
+        env:
+          TAG: ${{ inputs.tag }}
+          RUN_REF: ${{ github.ref }}
+        run: |
+          set -euo pipefail
+          if [ "$RUN_REF" != "refs/tags/$TAG" ]; then
+            echo "::error::run this workflow on the tag it promotes (Use workflow from: refs/tags/$TAG); it ran on $RUN_REF"
+            exit 1
+          fi
+      # Fails if the tag does not exist.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/${{ inputs.tag }}
+          persist-credentials: false
+      - name: Check that the tag is this run's commit
+        shell: bash
+        env:
+          EXPECTED_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          head="$(git rev-parse HEAD)"
+          if [ "$head" != "$EXPECTED_SHA" ]; then
+            echo "::error::the tag resolves to $head, but this run's commit (github.sha) is $EXPECTED_SHA"
+            exit 1
+          fi
+      - id: version
+        shell: bash
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          version="${TAG#v}"
+          [[ "$version" =~ ^[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}$ ]] || { echo "::error::tag is not a usable version"; exit 1; }
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: check-tag
+    uses: loknuslabs/lokstep-sdk/.github/workflows/lokstep-docker-build.yml@ci-v1.0.0
+    with:
+      app_id: ${{ inputs.app_id }}
+      version: ${{ needs.check-tag.outputs.version }}
+      channel: ${{ inputs.channel }}
+      component: ${{ inputs.component }}
+      api_url: ${{ inputs.api_url }}
+      audience: ${{ inputs.audience }}
+      image: ${{ inputs.image }}
+      registry: ${{ inputs.registry }}
+      context: ${{ inputs.context }}
+      dockerfile: ${{ inputs.dockerfile }}
+      target: ${{ inputs.target }}
+      platforms: ${{ inputs.platforms }}
+      release_link: ${{ inputs.release_link }}
+      promoted_from: ${{ inputs.promoted_from }}
+      verify: ${{ inputs.verify }}
+      registry_username: ${{ inputs.registry_username }}
+      actions_ref: ${{ inputs.actions_ref }}
+    secrets:
+      registry_password: ${{ secrets.registry_password }}
+      lokstep_ci_key: ${{ secrets.lokstep_ci_key }}

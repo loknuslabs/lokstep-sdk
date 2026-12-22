@@ -44,6 +44,21 @@ py -m venv .venv
 
 On Unix the venv binaries live in `.venv/bin`.
 
+Python runtime (`lokstep-runtime`), from `packages/python-runtime`. It is hand-written, depends only on `cryptography` and `httpx`, and must not import the generated SDK client.
+
+```bash
+py -m venv .venv
+.venv\Scripts\python -m pip install -e ".[dev]"
+.venv\Scripts\ruff check src tests
+.venv\Scripts\ruff format --check src tests
+.venv\Scripts\pytest
+```
+
+`packages/python-runtime/tests/vectors/canonical.json` is a byte-for-byte copy of `lokstep-services/tests/enforcement/vectors/canonical.json`. Change both together. The **Runtime canonical vectors match lokstep-services** CI job checks out the private `loknuslabs/lokstep-services` repository and runs `cmp` on the two files. It needs:
+
+- the `LOKSTEP_SERVICES_READ_TOKEN` repository secret: a fine-grained token with read-only **Contents** access to `loknuslabs/lokstep-services`. Without it (for example on fork pull requests), the job skips the comparison with a notice.
+- optionally, the `LOKSTEP_SERVICES_REF` repository variable to compare against a branch, tag or SHA other than `main`.
+
 Java, from `packages/java`:
 
 ```bash
@@ -72,7 +87,7 @@ py scripts/check_versions.py --require-untagged
 | Cache | off | Caches `GET` responses that include `Cache-Control: max-age`. |
 | Debug | off | Logs method, path, duration, status, and attempt. Credentials are redacted. |
 
-Public calls do not send credentials, including `PATCH /api/v1/license/validate/`. Authenticated module calls fail before the request when neither an API key nor an access token is set.
+Public calls do not send credentials. Runtime license validation (`POST /api/v1/runtime/license/validate/`) and version checks (`POST /api/v1/runtime/versions/check/`) belong to the separate `lokstep-runtime` package, which verifies the signed envelope; the SDKs only expose the generated typed operations on the raw client. Authenticated module calls fail before the request when neither an API key nor an access token is set.
 
 ## Versioning
 

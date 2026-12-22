@@ -1,10 +1,12 @@
 """Contains all the data models used in inputs/outputs"""
 
+from .abandon_build_request_request import AbandonBuildRequestRequest
 from .account_type_enum import AccountTypeEnum
 from .action_enum import ActionEnum
 from .activity_type_enum import ActivityTypeEnum
 from .admin_compatibility_system import AdminCompatibilitySystem
 from .admin_passkey_auth_options_response import AdminPasskeyAuthOptionsResponse
+from .algorithm_enum import AlgorithmEnum
 from .all_statistics import AllStatistics
 from .api_key_create_request_request import ApiKeyCreateRequestRequest
 from .api_key_created_response import ApiKeyCreatedResponse
@@ -12,6 +14,10 @@ from .api_key_list_response import ApiKeyListResponse
 from .api_key_metadata import ApiKeyMetadata
 from .api_key_revoke_response import ApiKeyRevokeResponse
 from .app import App
+from .app_ci_key import AppCIKey
+from .app_ci_key_create_request import AppCIKeyCreateRequest
+from .app_ci_key_created import AppCIKeyCreated
+from .app_ci_trust import AppCITrust
 from .app_entitlement import AppEntitlement
 from .app_entitlement_role_enum import AppEntitlementRoleEnum
 from .app_link import AppLink
@@ -25,6 +31,9 @@ from .app_member_user import AppMemberUser
 from .app_payment_settings import AppPaymentSettings
 from .app_payment_settings_request import AppPaymentSettingsRequest
 from .app_request import AppRequest
+from .app_signing_key import AppSigningKey
+from .app_signing_key_revoke_request import AppSigningKeyRevokeRequest
+from .app_signing_key_status_enum import AppSigningKeyStatusEnum
 from .app_subscription import AppSubscription
 from .app_subscription_request import AppSubscriptionRequest
 from .audit_event_catalog import AuditEventCatalog
@@ -84,20 +93,22 @@ from .blog_post_list import BlogPostList
 from .blog_post_request import BlogPostRequest
 from .blog_status_enum import BlogStatusEnum
 from .build import Build
-from .build_promotion_by_version_response import BuildPromotionByVersionResponse
-from .build_promotion_by_version_response_skipped_item import (
-    BuildPromotionByVersionResponseSkippedItem,
-)
-from .build_promotion_result import BuildPromotionResult
+from .build_enforcement_snapshot import BuildEnforcementSnapshot
+from .build_metadata_request import BuildMetadataRequest
 from .build_request import BuildRequest
+from .build_status_enum import BuildStatusEnum
 from .build_version_compatibility import BuildVersionCompatibility
 from .build_version_compatibility_request import BuildVersionCompatibilityRequest
 from .build_version_compatibility_response import BuildVersionCompatibilityResponse
 from .category_enum import CategoryEnum
+from .channel_enum import ChannelEnum
 from .channel_type_enum import ChannelTypeEnum
 from .checkout_session_request import CheckoutSessionRequest
 from .checkout_session_response import CheckoutSessionResponse
-from .checksum_policy_enum import ChecksumPolicyEnum
+from .ci_build import CIBuild
+from .ci_trust_entry_request import CITrustEntryRequest
+from .ci_trust_response import CITrustResponse
+from .ci_trust_update_request import CITrustUpdateRequest
 from .compatibility_obj import CompatibilityObj
 from .component_enum import ComponentEnum
 from .create_git_hub_issue_request import CreateGitHubIssueRequest
@@ -105,10 +116,12 @@ from .created_via_enum import CreatedViaEnum
 from .custom_token_obtain_pair_request import CustomTokenObtainPairRequest
 from .deployment_type_enum import DeploymentTypeEnum
 from .disable_two_fa_response import DisableTwoFAResponse
+from .distribution_enum import DistributionEnum
 from .email_verification_confirm_request import EmailVerificationConfirmRequest
 from .email_verification_status import EmailVerificationStatus
 from .enabled_sources_enum import EnabledSourcesEnum
 from .entitlement_access import EntitlementAccess
+from .error_enum import ErrorEnum
 from .error_response import ErrorResponse
 from .event_type_enum import EventTypeEnum
 from .expiration_policy_enum import ExpirationPolicyEnum
@@ -126,6 +139,10 @@ from .feedback_item_list import FeedbackItemList
 from .feedback_item_request import FeedbackItemRequest
 from .feedback_type_cb_4_enum import FeedbackTypeCb4Enum
 from .filter_type_enum import FilterTypeEnum
+from .finalize_build_request_request import FinalizeBuildRequestRequest
+from .finalize_build_request_request_files import FinalizeBuildRequestRequestFiles
+from .finalize_build_response import FinalizeBuildResponse
+from .finalize_build_response_checksum_manifest import FinalizeBuildResponseChecksumManifest
 from .git_hub_app_info import GitHubAppInfo
 from .git_hub_app_installation_request_request import GitHubAppInstallationRequestRequest
 from .git_hub_app_installation_response import GitHubAppInstallationResponse
@@ -156,6 +173,7 @@ from .license_rules import LicenseRules
 from .license_rules_request import LicenseRulesRequest
 from .license_trial_request import LicenseTrialRequest
 from .license_type_enum import LicenseTypeEnum
+from .license_validation_event import LicenseValidationEvent
 from .list_filter_item_request import ListFilterItemRequest
 from .list_query_request_request import ListQueryRequestRequest
 from .login_init_request_request import LoginInitRequestRequest
@@ -227,11 +245,13 @@ from .organization_request import OrganizationRequest
 from .organization_subscription import OrganizationSubscription
 from .organization_subscription_request import OrganizationSubscriptionRequest
 from .outcome_enum import OutcomeEnum
+from .paginated_app_ci_key_list import PaginatedAppCIKeyList
 from .paginated_app_list import PaginatedAppList
 from .paginated_app_member_accepted_list import PaginatedAppMemberAcceptedList
 from .paginated_app_member_invitation_list import PaginatedAppMemberInvitationList
 from .paginated_app_member_list import PaginatedAppMemberList
 from .paginated_app_payment_settings_list import PaginatedAppPaymentSettingsList
+from .paginated_app_signing_key_list import PaginatedAppSigningKeyList
 from .paginated_app_subscription_list import PaginatedAppSubscriptionList
 from .paginated_beta_build_list import PaginatedBetaBuildList
 from .paginated_beta_feedback_attachment_list import PaginatedBetaFeedbackAttachmentList
@@ -253,6 +273,7 @@ from .paginated_feedback_item_list_list import PaginatedFeedbackItemListList
 from .paginated_git_hub_issue_link_list import PaginatedGitHubIssueLinkList
 from .paginated_git_hub_sync_event_list import PaginatedGitHubSyncEventList
 from .paginated_license_key_list import PaginatedLicenseKeyList
+from .paginated_license_validation_event_list import PaginatedLicenseValidationEventList
 from .paginated_module_list import PaginatedModuleList
 from .paginated_newsletter_list import PaginatedNewsletterList
 from .paginated_newsletter_list_list import PaginatedNewsletterListList
@@ -266,6 +287,8 @@ from .paginated_payment_list import PaginatedPaymentList
 from .paginated_payment_price_list import PaginatedPaymentPriceList
 from .paginated_payment_product_list import PaginatedPaymentProductList
 from .paginated_payment_subscription_list import PaginatedPaymentSubscriptionList
+from .paginated_policy_node_list import PaginatedPolicyNodeList
+from .paginated_policy_revision_list import PaginatedPolicyRevisionList
 from .paginated_public_app_list import PaginatedPublicAppList
 from .paginated_public_build_download_list import PaginatedPublicBuildDownloadList
 from .paginated_refund_list import PaginatedRefundList
@@ -306,9 +329,6 @@ from .patched_feedback_item_request import PatchedFeedbackItemRequest
 from .patched_git_hub_issue_rule_request import PatchedGitHubIssueRuleRequest
 from .patched_git_hub_issue_settings_request import PatchedGitHubIssueSettingsRequest
 from .patched_git_hub_repository_update_request import PatchedGitHubRepositoryUpdateRequest
-from .patched_license_key_and_checksum_validate_request import (
-    PatchedLicenseKeyAndChecksumValidateRequest,
-)
 from .patched_license_key_request import PatchedLicenseKeyRequest
 from .patched_license_rules_request import PatchedLicenseRulesRequest
 from .patched_module_request import PatchedModuleRequest
@@ -341,6 +361,7 @@ from .patched_organization_request import PatchedOrganizationRequest
 from .patched_organization_subscription_request import PatchedOrganizationSubscriptionRequest
 from .patched_payment_product_request import PatchedPaymentProductRequest
 from .patched_payment_request import PatchedPaymentRequest
+from .patched_policy_node_update_request import PatchedPolicyNodeUpdateRequest
 from .patched_public_newsletter_token_request import PatchedPublicNewsletterTokenRequest
 from .patched_refund_request import PatchedRefundRequest
 from .patched_stripe_account_request import PatchedStripeAccountRequest
@@ -361,11 +382,24 @@ from .payment_status_enum import PaymentStatusEnum
 from .payment_subscription import PaymentSubscription
 from .payment_subscription_status_enum import PaymentSubscriptionStatusEnum
 from .platform_enum import PlatformEnum
+from .policy_node import PolicyNode
+from .policy_node_create_request import PolicyNodeCreateRequest
+from .policy_node_list_response import PolicyNodeListResponse
+from .policy_node_resolved import PolicyNodeResolved
+from .policy_node_settings import PolicyNodeSettings
+from .policy_revision import PolicyRevision
+from .policy_settings_request import PolicySettingsRequest
 from .pre_2fa_login_response import Pre2FALoginResponse
+from .prepare_build_request_request import PrepareBuildRequestRequest
+from .prepare_build_response import PrepareBuildResponse
+from .prepare_build_response_runtime_manifest import PrepareBuildResponseRuntimeManifest
 from .priority_1_af_enum import Priority1AfEnum
 from .priority_e88_enum import PriorityE88Enum
 from .process_refund_request import ProcessRefundRequest
 from .process_refund_response import ProcessRefundResponse
+from .promote_build_request_request import PromoteBuildRequestRequest
+from .promote_build_response import PromoteBuildResponse
+from .promotion_inputs import PromotionInputs
 from .provider_enum import ProviderEnum
 from .public_app import PublicApp
 from .public_build_download import PublicBuildDownload
@@ -378,17 +412,32 @@ from .rating_enum import RatingEnum
 from .refund import Refund
 from .refund_request import RefundRequest
 from .refund_status_enum import RefundStatusEnum
+from .register_build_request_request import RegisterBuildRequestRequest
 from .register_user_request import RegisterUserRequest
 from .registration_accepted import RegistrationAccepted
 from .registration_closed import RegistrationClosed
 from .registration_mode_enum import RegistrationModeEnum
 from .registration_status import RegistrationStatus
 from .request_status_enum import RequestStatusEnum
+from .resolve_contributing import ResolveContributing
+from .resolve_groups import ResolveGroups
+from .resolved_policy_response import ResolvedPolicyResponse
+from .resolved_policy_response_settings import ResolvedPolicyResponseSettings
+from .revoke_build_request_request import RevokeBuildRequestRequest
 from .rich_text_format_enum import RichTextFormatEnum
 from .role_8_ea_enum import Role8EaEnum
+from .runtime_latest_build import RuntimeLatestBuild
+from .runtime_license_envelope import RuntimeLicenseEnvelope
+from .runtime_license_envelope_certificate import RuntimeLicenseEnvelopeCertificate
+from .runtime_license_payload import RuntimeLicensePayload
+from .runtime_license_validate_request_request import RuntimeLicenseValidateRequestRequest
+from .runtime_version_check_request_request import RuntimeVersionCheckRequestRequest
+from .runtime_version_check_response import RuntimeVersionCheckResponse
 from .scoped_log_entry import ScopedLogEntry
 from .scoped_log_entry_actor import ScopedLogEntryActor
 from .scoped_log_entry_scope_enum import ScopedLogEntryScopeEnum
+from .signature_envelope import SignatureEnvelope
+from .signature_envelope_certificate import SignatureEnvelopeCertificate
 from .signed_media_download import SignedMediaDownload
 from .simple_jwt_token_pair_response import SimpleJwtTokenPairResponse
 from .source_enum import SourceEnum
@@ -436,7 +485,6 @@ from .user_entitlements import UserEntitlements
 from .user_reference import UserReference
 from .user_reference_request import UserReferenceRequest
 from .user_serializer_admin import UserSerializerAdmin
-from .v1_builds_version_upgrade_check_create_body import V1BuildsVersionUpgradeCheckCreateBody
 from .v1_public_apps_list_category import V1PublicAppsListCategory
 from .verify_payment_request import VerifyPaymentRequest
 from .verify_payment_response import VerifyPaymentResponse
@@ -445,11 +493,13 @@ from .verify_payment_response_payment import VerifyPaymentResponsePayment
 from .visibility_enum import VisibilityEnum
 
 __all__ = (
+    "AbandonBuildRequestRequest",
     "AccountTypeEnum",
     "ActionEnum",
     "ActivityTypeEnum",
     "AdminCompatibilitySystem",
     "AdminPasskeyAuthOptionsResponse",
+    "AlgorithmEnum",
     "AllStatistics",
     "ApiKeyCreatedResponse",
     "ApiKeyCreateRequestRequest",
@@ -457,6 +507,10 @@ __all__ = (
     "ApiKeyMetadata",
     "ApiKeyRevokeResponse",
     "App",
+    "AppCIKey",
+    "AppCIKeyCreated",
+    "AppCIKeyCreateRequest",
+    "AppCITrust",
     "AppEntitlement",
     "AppEntitlementRoleEnum",
     "AppLink",
@@ -470,6 +524,9 @@ __all__ = (
     "AppPaymentSettings",
     "AppPaymentSettingsRequest",
     "AppRequest",
+    "AppSigningKey",
+    "AppSigningKeyRevokeRequest",
+    "AppSigningKeyStatusEnum",
     "AppSubscription",
     "AppSubscriptionRequest",
     "AuditEventCatalog",
@@ -529,18 +586,22 @@ __all__ = (
     "BlogPostRequest",
     "BlogStatusEnum",
     "Build",
-    "BuildPromotionByVersionResponse",
-    "BuildPromotionByVersionResponseSkippedItem",
-    "BuildPromotionResult",
+    "BuildEnforcementSnapshot",
+    "BuildMetadataRequest",
     "BuildRequest",
+    "BuildStatusEnum",
     "BuildVersionCompatibility",
     "BuildVersionCompatibilityRequest",
     "BuildVersionCompatibilityResponse",
     "CategoryEnum",
+    "ChannelEnum",
     "ChannelTypeEnum",
     "CheckoutSessionRequest",
     "CheckoutSessionResponse",
-    "ChecksumPolicyEnum",
+    "CIBuild",
+    "CITrustEntryRequest",
+    "CITrustResponse",
+    "CITrustUpdateRequest",
     "CompatibilityObj",
     "ComponentEnum",
     "CreatedViaEnum",
@@ -548,10 +609,12 @@ __all__ = (
     "CustomTokenObtainPairRequest",
     "DeploymentTypeEnum",
     "DisableTwoFAResponse",
+    "DistributionEnum",
     "EmailVerificationConfirmRequest",
     "EmailVerificationStatus",
     "EnabledSourcesEnum",
     "EntitlementAccess",
+    "ErrorEnum",
     "ErrorResponse",
     "EventTypeEnum",
     "ExpirationPolicyEnum",
@@ -569,6 +632,10 @@ __all__ = (
     "FeedbackItemRequest",
     "FeedbackTypeCb4Enum",
     "FilterTypeEnum",
+    "FinalizeBuildRequestRequest",
+    "FinalizeBuildRequestRequestFiles",
+    "FinalizeBuildResponse",
+    "FinalizeBuildResponseChecksumManifest",
     "GitHubAppInfo",
     "GitHubAppInstallationRequestRequest",
     "GitHubAppInstallationResponse",
@@ -599,6 +666,7 @@ __all__ = (
     "LicenseRulesRequest",
     "LicenseTrialRequest",
     "LicenseTypeEnum",
+    "LicenseValidationEvent",
     "ListFilterItemRequest",
     "ListQueryRequestRequest",
     "LoginInitRequestRequest",
@@ -668,11 +736,13 @@ __all__ = (
     "OrganizationSubscription",
     "OrganizationSubscriptionRequest",
     "OutcomeEnum",
+    "PaginatedAppCIKeyList",
     "PaginatedAppList",
     "PaginatedAppMemberAcceptedList",
     "PaginatedAppMemberInvitationList",
     "PaginatedAppMemberList",
     "PaginatedAppPaymentSettingsList",
+    "PaginatedAppSigningKeyList",
     "PaginatedAppSubscriptionList",
     "PaginatedBetaBuildList",
     "PaginatedBetaFeedbackAttachmentList",
@@ -694,6 +764,7 @@ __all__ = (
     "PaginatedGitHubIssueLinkList",
     "PaginatedGitHubSyncEventList",
     "PaginatedLicenseKeyList",
+    "PaginatedLicenseValidationEventList",
     "PaginatedModuleList",
     "PaginatedNewsletterList",
     "PaginatedNewsletterListList",
@@ -707,6 +778,8 @@ __all__ = (
     "PaginatedPaymentPriceList",
     "PaginatedPaymentProductList",
     "PaginatedPaymentSubscriptionList",
+    "PaginatedPolicyNodeList",
+    "PaginatedPolicyRevisionList",
     "PaginatedPublicAppList",
     "PaginatedPublicBuildDownloadList",
     "PaginatedRefundList",
@@ -747,7 +820,6 @@ __all__ = (
     "PatchedGitHubIssueRuleRequest",
     "PatchedGitHubIssueSettingsRequest",
     "PatchedGitHubRepositoryUpdateRequest",
-    "PatchedLicenseKeyAndChecksumValidateRequest",
     "PatchedLicenseKeyRequest",
     "PatchedLicenseRulesRequest",
     "PatchedModuleRequest",
@@ -768,6 +840,7 @@ __all__ = (
     "PatchedOrganizationSubscriptionRequest",
     "PatchedPaymentProductRequest",
     "PatchedPaymentRequest",
+    "PatchedPolicyNodeUpdateRequest",
     "PatchedPublicNewsletterTokenRequest",
     "PatchedRefundRequest",
     "PatchedStripeAccountRequest",
@@ -788,11 +861,24 @@ __all__ = (
     "PaymentSubscription",
     "PaymentSubscriptionStatusEnum",
     "PlatformEnum",
+    "PolicyNode",
+    "PolicyNodeCreateRequest",
+    "PolicyNodeListResponse",
+    "PolicyNodeResolved",
+    "PolicyNodeSettings",
+    "PolicyRevision",
+    "PolicySettingsRequest",
     "Pre2FALoginResponse",
+    "PrepareBuildRequestRequest",
+    "PrepareBuildResponse",
+    "PrepareBuildResponseRuntimeManifest",
     "Priority1AfEnum",
     "PriorityE88Enum",
     "ProcessRefundRequest",
     "ProcessRefundResponse",
+    "PromoteBuildRequestRequest",
+    "PromoteBuildResponse",
+    "PromotionInputs",
     "ProviderEnum",
     "PublicApp",
     "PublicBuildDownload",
@@ -805,17 +891,32 @@ __all__ = (
     "Refund",
     "RefundRequest",
     "RefundStatusEnum",
+    "RegisterBuildRequestRequest",
     "RegisterUserRequest",
     "RegistrationAccepted",
     "RegistrationClosed",
     "RegistrationModeEnum",
     "RegistrationStatus",
     "RequestStatusEnum",
+    "ResolveContributing",
+    "ResolvedPolicyResponse",
+    "ResolvedPolicyResponseSettings",
+    "ResolveGroups",
+    "RevokeBuildRequestRequest",
     "RichTextFormatEnum",
     "Role8EaEnum",
+    "RuntimeLatestBuild",
+    "RuntimeLicenseEnvelope",
+    "RuntimeLicenseEnvelopeCertificate",
+    "RuntimeLicensePayload",
+    "RuntimeLicenseValidateRequestRequest",
+    "RuntimeVersionCheckRequestRequest",
+    "RuntimeVersionCheckResponse",
     "ScopedLogEntry",
     "ScopedLogEntryActor",
     "ScopedLogEntryScopeEnum",
+    "SignatureEnvelope",
+    "SignatureEnvelopeCertificate",
     "SignedMediaDownload",
     "SimpleJwtTokenPairResponse",
     "SourceEnum",
@@ -863,7 +964,6 @@ __all__ = (
     "UserReference",
     "UserReferenceRequest",
     "UserSerializerAdmin",
-    "V1BuildsVersionUpgradeCheckCreateBody",
     "V1PublicAppsListCategory",
     "VerifyPaymentRequest",
     "VerifyPaymentResponse",
