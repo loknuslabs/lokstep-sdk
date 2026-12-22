@@ -11,8 +11,8 @@ production roots.
 PRODUCTION_API_ORIGIN
 ---------------------
 A placeholder until the LokSTEP operators confirm the production API origin (the origin of the
-production ``ENFORCEMENT_RUNTIME_API_BASE_URL``). Like the empty production keyring, it fails
-closed: until the production root is pinned, every dev-mode answer is refused. When the origin is
+production ``ENFORCEMENT_RUNTIME_API_BASE_URL``). It fails closed: no pinned
+root is bound to this origin, so every dev-mode answer is refused. When the origin is
 confirmed, set it here, make sure the production root in ``manifest/keyring.py`` lists it in
 ``api_origins``, and release a new ``runtime-v`` version.
 """

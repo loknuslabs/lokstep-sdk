@@ -284,8 +284,8 @@ lokstep-runtime abandon --api https://api.example --build-id <id> --reason "buil
   "checksum_manifest_digest", build_id, algorithm, checksum_manifest_sha256, runtime_manifest_sha256}`
   and the envelope becomes `checksums.json.sig`; `load_checksum_manifest` rebuilds the statement at
   startup and verifies it. Needs LokSTEP 1.2.0 or later and `hash` output from 0.2 (it names `root`). Unless `--no-verify`, the written files are checked with
-  `load_runtime_manifest` / `load_checksum_manifest` against the production keyring (so `--no-verify`
-  is needed until real roots are configured); a failed check is a hard failure. Files are staged in a temp directory, checked, then moved into
+  `load_runtime_manifest` / `load_checksum_manifest` against the pinned roots (use `--no-verify`
+  only for a LokSTEP whose root this release does not pin); a failed check is a hard failure. Files are staged in a temp directory, checked, then moved into
   place atomically; a failed run leaves no manifest files in `--out`.
 - **Failures**: any non-2xx answer, connection error or timeout (30 s) exits 1 and prints
   `lokstep-runtime: <error code>: <detail>`. There is no fallback. POSTs are never retried, except
@@ -332,13 +332,16 @@ in the interpreter's `site-packages`, or if it finds sourceless `.pyc` files.
 
 ## Root keys
 
-The production keyring ships **empty**, so this release refuses every manifest with
-`KEY_CERTIFICATE_INVALID` (fail closed) until a release adds the production root. To add it, edit
-`PRODUCTION_ROOTS` in `src/lokstep_runtime/manifest/keyring.py` with the root's kid, the standard base64 of
-its raw 32-byte public key, `environment="production"` and its API origin(s), then release a new
-`runtime-vX.Y.Z`. The module docstring has the exact entry.
+This release trusts one root, `root-staging-2026`: the dev LokSTEP at `https://api.lokstep.net`, the only
+instance running. Every build signed there is trusted, in production deployments too. A manifest from any
+other root is refused with `KEY_CERTIFICATE_INVALID` (fail closed). Production LokSTEP is disabled and has no
+root yet; a later release will add its root and drop the dev one.
 
-Staging and test roots are trusted only through an override file passed to
+To add a root, edit `PRODUCTION_ROOTS` in `src/lokstep_runtime/manifest/keyring.py` with the root's kid, the
+standard base64 of its raw 32-byte public key, its environment and its API origin(s), check it against a
+manifest that instance signed, then release a new `runtime-vX.Y.Z`. The module docstring has the exact entry.
+
+Other roots are trusted only through an override file passed to
 `load_keyring(path, allow_override=True)`. The runtime allows the override (from `LOKSTEP_RUNTIME_KEYRING`)
 only while the in-process flag `_testing.ALLOW_KEYRING_OVERRIDE` is set, which only tests and the pytest
 plugin do; dev mode uses the production keyring. It logs a loud warning when the override is used:
