@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0
+
+- First 1.0.0 release. The TypeScript, Python and Java SDKs and `lokstep-runtime` now share this version. No changes to the Python SDK since 0.5.0; 0.5.1 was never published.
+
 ## 0.5.1
 
 - No changes. Version bumped after the 0.5.0 release, as the version check requires.

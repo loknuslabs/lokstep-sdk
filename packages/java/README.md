@@ -13,7 +13,7 @@ Official LokSTEP SDK for Java 17+. The artifact does not depend on Spring or Qua
 <dependency>
   <groupId>io.loknuslabs</groupId>
   <artifactId>lokstep-sdk-java</artifactId>
-  <version>0.5.1</version>
+  <version>1.0.0</version>
 </dependency>
 ```
 

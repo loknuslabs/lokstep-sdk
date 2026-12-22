@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0
+
+- First 1.0.0 release. `lokstep-runtime` now shares its version with the TypeScript, Python and Java SDKs. No changes since 0.2.1.
+
 ## 0.2.1
 
 - Pins the first LokSTEP root: `root-staging-2026`, the dev LokSTEP at `https://api.lokstep.net`. Builds signed there now verify and start; 0.2.0 and earlier trust no root and refuse every signed build. The root may only sign manifests that point at that origin. Production LokSTEP has no root yet.
