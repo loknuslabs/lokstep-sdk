@@ -16,7 +16,7 @@ import okhttp3.ResponseBody;
 
 /** Applies authentication, retries, logging, and an optional GET cache. */
 public final class LokSTEPInterceptor implements Interceptor {
-  static final String USER_AGENT = "lokstep-sdk-java/0.5.0";
+  static final String USER_AGENT = "lokstep-sdk-java/0.5.1";
 
   private final LokSTEPConfig config;
   private final Map<String, CachedResponse> cache = new ConcurrentHashMap<>();

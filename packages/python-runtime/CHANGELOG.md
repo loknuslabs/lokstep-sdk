@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1
+
+- Pins the first LokSTEP root: `root-staging-2026`, the dev LokSTEP at `https://api.lokstep.net`. Builds signed there now verify and start; 0.2.0 and earlier trust no root and refuse every signed build. The root may only sign manifests that point at that origin. Production LokSTEP has no root yet.
+
 ## 0.2.0
 
 - Breaking: Finalize sends a digest, not the file list (LokSTEP 1.2.0 or later). `lokstep-runtime finalize` builds `checksums.json` itself and posts only `{algorithm, checksum_manifest_sha256, file_count, runtime_manifest_sha256}`, a few hundred bytes whatever the size of the image (it was ~4 MB for 30,000 files, over LokSTEP's 2.5 MB request limit). It refuses `hash` output without a `root` and checks that the server signed the digest it sent.

@@ -38,7 +38,7 @@ The workflow uses `GITHUB_TOKEN` for GitHub Packages. The token needs `contents:
 
 GitHub Packages has no PyPI index, so the Python and runtime jobs also push the wheel and sdist as one package artifact on `ghcr.io`. The build runs `twine check --strict` before either upload. PyPI never accepts a re-upload of a version, so a rerun skips files PyPI already has. The git tags are still `python-vX.Y.Z` and `runtime-vX.Y.Z`.
 
-Before the first release of the runtime, add the production root key to `PRODUCTION_ROOTS` in `packages/python-runtime/src/lokstep_runtime/manifest/keyring.py`. The keyring ships empty, so a runtime without it refuses every manifest. PyPI releases are permanent: a runtime version published with an empty keyring stays unusable, and its number cannot be reused. See [packages/python-runtime/README.md](../packages/python-runtime/README.md).
+The runtime trusts only the LokSTEP roots in `PRODUCTION_ROOTS` in `packages/python-runtime/src/lokstep_runtime/manifest/keyring.py`. From 0.2.1 that is the dev LokSTEP's root; 0.2.0 and earlier shipped with none and refuse every manifest. Before releasing a version that adds a root, check it against a manifest that instance really signed: PyPI releases are permanent and a version number cannot be reused. See [packages/python-runtime/README.md](../packages/python-runtime/README.md).
 
 ## What the workflow does
 

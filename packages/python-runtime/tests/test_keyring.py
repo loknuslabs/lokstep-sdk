@@ -19,12 +19,25 @@ def test_env_var_name():
     assert KEYRING_ENV_VAR == "LOKSTEP_RUNTIME_KEYRING"
 
 
-def test_production_roots_are_production_and_https():
-    # Ships empty until the production root is added (R19); every entry added later must be
-    # a production root bound to https origins.
+def test_pinned_roots_are_exactly_the_known_ones():
+    # A trust change must show up here too. Only the dev LokSTEP is running; production has no root.
+    assert [
+        (e.kid, e.public_key_b64, e.environment, e.api_origins)
+        for e in PRODUCTION_KEYRING.roots.values()
+    ] == [
+        (
+            "root-staging-2026",
+            "Bl4WTEDyUz+v/eQdZRGXJqafaKK+uiavqo9H5S1hU2s=",
+            "dev",
+            ("https://api.lokstep.net",),
+        )
+    ]
+
+
+def test_pinned_roots_are_bound_to_https_origins():
     for kid, entry in PRODUCTION_KEYRING.roots.items():
         assert kid == entry.kid
-        assert entry.environment == "production"
+        assert entry.environment in {"dev", "production"}
         assert all(origin.startswith("https://") for origin in entry.api_origins)
 
 

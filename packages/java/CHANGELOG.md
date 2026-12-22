@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.1
+
+- No changes. Version bumped after the 0.5.0 release, as the version check requires.
+
 ## 0.5.0
 
 - Regenerated from LokSTEP API 1.2.0. Breaking: `FinalizeBuildRequestRequest` now has `checksumManifestSha256` and `fileCount` instead of `files`, `include` and `exclude`, and `FinalizeBuildResponse` no longer has `checksumManifest`.

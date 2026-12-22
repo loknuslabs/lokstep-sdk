@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.1
+
+- No changes. Version bumped after the 0.5.0 release, as the version check requires.
+
 ## 0.5.0
 
 - Regenerated from LokSTEP API 1.2.0. Breaking: the CI finalize request is now `{algorithm, checksum_manifest_sha256, file_count, runtime_manifest_sha256}` (no `files`, `include` or `exclude`), and its response no longer has `checksum_manifest`.

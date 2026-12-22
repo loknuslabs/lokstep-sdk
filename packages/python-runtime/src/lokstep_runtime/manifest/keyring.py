@@ -2,26 +2,30 @@
 
 A root certifies per-app signing keys. Each root is bound to its environment and to the API
 origin(s) its manifests may point at, so a manifest signed by one environment's root cannot send
-the runtime to another API. Released packages pin production roots only. Staging and test roots
-come from an override file (``LOKSTEP_RUNTIME_KEYRING``), which callers honor only in dev mode or
-under the pytest plugin (``allow_override=True``); it is logged loudly.
+the runtime to another API. Released packages pin the roots of the LokSTEP instances that real
+builds use. Test roots come from an override file (``LOKSTEP_RUNTIME_KEYRING``), which callers
+honor only in dev mode or under the pytest plugin (``allow_override=True``); it is logged loudly.
 
-Adding the production root
---------------------------
-``PRODUCTION_ROOTS`` ships empty, so this package refuses every manifest
-(``KEY_CERTIFICATE_INVALID``) until a release adds the root. To add it, take the production
-``LOKSTEP_ROOT_KID`` and the base64 (standard, padded) raw 32-byte public key of
-``LOKSTEP_ROOT_SIGNING_KEY`` from the LokSTEP operators (never the private key), then add::
+Pinned roots
+------------
+``PRODUCTION_ROOTS`` holds one root: the dev LokSTEP at ``https://api.lokstep.net``, the only
+instance running. Every build signed there is trusted by every app on this runtime, production
+deployments included. Production LokSTEP is disabled and has no root yet; when it has one, add it
+and drop the dev root in a later release.
+
+To add a root, take its ``LOKSTEP_ROOT_KID`` and the base64 (standard, padded) raw 32-byte public
+key of ``LOKSTEP_ROOT_SIGNING_KEY`` from the LokSTEP operators (never the private key), then add::
 
     RootEntry(
         kid="<LOKSTEP_ROOT_KID>",
         public_key_b64="<base64 of the raw 32-byte public key>",
         environment="production",
-        api_origins=("https://<production ENFORCEMENT_RUNTIME_API_BASE_URL origin>",),
+        api_origins=("https://<ENFORCEMENT_RUNTIME_API_BASE_URL origin>",),
     ),
 
-and release a new ``runtime-v`` version. To rotate, release a version listing both roots, switch
-LokSTEP to the new root, then drop the old root in a later release (design §11).
+and release a new ``runtime-v`` version. Check it against a manifest that instance really signed
+before publishing: PyPI versions are permanent. To rotate, release a version listing both roots,
+switch LokSTEP to the new root, then drop the old root in a later release (design §11).
 
 Override file format::
 
@@ -155,12 +159,17 @@ class Keyring:
         object.__setattr__(self, "roots", MappingProxyType(dict(self.roots)))
 
 
-# ----------------------------------------------------------------------------------------------
-# PRODUCTION ROOTS: intentionally EMPTY (ruling R19). Until the production root is added here,
-# every manifest fails KEY_CERTIFICATE_INVALID (fail closed). See the module docstring for how to
-# add it. Only roots with environment="production" and https origins belong here.
-# ----------------------------------------------------------------------------------------------
-PRODUCTION_ROOTS: tuple[RootEntry, ...] = ()
+# The roots released packages trust. A manifest from any other root fails KEY_CERTIFICATE_INVALID
+# (fail closed). See the module docstring before adding or removing one. https origins only.
+PRODUCTION_ROOTS: tuple[RootEntry, ...] = (
+    # The dev LokSTEP. Its kid says "staging", but it is the k3s dev instance.
+    RootEntry(
+        kid="root-staging-2026",
+        public_key_b64="Bl4WTEDyUz+v/eQdZRGXJqafaKK+uiavqo9H5S1hU2s=",
+        environment="dev",
+        api_origins=("https://api.lokstep.net",),
+    ),
+)
 
 PRODUCTION_KEYRING = Keyring(roots={entry.kid: entry for entry in PRODUCTION_ROOTS})
 

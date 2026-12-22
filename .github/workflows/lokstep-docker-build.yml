@@ -75,8 +75,8 @@ on:
       verify:
         description: >-
           Verify manifests against the production keyring and run the sealed-image smoke test.
-          Default false until the production keyring is configured in lokstep-runtime; set true
-          once it is.
+          Needs lokstep-runtime 0.2.1 or later in the image and a LokSTEP whose root that release
+          pins (https://api.lokstep.net). Default false; set true when both hold.
         type: boolean
         default: false
       actions_ref:
@@ -371,7 +371,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          echo "::notice::verify is false, so manifests and the sealed image were not verified (the production keyring is not configured yet)."
+          echo "::notice::verify is false, so manifests and the sealed image were not verified."
       - name: Push by digest
         id: push
         shell: bash
