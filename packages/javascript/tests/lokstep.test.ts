@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { LokSTEP, LokSTEPError, RegistrationClosedError } from "../src/index";
 import { redact } from "../src/core/logging";
+import { SDK_VERSION } from "../src/version";
 
 const APP_ID = "11111111-1111-1111-1111-111111111111";
 
@@ -67,7 +68,7 @@ describe("public API", () => {
       `https://api.example.com/api/v1/public/discover/testimonials/?app=${APP_ID}`,
     );
     expect(calls[0]?.authorization).toBeNull();
-    expect(calls[0]?.userAgent).toBe("lokstep-sdk-js/1.0.0");
+    expect(calls[0]?.userAgent).toBe(`lokstep-sdk-js/${SDK_VERSION}`);
   });
 
   it("lists public apps", async () => {
