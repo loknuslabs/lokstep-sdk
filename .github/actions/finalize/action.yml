@@ -67,7 +67,7 @@ runs:
       run: |
         set -euo pipefail
         export LOKSTEP_PYTHON="$BIN/python"
-        extra=()
+        extra=()  # expanded as ${extra[@]+...}: Bash 3.2 on macOS runners calls an empty array unset
         [ "$VERIFY" = "false" ] && extra+=(--no-verify)
         token_file="$RUNNER_TEMP/lokstep-oidc-token"
         trap 'rm -f "$token_file"' EXIT
@@ -76,7 +76,7 @@ runs:
           extra+=(--oidc-token-file "$token_file")
         fi
         "$BIN/lokstep-runtime" finalize --api "$API_URL" --build-id "$BUILD_ID" \
-          --app-id "$APP_ID" --files "$FILES" --out "$MANIFEST_DIR" "${extra[@]}" \
+          --app-id "$APP_ID" --files "$FILES" --out "$MANIFEST_DIR" ${extra[@]+"${extra[@]}"} \
           > "$RUNNER_TEMP/lokstep-finalize.out"
         while IFS='=' read -r key value; do
           "$ACTION_PATH/../scripts/set-output.sh" "$key" "$value"

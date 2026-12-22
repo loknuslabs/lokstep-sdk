@@ -2,7 +2,9 @@
 
 ## 1.0.0
 
-- First 1.0.0 release. `lokstep-runtime` now shares its version with the TypeScript, Python and Java SDKs. No changes since 0.2.1.
+- First 1.0.0 release. `lokstep-runtime` now shares its version with the TypeScript, Python and Java SDKs. Startup validation is unchanged since 0.2.1.
+- `lokstep-runtime register` can register a desktop or mobile artifact: `--artifact-sha256` with one or more `--download-link`, instead of an image. It needs a LokSTEP that accepts artifact builds (loknuslabs/lokstep-services#91).
+- New `lokstep-runtime write-build-json`: writes the `build.json` an app carries so it can check for updates.
 
 ## 0.2.1
 

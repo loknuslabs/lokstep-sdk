@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 ACTIONS_DIR = Path(__file__).resolve().parents[3] / ".github" / "actions"
-NAMES = ["prepare", "hash", "finalize", "register", "abandon"]
+NAMES = ["prepare", "hash", "finalize", "register", "abandon", "build-json"]
 
 
 def run_blocks(text: str) -> list[str]:
@@ -85,7 +85,7 @@ SCRIPTS = ACTIONS_DIR / "scripts"
 SECRET_ENV = {"LOKSTEP_CI_KEY", "ACTIONS_ID_TOKEN_REQUEST_TOKEN"}
 
 
-@pytest.mark.parametrize("name", ["prepare", "hash", "finalize", "register", "abandon"])
+@pytest.mark.parametrize("name", NAMES)
 def test_install_step_has_no_secrets_and_precedes_the_call(name):
     yaml = pytest.importorskip("yaml")
     steps = yaml.safe_load((ACTIONS_DIR / name / "action.yml").read_text())["runs"]["steps"]
@@ -200,3 +200,98 @@ def test_install_runs_without_the_oidc_request_credentials(tmp_path):
     assert "tok-secret" not in result.stdout + result.stderr
     script = (SCRIPTS / "install-runtime.sh").read_text()
     assert "env -u ACTIONS_ID_TOKEN_REQUEST_TOKEN -u ACTIONS_ID_TOKEN_REQUEST_URL" in script
+
+
+def run_action(tmp_path, name, **inputs):
+    """Run an action's last step with a fake CLI; returns the arguments the CLI was called with."""
+    fake = tmp_path / "bin" / "lokstep-runtime"
+    fake.parent.mkdir()
+    fake.write_text(
+        '#!/bin/sh\nprintf "%s\\n" "$@" > "$ARGV_FILE"\n'
+        "echo build_id=b1; echo runtime_manifest_sha256=r1; echo checksum_manifest_sha256=c1\n"
+    )
+    fake.chmod(0o755)
+    (tmp_path / "manifest").mkdir()
+    script = run_blocks((ACTIONS_DIR / name / "action.yml").read_text())[-1]
+    env = {
+        "PATH": os.environ["PATH"],
+        "ACTION_PATH": str(ACTIONS_DIR / name),
+        "BIN": str(fake.parent),
+        "RUNNER_TEMP": str(tmp_path),
+        "GITHUB_OUTPUT": str(tmp_path / "output"),
+        "ARGV_FILE": str(tmp_path / "argv"),
+        **inputs,
+    }
+    result = subprocess.run(["bash", "-c", script], env=env, capture_output=True, text=True)
+    assert result.returncode == 0, result.stderr
+    return (tmp_path / "argv").read_text().splitlines()
+
+
+REGISTER = {
+    "API_URL": "https://api.example",
+    "BUILD_ID": "b1",
+    "RELEASE_LINK": "https://x.test/r",
+} | {
+    name: ""
+    for name in (
+        "IMAGE_REPOSITORY",
+        "IMAGE_DIGEST",
+        "IMAGE_INDEX_DIGEST",
+        "ARTIFACT_SHA256",
+        "DOWNLOAD_LINKS",
+        "RELEASE_NOTES_FILE",
+    )
+}
+
+
+def test_register_action_passes_an_artifact_and_every_link(tmp_path):
+    links = "https://x.test/a b.dmg\n\n  https://x.test/app.zip\n"
+    argv = run_action(
+        tmp_path, "register", **REGISTER | {"ARTIFACT_SHA256": "sha256:ab", "DOWNLOAD_LINKS": links}
+    )
+    assert argv[argv.index("--artifact-sha256") + 1] == "sha256:ab"
+    given = [argv[i + 1] for i, arg in enumerate(argv) if arg == "--download-link"]
+    assert given == ["https://x.test/a b.dmg", "https://x.test/app.zip"]
+    assert not [arg for arg in argv if arg.startswith("--image")]
+
+
+def test_register_action_passes_an_image_as_before(tmp_path):
+    image = {"IMAGE_REPOSITORY": "ghcr.io/org/app", "IMAGE_DIGEST": "sha256:aa"}
+    argv = run_action(tmp_path, "register", **REGISTER | image)
+    assert argv == [
+        "register", "--api", "https://api.example", "--build-id", "b1", "--release-link", "https://x.test/r",
+        "--image-repository", "ghcr.io/org/app", "--image-digest", "sha256:aa",
+    ]  # fmt: skip
+
+
+# With a CI key there is no OIDC token file, so no optional argument is left. Bash 3.2 (macOS) then
+# failed with "extra[@]: unbound variable".
+@pytest.mark.parametrize(
+    ("name", "inputs"),
+    [
+        ("abandon", {"REASON": ""}),
+        ("finalize", {"APP_ID": "a", "FILES": "f", "MANIFEST_DIR": "manifest", "VERIFY": "true"}),
+        (
+            "prepare",
+            {"APP_ID": "a", "VERSION": "1", "CHANNEL": "dev", "DISTRIBUTION": "electron",
+             "PLATFORM": "macos_silicon", "ARCHITECTURE": "arm64", "COMPONENT": "client",
+             "PROMOTED_FROM": "", "OUT_DIR": "manifest", "VERIFY": "true"},
+        ),
+    ],
+)  # fmt: skip
+def test_actions_run_without_optional_arguments(tmp_path, name, inputs, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    argv = run_action(tmp_path, name, API_URL="https://api.example", BUILD_ID="b1", **inputs)
+    assert argv[0] == name and "" not in argv
+
+
+def test_build_json_action(tmp_path):
+    argv = run_action(
+        tmp_path, "build-json", API_URL="https://api.example", MANIFEST_DIR="lokstep",
+        CHANNEL="dev", VERSION="1.2.0", OUT_FILE="client/public/lokstep/build.json",
+    )  # fmt: skip
+    assert argv == [
+        "write-build-json", "--api", "https://api.example", "--prepare-out", "lokstep",
+        "--channel", "dev", "--version", "1.2.0", "--out", "client/public/lokstep/build.json",
+    ]  # fmt: skip
+    assert "build_id" in (tmp_path / "output").read_text()

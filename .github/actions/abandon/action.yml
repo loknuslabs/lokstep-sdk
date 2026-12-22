@@ -46,7 +46,7 @@ runs:
       run: |
         set -euo pipefail
         export LOKSTEP_PYTHON="$BIN/python"
-        extra=()
+        extra=()  # expanded as ${extra[@]+...}: Bash 3.2 on macOS runners calls an empty array unset
         [ -n "$REASON" ] && extra+=(--reason "$REASON")
         token_file="$RUNNER_TEMP/lokstep-oidc-token"
         trap 'rm -f "$token_file"' EXIT
@@ -54,4 +54,4 @@ runs:
           "$ACTION_PATH/../scripts/mint-oidc-token.sh" "$token_file"
           extra+=(--oidc-token-file "$token_file")
         fi
-        "$BIN/lokstep-runtime" abandon --api "$API_URL" --build-id "$BUILD_ID" "${extra[@]}"
+        "$BIN/lokstep-runtime" abandon --api "$API_URL" --build-id "$BUILD_ID" ${extra[@]+"${extra[@]}"}

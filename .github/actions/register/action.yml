@@ -1,6 +1,7 @@
 name: LokSTEP register build
 description: >
-  Register the pushed image digests for a finalized build. Needs `id-token: write` unless ci_key
+  Register what a finalized build produced: a pushed image (image_repository and image_digest), or a
+  desktop or mobile artifact (artifact_sha256 and download_links). Needs `id-token: write` unless ci_key
   is given.
 inputs:
   api_url:
@@ -14,13 +15,23 @@ inputs:
     description: Build ID from the prepare action.
     required: true
   image_repository:
-    description: Image repository, e.g. ghcr.io/org/app.
-    required: true
+    description: Image repository, e.g. ghcr.io/org/app. For an image, with image_digest.
+    required: false
+    default: ""
   image_digest:
     description: Image digest, sha256:<64 hex>.
-    required: true
+    required: false
+    default: ""
   image_index_digest:
     description: Multi-arch index digest (optional).
+    required: false
+    default: ""
+  artifact_sha256:
+    description: SHA-256 of a desktop or mobile artifact, sha256:<64 hex>. Instead of the image inputs.
+    required: false
+    default: ""
+  download_links:
+    description: Download URLs, one per line. At least one is required with artifact_sha256.
     required: false
     default: ""
   release_link:
@@ -62,12 +73,20 @@ runs:
         IMAGE_REPOSITORY: ${{ inputs.image_repository }}
         IMAGE_DIGEST: ${{ inputs.image_digest }}
         IMAGE_INDEX_DIGEST: ${{ inputs.image_index_digest }}
+        ARTIFACT_SHA256: ${{ inputs.artifact_sha256 }}
+        DOWNLOAD_LINKS: ${{ inputs.download_links }}
         RELEASE_LINK: ${{ inputs.release_link }}
         RELEASE_NOTES_FILE: ${{ inputs.release_notes_file }}
       run: |
         set -euo pipefail
         export LOKSTEP_PYTHON="$BIN/python"
-        extra=()
+        extra=()  # expanded as ${extra[@]+...}: Bash 3.2 on macOS runners calls an empty array unset
+        [ -n "$IMAGE_REPOSITORY" ] && extra+=(--image-repository "$IMAGE_REPOSITORY")
+        [ -n "$IMAGE_DIGEST" ] && extra+=(--image-digest "$IMAGE_DIGEST")
+        [ -n "$ARTIFACT_SHA256" ] && extra+=(--artifact-sha256 "$ARTIFACT_SHA256")
+        while read -r link; do
+          if [ -n "$link" ]; then extra+=(--download-link "$link"); fi
+        done <<<"$DOWNLOAD_LINKS"
         [ -n "$IMAGE_INDEX_DIGEST" ] && extra+=(--image-index-digest "$IMAGE_INDEX_DIGEST")
         [ -n "$RELEASE_NOTES_FILE" ] && extra+=(--release-notes-file "$RELEASE_NOTES_FILE")
         token_file="$RUNNER_TEMP/lokstep-oidc-token"
@@ -77,8 +96,7 @@ runs:
           extra+=(--oidc-token-file "$token_file")
         fi
         "$BIN/lokstep-runtime" register --api "$API_URL" --build-id "$BUILD_ID" \
-          --image-repository "$IMAGE_REPOSITORY" --image-digest "$IMAGE_DIGEST" \
-          --release-link "$RELEASE_LINK" "${extra[@]}" > "$RUNNER_TEMP/lokstep-register.out"
+          --release-link "$RELEASE_LINK" ${extra[@]+"${extra[@]}"} > "$RUNNER_TEMP/lokstep-register.out"
         while IFS='=' read -r key value; do
           "$ACTION_PATH/../scripts/set-output.sh" "$key" "$value"
         done < <(grep -E '^(build_id)=' "$RUNNER_TEMP/lokstep-register.out")

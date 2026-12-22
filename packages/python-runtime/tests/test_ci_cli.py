@@ -405,6 +405,40 @@ def test_finalize_needs_app_id_unless_no_verify(server, tmp_path, capsys):
     assert "--app-id" in capsys.readouterr().err
 
 
+def test_finalize_accepts_an_empty_file_list(server, root, tmp_path):
+    """Desktop and mobile builds hash nothing: what finalize writes must still verify."""
+    runtime = runtime_manifest(integrity_required=False)
+    raw = canonicalize(runtime)
+    key = root.certify(app_id=DEFAULT_APP_ID)
+    out = tmp_path / "m"
+    out.mkdir()
+    (out / "runtime-manifest.json").write_bytes(raw)
+    (out / "runtime-manifest.json.sig").write_bytes(canonicalize(key.envelope(raw)))
+    (tmp_path / "files.json").write_text('{"algorithm":"sha256","root":"/","files":{}}')
+
+    def reply(request):
+        sent = json.loads(request.content)
+        assert sent["file_count"] == 0
+        statement = {
+            "schema_version": 2,
+            "type": "checksum_manifest_digest",
+            "build_id": DEFAULT_BUILD_ID,
+            "algorithm": "sha256",
+            "checksum_manifest_sha256": sent["checksum_manifest_sha256"],
+            "runtime_manifest_sha256": sent["runtime_manifest_sha256"],
+        }
+        return httpx.Response(200, json={
+            "checksum_manifest_sig": key.envelope(canonicalize(statement)),
+            "checksum_manifest_sha256": sent["checksum_manifest_sha256"],
+        })  # fmt: skip
+
+    server.reply = reply
+    argv = ["finalize", "--api", API, "--build-id", DEFAULT_BUILD_ID, "--app-id", DEFAULT_APP_ID,
+            "--files", str(tmp_path / "files.json"), "--out", str(out)]  # fmt: skip
+    assert cli.main(argv) == 0
+    assert json.loads((out / "checksums.json").read_text())["files"] == {}
+
+
 def test_register_sends_digests(server, tmp_path, capsys):
     server.reply = lambda request: httpx.Response(
         200, json={"id": DEFAULT_BUILD_ID, "status": "registered"}
@@ -435,6 +469,122 @@ def test_register_error_code(server, capsys):
             "--image-digest", "d", "--release-link", "https://x.test/r"]  # fmt: skip
     assert cli.main(argv) == 1
     assert "DIGEST_ALREADY_REGISTERED" in capsys.readouterr().err
+
+
+ARTIFACT = "sha256:" + "b" * 64
+LINK = "https://downloads.example.com/app-1.2.0.dmg"
+
+
+def register_argv(*extra):
+    return ["register", "--api", API, "--build-id", DEFAULT_BUILD_ID,
+            "--release-link", "https://x.test/r", *extra]  # fmt: skip
+
+
+def test_register_artifact_body(server, capsys):
+    server.reply = lambda request: httpx.Response(200, json={"status": "registered"})
+    second = LINK.replace("dmg", "zip")
+    argv = register_argv(
+        "--artifact-sha256", ARTIFACT, "--download-link", LINK, "--download-link", second
+    )
+    assert cli.main(argv) == 0
+    assert json.loads(server.requests[0].content) == {
+        "artifact_sha256": ARTIFACT,
+        "download_links": [LINK, second],
+        "release_link": "https://x.test/r",
+    }
+    assert "status=registered" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize(
+    ("extra", "message"),
+    [
+        (["--image-repository", "ghcr.io/org/app"], "--image-repository"),
+        (["--image-digest", "sha256:" + "a" * 64], "--image-digest"),
+        (["--image-index-digest", "sha256:" + "a" * 64], "--image-index-digest"),
+    ],
+)
+def test_register_rejects_artifact_with_image_flags(server, capsys, extra, message):
+    argv = register_argv("--artifact-sha256", ARTIFACT, "--download-link", LINK, *extra)
+    assert cli.main(argv) == 4
+    assert message in capsys.readouterr().err
+    assert server.requests == []
+
+
+@pytest.mark.parametrize(
+    "flags",
+    [
+        ["--artifact-sha256", ARTIFACT],  # no download link
+        ["--artifact-sha256", "b" * 64, "--download-link", LINK],  # no sha256: prefix
+        ["--artifact-sha256", ARTIFACT.upper(), "--download-link", LINK],
+        ["--artifact-sha256", ARTIFACT, *["--download-link", LINK] * 51],
+        ["--image-repository", "ghcr.io/org/app"],  # an image needs its digest too
+        ["--image-digest", "sha256:" + "a" * 64],
+        [],
+    ],
+)
+def test_register_refuses_incomplete_targets(server, capsys, flags):
+    assert cli.main(register_argv(*flags)) == 4
+    assert "lokstep-runtime: USAGE:" in capsys.readouterr().err
+    assert server.requests == []
+
+
+def build_json_argv(tmp_path, **changes):
+    values = {"api": API, "channel": "beta", "version": "1.2.0-beta.3", **changes}
+    return ["write-build-json", "--api", values["api"], "--prepare-out", str(tmp_path / "m"),
+            "--channel", values["channel"], "--version", values["version"],
+            "--out", str(tmp_path / "client" / "public" / "build.json")]  # fmt: skip
+
+
+@pytest.fixture
+def prepared_dir(server, root, tmp_path, capsys):
+    response, _ = prepare_reply(root)
+    server.reply = lambda request: response
+    assert cli.main(prepare_args(tmp_path / "m")) == 0
+    capsys.readouterr()
+    server.requests.clear()
+    return tmp_path
+
+
+def test_write_build_json_shape(prepared_dir, server, monkeypatch, capsys):
+    monkeypatch.delenv("LOKSTEP_OIDC_TOKEN")  # it needs no credentials
+    assert cli.main(build_json_argv(prepared_dir)) == 0
+    written = json.loads((prepared_dir / "client" / "public" / "build.json").read_text())
+    assert list(written) == ["schema", "app_id", "build_id", "api_url", "channel", "version"]
+    assert written == {
+        "schema": 1,
+        "app_id": DEFAULT_APP_ID,
+        "build_id": DEFAULT_BUILD_ID,
+        "api_url": API,
+        "channel": "beta",
+        "version": "1.2.0-beta.3",
+    }
+    assert f"build_id={DEFAULT_BUILD_ID}" in capsys.readouterr().out
+    assert server.requests == []
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"api": "https://api.example/path"},
+        {"api": "http://api.example"},
+        {"channel": "stable"},  # not what prepare was given
+        {"version": "1.2.0"},
+    ],
+)
+def test_write_build_json_refuses_bad_input(prepared_dir, capsys, changes):
+    assert cli.main(build_json_argv(prepared_dir, **changes)) == 1
+    assert "lokstep-runtime: USAGE:" in capsys.readouterr().err
+    assert not (prepared_dir / "client").exists()
+
+
+@pytest.mark.parametrize("content", [None, b"not json", b"[]", b'{"build": {}}'])
+def test_write_build_json_needs_a_prepared_manifest(tmp_path, capsys, content):
+    if content is not None:
+        (tmp_path / "m").mkdir()
+        (tmp_path / "m" / "runtime-manifest.json").write_bytes(content)
+    assert cli.main(build_json_argv(tmp_path)) == 1
+    assert "lokstep-runtime: USAGE:" in capsys.readouterr().err
+    assert not (tmp_path / "client").exists()
 
 
 def test_abandon_204(server, capsys):

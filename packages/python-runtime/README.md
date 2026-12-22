@@ -256,7 +256,7 @@ top-level directory under a root that is on `sys.path` can still be imported as 
 
 ## CI usage
 
-`lokstep-runtime` has four CI subcommands that talk to `POST /api/v1/ci/builds/...`. The flow is
+`lokstep-runtime` has four CI subcommands that talk to `POST /api/v1/ci/builds/...`, and `write-build-json`, which only writes a file. The flow for an image is
 `prepare` (before `docker build`) → `hash` + `finalize` (against the built tree) → push →
 `register`; `abandon` cleans up a failed run.
 
@@ -270,6 +270,12 @@ lokstep-runtime finalize --api https://api.example --build-id <id> --app-id <uui
 lokstep-runtime register --api https://api.example --build-id <id> --image-repository ghcr.io/org/app \
   --image-digest sha256:... --release-link https://github.com/org/app/releases/1
 lokstep-runtime abandon --api https://api.example --build-id <id> --reason "build failed"
+
+# A desktop or mobile artifact instead of an image (see docs/enforced-builds.md):
+lokstep-runtime write-build-json --api https://api.example --prepare-out lokstep --channel stable \
+  --version 1.2.0 --out client/public/lokstep/build.json
+lokstep-runtime register --api https://api.example --build-id <id> --artifact-sha256 sha256:... \
+  --download-link https://downloads.example.com/app.dmg --release-link https://github.com/org/app/releases/1
 ```
 
 - **API URL**: `--api` or `LOKSTEP_API_URL`; a bare https origin (http only for localhost).
@@ -291,7 +297,7 @@ lokstep-runtime abandon --api https://api.example --build-id <id> --reason "buil
   `lokstep-runtime: <error code>: <detail>`. There is no fallback. POSTs are never retried, except
   `abandon` after a connection error (twice).
 
-Composite actions (`.github/actions/{prepare,hash,finalize,register,abandon}`) wrap these. They need
+Composite actions (`.github/actions/{prepare,hash,finalize,register,abandon,build-json}`) wrap these. All but `hash` and `build-json` need
 `permissions: id-token: write` (or a `ci_key` input), install the runtime from the same ref as the
 action (never from PyPI: there is no `runtime_version` input), and take `audience` (default: `api_url`, must equal the
 backend's `GITHUB_OIDC_AUDIENCE`).
