@@ -44,6 +44,8 @@ select = ["E", "F", "I"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# Tests import shared helpers as `tests.<module>`; plain `pytest` (as CI runs it) needs the package root on sys.path.
+pythonpath = ["."]
 # This suite tests the orchestrator for real: keep the package's own pytest plugin (which makes
 # validate() a no-op in app test suites) out of it. tests/test_pytest_plugin.py loads it in
 # separate pytest processes.
