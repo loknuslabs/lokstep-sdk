@@ -38,7 +38,7 @@ The workflow builds **the commit of the run that called it** (`github.sha`), whi
 
 The runtime the actions run is installed from the SDK checkout at the workflow's own commit (see Pinning model), from a hash-locked dependency list. There is no PyPI install mode (`runtime_version` was removed): the runtime is not published to PyPI, and a by-name install would be a dependency-confusion target holding the CI credentials.
 
-For each platform one job runs: prepare, build the base image (`--target app`), hash the installed tree inside that image, finalize, seal, verify, push by digest. A final job creates the multi-arch index (tagged `<image>:lokstep-index-<run id>-<attempt>`), then one job per architecture registers that architecture's digest together with the index digest, and only then is the human tag `<image>:<version>-<channel>` added. Every call to LokSTEP mints a fresh OIDC token. If any job fails or is cancelled, every prepared build that was not registered is abandoned (best effort; a failed abandon only warns).
+For each platform one job runs: prepare, build the base image (`--target app`), hash the installed tree inside that image, finalize, seal, verify, push by digest. A final job creates the multi-arch index (tagged `<image>:lokstep-index-<run id>-<attempt>-<call id>`), then one job per architecture registers that architecture's digest together with the index digest, and only then is the human tag `<image>:<version>-<channel>` added. Every call to LokSTEP mints a fresh OIDC token. If any job fails or is cancelled, every prepared build that was not registered is abandoned (best effort; a failed abandon only warns).
 
 ### Pinning model
 
@@ -53,8 +53,9 @@ Third-party actions are pinned by SHA. A workflow cannot call another at a dynam
 ### Tags and re-runs
 
 - Per architecture: `<image>:lokstep-<build id>-<arch>` (unique; the digest is read from the local image after the push). Builds use `--provenance=false --sbom=false` so each architecture is one manifest. Docker Hub (`docker.io`) is not supported as the registry; use a host such as `ghcr.io`.
-- Index: `<image>:lokstep-index-<run id>-<run attempt>` (unique, and the tag the digest is read from). The human tag `<image>:<version>-<channel>` is added only after every architecture is registered (a rebuild or promotion re-points it). Before registering, the index is checked to list exactly the per-architecture digests. Deploy by digest.
-- Artifacts used to pass IDs and digests carry the run attempt in their name. Use **Re-run all jobs**: "Re-run failed jobs" cannot work, because the first attempt's builds were already abandoned.
+- Index: `<image>:lokstep-index-<run id>-<run attempt>-<call id>` (unique, and the tag the digest is read from). The human tag `<image>:<version>-<channel>` is added only after every architecture is registered (a rebuild or promotion re-points it). Before registering, the index is checked to list exactly the per-architecture digests. Deploy by digest.
+- One workflow run may call this workflow more than once, for example for a server and a client image. Each call picks a random call ID and uses it in its artifact names and index tag, so calls never touch each other's builds.
+- Artifacts used to pass IDs and digests carry the call ID and the run attempt in their name. Use **Re-run all jobs**: "Re-run failed jobs" cannot work, because the first attempt's builds were already abandoned.
 
 ## What your Dockerfile must provide
 

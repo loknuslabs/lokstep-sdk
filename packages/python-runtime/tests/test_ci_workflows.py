@@ -123,6 +123,37 @@ def test_abandon_covers_every_architecture():
     assert any(str(s.get("uses", "")).endswith("/abandon") for s in jobs["abandon"]["steps"])
 
 
+def test_two_calls_in_one_run_do_not_share_handoff_names():
+    # Artifacts belong to the whole run, so names built only from the architecture and attempt let
+    # one call read, and abandon, the builds of another (loknuslabs/lokstep-sdk#37).
+    jobs = load("lokstep-docker-build.yml")["jobs"]
+    assert jobs["plan"]["outputs"]["call_id"] == "${{ steps.call.outputs.call_id }}"
+    used = 0
+    for job_name, job in jobs.items():
+        for step in job["steps"]:
+            if not re.match(r"actions/(upload|download)-artifact@", step.get("uses", "")):
+                continue
+            name = step["with"].get("name") or step["with"]["pattern"]
+            assert "${{ needs.plan.outputs.call_id }}" in name, f"{job_name}: {name}"
+            assert "plan" in job["needs"], job_name  # otherwise the expression is empty
+            used += 1
+    assert used == 9
+    index = next(s for s in jobs["index"]["steps"] if s.get("id") == "assemble")
+    assert index["env"]["CALL_ID"] == "${{ needs.plan.outputs.call_id }}"
+
+
+def test_call_id_is_different_for_every_call(tmp_path):
+    steps = load("lokstep-docker-build.yml")["jobs"]["plan"]["steps"]
+    script = next(s for s in steps if s.get("id") == "call")["run"]
+    ids = set()
+    for n in range(2):
+        out = tmp_path / f"out{n}"
+        env = {**os.environ, "GITHUB_OUTPUT": str(out)}
+        subprocess.run(["bash", "-c", script], env=env, check=True)
+        ids.add(re.fullmatch(r"call_id=([0-9a-f]{12})\n", out.read_text()).group(1))
+    assert len(ids) == 2
+
+
 def test_register_uses_per_arch_digest_and_index_digest():
     jobs = load("lokstep-docker-build.yml")["jobs"]
     step = next(
@@ -258,7 +289,7 @@ def test_plan_guards_and_validates_before_anything_is_prepared():
 
 def test_index_is_read_back_by_a_unique_tag_and_checked_against_the_digests():
     text = (WORKFLOWS_DIR / "lokstep-docker-build.yml").read_text()
-    assert 'unique="lokstep-index-${RUN_ID}-${RUN_ATTEMPT}"' in text
+    assert 'unique="lokstep-index-${RUN_ID}-${RUN_ATTEMPT}-${CALL_ID}"' in text
     assert 'inspect "${REPO}:${unique}"' in text
     assert 'inspect "${REPO}:${VERSION}"' not in text
     assert 'inspect "${REPO}@${index}" --raw' in text
