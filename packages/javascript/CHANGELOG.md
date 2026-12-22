@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.2
+
+- No changes. Version bumped after the 1.0.1 release, as the version check requires.
+
 ## 1.0.1
 
 - Published to the public npm registry instead of GitHub Packages, so installing needs no token. If you set `@loknuslabs:registry` to `https://npm.pkg.github.com`, remove it. The code is the same as in 1.0.0.
