@@ -572,16 +572,32 @@ def test_directory_replaced_by_symlink_is_detected(tree: IntegrityConfig, tmp_pa
     assert "'core'" in info.value.detail
 
 
-def test_nfc_nfd_twin_files_collide(tree: IntegrityConfig):
-    (tree.root / "caf\u00e9.txt").write_text("a")
-    (tree.root / "cafe\u0301.txt").write_text("b")
-    names = {entry.name for entry in os.scandir(tree.root)}
+def _make_twins_or_skip(root: Path, *, first_only: bool = False) -> None:
+    (root / "caf\u00e9.txt").write_text("a")
+    if first_only:
+        return
+    (root / "cafe\u0301.txt").write_text("b")
+    names = {entry.name for entry in os.scandir(root)}
     if not {"caf\u00e9.txt", "cafe\u0301.txt"} <= names:
-        pytest.skip("filesystem normalizes Unicode names")
+        pytest.skip("filesystem normalizes Unicode names (e.g. APFS); runs on Linux")
+
+
+def test_nfc_nfd_twin_of_protected_file_is_refused(tree: IntegrityConfig):
+    # Signed with the NFC name protected; an NFD twin added afterwards shares its NFC key.
+    _make_twins_or_skip(tree.root, first_only=True)
+    manifest = signed(tree)
+    _make_twins_or_skip(tree.root)
     with pytest.raises(HashError, match="NFC"):
         hash_tree(tree)
-    manifest = signed(make_config(tree.root, exclude=["media/**", "caf*.txt"]))
     assert code_of(tree, manifest) is ErrorCode.UNEXPECTED_PROTECTED_FILE
+
+
+def test_nfc_nfd_twins_under_a_signed_exclude_are_not_protected(tree: IntegrityConfig):
+    # Excluded paths are unprotected by design (importable files can never be excluded, rulings
+    # R35/R36), so twins there are accepted at hash time and at verify time alike.
+    _make_twins_or_skip(tree.root)
+    manifest = signed(make_config(tree.root, exclude=["media/**", "caf*.txt"]))
+    verify_tree(tree, manifest)
 
 
 def test_walker_oserror_on_entry_is_tree_error(tree: IntegrityConfig, monkeypatch):
