@@ -15,7 +15,10 @@ import io.loknuslabs.lokstep.generated.model.PaginatedLicenseKeyList;
 import io.loknuslabs.lokstep.generated.model.PatchedLicenseRulesRequest;
 import java.util.UUID;
 
-/** License operations generated from the License Key tag. Runtime validation lives in lokstep-runtime. */
+/**
+ * License operations generated from the License Key tag. Runtime validation lives in
+ * lokstep-runtime.
+ */
 public final class LicensingModule {
   private final LicenseKeyApi licenseKeys;
   private final String applicationId;
