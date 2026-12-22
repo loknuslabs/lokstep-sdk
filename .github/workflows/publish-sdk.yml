@@ -182,8 +182,9 @@ jobs:
         if: matrix.sdk == 'python'
         working-directory: packages/python
         run: |
-          python -m pip install build
+          python -m pip install build twine
           python -m build
+          python -m twine check --strict dist/*
 
       - name: Publish the Python SDK to GitHub Packages
         if: matrix.sdk == 'python'
@@ -201,12 +202,23 @@ jobs:
             --annotation "org.opencontainers.image.version=${VERSION}" \
             dist/*
 
+      # Same credentials as django-lokdown and django-lokconfig. --skip-existing lets a rerun after a
+      # later step failed get past a version PyPI already has (PyPI never accepts a re-upload).
+      - name: Publish the Python SDK to PyPI
+        if: matrix.sdk == 'python'
+        working-directory: packages/python
+        env:
+          TWINE_USERNAME: ${{ secrets.PYPI_USERNAME }}
+          TWINE_PASSWORD: ${{ secrets.PYPI_PASSWORD }}
+        run: python -m twine upload --non-interactive --skip-existing dist/*
+
       - name: Build the Python runtime
         if: matrix.sdk == 'runtime'
         working-directory: packages/python-runtime
         run: |
-          python -m pip install build
+          python -m pip install build twine
           python -m build
+          python -m twine check --strict dist/*
 
       - name: Publish the Python runtime to GitHub Packages
         if: matrix.sdk == 'runtime'
@@ -223,6 +235,14 @@ jobs:
             --annotation "org.opencontainers.image.source=https://github.com/loknuslabs/lokstep-sdk" \
             --annotation "org.opencontainers.image.version=${VERSION}" \
             dist/*
+
+      - name: Publish the Python runtime to PyPI
+        if: matrix.sdk == 'runtime'
+        working-directory: packages/python-runtime
+        env:
+          TWINE_USERNAME: ${{ secrets.PYPI_USERNAME }}
+          TWINE_PASSWORD: ${{ secrets.PYPI_PASSWORD }}
+        run: python -m twine upload --non-interactive --skip-existing dist/*
 
       - name: Publish the Java SDK to GitHub Packages
         if: matrix.sdk == 'java'
