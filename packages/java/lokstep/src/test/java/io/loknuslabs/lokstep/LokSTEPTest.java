@@ -441,7 +441,8 @@ class LokSTEPTest {
   void createsReturnTheCreatedObject() throws Exception {
     try (MockWebServer server = new MockWebServer()) {
       for (String name :
-          List.of("feature_request", "beta_feedback", "feedback_item", "support_ticket", "review")) {
+          List.of(
+              "feature_request", "beta_feedback", "feedback_item", "support_ticket", "review")) {
         server.enqueue(json(example(name + "_created")).setResponseCode(201));
       }
       server.start();
