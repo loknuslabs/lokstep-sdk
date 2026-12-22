@@ -3,7 +3,7 @@
 from lokstep.errors import LokSTEPError, RegistrationClosedError
 
 __all__ = ["LokSTEP", "LokSTEPConfig", "LokSTEPError", "RegistrationClosedError"]
-__version__ = "0.4.2"
+__version__ = "0.5.0"
 
 
 def __getattr__(name: str):

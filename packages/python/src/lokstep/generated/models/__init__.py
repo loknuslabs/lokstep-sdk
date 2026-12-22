@@ -140,9 +140,7 @@ from .feedback_item_request import FeedbackItemRequest
 from .feedback_type_cb_4_enum import FeedbackTypeCb4Enum
 from .filter_type_enum import FilterTypeEnum
 from .finalize_build_request_request import FinalizeBuildRequestRequest
-from .finalize_build_request_request_files import FinalizeBuildRequestRequestFiles
 from .finalize_build_response import FinalizeBuildResponse
-from .finalize_build_response_checksum_manifest import FinalizeBuildResponseChecksumManifest
 from .git_hub_app_info import GitHubAppInfo
 from .git_hub_app_installation_request_request import GitHubAppInstallationRequestRequest
 from .git_hub_app_installation_response import GitHubAppInstallationResponse
@@ -633,9 +631,7 @@ __all__ = (
     "FeedbackTypeCb4Enum",
     "FilterTypeEnum",
     "FinalizeBuildRequestRequest",
-    "FinalizeBuildRequestRequestFiles",
     "FinalizeBuildResponse",
-    "FinalizeBuildResponseChecksumManifest",
     "GitHubAppInfo",
     "GitHubAppInstallationRequestRequest",
     "GitHubAppInstallationResponse",

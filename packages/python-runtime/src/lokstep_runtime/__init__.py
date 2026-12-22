@@ -7,6 +7,6 @@ in ``lokstep-sdk``.
 
 from lokstep_runtime.errors import ErrorCode, ValidationFailure
 
-__version__ = "0.1.1"
+__version__ = "0.2.0"
 
 __all__ = ["ErrorCode", "ValidationFailure", "__version__"]

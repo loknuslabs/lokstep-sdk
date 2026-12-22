@@ -96,16 +96,19 @@ def sync_detailed(
     | FinalizeBuildRequestRequest
     | Unset = UNSET,
 ) -> Response[Any | FinalizeBuildResponse]:
-    """Finalize a CI build: sign the checksum manifest of its hashed image tree
+    """Finalize a CI build: sign the digest of the checksum manifest CI built
 
      A route on one build (``<uuid:pk>``). The build's app is the app the CI credential must be trusted
     for.
 
     Args:
         id (UUID):
-        body (FinalizeBuildRequestRequest):
-        body (FinalizeBuildRequestRequest):
-        body (FinalizeBuildRequestRequest):
+        body (FinalizeBuildRequestRequest): CI builds ``checksums.json`` (schema 2) itself and
+            sends only its digest; LokSTEP signs a statement naming it.
+        body (FinalizeBuildRequestRequest): CI builds ``checksums.json`` (schema 2) itself and
+            sends only its digest; LokSTEP signs a statement naming it.
+        body (FinalizeBuildRequestRequest): CI builds ``checksums.json`` (schema 2) itself and
+            sends only its digest; LokSTEP signs a statement naming it.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -136,16 +139,19 @@ def sync(
     | FinalizeBuildRequestRequest
     | Unset = UNSET,
 ) -> Any | FinalizeBuildResponse | None:
-    """Finalize a CI build: sign the checksum manifest of its hashed image tree
+    """Finalize a CI build: sign the digest of the checksum manifest CI built
 
      A route on one build (``<uuid:pk>``). The build's app is the app the CI credential must be trusted
     for.
 
     Args:
         id (UUID):
-        body (FinalizeBuildRequestRequest):
-        body (FinalizeBuildRequestRequest):
-        body (FinalizeBuildRequestRequest):
+        body (FinalizeBuildRequestRequest): CI builds ``checksums.json`` (schema 2) itself and
+            sends only its digest; LokSTEP signs a statement naming it.
+        body (FinalizeBuildRequestRequest): CI builds ``checksums.json`` (schema 2) itself and
+            sends only its digest; LokSTEP signs a statement naming it.
+        body (FinalizeBuildRequestRequest): CI builds ``checksums.json`` (schema 2) itself and
+            sends only its digest; LokSTEP signs a statement naming it.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -171,16 +177,19 @@ async def asyncio_detailed(
     | FinalizeBuildRequestRequest
     | Unset = UNSET,
 ) -> Response[Any | FinalizeBuildResponse]:
-    """Finalize a CI build: sign the checksum manifest of its hashed image tree
+    """Finalize a CI build: sign the digest of the checksum manifest CI built
 
      A route on one build (``<uuid:pk>``). The build's app is the app the CI credential must be trusted
     for.
 
     Args:
         id (UUID):
-        body (FinalizeBuildRequestRequest):
-        body (FinalizeBuildRequestRequest):
-        body (FinalizeBuildRequestRequest):
+        body (FinalizeBuildRequestRequest): CI builds ``checksums.json`` (schema 2) itself and
+            sends only its digest; LokSTEP signs a statement naming it.
+        body (FinalizeBuildRequestRequest): CI builds ``checksums.json`` (schema 2) itself and
+            sends only its digest; LokSTEP signs a statement naming it.
+        body (FinalizeBuildRequestRequest): CI builds ``checksums.json`` (schema 2) itself and
+            sends only its digest; LokSTEP signs a statement naming it.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -209,16 +218,19 @@ async def asyncio(
     | FinalizeBuildRequestRequest
     | Unset = UNSET,
 ) -> Any | FinalizeBuildResponse | None:
-    """Finalize a CI build: sign the checksum manifest of its hashed image tree
+    """Finalize a CI build: sign the digest of the checksum manifest CI built
 
      A route on one build (``<uuid:pk>``). The build's app is the app the CI credential must be trusted
     for.
 
     Args:
         id (UUID):
-        body (FinalizeBuildRequestRequest):
-        body (FinalizeBuildRequestRequest):
-        body (FinalizeBuildRequestRequest):
+        body (FinalizeBuildRequestRequest): CI builds ``checksums.json`` (schema 2) itself and
+            sends only its digest; LokSTEP signs a statement naming it.
+        body (FinalizeBuildRequestRequest): CI builds ``checksums.json`` (schema 2) itself and
+            sends only its digest; LokSTEP signs a statement naming it.
+        body (FinalizeBuildRequestRequest): CI builds ``checksums.json`` (schema 2) itself and
+            sends only its digest; LokSTEP signs a statement naming it.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.

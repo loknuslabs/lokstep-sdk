@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0
+
+- Breaking: Finalize sends a digest, not the file list (LokSTEP 1.2.0 or later). `lokstep-runtime finalize` builds `checksums.json` itself and posts only `{algorithm, checksum_manifest_sha256, file_count, runtime_manifest_sha256}`, a few hundred bytes whatever the size of the image (it was ~4 MB for 30,000 files, over LokSTEP's 2.5 MB request limit). It refuses `hash` output without a `root` and checks that the server signed the digest it sent.
+- Breaking: `checksums.json` is schema 2 (same fields as schema 1). `checksums.json.sig` now signs `canonicalize` of the checksum digest statement `{schema_version: 2, type: "checksum_manifest_digest", build_id, algorithm, checksum_manifest_sha256, runtime_manifest_sha256}`, which `load_checksum_manifest` rebuilds from the file and the runtime manifest. Schema 1 files, and envelopes over the file bytes, are refused (`UNSUPPORTED_MANIFEST_VERSION` / `CHECKSUM_SIGNATURE_INVALID`). The statement is a shared canonical vector with lokstep-services.
+- New: `checksum_digest_statement(...)`, `RUNTIME_MANIFEST_SCHEMA_VERSION` and `CHECKSUM_MANIFEST_SCHEMA_VERSION` (`SCHEMA_VERSION` stays the runtime manifest's).
+- `lokstep-runtime hash` also prints `root` from `lokstep.toml`, so `checksums.json` names the root the startup check verifies.
+
 ## 0.1.1
 
 - No package changes. Version bumped so the version check passes after the 0.1.0 release; the reusable build workflows can now run with a CI key (no OIDC).

@@ -155,5 +155,18 @@
       "not_after": "2027-12-21T10:00:00Z"
     },
     "output": "{\"alg\":\"Ed25519\",\"app_id\":\"8b9e0f0a-1c2d-4e5f-8a9b-0c1d2e3f4a5b\",\"kid\":\"app-0123456789abcdef\",\"not_after\":\"2027-12-21T10:00:00Z\",\"not_before\":\"2026-12-21T10:00:00Z\",\"public_key\":\"MCowBQYDK2VwAyEA\",\"root_kid\":\"root-1\",\"schema_version\":1}"
+  },
+  {
+    "name": "checksum_digest_statement",
+    "input": {
+      "schema_version": 2,
+      "type": "checksum_manifest_digest",
+      "build_id": "59213f19-8e2a-4c1d-9b7e-3f6a0d2c4b81",
+      "algorithm": "sha256",
+      "checksum_manifest_sha256": "3a7bd3e2360a3d29eea436fcfb7e44c735d117c42d1c1835420b6b9942dd4f1b",
+      "runtime_manifest_sha256": "a948904f2f0f479b8f8197694b30184b0d2ed1c1cd2a1ec0fb85d299a192a447"
+    },
+    "output": "{\"algorithm\":\"sha256\",\"build_id\":\"59213f19-8e2a-4c1d-9b7e-3f6a0d2c4b81\",\"checksum_manifest_sha256\":\"3a7bd3e2360a3d29eea436fcfb7e44c735d117c42d1c1835420b6b9942dd4f1b\",\"runtime_manifest_sha256\":\"a948904f2f0f479b8f8197694b30184b0d2ed1c1cd2a1ec0fb85d299a192a447\",\"schema_version\":2,\"type\":\"checksum_manifest_digest\"}",
+    "sha256": "a9b5db40fa9a3782505b07fa0bc588f9a3d5382008d89ddf4633008e7831abca"
   }
 ]

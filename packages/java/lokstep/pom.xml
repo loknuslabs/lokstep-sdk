@@ -7,7 +7,7 @@
     <parent>
         <groupId>io.loknuslabs</groupId>
         <artifactId>lokstep-sdk-java-parent</artifactId>
-        <version>0.4.1</version>
+        <version>0.5.0</version>
     </parent>
 
     <artifactId>lokstep-sdk-java</artifactId>
@@ -18,7 +18,7 @@
         <dependency>
             <groupId>io.loknuslabs</groupId>
             <artifactId>lokstep-sdk-java-api</artifactId>
-            <version>0.4.1</version>
+            <version>0.5.0</version>
         </dependency>
         <dependency>
             <groupId>com.squareup.okhttp3</groupId>

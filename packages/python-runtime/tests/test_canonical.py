@@ -1,9 +1,11 @@
+import hashlib
 import json
 from decimal import Decimal
 from pathlib import Path
 
 import pytest
 
+from lokstep_runtime.manifest import checksum_digest_statement
 from lokstep_runtime.manifest.canonical import MAX_SAFE_INTEGER, canonicalize, parse_strict_json
 
 VECTORS = Path(__file__).parent / "vectors"
@@ -16,6 +18,22 @@ def load_vectors(name):
 @pytest.mark.parametrize("case", load_vectors("canonical.json"), ids=lambda case: case["name"])
 def test_canonical_vectors(case):
     assert canonicalize(case["input"]) == case["output"].encode("utf-8")
+    if "sha256" in case:
+        assert hashlib.sha256(canonicalize(case["input"])).hexdigest() == case["sha256"]
+
+
+def test_digest_statement_vector_matches_the_loader():
+    """The statement the loader rebuilds is the one lokstep-services signs (shared vector)."""
+    cases = load_vectors("canonical.json")
+    case = next(c for c in cases if c["name"] == "checksum_digest_statement")
+    statement = checksum_digest_statement(
+        build_id=case["input"]["build_id"],
+        checksum_manifest_sha256=case["input"]["checksum_manifest_sha256"],
+        runtime_manifest_sha256=case["input"]["runtime_manifest_sha256"],
+    )
+    assert statement == case["input"]
+    assert canonicalize(statement) == case["output"].encode("utf-8")
+    assert hashlib.sha256(canonicalize(statement)).hexdigest() == case["sha256"]
 
 
 def test_vector_file_has_cases():

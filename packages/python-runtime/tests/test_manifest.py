@@ -9,6 +9,8 @@ from helpers import (
     DEFAULT_ISSUED_AT,
     Root,
     checksum_manifest,
+    checksum_signature,
+    digest_statement,
     runtime_manifest,
     write_manifests,
 )
@@ -20,6 +22,7 @@ from lokstep_runtime.manifest.loader import (
     DEFAULT_MANIFEST_DIR,
     ChecksumManifest,
     RuntimeManifest,
+    checksum_digest_statement,
     load_checksum_manifest,
     load_runtime_manifest,
 )
@@ -474,10 +477,10 @@ def expect_checksums(code, directory, keyring):
 
 
 def resign_checksums(directory, written, raw: bytes):
+    """Write ``raw`` as checksums.json with a valid signature over its digest statement."""
     (directory / "checksums.json").write_bytes(raw)
-    (directory / "checksums.json.sig").write_text(
-        json.dumps(written.app_key.envelope(raw)), encoding="utf-8"
-    )
+    signature = checksum_signature(written.app_key, DEFAULT_BUILD_ID, raw, written.runtime_bytes)
+    (directory / "checksums.json.sig").write_text(json.dumps(signature), encoding="utf-8")
 
 
 def test_valid_checksum_manifest_loads(manifest_dir, root):
@@ -489,7 +492,7 @@ def test_valid_checksum_manifest_loads(manifest_dir, root):
     written = write_manifests(manifest_dir, root=root, checksums=checksum_manifest(files=files))
     _, checksums = load_both(manifest_dir, root.keyring())
     assert isinstance(checksums, ChecksumManifest)
-    assert checksums.schema_version == 1
+    assert checksums.schema_version == 2
     assert checksums.build_id == DEFAULT_BUILD_ID
     assert checksums.algorithm == "sha256"
     assert checksums.root == "/app"
@@ -568,11 +571,59 @@ def test_checksum_manifest_for_another_build_is_refused(manifest_dir, root):
     expect_checksums(ErrorCode.CHECKSUM_MANIFEST_INVALID, manifest_dir, root.keyring())
 
 
-def test_checksum_schema_2_is_refused(manifest_dir, root):
+@pytest.mark.parametrize("version", [1, 3, "2", True])
+def test_checksum_schema_other_than_2_is_refused(manifest_dir, root, version):
     document = checksum_manifest()
-    document["schema_version"] = 2
+    document["schema_version"] = version
     write_manifests(manifest_dir, root=root, checksums=document)
     expect_checksums(ErrorCode.UNSUPPORTED_MANIFEST_VERSION, manifest_dir, root.keyring())
+
+
+def test_checksum_signature_covers_the_digest_statement(manifest_dir, root):
+    written = write_manifests(manifest_dir, root=root)
+    envelope = json.loads((manifest_dir / "checksums.json.sig").read_bytes())
+    statement = digest_statement(DEFAULT_BUILD_ID, written.checksums_bytes, written.runtime_bytes)
+    assert envelope == written.app_key.envelope(canonicalize(statement))
+    assert (
+        checksum_digest_statement(
+            build_id=DEFAULT_BUILD_ID,
+            checksum_manifest_sha256=statement["checksum_manifest_sha256"],
+            runtime_manifest_sha256=statement["runtime_manifest_sha256"],
+        )
+        == statement
+    )
+    load_both(manifest_dir, root.keyring())
+
+
+def test_checksum_statement_for_another_runtime_manifest_is_refused(manifest_dir, root):
+    written = write_manifests(manifest_dir, root=root)
+    other_runtime = canonicalize({**written.runtime, "issued_at": "2026-12-21T10:00:01Z"})
+    signature = checksum_signature(
+        written.app_key, DEFAULT_BUILD_ID, written.checksums_bytes, other_runtime
+    )
+    (manifest_dir / "checksums.json.sig").write_text(json.dumps(signature), encoding="utf-8")
+    expect_checksums(ErrorCode.CHECKSUM_SIGNATURE_INVALID, manifest_dir, root.keyring())
+
+
+def test_checksum_statement_for_another_build_is_refused(manifest_dir, root):
+    written = write_manifests(manifest_dir, root=root)
+    signature = checksum_signature(
+        written.app_key,
+        "11111111-1111-4111-8111-111111111111",
+        written.checksums_bytes,
+        written.runtime_bytes,
+    )
+    (manifest_dir / "checksums.json.sig").write_text(json.dumps(signature), encoding="utf-8")
+    expect_checksums(ErrorCode.CHECKSUM_SIGNATURE_INVALID, manifest_dir, root.keyring())
+
+
+def test_signature_over_the_file_bytes_is_refused(manifest_dir, root):
+    """The 0.1 envelope (over checksums.json itself) no longer verifies."""
+    written = write_manifests(manifest_dir, root=root)
+    (manifest_dir / "checksums.json.sig").write_text(
+        json.dumps(written.app_key.envelope(written.checksums_bytes)), encoding="utf-8"
+    )
+    expect_checksums(ErrorCode.CHECKSUM_SIGNATURE_INVALID, manifest_dir, root.keyring())
 
 
 @pytest.mark.parametrize(

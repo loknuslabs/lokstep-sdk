@@ -10,6 +10,7 @@ from lokstep_runtime.manifest.keyring import (
 from lokstep_runtime.manifest.loader import (
     ChecksumManifest,
     RuntimeManifest,
+    checksum_digest_statement,
     load_checksum_manifest,
     load_runtime_manifest,
 )
@@ -22,6 +23,7 @@ __all__ = [
     "RootEntry",
     "RuntimeManifest",
     "canonicalize",
+    "checksum_digest_statement",
     "load_checksum_manifest",
     "load_keyring",
     "load_runtime_manifest",

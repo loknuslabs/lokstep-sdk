@@ -8,7 +8,7 @@ info:
     name: GNU General Public License v3.0
     url: https://www.gnu.org/licenses/gpl-3.0.html
   title: LokStep API
-  version: 1.1.0
+  version: 1.2.0
 servers:
 - url: /
 paths:
@@ -8201,8 +8201,7 @@ paths:
           description: Throttled
         "500":
           description: SIGNING_FAILED
-      summary: "Finalize a CI build: sign the checksum manifest of its hashed image\
-        \ tree"
+      summary: "Finalize a CI build: sign the digest of the checksum manifest CI built"
       tags:
       - Enforcement CI
       x-content-type: application/json
@@ -32896,76 +32895,56 @@ components:
       - less_than_or_equal_to
       type: string
     FinalizeBuildRequestRequest:
+      description: CI builds ``checksums.json`` (schema 2) itself and sends only its
+        digest; LokSTEP signs a statement naming it.
       example:
         algorithm: sha256
-        files:
-          key: files
-        include:
-        - include
-        - include
-        - include
-        - include
-        - include
-        exclude:
-        - exclude
-        - exclude
-        - exclude
-        - exclude
-        - exclude
+        checksum_manifest_sha256: checksum_manifest_sha256
+        file_count: 16016
         runtime_manifest_sha256: runtime_manifest_sha256
       properties:
         algorithm:
           $ref: "#/components/schemas/AlgorithmEnum"
-        files:
-          additionalProperties:
-            description: "sha256 hex, or link:<target> for a symlink"
-            type: string
-          description: "Protected files: path relative to /app -> sha256 hex or link:<target>."
-          type: object
-        include:
-          items:
-            maxLength: 512
-            minLength: 1
-            type: string
-          maxItems: 200
-          type: array
-        exclude:
-          items:
-            maxLength: 512
-            minLength: 1
-            type: string
-          maxItems: 200
-          type: array
-        runtime_manifest_sha256:
+        checksum_manifest_sha256:
+          description: SHA-256 of the exact checksums.json bytes written into the
+            image.
           maxLength: 64
-          minLength: 1
+          minLength: 64
+          pattern: "^[0-9a-f]{64}$"
+          type: string
+        file_count:
+          description: Number of entries in checksums.json's files. At least 1 when
+            integrity is required.
+          maximum: 200000
+          minimum: 0
+          type: integer
+        runtime_manifest_sha256:
+          description: SHA-256 of the exact runtime-manifest.json bytes in the image.
+          maxLength: 64
+          minLength: 64
           pattern: "^[0-9a-f]{64}$"
           type: string
       required:
       - algorithm
-      - files
+      - checksum_manifest_sha256
+      - file_count
       - runtime_manifest_sha256
       type: object
     FinalizeBuildResponse:
       example:
-        checksum_manifest:
-          key: ""
         checksum_manifest_sig: ""
         checksum_manifest_sha256: checksum_manifest_sha256
       properties:
-        checksum_manifest:
-          additionalProperties: {}
-          description: Write canonicalize(checksum_manifest) as checksums.json.
-          type: object
         checksum_manifest_sig:
           allOf:
           - $ref: "#/components/schemas/SignatureEnvelope"
-          description: Write as checksums.json.sig.
+          description: Write as checksums.json.sig. Signs canonicalize() of the checksum
+            digest statement.
         checksum_manifest_sha256:
-          description: SHA-256 of the canonical bytes; the build checksum.
+          description: The checksums.json SHA-256 LokSTEP signed; recorded as the
+            build checksum.
           type: string
       required:
-      - checksum_manifest
       - checksum_manifest_sha256
       - checksum_manifest_sig
       type: object

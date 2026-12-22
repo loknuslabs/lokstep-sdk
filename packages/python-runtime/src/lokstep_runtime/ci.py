@@ -16,6 +16,9 @@ image build context. Rules:
 - Manifests are written as exactly ``canonicalize(document)``, no trailing newline, and their
   sha256 is checked against the server's value. Unless ``--no-verify``, the written files are
   also verified with the package's own loaders against the production keyring.
+- ``finalize`` builds ``checksums.json`` (schema 2) itself from the ``hash`` output and sends only
+  its SHA-256, the file count and the runtime manifest's SHA-256: a few hundred bytes whatever the
+  size of the image. LokSTEP answers with an envelope over the checksum digest statement.
 """
 
 from __future__ import annotations
@@ -42,6 +45,7 @@ from lokstep_runtime.manifest import (
     parse_strict_json,
 )
 from lokstep_runtime.manifest.keyring import origin_of
+from lokstep_runtime.manifest.loader import CHECKSUM_MANIFEST_SCHEMA_VERSION, HASH_ALGORITHM
 
 TIMEOUT_SECONDS = 30.0
 ABANDON_CONNECT_RETRIES = 2
@@ -49,6 +53,8 @@ API_URL_ENV_VAR = "LOKSTEP_API_URL"
 OIDC_TOKEN_ENV_VAR = "LOKSTEP_OIDC_TOKEN"
 CI_KEY_ENV_VAR = "LOKSTEP_CI_KEY"
 EXIT_CI_FAILURE = 1
+# The most files LokSTEP accepts in a finalize's file_count.
+MAX_FILES = 200_000
 _LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1"}
 _MAX_DETAIL = 500
 _STATUS = re.compile(r"\A[a-z_]{1,32}\Z")
@@ -282,45 +288,72 @@ def finalize(args, env: Mapping[str, str], keyring_factory) -> dict[str, str]:
             "USAGE", f"{out / 'runtime-manifest.json'} not found: run prepare first"
         ) from None
     manifest_sha = args.runtime_manifest_sha256 or _sha256(manifest_bytes)
-    try:
-        hashed = parse_strict_json(Path(args.files).read_bytes())
-    except (OSError, ValueError) as error:
-        raise CIError("USAGE", f"cannot read --files: {_clean(error)}") from None
-    if not isinstance(hashed, dict) or not isinstance(hashed.get("files"), dict):
-        raise CIError("USAGE", "--files must be the output of 'lokstep-runtime hash'")
+    checksums = _checksum_manifest(args.files, build_id)
+    checksums_bytes = canonicalize(checksums)
+    checksums_sha = _sha256(checksums_bytes)
     body = {
-        "algorithm": hashed.get("algorithm", "sha256"),
-        "files": hashed["files"],
-        "include": hashed.get("include", []),
-        "exclude": hashed.get("exclude", []),
+        "algorithm": checksums["algorithm"],
+        "checksum_manifest_sha256": checksums_sha,
+        "file_count": len(checksums["files"]),
         "runtime_manifest_sha256": manifest_sha,
     }
     names = ("checksums.json", "checksums.json.sig")
     _remove_stale(out, names)
     data = _json_object(
         _post(base, f"/api/v1/ci/builds/{build_id}/finalize/", header, body),
-        "checksum_manifest",
         "checksum_manifest_sig",
     )
+    expected = data.get("checksum_manifest_sha256")
+    if expected is not None and expected != checksums_sha:
+        raise CIError(
+            "MANIFEST_SHA_MISMATCH",
+            f"written checksums sha256 {checksums_sha} differs from the server's "
+            f"{_clean(expected)}",
+        )
     with _staging(out) as stage:
         # The loaders take a directory: stage the runtime manifest next to the new checksums.
         (stage / "runtime-manifest.json").write_bytes(manifest_bytes)
         (stage / "runtime-manifest.json.sig").write_bytes(signature_bytes)
-        digest = _stage_signed(
-            stage, names[0], data["checksum_manifest"], data["checksum_manifest_sig"]
-        )
-        expected = data.get("checksum_manifest_sha256")
-        if expected is not None and expected != digest:
-            raise CIError(
-                "MANIFEST_SHA_MISMATCH",
-                f"written checksums sha256 {digest} differs from the server's {_clean(expected)}",
-            )
+        (stage / names[0]).write_bytes(checksums_bytes)
+        (stage / names[1]).write_bytes(canonicalize(data["checksum_manifest_sig"]))
         if not args.no_verify:
             keyring = keyring_factory()
             runtime = load_runtime_manifest(stage, keyring, app_id)
             load_checksum_manifest(stage, keyring, runtime)
         _publish(stage, out, names)
-    return {"build_id": build_id, "checksum_manifest_sha256": digest}
+    return {"build_id": build_id, "checksum_manifest_sha256": checksums_sha}
+
+
+def _checksum_manifest(files_path: str, build_id: str) -> dict:
+    """``checksums.json`` (schema 2) for ``build_id``, from ``lokstep-runtime hash`` output."""
+    try:
+        hashed = parse_strict_json(Path(files_path).read_bytes())
+    except (OSError, ValueError) as error:
+        raise CIError("USAGE", f"cannot read --files: {_clean(error)}") from None
+    if (
+        not isinstance(hashed, dict)
+        or not isinstance(hashed.get("files"), dict)
+        or not isinstance(hashed.get("root"), str)
+        or not hashed["root"].startswith("/")
+    ):
+        raise CIError(
+            "USAGE",
+            "--files must be the output of 'lokstep-runtime hash' (0.2 or later: it names a root)",
+        )
+    algorithm = hashed.get("algorithm", HASH_ALGORITHM)
+    if algorithm != HASH_ALGORITHM:
+        raise CIError("USAGE", f"--files uses algorithm {_clean(algorithm)}, not {HASH_ALGORITHM}")
+    if len(hashed["files"]) > MAX_FILES:
+        raise CIError("USAGE", f"--files lists more than {MAX_FILES} files")
+    return {
+        "schema_version": CHECKSUM_MANIFEST_SCHEMA_VERSION,
+        "build_id": build_id,
+        "algorithm": algorithm,
+        "root": hashed["root"],
+        "include": list(hashed.get("include", [])),
+        "exclude": list(hashed.get("exclude", [])),
+        "files": hashed["files"],
+    }
 
 
 def register(args, env: Mapping[str, str], keyring_factory) -> dict[str, str]:
@@ -391,7 +424,9 @@ def add_parsers(commands) -> None:
     p.add_argument("--out", required=True, help="directory for runtime-manifest.json(.sig)")
     p.add_argument("--no-verify", action="store_true", help="skip verifying the written files")
 
-    f = commands.add_parser("finalize", help="CI: sign the checksum manifest of the hashed tree")
+    f = commands.add_parser(
+        "finalize", help="CI: write checksums.json and have LokSTEP sign its digest"
+    )
     common(f)
     f.add_argument("--app-id", help="expected app ID (required unless --no-verify)")
     f.add_argument("--files", required=True, help="output of 'lokstep-runtime hash'")

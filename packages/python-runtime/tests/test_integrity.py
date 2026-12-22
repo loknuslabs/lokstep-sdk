@@ -1089,8 +1089,9 @@ def test_cli_hash_prints_canonical_json(
     out = capfdbinary.readouterr().out
     document = json.loads(out)
     assert out == canonicalize(document)
-    assert list(document) == ["algorithm", "exclude", "files", "include"]
+    assert list(document) == ["algorithm", "exclude", "files", "include", "root"]
     assert document["algorithm"] == "sha256"
+    assert document["root"] == str(tree.root)
     assert document["files"]["main.py"] == SHA(b"print('hi')\n").hexdigest()
 
 
