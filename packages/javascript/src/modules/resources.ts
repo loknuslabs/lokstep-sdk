@@ -1,6 +1,7 @@
 import type { ApiClient } from "../client/create-api";
 import type { ResolvedConfig } from "../core/config";
 import { LokSTEPError, unsupported } from "../core/errors";
+import { linkSignals } from "../core/signals";
 import type { components } from "../generated/schema";
 
 export interface SdkContext {
@@ -518,5 +519,62 @@ export class AppMembersModule {
         params: { query: definedQuery(params ?? {}) },
       }),
     );
+  }
+}
+
+export interface VersionCheckResult {
+  updateAvailable: boolean;
+  /** The newest build, or null when there is nothing newer to name. */
+  latest: { buildId: string; version: string; releaseLink: string; releasedAt: string } | null;
+}
+
+const VERSION_CHECK_TIMEOUT_MS = 5_000;
+
+export class VersionsModule {
+  constructor(private readonly ctx: SdkContext) {}
+
+  /**
+   * Whether a newer build than `buildId` is out for the same app, channel, distribution, platform and
+   * architecture. Anonymous: it never sends the API key or access token. An unknown or revoked build
+   * throws a `LokSTEPError` with code `BUILD_IDENTITY_INVALID`, and a slow answer one with code `timeout`.
+   */
+  async check(
+    buildId: string,
+    opts: { signal?: AbortSignal; timeoutMs?: number } = {},
+  ): Promise<VersionCheckResult> {
+    const timeoutMs = opts.timeoutMs ?? VERSION_CHECK_TIMEOUT_MS;
+    if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) {
+      throw new Error("timeoutMs must be a positive number of milliseconds.");
+    }
+    const timeout = new AbortController();
+    const timer = setTimeout(() => timeout.abort(), timeoutMs);
+    const { signal, dispose } = linkSignals([timeout.signal, opts.signal]);
+    try {
+      const { update_available, latest } = await dataOf(
+        await this.ctx.client.POST("/api/v1/runtime/versions/check/", {
+          body: { build_id: buildId },
+          signal,
+        }),
+      );
+      return {
+        updateAvailable: update_available,
+        latest: latest
+          ? {
+              buildId: latest.build_id,
+              version: latest.version,
+              releaseLink: latest.release_link,
+              releasedAt: latest.released_at,
+            }
+          : null,
+      };
+    } catch (error) {
+      if (timeout.signal.aborted && !opts.signal?.aborted) {
+        throw new LokSTEPError({ message: "Request timed out.", code: "timeout", retryable: false });
+      }
+      throw error;
+    } finally {
+      clearTimeout(timer);
+      dispose();
+    }
   }
 }

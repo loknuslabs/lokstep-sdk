@@ -31,7 +31,16 @@ Licensing without a payment (org owners and admins): `licensing.issue(body)`, `l
 
 Per-application registration: the application administrator sets registration to `private` (closed), `beta` (invitation required) or `public` (open) in LokSTEP, so your app never needs a code change to open up. Call `registration.status()` first to hide or replace your signup form, then `registration.register({ email, password, first_name, last_name, invitationToken })`. Registration is always sent without credentials and scoped to `applicationId`. A private application throws `RegistrationClosedError` (`registrationMode`, `code: "registration_closed"`). Free trials are separate: they depend only on the app's license rules. A beta application only registers callers who pass the `invitationToken` from their invitation email; every other beta caller gets the same acknowledgement as a success, so rely on `status()` to tell users the beta is invite-only. The mode only protects registration flows that declare the application, so keep checking access (license or beta membership) in your own app for hard enforcement.
 
-Public requests do not send `Authorization`. `apiKey` is sent as `Authorization: Api-Key ...` and is preferred over `accessToken` (`Authorization: Bearer ...`). Authenticated modules are `licensing`, `builds`, `payments`, `beta`, `feedback`, `analytics`, `audit`, and `appMembers`. `registration` is anonymous. `lokstep.raw` is the `openapi-fetch` client typed by the generated schema.
+Update checks for client apps: `versions.check(buildId)` asks whether a newer build is out for the same app, channel, distribution, platform and architecture.
+
+```ts
+const { updateAvailable, latest } = await lokstep.versions.check(buildId, { timeoutMs: 5000 });
+// latest: { buildId, version, releaseLink, releasedAt } or null
+```
+
+It works in browsers, Electron and React Native, and needs no `apiKey`: requests to `/api/v1/runtime/` never send credentials, even when the client has them. It gives up after `timeoutMs` (5000 by default; the client's own `timeout` also applies). An unknown or revoked build throws code `BUILD_IDENTITY_INVALID`. Treat any failure as "no update" so that an update check never gets in your app's way.
+
+Public requests do not send `Authorization`. `apiKey` is sent as `Authorization: Api-Key ...` and is preferred over `accessToken` (`Authorization: Bearer ...`). Authenticated modules are `licensing`, `builds`, `payments`, `beta`, `feedback`, `analytics`, `audit`, and `appMembers`. `registration` and `versions` are anonymous. `lokstep.raw` is the `openapi-fetch` client typed by the generated schema.
 
 Application admins read `audit.forApp()`; organization owners and admins read `audit.forOrganization()`; staff read `audit.platform()`. `appMembers.grant({ email, role })` always returns the same acknowledgement, whether the address already has a verified account or receives an invitation. `appMembers.entitlements()` returns the signed-in user's effective application roles and capabilities.
 

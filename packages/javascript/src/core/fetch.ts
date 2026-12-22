@@ -1,6 +1,7 @@
 import { errorFromResponse, LokSTEPError } from "./errors";
 import { createLogger, userAgent, type SdkLogger } from "./logging";
 import type { ResolvedConfig } from "./config";
+import { linkSignals } from "./signals";
 
 interface CacheEntry {
   expiresAt: number;
@@ -9,9 +10,18 @@ interface CacheEntry {
   body: ArrayBuffer;
 }
 
+/**
+ * LokSTEP's runtime routes (license validation, version checks) are anonymous. Client apps call them
+ * with whatever credentials the instance has, and a key shipped in a browser bundle must never be sent.
+ */
+export function isRuntimeUrl(url: string): boolean {
+  return new URL(url, "https://api.lokstep.com").pathname.includes("/api/v1/runtime/");
+}
+
 function isPublicUrl(url: string): boolean {
   const path = new URL(url, "https://api.lokstep.com").pathname;
   return (
+    isRuntimeUrl(url) ||
     path.includes("/api/v1/public/") ||
     // Registration is anonymous: a credential would turn it into a staff or forbidden request.
     path.includes("/api/v1/user/register/")
@@ -114,9 +124,7 @@ export function createSdkFetch(config: ResolvedConfig): typeof fetch {
       const start = performance.now();
       const timeout = new AbortController();
       const timer = setTimeout(() => timeout.abort(), config.timeout);
-      const signal = original.signal
-        ? AbortSignal.any([timeout.signal, original.signal])
-        : timeout.signal;
+      const { signal, dispose } = linkSignals([timeout.signal, original.signal]);
       try {
         const request = new Request(original, { signal });
         const response = await baseFetch(request, { signal });
@@ -204,6 +212,7 @@ export function createSdkFetch(config: ResolvedConfig): typeof fetch {
         await sleep(retryAfterMs(undefined, config.retryBaseDelayMs * 2 ** (attempt - 1)));
       } finally {
         clearTimeout(timer);
+        dispose();
       }
     }
     if (lastError instanceof LokSTEPError) {

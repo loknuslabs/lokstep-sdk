@@ -91,6 +91,7 @@ jobs:
           yarn typecheck
           yarn test
           yarn build
+          yarn check:dist
 
       - name: Test and build the Python SDK
         if: matrix.sdk == 'python'
@@ -180,6 +181,7 @@ jobs:
         run: |
           yarn install --frozen-lockfile
           yarn build
+          yarn check:dist
           npm publish
 
       - name: Build the Python SDK

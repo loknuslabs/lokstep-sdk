@@ -2,7 +2,12 @@
 
 ## 1.0.0
 
-- First 1.0.0 release. The TypeScript, Python and Java SDKs and `lokstep-runtime` now share this version. No changes to the TypeScript SDK since 0.5.0; 0.5.1 was never published.
+- First 1.0.0 release. The TypeScript, Python and Java SDKs and `lokstep-runtime` now share this version. 0.5.1 was never published.
+- New `versions.check(buildId, { signal, timeoutMs })`: whether a newer build is out, for browsers, Electron and React Native. It needs no credentials and gives up after 5 seconds by default.
+- Requests to `/api/v1/runtime/` never send `Authorization`, even when the client has an `apiKey` or `accessToken`.
+- `LokSTEPError.code` is now set for routes that answer `{"error": "SOME_CODE"}`, such as `BUILD_IDENTITY_INVALID`.
+- Works where `AbortSignal.any` is missing.
+- Fixed: `new LokSTEP()` threw `import_openapi_fetch.default is not a function` when the SDK was loaded with `require()`.
 
 ## 0.5.1
 
