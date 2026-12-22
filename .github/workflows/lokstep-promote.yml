@@ -166,10 +166,9 @@ on:
         default: ci-v1.0.0
         description: Immutable SDK tag, used only when no OIDC token is available.
 
-permissions:
-  id-token: write
-  contents: read
-  packages: write
+# No `permissions:` here on purpose: the jobs inherit the caller job's permissions. The caller grants
+# `contents: read` and `packages: write`, plus `id-token: write` for OIDC. A called workflow that
+# asks for `id-token: write` cannot start under a caller without it, which is the CI key path.
 
 jobs:
   check-tag:

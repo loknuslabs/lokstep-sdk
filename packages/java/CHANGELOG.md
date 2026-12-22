@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.1
+
+- No changes. Version bumped after the 0.4.0 release, as the version check requires.
+
 ## 0.4.0
 
 - **Breaking:** `licensing().validate(...)` removed (the `PATCH /api/v1/license/validate/` endpoint no longer exists); runtime validation lives in `lokstep-runtime`. The `/api/v1/license/validate/` anonymous-path marker was removed from the interceptor.

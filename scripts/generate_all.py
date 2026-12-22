@@ -482,6 +482,9 @@ def generate_java(jar: Path, spec: Path, output: Path) -> None:
             str(JAVA_CONFIG),
             "--global-property",
             "apiTests=false,modelTests=false,apiDocs=false,modelDocs=false",
+            # The parent pom is the one place the Java version is set (no artifactVersion in JAVA_CONFIG).
+            "--additional-properties",
+            f"artifactVersion={java_parent_version()}",
         ]
     )
     normalize_java_pom(output / "pom.xml")

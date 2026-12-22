@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.1
+
+- No changes. Version bumped after the 0.4.0 release, as the version check requires.
+
 ## 0.4.0
 
 - Regenerated for the build enforcement API (`/api/v1/runtime/license/validate/`, `/api/v1/runtime/versions/check/`, `/api/v1/ci/builds/...`, enforcement admin APIs).

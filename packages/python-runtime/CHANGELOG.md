@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1
+
+- No package changes. Version bumped so the version check passes after the 0.1.0 release; the reusable build workflows can now run with a CI key (no OIDC).
+
 ## 0.1.0
 
 - Published to PyPI (`pip install loknuslabs-lokstep-runtime`) as well as GitHub Packages.

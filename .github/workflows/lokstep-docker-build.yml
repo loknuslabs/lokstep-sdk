@@ -101,10 +101,9 @@ on:
         description: Digest of the multi-arch image index.
         value: ${{ jobs.index.outputs.image_index_digest }}
 
-permissions:
-  id-token: write
-  contents: read
-  packages: write
+# No `permissions:` here on purpose: the jobs inherit the caller job's permissions. The caller grants
+# `contents: read` and `packages: write`, plus `id-token: write` for OIDC. A called workflow that
+# asks for `id-token: write` cannot start under a caller without it, which is the CI key path.
 
 jobs:
   plan:

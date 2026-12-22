@@ -11,7 +11,7 @@ on:
     tags: ["v*"]
 
 permissions:
-  id-token: write
+  id-token: write    # OIDC; leave out to authenticate with a CI key instead
   contents: read
   packages: write
 
@@ -106,7 +106,7 @@ The token's `aud` must equal the backend's `GITHUB_OIDC_AUDIENCE`. By default th
 
 ## CI key (fallback)
 
-Where OIDC is unavailable, pass a LokSTEP CI key (`lkci_...`) as the secret `lokstep_ci_key`. It is used only when no OIDC token can be requested; if both exist, OIDC wins. Keep it as an environment-scoped secret and rotate it.
+Where OIDC is unavailable, pass a LokSTEP CI key (`lkci_...`) as the secret `lokstep_ci_key`. It is used only when no OIDC token can be requested; if both exist, OIDC wins. So a caller that authenticates with a key must not grant `id-token: write`: grant only `contents: read` and `packages: write`. The workflows declare no permissions of their own and inherit the caller's. Create the key in LokSTEP (the app's CI keys page) with the scopes `build:prepare`, `build:finalize` and `build:register` and only the channels you build for. Store it as a repository secret (a job that calls a reusable workflow cannot select an environment) and rotate it.
 
 ## Promotion
 
@@ -145,7 +145,7 @@ An enforced build gives authenticity (LokSTEP signed the policy and the file lis
 ## Security notes
 
 - Never use `pull_request_target`, and never run these workflows for pull requests from forks: they hold an OIDC token and registry write access.
-- Permissions are exactly `id-token: write`, `contents: read`, `packages: write`.
+- The workflows declare no permissions and inherit the caller job's: `contents: read` and `packages: write`, plus `id-token: write` for OIDC. Grant nothing else.
 - Third-party actions are pinned by full commit SHA with a version comment; the SDK's own actions run from the SHA of the workflow that is executing (see Pinning model); inputs reach shell only through `env:`. The workflows refuse to run for `pull_request_target` and fork pull requests (checked from the caller's event).
 - Secrets are never echoed; `docker login` reads the password from stdin. The LokSTEP actions install `lokstep-runtime` in a step that has no secrets and no OIDC request credentials, then call LokSTEP from a separate step.
 - Hashing and verification run with `--network none`.
