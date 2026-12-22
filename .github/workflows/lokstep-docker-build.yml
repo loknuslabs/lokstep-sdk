@@ -93,6 +93,12 @@ on:
       lokstep_ci_key:
         description: LokSTEP CI key (lkci_...), used only when OIDC is unavailable.
         required: false
+      sdk_token:
+        description: >-
+          Read-only token for checking out loknuslabs/lokstep-sdk when the caller's GITHUB_TOKEN cannot
+          read it (the SDK repository is private). Needs Contents read on lokstep-sdk only. Default:
+          the job's GITHUB_TOKEN.
+        required: false
     outputs:
       build_ids:
         description: JSON map of architecture to LokSTEP build ID.
@@ -253,6 +259,7 @@ jobs:
           repository: loknuslabs/lokstep-sdk
           ref: ${{ needs.plan.outputs.sdk_ref }}
           path: .lokstep-sdk
+          token: ${{ secrets.sdk_token || github.token }}
           persist-credentials: false
       # docker driver: the sealed layer builds FROM the locally built base image.
       - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
@@ -504,6 +511,7 @@ jobs:
           repository: loknuslabs/lokstep-sdk
           ref: ${{ needs.plan.outputs.sdk_ref }}
           path: .lokstep-sdk
+          token: ${{ secrets.sdk_token || github.token }}
           persist-credentials: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -593,6 +601,7 @@ jobs:
           repository: loknuslabs/lokstep-sdk
           ref: ${{ needs.plan.outputs.sdk_ref }}
           path: .lokstep-sdk
+          token: ${{ secrets.sdk_token || github.token }}
           persist-credentials: false
       - name: Fetch this architecture's build ID
         id: fetch

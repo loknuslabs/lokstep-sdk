@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2
+
+- No package changes. Version bumped after the 0.1.1 release, as the version check requires. The reusable build workflows accept an optional `sdk_token` for checking out a private lokstep-sdk.
+
 ## 0.1.1
 
 - No package changes. Version bumped so the version check passes after the 0.1.0 release; the reusable build workflows can now run with a CI key (no OIDC).

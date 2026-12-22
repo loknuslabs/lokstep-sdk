@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.3
+
+- No changes. Version bumped after the 0.4.2 release, as the version check requires.
+
 ## 0.4.2
 
 - No changes. Version bumped after the 0.4.1 release, as the version check requires.

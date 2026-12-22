@@ -88,6 +88,8 @@ on:
         required: false
       lokstep_ci_key:
         required: false
+      sdk_token:
+        required: false
     outputs:
       build_ids:
         description: JSON map of architecture to LokSTEP build ID.
@@ -248,3 +250,4 @@ jobs:
     secrets:
       registry_password: ${{ secrets.registry_password }}
       lokstep_ci_key: ${{ secrets.lokstep_ci_key }}
+      sdk_token: ${{ secrets.sdk_token }}

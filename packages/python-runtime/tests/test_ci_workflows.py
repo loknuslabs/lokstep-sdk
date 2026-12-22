@@ -83,9 +83,39 @@ def test_docker_build_interface():
     )
     assert {"platforms", "image", "registry", "api_url", "verify"} <= set(call["inputs"])
     assert call["inputs"]["verify"]["default"] is False
-    assert set(call["secrets"]) == {"registry_password", "lokstep_ci_key"}
+    assert set(call["secrets"]) == {"registry_password", "lokstep_ci_key", "sdk_token"}
+    assert call["secrets"]["sdk_token"]["required"] is False
     assert set(call["outputs"]) == {"build_ids", "image_index_digest"}
     assert list(data[True]) == ["workflow_call"]
+
+
+SDK_TOKEN = "${{ secrets.sdk_token || github.token }}"
+
+
+def test_sdk_checkouts_use_the_optional_read_only_token():
+    """A private lokstep-sdk is not readable with the caller's GITHUB_TOKEN; sdk_token reads it."""
+    data = load("lokstep-docker-build.yml")
+    checkouts = [
+        step["with"] for step in all_steps(data)
+        if step.get("uses", "").startswith("actions/checkout@")
+        and step.get("with", {}).get("repository") == "loknuslabs/lokstep-sdk"
+    ]
+    assert len(checkouts) == 3
+    for options in checkouts:
+        assert options["token"] == SDK_TOKEN
+        assert options["persist-credentials"] is False
+    # The caller's own repository is checked out with the job token, never with sdk_token.
+    for step in all_steps(data):
+        options = step.get("with", {})
+        if step.get("uses", "").startswith("actions/checkout@") and "repository" not in options:
+            assert "token" not in options
+
+
+def test_promote_forwards_the_sdk_token():
+    data = load("lokstep-promote.yml")
+    assert data[True]["workflow_call"]["secrets"]["sdk_token"] == {"required": False}
+    build = next(job for job in data["jobs"].values() if OWN_WORKFLOW.match(job.get("uses", "")))
+    assert build["secrets"]["sdk_token"] == "${{ secrets.sdk_token }}"
 
 
 def test_docker_build_flow_is_hash_in_image_then_seal_then_verify_then_push():

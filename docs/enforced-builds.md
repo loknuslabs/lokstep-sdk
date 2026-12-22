@@ -30,6 +30,7 @@ jobs:
     secrets:
       registry_password: ${{ secrets.GITHUB_TOKEN }}   # optional; defaults to GITHUB_TOKEN for ghcr.io
       # lokstep_ci_key: ${{ secrets.LOKSTEP_CI_KEY }}  # optional fallback, see "CI key"
+      # sdk_token: ${{ secrets.LOKSTEP_SDK_TOKEN }}     # needed while lokstep-sdk is private, see "Private SDK repository"
 ```
 
 Inputs: `api_url`, `app_id`, `version`, `channel`, `component`, `image` (required); `audience`, `registry` (`ghcr.io`), `registry_username` (the actor), `actions_ref` (`ci-v1.0.0`), `context` (`.`), `dockerfile` (`Dockerfile`), `target` (`app`), `platforms`, `release_link`, `promoted_from`, `verify`. Outputs: `build_ids` (JSON map of architecture to build ID) and `image_index_digest`.
@@ -48,7 +49,7 @@ Callers pin the workflow: `@ci-v1` follows compatible fixes, `@ci-v1.0.0` (an im
 2. Each job that needs the actions checks `loknuslabs/lokstep-sdk` out at that SHA into `.lokstep-sdk/` and uses them by local path (`./.lokstep-sdk/.github/actions/...`). Your own repository is checked out into `src/`, so the SDK is never in your build context; `context` and `dockerfile` are relative to your repository root (no `..`, no leading `/`).
 3. Without OIDC (CI key only, no `id-token: write`) it uses the input `actions_ref`, which must be an immutable `ci-vX.Y.Z` tag (checked out as `refs/tags/...`, so a same-named branch can't win) or a full SHA and defaults to `ci-v1.0.0`. Never move a `ci-vX.Y.Z` tag.
 
-Third-party actions are pinned by SHA. A workflow cannot call another at a dynamic ref, so `lokstep-promote.yml` calls `lokstep-docker-build.yml@ci-v1.0.0`; pinning promote to a SHA still builds with the workflow at that tag. A release bump changes that tag, the `actions_ref` default and these docs together (a test checks the two agree). The SDK repository must be readable with the job's token (public or internal).
+Third-party actions are pinned by SHA. A workflow cannot call another at a dynamic ref, so `lokstep-promote.yml` calls `lokstep-docker-build.yml@ci-v1.0.0`; pinning promote to a SHA still builds with the workflow at that tag. A release bump changes that tag, the `actions_ref` default and these docs together (a test checks the two agree). The SDK repository must be readable by the jobs: with the job's own token when it is public or internal, otherwise with `sdk_token` (see "Private SDK repository").
 
 ### Tags and re-runs
 
@@ -107,6 +108,10 @@ The token's `aud` must equal the backend's `GITHUB_OIDC_AUDIENCE`. By default th
 ## CI key (fallback)
 
 Where OIDC is unavailable, pass a LokSTEP CI key (`lkci_...`) as the secret `lokstep_ci_key`. It is used only when no OIDC token can be requested; if both exist, OIDC wins. So a caller that authenticates with a key must not grant `id-token: write`: grant only `contents: read` and `packages: write`. The workflows declare no permissions of their own and inherit the caller's. Create the key in LokSTEP (the app's CI keys page) with the scopes `build:prepare`, `build:finalize` and `build:register` and only the channels you build for. Store it as a repository secret (a job that calls a reusable workflow cannot select an environment) and rotate it.
+
+## Private SDK repository
+
+Every job that runs the SDK's actions checks `loknuslabs/lokstep-sdk` out. A workflow's `GITHUB_TOKEN` can only read the caller's own repository, so while lokstep-sdk is private that checkout fails with `repository 'https://github.com/loknuslabs/lokstep-sdk/' not found`. Pass a token that can read it as the secret `sdk_token` (both workflows accept it; `lokstep-promote.yml` forwards it to the build). Use a fine-grained personal access token or a GitHub App installation token limited to the `loknuslabs/lokstep-sdk` repository with **Contents: Read-only** and nothing else, and give it an expiry. The token is used only for the SDK checkouts, with `persist-credentials: false`; your own repository is still checked out with the job's token.
 
 ## Promotion
 
