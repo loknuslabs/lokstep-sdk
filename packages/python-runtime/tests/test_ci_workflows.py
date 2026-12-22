@@ -167,11 +167,34 @@ def test_promote_requires_running_on_the_tag(tmp_path):
     )
 
 
+HEREDOC = re.compile(r"<<(-?)\s*(['\"]?)([A-Za-z_]\w*)\2")
+
+
+def _run_scripts(name: str):
+    """The ``run:`` scripts exactly as GitHub executes them: YAML strips the block indentation."""
+    yaml = pytest.importorskip("yaml")
+    document = yaml.safe_load((WORKFLOWS_DIR / name).read_text())
+    for job_id, job in document["jobs"].items():
+        for index, step in enumerate(job.get("steps") or []):
+            if "run" in step:
+                yield f"{name}:{job_id}:{step.get('name', index)}", step["run"]
+
+
 def test_embedded_shell_parses():
     for name in NAMES:
-        for block in run_blocks((WORKFLOWS_DIR / name).read_text()):
-            # replace here-doc python bodies by running bash -n on the whole block
-            subprocess.run(["bash", "-n"], input=block, text=True, check=True)
+        for where, script in _run_scripts(name):
+            lines = script.splitlines()
+            # bash 3.2 (macOS) accepts a here-document left open at end of input; bash 5 does
+            # not. Require every one to close, so the check means the same on every bash.
+            for number, line in enumerate(lines):
+                for match in HEREDOC.finditer(line):
+                    dash, delimiter = match.group(1), match.group(3)
+                    # The closing line is the delimiter alone (after tabs only, for <<-).
+                    closers = (rest.lstrip("\t") if dash else rest for rest in lines[number + 1 :])
+                    unclosed = f"{where}: here-document <<{delimiter} is never closed"
+                    assert delimiter in closers, unclosed
+            result = subprocess.run(["bash", "-n"], input=script, text=True, capture_output=True)
+            assert result.returncode == 0, f"{where}: {result.stderr}"
 
 
 SDK_REF = "${{ needs.plan.outputs.sdk_ref }}"
