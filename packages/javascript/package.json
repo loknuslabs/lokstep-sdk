@@ -9,9 +9,14 @@
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js",
-      "require": "./dist/index.cjs"
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
     }
   },
   "files": [
@@ -33,6 +38,7 @@
     "generate": "openapi-typescript ../../openapi/openapi.json -o src/generated/schema.d.ts",
     "build": "tsup",
     "check:dist": "node -e \"new (require('./dist/index.cjs').LokSTEP)({ applicationId: 'x' })\" && node --input-type=module -e \"import { LokSTEP } from './dist/index.js'; new LokSTEP({ applicationId: 'x' })\"",
+    "check:types": "tsc --noEmit --strict --target es2022 --module node16 --lib es2022,dom tests/types/commonjs.cts tests/types/esm.mts",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src tests --max-warnings 0",
     "test": "vitest run",
