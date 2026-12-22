@@ -7,7 +7,8 @@ from helpers import (
     DEFAULT_APP_ID,
     DEFAULT_BUILD_ID,
     Root,
-    checksum_manifest,
+    checksum_signature,
+    digest_statement,
     runtime_manifest,
 )
 
@@ -239,95 +240,161 @@ def test_http_localhost_and_env_api_url(server, root, tmp_path, monkeypatch):
     assert str(server.requests[0].url) == "http://localhost:8000/api/v1/ci/builds/prepare/"
 
 
-def test_finalize_sends_exact_files_and_verifies(server, root, tmp_path, capsys):
+FILES = {"app/main.py": "a" * 64, "bin/python": "link:/usr/bin/python3"}
+
+
+def hash_output(**overrides):
+    """What ``lokstep-runtime hash`` prints (0.2: with ``root``)."""
+    document = {
+        "algorithm": "sha256",
+        "root": "/app",
+        "include": ["**/*"],
+        "exclude": ["media/**"],
+        "files": FILES,
+    }
+    document.update(overrides)
+    return document
+
+
+def finalize_args(tmp_path, out, *extra):
+    return [
+        "finalize", "--api", API, "--build-id", DEFAULT_BUILD_ID, "--app-id", DEFAULT_APP_ID,
+        "--files", str(tmp_path / "files.json"), "--out", str(out), *extra,
+    ]  # fmt: skip
+
+
+def prepared(server, root, tmp_path, capsys, hashed=None):
     response, key = prepare_reply(root)
     server.reply = lambda request: response
     out = tmp_path / "m"
     assert cli.main(prepare_args(out)) == 0
     capsys.readouterr()
-    files = {"app/main.py": "a" * 64, "bin/python": "link:/usr/bin/python3"}
-    hashed = {"algorithm": "sha256", "include": ["**/*"], "exclude": ["media/**"], "files": files}
-    (tmp_path / "files.json").write_text(json.dumps(hashed))
-    checksums = checksum_manifest(files=files)
-    cbytes = canonicalize(checksums)
-    server.reply = lambda request: httpx.Response(
-        200,
-        json={
-            "checksum_manifest": checksums,
-            "checksum_manifest_sig": key.envelope(cbytes),
-            "checksum_manifest_sha256": hashlib.sha256(cbytes).hexdigest(),
-        },
-    )
-    argv = [
-        "finalize", "--api", API, "--build-id", DEFAULT_BUILD_ID, "--app-id", DEFAULT_APP_ID,
-        "--files", str(tmp_path / "files.json"), "--out", str(out),
-    ]  # fmt: skip
-    assert cli.main(argv) == 0
+    (tmp_path / "files.json").write_bytes(canonicalize(hashed or hash_output()))
+    return out, key
+
+
+def signing_server(key, runtime_bytes, *, sha_override=None, sign_digest=None):
+    """A finalize endpoint like LokSTEP's: it signs the statement for the digest it was sent."""
+
+    def reply(request):
+        body = json.loads(request.content)
+        digest = sign_digest or body["checksum_manifest_sha256"]
+        statement = {
+            **digest_statement(DEFAULT_BUILD_ID, b"", runtime_bytes),
+            "checksum_manifest_sha256": digest,
+        }
+        return httpx.Response(
+            200,
+            json={
+                "checksum_manifest_sig": key.envelope(canonicalize(statement)),
+                "checksum_manifest_sha256": sha_override or body["checksum_manifest_sha256"],
+            },
+        )
+
+    return reply
+
+
+def test_finalize_writes_checksums_and_sends_only_its_digest(server, root, tmp_path, capsys):
+    out, key = prepared(server, root, tmp_path, capsys)
+    runtime_bytes = (out / "runtime-manifest.json").read_bytes()
+    server.reply = signing_server(key, runtime_bytes)
+    assert cli.main(finalize_args(tmp_path, out)) == 0
+
+    expected = {
+        "schema_version": 2,
+        "build_id": DEFAULT_BUILD_ID,
+        "algorithm": "sha256",
+        "root": "/app",
+        "include": ["**/*"],
+        "exclude": ["media/**"],
+        "files": FILES,
+    }
+    written = (out / "checksums.json").read_bytes()
+    assert written == canonicalize(expected)
     request = server.requests[-1]
     assert request.url.path == f"/api/v1/ci/builds/{DEFAULT_BUILD_ID}/finalize/"
-    body = json.loads(request.content)
-    assert body["files"] == files
-    assert body["algorithm"] == "sha256"
-    assert body["include"] == ["**/*"] and body["exclude"] == ["media/**"]
-    assert (
-        body["runtime_manifest_sha256"]
-        == hashlib.sha256((out / "runtime-manifest.json").read_bytes()).hexdigest()
+    assert json.loads(request.content) == {
+        "algorithm": "sha256",
+        "checksum_manifest_sha256": hashlib.sha256(written).hexdigest(),
+        "file_count": 2,
+        "runtime_manifest_sha256": hashlib.sha256(runtime_bytes).hexdigest(),
+    }
+    # Ed25519 is deterministic: the envelope is exactly the one over the statement for these bytes.
+    assert json.loads((out / "checksums.json.sig").read_bytes()) == checksum_signature(
+        key, DEFAULT_BUILD_ID, written, runtime_bytes
     )
-    assert (out / "checksums.json").read_bytes() == cbytes
-    assert (out / "checksums.json.sig").exists()
+    printed = capsys.readouterr().out
+    assert f"checksum_manifest_sha256={hashlib.sha256(written).hexdigest()}" in printed
+
+
+def test_finalize_request_does_not_grow_with_the_tree(server, root, tmp_path, capsys):
+    many = {f"site/pkg{i}/module.py": "b" * 64 for i in range(30_000)}
+    out, key = prepared(server, root, tmp_path, capsys, hash_output(files=many))
+    server.reply = signing_server(key, (out / "runtime-manifest.json").read_bytes())
+    assert cli.main(finalize_args(tmp_path, out)) == 0
+    assert len(server.requests[-1].content) < 512
+    assert json.loads(server.requests[-1].content)["file_count"] == 30_000
 
 
 def test_finalize_checksum_mismatch_fails(server, root, tmp_path, capsys):
-    response, key = prepare_reply(root)
-    server.reply = lambda request: response
-    out = tmp_path / "m"
-    cli.main(prepare_args(out))
-    (tmp_path / "f.json").write_text(json.dumps({"files": {"a": "b"}}))
-    checksums = checksum_manifest()
-    server.reply = lambda request: httpx.Response(
-        200,
-        json={
-            "checksum_manifest": checksums,
-            "checksum_manifest_sig": key.envelope(canonicalize(checksums)),
-            "checksum_manifest_sha256": "0" * 64,
-        },
+    out, key = prepared(server, root, tmp_path, capsys)
+    server.reply = signing_server(
+        key, (out / "runtime-manifest.json").read_bytes(), sha_override="0" * 64
     )
-    argv = ["finalize", "--api", API, "--build-id", DEFAULT_BUILD_ID, "--no-verify",
-            "--files", str(tmp_path / "f.json"), "--out", str(out)]  # fmt: skip
-    assert cli.main(argv) == 1
+    assert cli.main(finalize_args(tmp_path, out, "--no-verify")) == 1
     assert "MANIFEST_SHA_MISMATCH" in capsys.readouterr().err
-    assert not (out / "checksums.json").exists() and not (out / "checksums.json.sig").exists()
     assert sorted(p.name for p in out.iterdir()) == [
         "runtime-manifest.json",
         "runtime-manifest.json.sig",
     ]
 
 
-def test_finalize_verification_failure_leaves_no_checksums(server, root, tmp_path, monkeypatch):
-    response, key = prepare_reply(root)
-    server.reply = lambda request: response
-    out = tmp_path / "m"
-    assert cli.main(prepare_args(out)) == 0
-    (out / "checksums.json").write_text("stale from an earlier run")
-    (tmp_path / "f.json").write_text(json.dumps({"files": {"a": "b"}}))
-    checksums = checksum_manifest()
-    cbytes = canonicalize(checksums)
-    server.reply = lambda request: httpx.Response(
-        200,
-        json={
-            "checksum_manifest": checksums,
-            "checksum_manifest_sig": key.envelope(cbytes),
-            "checksum_manifest_sha256": hashlib.sha256(cbytes).hexdigest(),
-        },
+def test_finalize_refuses_a_signature_for_another_digest(server, root, tmp_path, capsys):
+    out, key = prepared(server, root, tmp_path, capsys)
+    server.reply = signing_server(
+        key, (out / "runtime-manifest.json").read_bytes(), sign_digest="1" * 64
     )
-    monkeypatch.setattr(cli, "_keyring", lambda: Root().keyring())  # a different root
-    argv = ["finalize", "--api", API, "--build-id", DEFAULT_BUILD_ID, "--app-id", DEFAULT_APP_ID,
-            "--files", str(tmp_path / "f.json"), "--out", str(out)]  # fmt: skip
-    assert cli.main(argv) != 0
+    assert cli.main(finalize_args(tmp_path, out)) != 0
+    assert "CHECKSUM_SIGNATURE_INVALID" in capsys.readouterr().err
     assert sorted(p.name for p in out.iterdir()) == [
         "runtime-manifest.json",
         "runtime-manifest.json.sig",
     ]
+
+
+def test_finalize_verification_failure_leaves_no_checksums(
+    server, root, tmp_path, capsys, monkeypatch
+):
+    out, key = prepared(server, root, tmp_path, capsys)
+    (out / "checksums.json").write_text("stale from an earlier run")
+    server.reply = signing_server(key, (out / "runtime-manifest.json").read_bytes())
+    monkeypatch.setattr(cli, "_keyring", lambda: Root().keyring())  # a different root
+    assert cli.main(finalize_args(tmp_path, out)) != 0
+    assert sorted(p.name for p in out.iterdir()) == [
+        "runtime-manifest.json",
+        "runtime-manifest.json.sig",
+    ]
+
+
+@pytest.mark.parametrize(
+    "hashed",
+    [
+        {k: v for k, v in hash_output().items() if k != "root"},  # a 0.1 hash output
+        hash_output(root="app"),
+        hash_output(algorithm="md5"),
+        hash_output(files=["app/main.py"]),
+        ["not", "an", "object"],
+    ],
+)
+def test_finalize_refuses_bad_hash_output_before_calling_lokstep(
+    server, root, tmp_path, capsys, hashed
+):
+    out, _ = prepared(server, root, tmp_path, capsys)
+    (tmp_path / "files.json").write_bytes(canonicalize(hashed))
+    calls = len(server.requests)
+    assert cli.main(finalize_args(tmp_path, out)) == 1
+    assert "USAGE" in capsys.readouterr().err
+    assert len(server.requests) == calls
 
 
 def test_finalize_needs_app_id_unless_no_verify(server, tmp_path, capsys):

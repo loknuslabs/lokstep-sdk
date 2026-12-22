@@ -266,7 +266,7 @@ lokstep-runtime prepare --api https://api.example --app-id <uuid> --version 1.2.
   --component server --out lokstep          # writes lokstep/runtime-manifest.json(.sig); prints build_id=...
 lokstep-runtime hash --config lokstep.toml > files.json
 lokstep-runtime finalize --api https://api.example --build-id <id> --app-id <uuid> \
-  --files files.json --out lokstep          # writes lokstep/checksums.json(.sig)
+  --files files.json --out lokstep          # writes lokstep/checksums.json and LokSTEP's .sig
 lokstep-runtime register --api https://api.example --build-id <id> --image-repository ghcr.io/org/app \
   --image-digest sha256:... --release-link https://github.com/org/app/releases/1
 lokstep-runtime abandon --api https://api.example --build-id <id> --reason "build failed"
@@ -277,8 +277,13 @@ lokstep-runtime abandon --api https://api.example --build-id <id> --reason "buil
   If both are present OIDC wins. GitHub OIDC tokens are single use, so mint a fresh one for every
   call; the composite actions do. Tokens are never printed.
 - **Manifests** are written as exactly `canonicalize(document)`; their sha256 is printed
-  (`runtime_manifest_sha256=`) and compared with the server's. `finalize` sends the sha256 of
-  `runtime-manifest.json` back to the server. Unless `--no-verify`, the written files are checked with
+  (`runtime_manifest_sha256=`) and compared with the server's.
+- **Finalize** builds `checksums.json` (schema 2) from the `hash` output and sends only
+  `{algorithm, checksum_manifest_sha256, file_count, runtime_manifest_sha256}`, a few hundred bytes
+  whatever the size of the tree. LokSTEP signs the statement `{schema_version: 2, type:
+  "checksum_manifest_digest", build_id, algorithm, checksum_manifest_sha256, runtime_manifest_sha256}`
+  and the envelope becomes `checksums.json.sig`; `load_checksum_manifest` rebuilds the statement at
+  startup and verifies it. Needs LokSTEP 1.2.0 or later and `hash` output from 0.2 (it names `root`). Unless `--no-verify`, the written files are checked with
   `load_runtime_manifest` / `load_checksum_manifest` against the production keyring (so `--no-verify`
   is needed until real roots are configured); a failed check is a hard failure. Files are staged in a temp directory, checked, then moved into
   place atomically; a failed run leaves no manifest files in `--out`.

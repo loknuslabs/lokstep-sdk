@@ -191,9 +191,9 @@ def checksum_manifest(
     include: list[str] | None = None,
     exclude: list[str] | None = None,
 ) -> dict:
-    """A checksum manifest with the exact keys of ``manifest_builder.build_checksum_manifest``."""
+    """A ``checksums.json`` (schema 2) with the exact keys ``lokstep-runtime finalize`` writes."""
     return {
-        "schema_version": 1,
+        "schema_version": 2,
         "build_id": build_id,
         "algorithm": "sha256",
         "root": "/app",
@@ -217,6 +217,26 @@ class WrittenManifests:
     app_key: AppKey
 
 
+def digest_statement(build_id: str, checksums_bytes: bytes, runtime_bytes: bytes) -> dict:
+    """The statement LokSTEP signs at finalize (services' ``build_checksum_digest_statement``)."""
+    return {
+        "schema_version": 2,
+        "type": "checksum_manifest_digest",
+        "build_id": build_id,
+        "algorithm": "sha256",
+        "checksum_manifest_sha256": hashlib.sha256(checksums_bytes).hexdigest(),
+        "runtime_manifest_sha256": hashlib.sha256(runtime_bytes).hexdigest(),
+    }
+
+
+def checksum_signature(
+    app_key: AppKey, build_id: str, checksums_bytes: bytes, runtime_bytes: bytes
+) -> dict:
+    """The ``checksums.json.sig`` envelope LokSTEP returns for these bytes."""
+    statement = digest_statement(build_id, checksums_bytes, runtime_bytes)
+    return app_key.envelope(canonicalize(statement))
+
+
 def write_manifests(
     directory: Path,
     *,
@@ -229,7 +249,9 @@ def write_manifests(
 ) -> WrittenManifests:
     """
     Write ``runtime-manifest.json`` (+ ``.sig``) and, by default, ``checksums.json`` (+ ``.sig``)
-    the way CI does: canonical bytes, envelopes from the same app key.
+    the way CI does: canonical bytes, envelopes from the same app key. The checksum envelope signs
+    the digest statement for ``checksums.json``'s own ``build_id`` (or the runtime's build ID when
+    the document has none).
     """
     directory.mkdir(parents=True, exist_ok=True)
     runtime = runtime if runtime is not None else runtime_manifest()
@@ -245,8 +267,10 @@ def write_manifests(
         if checksums is None:
             checksums = checksum_manifest(build_id=build.get("id") or DEFAULT_BUILD_ID)
         checksums_bytes = canonicalize(checksums)
+        statement_build_id = checksums.get("build_id")
+        if not isinstance(statement_build_id, str):
+            statement_build_id = build.get("id") or DEFAULT_BUILD_ID
         (directory / "checksums.json").write_bytes(checksums_bytes)
-        (directory / "checksums.json.sig").write_text(
-            json.dumps(app_key.envelope(checksums_bytes)), encoding="utf-8"
-        )
+        signature = checksum_signature(app_key, statement_build_id, checksums_bytes, runtime_bytes)
+        (directory / "checksums.json.sig").write_text(json.dumps(signature), encoding="utf-8")
     return WrittenManifests(directory, runtime, runtime_bytes, checksums, checksums_bytes, app_key)

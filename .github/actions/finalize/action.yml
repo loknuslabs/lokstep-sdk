@@ -1,6 +1,6 @@
 name: LokSTEP finalize build
 description: >
-  Send the hashed tree to LokSTEP and write the signed checksum manifest (checksums.json and .sig)
+  Write checksums.json from the hashed tree, have LokSTEP sign its digest, and write checksums.json.sig
   next to the runtime manifest. Needs `id-token: write` unless ci_key is given.
 inputs:
   api_url:

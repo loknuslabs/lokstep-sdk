@@ -2956,7 +2956,7 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Finalize a CI build: sign the checksum manifest of its hashed image tree
+         * Finalize a CI build: sign the digest of the checksum manifest CI built
          * @description A route on one build (``<uuid:pk>``). The build's app is the app the CI credential must be trusted for.
          */
         post: operations["v1_ci_builds_finalize_create"];
@@ -10571,24 +10571,20 @@ export interface components {
          * @enum {string}
          */
         FilterTypeEnum: "starts_with" | "includes" | "ends_with" | "equals" | "greater_than" | "greater_than_or_equal_to" | "less_than" | "less_than_or_equal_to";
+        /** @description CI builds ``checksums.json`` (schema 2) itself and sends only its digest; LokSTEP signs a statement naming it. */
         FinalizeBuildRequestRequest: {
             algorithm: components["schemas"]["AlgorithmEnum"];
-            /** @description Protected files: path relative to /app -> sha256 hex or link:<target>. */
-            files: {
-                [key: string]: string;
-            };
-            include?: string[];
-            exclude?: string[];
+            /** @description SHA-256 of the exact checksums.json bytes written into the image. */
+            checksum_manifest_sha256: string;
+            /** @description Number of entries in checksums.json's files. At least 1 when integrity is required. */
+            file_count: number;
+            /** @description SHA-256 of the exact runtime-manifest.json bytes in the image. */
             runtime_manifest_sha256: string;
         };
         FinalizeBuildResponse: {
-            /** @description Write canonicalize(checksum_manifest) as checksums.json. */
-            checksum_manifest: {
-                [key: string]: unknown;
-            };
-            /** @description Write as checksums.json.sig. */
+            /** @description Write as checksums.json.sig. Signs canonicalize() of the checksum digest statement. */
             checksum_manifest_sig: components["schemas"]["SignatureEnvelope"];
-            /** @description SHA-256 of the canonical bytes; the build checksum. */
+            /** @description The checksums.json SHA-256 LokSTEP signed; recorded as the build checksum. */
             checksum_manifest_sha256: string;
         };
         GitHubAppInfo: {

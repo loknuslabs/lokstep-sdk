@@ -1,6 +1,6 @@
 # Enforced Docker builds
 
-`lokstep-docker-build.yml` builds, seals and registers a Docker image whose integrity (and licensing, when the policy requires it) the app enforces at startup through `lokstep-runtime`. LokSTEP resolves the app's policy per channel, signs a runtime manifest and a checksum manifest, and CI seals them into the image under `/app/lokstep/`. Use `publish-build.yml` ([build-publishing.md](build-publishing.md)) for builds that are not enforced Docker images.
+`lokstep-docker-build.yml` builds, seals and registers a Docker image whose integrity (and licensing, when the policy requires it) the app enforces at startup through `lokstep-runtime`. LokSTEP resolves the app's policy per channel and signs a runtime manifest; CI hashes the image tree into `checksums.json` and LokSTEP signs its digest. CI seals both into the image under `/app/lokstep/`. Use `publish-build.yml` ([build-publishing.md](build-publishing.md)) for builds that are not enforced Docker images.
 
 ## Usage
 
@@ -151,9 +151,18 @@ An enforced build gives authenticity (LokSTEP signed the policy and the file lis
 - Hashing and verification run with `--network none`.
 - No license credential goes into an image; the runtime reads `LOKSTEP_LICENSE_KEY` from the environment only.
 
-## Request size
+## Finalize
 
-Finalize sends the file list of the whole protected tree. At about 20,000 files the request body is roughly 2.7 MB. The LokSTEP ingress or proxy in front of the API must allow that: nginx defaults to 1 MB (`client_max_body_size`), so raise it (for example to 8m) for the CI endpoints.
+Finalize sends a fixed-size request, whatever the size of the image (LokSTEP 1.2.0 and `lokstep-runtime` 0.2.0 or later):
+
+```json
+{"algorithm": "sha256", "checksum_manifest_sha256": "<64 hex>", "file_count": 30000,
+ "runtime_manifest_sha256": "<64 hex>"}
+```
+
+`lokstep-runtime finalize` builds `checksums.json` (schema 2: `build_id`, `algorithm`, `root`, `include`, `exclude`, `files`) from the `hash` output and writes its canonical bytes into the image. LokSTEP never sees the file list: it signs `canonicalize` of the statement `{"schema_version": 2, "type": "checksum_manifest_digest", "build_id", "algorithm": "sha256", "checksum_manifest_sha256", "runtime_manifest_sha256"}` with the build's app key and returns the envelope, which CI writes as `checksums.json.sig`. At startup the runtime rebuilds the statement from the two files it reads, verifies the envelope over it and then checks every protected file against `checksums.json`. `file_count` is used only to refuse an empty tree when integrity is required (at most 200,000).
+
+Earlier versions sent every file's hash to Finalize (about 4 MB for 30,000 files), which LokSTEP's 2.5 MB request limit refused with a bare `HTTP 400`. Images built with runtime 0.1 cannot be verified by 0.2 and must be rebuilt.
 
 ## Hand-off: first run and the `ci-v1` tag (done by a person)
 

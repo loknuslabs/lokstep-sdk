@@ -13,11 +13,11 @@ database, the server log and the generated keys. It:
 - stops only the server process it started (by its PID), and can start it again on the same
   port and database (to make LokSTEP unreachable and back).
 
-The backend signs every checksum manifest with ``"root": "/app"``, the image root of a Docker
-build (``enforcement.services.manifest_builder.IMAGE_ROOT``), and the runtime refuses a tree
-whose ``lokstep.toml`` root differs. ``/app`` cannot be created on a developer machine, so the
-server is started through ``SERVER_LAUNCHER``, which sets that constant to this run's image root
-(``<run_dir>/app``) in the server process only. Nothing in the backend repository changes.
+The image root is this run's ``<run_dir>/app`` (``/app`` cannot be created on a developer
+machine). ``checksums.json`` names the root from ``lokstep.toml`` (``finalize`` builds it from the
+``hash`` output; the backend only signs its digest), so the backend needs no patching. It is
+started through ``SERVER_LAUNCHER`` (``runserver`` without the autoreloader). Nothing in the
+backend repository changes.
 
 Database checks run through ``manage.py shell -c`` so they use the backend's own models.
 """
@@ -45,10 +45,8 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 JSON_MARKER = "E2E_JSON="
 SERVER_LAUNCHER = (
-    "import os, sys, django\n"
+    "import sys, django\n"
     "django.setup()\n"
-    "from enforcement.services import manifest_builder\n"
-    "manifest_builder.IMAGE_ROOT = os.environ['LOKSTEP_E2E_IMAGE_ROOT']\n"
     "from django.core.management import call_command\n"
     "call_command('runserver', '127.0.0.1:' + sys.argv[1], use_reloader=False)\n"
 )
@@ -117,7 +115,6 @@ class LocalBackend:
             "ENFORCEMENT_RUNTIME_API_BASE_URL": self.origin,
             "LOKSTEP_E2E_DB": str(self.run_dir / "db.sqlite3"),
             "JWT_ACCESS_TOKEN_MINUTES": "180",
-            "LOKSTEP_E2E_IMAGE_ROOT": str(self.image_root),
         }
         self.seed: Seed | None = None
 

@@ -1,11 +1,18 @@
 """Load and verify the signed build manifests in ``/app/lokstep/`` (design §8.1, §8.2).
 
-CI writes ``runtime-manifest.json`` and ``checksums.json`` as exactly the canonical bytes LokSTEP
-signed (no trailing newline), next to their ``.sig`` envelopes. The loader verifies each envelope
-over the exact file bytes and also requires the bytes to equal ``canonicalize`` of their parse, so
-a file that verifies but would be read differently (duplicate keys, floats, other layout) is
-refused. Certificate validity is judged at the runtime manifest's ``issued_at``, which also anchors
-the checksum manifest (both are signed by the build's one app key).
+CI writes ``runtime-manifest.json`` (schema 1) and ``checksums.json`` (schema 2) as exactly their
+canonical bytes (no trailing newline), next to their ``.sig`` envelopes. Both files must equal
+``canonicalize`` of their parse, so a file that verifies but would be read differently (duplicate
+keys, floats, other layout) is refused.
+
+- ``runtime-manifest.json.sig`` signs the runtime manifest's exact bytes.
+- ``checksums.json.sig`` signs ``canonicalize`` of the *checksum digest statement*: the build ID,
+  the SHA-256 of the exact ``checksums.json`` bytes and the SHA-256 of the runtime manifest's
+  bytes. CI builds ``checksums.json`` and LokSTEP only ever sees its digest, so the loader rebuilds
+  the statement from the files it read and verifies the envelope over that.
+
+Certificate validity is judged at the runtime manifest's ``issued_at``, which also anchors the
+checksum manifest (both are signed by the build's one app key).
 """
 
 from __future__ import annotations
@@ -29,9 +36,12 @@ from lokstep_runtime.manifest.signatures import verify_envelope
 
 __all__ = [
     "CHECKSUM_MANIFEST_NAME",
+    "CHECKSUM_MANIFEST_SCHEMA_VERSION",
     "DEFAULT_MANIFEST_DIR",
+    "DIGEST_STATEMENT_TYPE",
     "HASH_ALGORITHM",
     "RUNTIME_MANIFEST_NAME",
+    "RUNTIME_MANIFEST_SCHEMA_VERSION",
     "SCHEMA_VERSION",
     "SIGNATURE_SUFFIX",
     "ApiConfig",
@@ -43,11 +53,17 @@ __all__ = [
     "Policy",
     "RuntimeManifest",
     "UpdatesPolicy",
+    "checksum_digest_statement",
     "load_checksum_manifest",
     "load_runtime_manifest",
 ]
 
-SCHEMA_VERSION = 1
+RUNTIME_MANIFEST_SCHEMA_VERSION = 1
+# checksums.json and the digest statement its signature covers. Schema 1 was signed over the file.
+CHECKSUM_MANIFEST_SCHEMA_VERSION = 2
+# Kept for callers of 0.1: the runtime manifest's schema.
+SCHEMA_VERSION = RUNTIME_MANIFEST_SCHEMA_VERSION
+DIGEST_STATEMENT_TYPE = "checksum_manifest_digest"
 HASH_ALGORITHM = "sha256"
 DEFAULT_MANIFEST_DIR = Path("/app/lokstep")
 RUNTIME_MANIFEST_NAME = "runtime-manifest.json"
@@ -215,13 +231,12 @@ def _parse_envelope(raw: bytes, path: Path, code: ErrorCode) -> dict:
     return envelope
 
 
-def _require_schema(document: dict, path: Path) -> None:
+def _require_schema(document: dict, path: Path, expected: int) -> None:
     version = document.get("schema_version")
-    if type(version) is not int or version != SCHEMA_VERSION:
+    if type(version) is not int or version != expected:
         raise ValidationFailure(
             ErrorCode.UNSUPPORTED_MANIFEST_VERSION,
-            f"{path} has schema_version {safe_repr(version)}; "
-            f"this runtime supports {SCHEMA_VERSION}",
+            f"{path} has schema_version {safe_repr(version)}; this runtime supports {expected}",
         )
 
 
@@ -385,7 +400,7 @@ def load_runtime_manifest(
     raw = _read(manifest_path, ErrorCode.MANIFEST_NOT_FOUND)
     sig_raw = _read(sig_path, ErrorCode.MANIFEST_NOT_FOUND)
     document = _parse_canonical(raw, manifest_path, invalid)
-    _require_schema(document, manifest_path)
+    _require_schema(document, manifest_path, RUNTIME_MANIFEST_SCHEMA_VERSION)
     try:
         issued_at = parse_timestamp(document.get("issued_at"))
     except ValueError as error:
@@ -413,7 +428,7 @@ def load_runtime_manifest(
             f"{safe_repr(expected_app_id)}",
         )
     return RuntimeManifest(
-        schema_version=SCHEMA_VERSION,
+        schema_version=RUNTIME_MANIFEST_SCHEMA_VERSION,
         issued_at=issued_at,
         build=build,
         policy=policy,
@@ -459,6 +474,25 @@ def _checksum_files(document: dict) -> Mapping[str, str]:
     return MappingProxyType(dict(files))
 
 
+def checksum_digest_statement(
+    *, build_id: str, checksum_manifest_sha256: str, runtime_manifest_sha256: str
+) -> dict:
+    """
+    The statement LokSTEP signs at finalize, for ``checksums.json`` bytes with SHA-256
+    ``checksum_manifest_sha256`` under the runtime manifest with SHA-256
+    ``runtime_manifest_sha256``. ``checksums.json.sig`` signs ``canonicalize`` of it. CI builds it
+    to check the answer; the loader rebuilds it from the files in the image.
+    """
+    return {
+        "schema_version": CHECKSUM_MANIFEST_SCHEMA_VERSION,
+        "type": DIGEST_STATEMENT_TYPE,
+        "build_id": build_id,
+        "algorithm": HASH_ALGORITHM,
+        "checksum_manifest_sha256": checksum_manifest_sha256,
+        "runtime_manifest_sha256": runtime_manifest_sha256,
+    }
+
+
 def load_checksum_manifest(
     dir: str | os.PathLike, keyring: Keyring, runtime_manifest: RuntimeManifest
 ) -> ChecksumManifest:
@@ -466,9 +500,10 @@ def load_checksum_manifest(
     Load ``checksums.json`` from ``dir`` and verify it against an already verified runtime manifest.
 
     Missing or malformed files, a non-canonical file, the wrong build ID or algorithm raise
-    ``CHECKSUM_MANIFEST_INVALID``; ``schema_version != 1`` raises ``UNSUPPORTED_MANIFEST_VERSION``;
-    an envelope not made by the runtime manifest's app key, or not verifying over the exact bytes
-    at the runtime manifest's ``issued_at``, raises ``CHECKSUM_SIGNATURE_INVALID``.
+    ``CHECKSUM_MANIFEST_INVALID``; ``schema_version != 2`` raises ``UNSUPPORTED_MANIFEST_VERSION``.
+    The envelope must be made by the runtime manifest's app key and verify, at the runtime
+    manifest's ``issued_at``, over ``canonicalize(checksum_digest_statement(...))`` built from this
+    file's SHA-256 and the runtime manifest's; otherwise ``CHECKSUM_SIGNATURE_INVALID``.
     """
     directory = Path(dir)
     manifest_path = directory / CHECKSUM_MANIFEST_NAME
@@ -479,7 +514,7 @@ def load_checksum_manifest(
     raw = _read(manifest_path, invalid)
     sig_raw = _read(sig_path, invalid)
     document = _parse_canonical(raw, manifest_path, invalid)
-    _require_schema(document, manifest_path)
+    _require_schema(document, manifest_path, CHECKSUM_MANIFEST_SCHEMA_VERSION)
     try:
         build_id = _str(document, "build_id", "", allow_empty=False)
         algorithm = _str(document, "algorithm", "")
@@ -510,8 +545,14 @@ def load_checksum_manifest(
             f"{sig_path} is not signed by the runtime manifest's key "
             f"{safe_repr(runtime_manifest.kid)}",
         )
+    sha256 = hashlib.sha256(raw).hexdigest()
+    statement = checksum_digest_statement(
+        build_id=build_id,
+        checksum_manifest_sha256=sha256,
+        runtime_manifest_sha256=hashlib.sha256(runtime_manifest.raw).hexdigest(),
+    )
     verify_envelope(
-        raw,
+        canonicalize(statement),
         envelope,
         keyring,
         issued_at=runtime_manifest.issued_at,
@@ -519,7 +560,7 @@ def load_checksum_manifest(
         signature_error=bad_signature,
     )
     return ChecksumManifest(
-        schema_version=SCHEMA_VERSION,
+        schema_version=CHECKSUM_MANIFEST_SCHEMA_VERSION,
         build_id=build_id,
         algorithm=algorithm,
         root=root,
@@ -527,6 +568,6 @@ def load_checksum_manifest(
         exclude=exclude,
         files=files,
         raw=raw,
-        sha256=hashlib.sha256(raw).hexdigest(),
+        sha256=sha256,
         kid=runtime_manifest.kid,
     )

@@ -200,10 +200,14 @@ def hash_tree(config: IntegrityConfig) -> dict[str, str]:
 
 
 def build_checksum_document(config: IntegrityConfig) -> dict:
-    """The body CI sends to ``finalize`` (and ``hash`` prints), before canonicalization."""
+    """
+    What ``hash`` prints (before canonicalization) and ``finalize`` turns into ``checksums.json``.
+    ``root`` is ``lokstep.toml``'s, so the manifest names the root the startup verifier checks.
+    """
     include, exclude = effective_globs(config)
     return {
         "algorithm": "sha256",
+        "root": os.fspath(config.root),
         "include": include,
         "exclude": exclude,
         "files": hash_tree(config),
