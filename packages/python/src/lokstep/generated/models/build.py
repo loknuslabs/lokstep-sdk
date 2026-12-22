@@ -52,6 +52,8 @@ class Build:
             * `registered` - Registered
             * `abandoned` - Abandoned
             * `revoked` - Revoked
+        distribution (None | str):
+        architecture (str):
         image_repository (str):
         image_digest (None | str):
         image_index_digest (str):
@@ -69,8 +71,6 @@ class Build:
             * `local` - Local
             * `app_store` - App Store
         download_links (list[str] | Unset):
-        distribution (None | str | Unset):
-        architecture (str | Unset):
     """
 
     id: UUID
@@ -86,6 +86,8 @@ class Build:
     updated_at: datetime.datetime
     checksum: str
     status: BuildStatusEnum
+    distribution: None | str
+    architecture: str
     image_repository: str
     image_digest: None | str
     image_index_digest: str
@@ -101,8 +103,6 @@ class Build:
     revoked_reason: str
     deployment_type: DeploymentTypeEnum | Unset = UNSET
     download_links: list[str] | Unset = UNSET
-    distribution: None | str | Unset = UNSET
-    architecture: str | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -131,6 +131,11 @@ class Build:
         checksum = self.checksum
 
         status: str = self.status
+
+        distribution: None | str
+        distribution = self.distribution
+
+        architecture = self.architecture
 
         image_repository = self.image_repository
 
@@ -176,14 +181,6 @@ class Build:
         if not isinstance(self.download_links, Unset):
             download_links = self.download_links
 
-        distribution: None | str | Unset
-        if isinstance(self.distribution, Unset):
-            distribution = UNSET
-        else:
-            distribution = self.distribution
-
-        architecture = self.architecture
-
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
@@ -201,6 +198,8 @@ class Build:
                 "updated_at": updated_at,
                 "checksum": checksum,
                 "status": status,
+                "distribution": distribution,
+                "architecture": architecture,
                 "image_repository": image_repository,
                 "image_digest": image_digest,
                 "image_index_digest": image_index_digest,
@@ -220,10 +219,6 @@ class Build:
             field_dict["deployment_type"] = deployment_type
         if download_links is not UNSET:
             field_dict["download_links"] = download_links
-        if distribution is not UNSET:
-            field_dict["distribution"] = distribution
-        if architecture is not UNSET:
-            field_dict["architecture"] = architecture
 
         return field_dict
 
@@ -255,6 +250,15 @@ class Build:
         checksum = d.pop("checksum")
 
         status = check_build_status_enum(d.pop("status"))
+
+        def _parse_distribution(data: object) -> None | str:
+            if data is None:
+                return data
+            return cast(None | str, data)
+
+        distribution = _parse_distribution(d.pop("distribution"))
+
+        architecture = d.pop("architecture")
 
         image_repository = d.pop("image_repository")
 
@@ -327,17 +331,6 @@ class Build:
 
         download_links = cast(list[str], d.pop("download_links", UNSET))
 
-        def _parse_distribution(data: object) -> None | str | Unset:
-            if data is None:
-                return data
-            if isinstance(data, Unset):
-                return data
-            return cast(None | str | Unset, data)
-
-        distribution = _parse_distribution(d.pop("distribution", UNSET))
-
-        architecture = d.pop("architecture", UNSET)
-
         build = cls(
             id=id,
             app=app,
@@ -352,6 +345,8 @@ class Build:
             updated_at=updated_at,
             checksum=checksum,
             status=status,
+            distribution=distribution,
+            architecture=architecture,
             image_repository=image_repository,
             image_digest=image_digest,
             image_index_digest=image_index_digest,
@@ -367,8 +362,6 @@ class Build:
             revoked_reason=revoked_reason,
             deployment_type=deployment_type,
             download_links=download_links,
-            distribution=distribution,
-            architecture=architecture,
         )
 
         build.additional_properties = d

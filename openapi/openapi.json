@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "LokStep API",
-    "version": "1.0.4",
+    "version": "1.1.0",
     "contact": {
       "name": "Loknus Labs LLC",
       "email": "support@lokstep.net",
@@ -5738,6 +5738,9 @@
               }
             },
             "description": ""
+          },
+          "409": {
+            "description": "`{error: BUILD_IMMUTABLE}`: the build came through the CI build flow"
           }
         }
       },
@@ -5788,6 +5791,9 @@
               }
             },
             "description": ""
+          },
+          "409": {
+            "description": "`{error: BUILD_IMMUTABLE}`: the build came through the CI build flow"
           }
         }
       },
@@ -5839,6 +5845,9 @@
               }
             },
             "description": ""
+          },
+          "409": {
+            "description": "`{error: BUILD_IMMUTABLE}`: the build came through the CI build flow"
           }
         }
       },
@@ -5870,6 +5879,9 @@
               }
             },
             "description": ""
+          },
+          "409": {
+            "description": "`{error: BUILD_IMMUTABLE}`: the build came through the CI build flow"
           }
         }
       }
@@ -6112,7 +6124,7 @@
     "/api/v1/runtime/versions/check/": {
       "post": {
         "operationId": "v1_runtime_versions_check_create",
-        "description": "Called anonymously by `lokstep-runtime` at startup when the signed manifest enables update checks. \"Newer\" means a more recently released, registered, non-revoked build of the same app, track, distribution, platform and architecture. An unknown, unregistered or revoked `build_id` answers 404 `BUILD_IDENTITY_INVALID` (no detail on which).",
+        "description": "Called anonymously by `lokstep-runtime` at startup when the signed manifest enables update checks. \"Newer\" means a more recently released, registered, non-revoked, CI-signed build of the same app, track, distribution, platform and architecture. An unknown, unregistered, unsigned or revoked `build_id` answers 404 `BUILD_IDENTITY_INVALID` (no detail on which).",
         "summary": "Check whether a newer build is available",
         "tags": [
           "Runtime"
@@ -7481,6 +7493,9 @@
               }
             },
             "description": ""
+          },
+          "409": {
+            "description": "`{error: BUILD_IMMUTABLE}`: the build came through the CI build flow"
           }
         }
       },
@@ -7549,6 +7564,9 @@
               }
             },
             "description": ""
+          },
+          "409": {
+            "description": "`{error: BUILD_IMMUTABLE}`: the build came through the CI build flow"
           }
         }
       },
@@ -7618,6 +7636,9 @@
               }
             },
             "description": ""
+          },
+          "409": {
+            "description": "`{error: BUILD_IMMUTABLE}`: the build came through the CI build flow"
           }
         }
       },
@@ -7667,6 +7688,9 @@
               }
             },
             "description": ""
+          },
+          "409": {
+            "description": "`{error: BUILD_IMMUTABLE}`: the build came through the CI build flow"
           }
         }
       }
@@ -35068,6 +35092,35 @@
       }
     },
     "/api/auth/api-keys": {
+      "get": {
+        "operationId": "auth_api_keys_retrieve",
+        "summary": "List API keys for the authenticated user",
+        "tags": [
+          "API Keys"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiKeyListResponse"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
       "post": {
         "operationId": "auth_api_keys_create",
         "summary": "Create an API key",
@@ -35109,35 +35162,6 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": ""
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": ""
-          }
-        }
-      },
-      "get": {
-        "operationId": "auth_api_keys_retrieve",
-        "summary": "List API keys for the authenticated user",
-        "tags": [
-          "API Keys"
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiKeyListResponse"
                 }
               }
             },
@@ -38230,12 +38254,12 @@
           },
           "distribution": {
             "type": "string",
-            "nullable": true,
-            "maxLength": 32
+            "readOnly": true,
+            "nullable": true
           },
           "architecture": {
             "type": "string",
-            "maxLength": 20
+            "readOnly": true
           },
           "image_repository": {
             "type": "string",
@@ -38298,10 +38322,12 @@
         },
         "required": [
           "app",
+          "architecture",
           "auth_method",
           "checksum",
           "component",
           "created_at",
+          "distribution",
           "id",
           "image_digest",
           "image_index_digest",
@@ -38468,15 +38494,6 @@
             "writeOnly": true,
             "nullable": true,
             "minLength": 1
-          },
-          "distribution": {
-            "type": "string",
-            "nullable": true,
-            "maxLength": 32
-          },
-          "architecture": {
-            "type": "string",
-            "maxLength": 20
           }
         },
         "required": [
@@ -45118,15 +45135,6 @@
             "writeOnly": true,
             "nullable": true,
             "minLength": 1
-          },
-          "distribution": {
-            "type": "string",
-            "nullable": true,
-            "maxLength": 32
-          },
-          "architecture": {
-            "type": "string",
-            "maxLength": 20
           }
         }
       },

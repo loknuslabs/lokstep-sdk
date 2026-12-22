@@ -73,9 +73,9 @@ def sync_detailed(
     """Check whether a newer build is available
 
      Called anonymously by `lokstep-runtime` at startup when the signed manifest enables update checks.
-    "Newer" means a more recently released, registered, non-revoked build of the same app, track,
-    distribution, platform and architecture. An unknown, unregistered or revoked `build_id` answers 404
-    `BUILD_IDENTITY_INVALID` (no detail on which).
+    "Newer" means a more recently released, registered, non-revoked, CI-signed build of the same app,
+    track, distribution, platform and architecture. An unknown, unregistered, unsigned or revoked
+    `build_id` answers 404 `BUILD_IDENTITY_INVALID` (no detail on which).
 
     Args:
         body (RuntimeVersionCheckRequestRequest):
@@ -112,9 +112,9 @@ def sync(
     """Check whether a newer build is available
 
      Called anonymously by `lokstep-runtime` at startup when the signed manifest enables update checks.
-    "Newer" means a more recently released, registered, non-revoked build of the same app, track,
-    distribution, platform and architecture. An unknown, unregistered or revoked `build_id` answers 404
-    `BUILD_IDENTITY_INVALID` (no detail on which).
+    "Newer" means a more recently released, registered, non-revoked, CI-signed build of the same app,
+    track, distribution, platform and architecture. An unknown, unregistered, unsigned or revoked
+    `build_id` answers 404 `BUILD_IDENTITY_INVALID` (no detail on which).
 
     Args:
         body (RuntimeVersionCheckRequestRequest):
@@ -146,9 +146,9 @@ async def asyncio_detailed(
     """Check whether a newer build is available
 
      Called anonymously by `lokstep-runtime` at startup when the signed manifest enables update checks.
-    "Newer" means a more recently released, registered, non-revoked build of the same app, track,
-    distribution, platform and architecture. An unknown, unregistered or revoked `build_id` answers 404
-    `BUILD_IDENTITY_INVALID` (no detail on which).
+    "Newer" means a more recently released, registered, non-revoked, CI-signed build of the same app,
+    track, distribution, platform and architecture. An unknown, unregistered, unsigned or revoked
+    `build_id` answers 404 `BUILD_IDENTITY_INVALID` (no detail on which).
 
     Args:
         body (RuntimeVersionCheckRequestRequest):
@@ -183,9 +183,9 @@ async def asyncio(
     """Check whether a newer build is available
 
      Called anonymously by `lokstep-runtime` at startup when the signed manifest enables update checks.
-    "Newer" means a more recently released, registered, non-revoked build of the same app, track,
-    distribution, platform and architecture. An unknown, unregistered or revoked `build_id` answers 404
-    `BUILD_IDENTITY_INVALID` (no detail on which).
+    "Newer" means a more recently released, registered, non-revoked, CI-signed build of the same app,
+    track, distribution, platform and architecture. An unknown, unregistered, unsigned or revoked
+    `build_id` answers 404 `BUILD_IDENTITY_INVALID` (no detail on which).
 
     Args:
         body (RuntimeVersionCheckRequestRequest):

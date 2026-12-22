@@ -1800,7 +1800,7 @@ export interface paths {
         put?: never;
         /**
          * Check whether a newer build is available
-         * @description Called anonymously by `lokstep-runtime` at startup when the signed manifest enables update checks. "Newer" means a more recently released, registered, non-revoked build of the same app, track, distribution, platform and architecture. An unknown, unregistered or revoked `build_id` answers 404 `BUILD_IDENTITY_INVALID` (no detail on which).
+         * @description Called anonymously by `lokstep-runtime` at startup when the signed manifest enables update checks. "Newer" means a more recently released, registered, non-revoked, CI-signed build of the same app, track, distribution, platform and architecture. An unknown, unregistered, unsigned or revoked `build_id` answers 404 `BUILD_IDENTITY_INVALID` (no detail on which).
          */
         post: operations["v1_runtime_versions_check_create"];
         delete?: never;
@@ -10075,8 +10075,8 @@ export interface components {
             download_links?: string[];
             checksum: string;
             readonly status: components["schemas"]["BuildStatusEnum"];
-            distribution?: string | null;
-            architecture?: string;
+            readonly distribution: string | null;
+            readonly architecture: string;
             readonly image_repository: string;
             readonly image_digest: string | null;
             readonly image_index_digest: string;
@@ -10133,8 +10133,6 @@ export interface components {
             checksum: string;
             /** Format: uri */
             link?: string | null;
-            distribution?: string | null;
-            architecture?: string;
         };
         /**
          * @description * `prepared` - Prepared
@@ -12549,8 +12547,6 @@ export interface components {
             checksum?: string;
             /** Format: uri */
             link?: string | null;
-            distribution?: string | null;
-            architecture?: string;
         };
         PatchedBuildVersionCompatibilityRequest: {
             server_version?: string;
@@ -17282,6 +17278,13 @@ export interface operations {
                     "application/json": components["schemas"]["Build"];
                 };
             };
+            /** @description `{error: BUILD_IMMUTABLE}`: the build came through the CI build flow */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
         };
     };
     v1_builds_update: {
@@ -17309,6 +17312,13 @@ export interface operations {
                     "application/json": components["schemas"]["Build"];
                 };
             };
+            /** @description `{error: BUILD_IMMUTABLE}`: the build came through the CI build flow */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
         };
     };
     v1_builds_destroy: {
@@ -17329,6 +17339,13 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Build"];
                 };
+            };
+            /** @description `{error: BUILD_IMMUTABLE}`: the build came through the CI build flow */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -17356,6 +17373,13 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Build"];
                 };
+            };
+            /** @description `{error: BUILD_IMMUTABLE}`: the build came through the CI build flow */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -18140,6 +18164,13 @@ export interface operations {
                     "application/json": components["schemas"]["Build"];
                 };
             };
+            /** @description `{error: BUILD_IMMUTABLE}`: the build came through the CI build flow */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
         };
     };
     v1_admin_organizations_apps_builds_update: {
@@ -18169,6 +18200,13 @@ export interface operations {
                     "application/json": components["schemas"]["Build"];
                 };
             };
+            /** @description `{error: BUILD_IMMUTABLE}`: the build came through the CI build flow */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
         };
     };
     v1_admin_organizations_apps_builds_destroy: {
@@ -18191,6 +18229,13 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Build"];
                 };
+            };
+            /** @description `{error: BUILD_IMMUTABLE}`: the build came through the CI build flow */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -18220,6 +18265,13 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Build"];
                 };
+            };
+            /** @description `{error: BUILD_IMMUTABLE}`: the build came through the CI build flow */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

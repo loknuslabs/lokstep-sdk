@@ -47,8 +47,6 @@ class PatchedBuildRequest:
         download_links (list[str] | Unset):
         checksum (str | Unset):
         link (None | str | Unset):
-        distribution (None | str | Unset):
-        architecture (str | Unset):
     """
 
     app: UUID | Unset = UNSET
@@ -62,8 +60,6 @@ class PatchedBuildRequest:
     download_links: list[str] | Unset = UNSET
     checksum: str | Unset = UNSET
     link: None | str | Unset = UNSET
-    distribution: None | str | Unset = UNSET
-    architecture: str | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -105,14 +101,6 @@ class PatchedBuildRequest:
         else:
             link = self.link
 
-        distribution: None | str | Unset
-        if isinstance(self.distribution, Unset):
-            distribution = UNSET
-        else:
-            distribution = self.distribution
-
-        architecture = self.architecture
-
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update({})
@@ -138,10 +126,6 @@ class PatchedBuildRequest:
             field_dict["checksum"] = checksum
         if link is not UNSET:
             field_dict["link"] = link
-        if distribution is not UNSET:
-            field_dict["distribution"] = distribution
-        if architecture is not UNSET:
-            field_dict["architecture"] = architecture
 
         return field_dict
 
@@ -193,19 +177,6 @@ class PatchedBuildRequest:
                 files.append(("link", (None, str(self.link).encode(), "text/plain")))
             else:
                 files.append(("link", (None, str(self.link).encode(), "text/plain")))
-
-        if not isinstance(self.distribution, Unset):
-            if isinstance(self.distribution, str):
-                files.append(
-                    ("distribution", (None, str(self.distribution).encode(), "text/plain"))
-                )
-            else:
-                files.append(
-                    ("distribution", (None, str(self.distribution).encode(), "text/plain"))
-                )
-
-        if not isinstance(self.architecture, Unset):
-            files.append(("architecture", (None, str(self.architecture).encode(), "text/plain")))
 
         for prop_name, prop in self.additional_properties.items():
             files.append((prop_name, (None, str(prop).encode(), "text/plain")))
@@ -269,17 +240,6 @@ class PatchedBuildRequest:
 
         link = _parse_link(d.pop("link", UNSET))
 
-        def _parse_distribution(data: object) -> None | str | Unset:
-            if data is None:
-                return data
-            if isinstance(data, Unset):
-                return data
-            return cast(None | str | Unset, data)
-
-        distribution = _parse_distribution(d.pop("distribution", UNSET))
-
-        architecture = d.pop("architecture", UNSET)
-
         patched_build_request = cls(
             app=app,
             version_number=version_number,
@@ -292,8 +252,6 @@ class PatchedBuildRequest:
             download_links=download_links,
             checksum=checksum,
             link=link,
-            distribution=distribution,
-            architecture=architecture,
         )
 
         patched_build_request.additional_properties = d
