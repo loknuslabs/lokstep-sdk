@@ -1,6 +1,6 @@
 {
   "name": "@loknuslabs/lokstep-sdk",
-  "version": "0.5.1",
+  "version": "1.0.0",
   "description": "Official LokSTEP TypeScript and JavaScript SDK",
   "license": "MIT",
   "type": "module",

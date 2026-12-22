@@ -146,7 +146,7 @@ jobs:
           elif [ "$DRY_RUN" != "true" ]; then
             fail "The LOKSTEP_API_KEY secret is empty."
           fi
-          if [ "$DRY_RUN" != "true" ] && ! printf '%s' "$LOKSTEP_API_KEY" | grep -Eq '^[A-Za-z0-9._-]+$'; then
+          if [ "$DRY_RUN" != "true" ] && ! grep -Eq '^[A-Za-z0-9._-]+$' <<<"$LOKSTEP_API_KEY"; then
             fail "LOKSTEP_API_KEY contains characters an API key never has. Check the secret for stray whitespace."
           fi
 
@@ -165,7 +165,7 @@ jobs:
             *\?*|*\#*|*\ *) fail "endpoint_path must not contain a query, fragment, or spaces." ;;
           esac
 
-          if ! printf '%s' "$APP_ID" | grep -Eiq '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'; then
+          if ! grep -Eiq '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' <<<"$APP_ID"; then
             fail "app_id must be the UUID of the LokSTEP application."
           fi
           [ -n "$VERSION_NUMBER" ] || fail "version_number is empty."
