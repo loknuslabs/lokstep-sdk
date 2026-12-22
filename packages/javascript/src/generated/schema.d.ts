@@ -1484,7 +1484,7 @@ export interface paths {
         put?: never;
         /**
          * Query license keys (non-admin)
-         * @description Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `checksum_policy` (string), `created_at` (datetime), `expires_at` (datetime), `is_active` (boolean), `key` (string), `last_validated` (datetime), `license_type` (string), `max_activations` (int), `note` (string), `recipient_email` (string), `user__email` (string). Optional `ordering` is one of `key`, `user__email`, `recipient_email`, `license_type`, `note`, `max_activations`, `checksum_policy`, `is_active`, `created_at`, `expires_at`, `last_validated`, with an optional leading `-`.
+         * @description Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `created_at` (datetime), `expires_at` (datetime), `is_active` (boolean), `key` (string), `last_validated` (datetime), `license_type` (string), `max_activations` (int), `note` (string), `recipient_email` (string), `user__email` (string). Optional `ordering` is one of `key`, `user__email`, `recipient_email`, `license_type`, `note`, `max_activations`, `is_active`, `created_at`, `expires_at`, `last_validated`, with an optional leading `-`.
          */
         post: operations["v1_licenses_query_create"];
         delete?: never;
@@ -1648,7 +1648,7 @@ export interface paths {
         put?: never;
         /**
          * Query builds (non-admin)
-         * @description Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `checksum` (string), `component` (string), `created_at` (datetime), `deployment_type` (string), `platform` (string), `released_at` (datetime), `track` (string), `updated_at` (datetime), `version_number` (string). Optional `ordering` is one of `version_number`, `track`, `platform`, `deployment_type`, `component`, `checksum`, `released_at`, `created_at`, `updated_at`, with an optional leading `-`.
+         * @description Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `checksum` (string), `component` (string), `created_at` (datetime), `deployment_type` (string), `platform` (string), `released_at` (datetime), `status` (string), `track` (string), `updated_at` (datetime), `version_number` (string). Optional `ordering` is one of `status`, `version_number`, `track`, `platform`, `deployment_type`, `component`, `checksum`, `released_at`, `created_at`, `updated_at`, with an optional leading `-`.
          */
         post: operations["v1_builds_query_create"];
         delete?: never;
@@ -1729,7 +1729,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/license/validate/": {
+    "/api/v1/runtime/license/validate/": {
         parameters: {
             query?: never;
             header?: never;
@@ -1737,19 +1737,39 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
+        put?: never;
+        /**
+         * Validate a license for a running build
+         * @description Called by `lokstep-runtime` at startup and every `revalidate_after` when the build's signed manifest requires licensing. The answer is signed with an app signing key (verify it against the pinned root, then check `nonce`, `build_id` and `installation_id`). Error codes: `LICENSE_INVALID` (unknown, inactive or expired key, or a channel the key does not grant; one uniform answer), `LICENSE_REVOKED` (this installation was deactivated), `BUILD_IDENTITY_INVALID`, `BUILD_REVOKED`, `ACTIVATION_LIMIT_REACHED`, `DEV_MODE_LICENSE_REQUIRED`. `LICENSE_INVALID` with no known build is returned unsigned (`payload` only).
+         */
+        post: operations["v1_runtime_license_validate_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/apps/{app_id}/license-validation-events/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List license validation calls
+         * @description User-scoped access: 404 for non-members, 403 when the role lacks the needed capability.
+         */
+        get: operations["v1_apps_license_validation_events_list"];
         put?: never;
         post?: never;
         delete?: never;
         options?: never;
         head?: never;
-        /**
-         * Validate License Key And Checksum
-         * @description Validate License Key And Checksum
-         */
-        patch: operations["v1_license_validate_partial_update"];
+        patch?: never;
         trace?: never;
     };
-    "/api/v1/builds/version-upgrade-check/": {
+    "/api/v1/apps/{app_id}/license-validation-events/query/": {
         parameters: {
             query?: never;
             header?: never;
@@ -1759,10 +1779,30 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Version Upgrade Check
-         * @description Check for available upgrades based on server and client checksums. Returns compatibility matrix filtered by inferred platforms, application, and license access level.
+         * Query license validation calls
+         * @description Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `at` (datetime), `build` (uuid), `dev_mode` (boolean), `installation_id` (string), `license_last4` (string), `outcome` (string). Optional `ordering` is one of `outcome`, `build`, `license_last4`, `installation_id`, `dev_mode`, `at`, with an optional leading `-`.
          */
-        post: operations["v1_builds_version_upgrade_check_create"];
+        post: operations["v1_apps_license_validation_events_query_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/runtime/versions/check/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Check whether a newer build is available
+         * @description Called anonymously by `lokstep-runtime` at startup when the signed manifest enables update checks. "Newer" means a more recently released, registered, non-revoked, CI-signed build of the same app, track, distribution, platform and architecture. An unknown, unregistered, unsigned or revoked `build_id` answers 404 `BUILD_IDENTITY_INVALID` (no detail on which).
+         */
+        post: operations["v1_runtime_versions_check_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1921,6 +1961,46 @@ export interface paths {
         patch: operations["v1_admin_organizations_apps_license_rules_partial_update"];
         trace?: never;
     };
+    "/api/v1/admin/organizations/{organization_id}/apps/{app_id}/license-validation-events/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List license validation calls (admin only)
+         * @description Scope admin views to an organization and application from URL path kwargs.
+         */
+        get: operations["v1_admin_organizations_apps_license_validation_events_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/organizations/{organization_id}/apps/{app_id}/license-validation-events/query/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Query license validation calls (admin only)
+         * @description Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `at` (datetime), `build` (uuid), `dev_mode` (boolean), `installation_id` (string), `license_last4` (string), `outcome` (string). Optional `ordering` is one of `outcome`, `build`, `license_last4`, `installation_id`, `dev_mode`, `at`, with an optional leading `-`.
+         */
+        post: operations["v1_admin_organizations_apps_license_validation_events_query_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/organizations/{organization_id}/apps/{app_id}/licenses/query/": {
         parameters: {
             query?: never;
@@ -1932,7 +2012,7 @@ export interface paths {
         put?: never;
         /**
          * Query license keys (admin only)
-         * @description Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `checksum_policy` (string), `created_at` (datetime), `expires_at` (datetime), `is_active` (boolean), `key` (string), `last_validated` (datetime), `license_type` (string), `max_activations` (int), `note` (string), `recipient_email` (string), `user__email` (string). Optional `ordering` is one of `key`, `user__email`, `recipient_email`, `license_type`, `note`, `max_activations`, `checksum_policy`, `is_active`, `created_at`, `expires_at`, `last_validated`, with an optional leading `-`.
+         * @description Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `created_at` (datetime), `expires_at` (datetime), `is_active` (boolean), `key` (string), `last_validated` (datetime), `license_type` (string), `max_activations` (int), `note` (string), `recipient_email` (string), `user__email` (string). Optional `ordering` is one of `key`, `user__email`, `recipient_email`, `license_type`, `note`, `max_activations`, `is_active`, `created_at`, `expires_at`, `last_validated`, with an optional leading `-`.
          */
         post: operations["v1_admin_organizations_apps_licenses_query_create"];
         delete?: never;
@@ -1993,26 +2073,6 @@ export interface paths {
         patch: operations["v1_admin_organizations_apps_builds_release_notes_partial_update"];
         trace?: never;
     };
-    "/api/v1/admin/organizations/{organization_id}/apps/{app_id}/builds/promote/version/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Promote Local Builds By Version Number
-         * @description ADMIN ONLY: Promote all existing promotable builds within the selected application by version number and component to beta or stable.
-         */
-        post: operations["v1_admin_organizations_apps_builds_promote_version_create"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/admin/organizations/{organization_id}/apps/{app_id}/builds/promote/": {
         parameters: {
             query?: never;
@@ -2023,10 +2083,30 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Promote Local Build
-         * @description ADMIN ONLY: Promote an existing windows, macos_silicon, macos_intel, linux_arch, or linux_deb build within the selected application to beta or stable.
+         * Promote a build (admin only)
+         * @description ADMIN ONLY: Validate a promotion and return the inputs for the `lokstep-promote.yml` workflow, which rebuilds the source build's tag for the target channel. Nothing is created here; the rebuild registers the new build.
          */
         post: operations["v1_admin_organizations_apps_builds_promote_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/apps/{app_id}/builds/promote/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Promote a build
+         * @description Like the admin route, for owners and admins of the application (`builds.manage`).
+         */
+        post: operations["v1_apps_builds_promote_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2042,7 +2122,7 @@ export interface paths {
         };
         /**
          * List builds (admin only)
-         * @description ADMIN ONLY: List builds for the selected application.
+         * @description ADMIN ONLY: List builds of every status for the selected application. Filter with `status`.
          */
         get: operations["v1_admin_organizations_apps_builds_list"];
         put?: never;
@@ -2064,7 +2144,7 @@ export interface paths {
         put?: never;
         /**
          * Query builds (admin only)
-         * @description Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `checksum` (string), `component` (string), `created_at` (datetime), `deployment_type` (string), `platform` (string), `released_at` (datetime), `track` (string), `updated_at` (datetime), `version_number` (string). Optional `ordering` is one of `version_number`, `track`, `platform`, `deployment_type`, `component`, `checksum`, `released_at`, `created_at`, `updated_at`, with an optional leading `-`.
+         * @description Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `checksum` (string), `component` (string), `created_at` (datetime), `deployment_type` (string), `platform` (string), `released_at` (datetime), `status` (string), `track` (string), `updated_at` (datetime), `version_number` (string). Optional `ordering` is one of `status`, `version_number`, `track`, `platform`, `deployment_type`, `component`, `checksum`, `released_at`, `created_at`, `updated_at`, with an optional leading `-`.
          */
         post: operations["v1_admin_organizations_apps_builds_query_create"];
         delete?: never;
@@ -2135,6 +2215,795 @@ export interface paths {
          * @description Update a BuildVersionCompatibility record.
          */
         patch: operations["v1_admin_organizations_apps_build_version_compatibility_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/admin/organizations/{organization_id}/apps/{app_id}/enforcement/policy/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List or create policy nodes (admin only)
+         * @description Scope admin views to an organization and application from URL path kwargs.
+         */
+        get: operations["v1_admin_organizations_apps_enforcement_policy_retrieve"];
+        put?: never;
+        /**
+         * List or create policy nodes (admin only)
+         * @description Scope admin views to an organization and application from URL path kwargs.
+         */
+        post: operations["v1_admin_organizations_apps_enforcement_policy_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/apps/{app_id}/enforcement/policy/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List or create policy nodes
+         * @description User-scoped access: 404 for non-members, 403 when the role lacks the needed capability.
+         */
+        get: operations["v1_apps_enforcement_policy_retrieve"];
+        put?: never;
+        /**
+         * List or create policy nodes
+         * @description User-scoped access: 404 for non-members, 403 when the role lacks the needed capability.
+         */
+        post: operations["v1_apps_enforcement_policy_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/organizations/{organization_id}/apps/{app_id}/enforcement/policy/query/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Query policy nodes (admin only)
+         * @description Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `channel` (string), `distribution` (string), `version` (string). Optional `ordering` is one of `channel`, `distribution`, `version`, with an optional leading `-`.
+         */
+        post: operations["v1_admin_organizations_apps_enforcement_policy_query_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/apps/{app_id}/enforcement/policy/query/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Query policy nodes
+         * @description Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `channel` (string), `distribution` (string), `version` (string). Optional `ordering` is one of `channel`, `distribution`, `version`, with an optional leading `-`.
+         */
+        post: operations["v1_apps_enforcement_policy_query_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/organizations/{organization_id}/apps/{app_id}/enforcement/policy/resolve/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Resolve policy for a scope (admin only)
+         * @description Scope admin views to an organization and application from URL path kwargs.
+         */
+        get: operations["v1_admin_organizations_apps_enforcement_policy_resolve_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/apps/{app_id}/enforcement/policy/resolve/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Resolve policy for a scope
+         * @description User-scoped access: 404 for non-members, 403 when the role lacks the needed capability.
+         */
+        get: operations["v1_apps_enforcement_policy_resolve_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/organizations/{organization_id}/apps/{app_id}/enforcement/policy/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Update or delete a policy node (admin only)
+         * @description Scope admin views to an organization and application from URL path kwargs.
+         */
+        delete: operations["v1_admin_organizations_apps_enforcement_policy_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * Update or delete a policy node (admin only)
+         * @description Scope admin views to an organization and application from URL path kwargs.
+         */
+        patch: operations["v1_admin_organizations_apps_enforcement_policy_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/apps/{app_id}/enforcement/policy/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Update or delete a policy node
+         * @description User-scoped access: 404 for non-members, 403 when the role lacks the needed capability.
+         */
+        delete: operations["v1_apps_enforcement_policy_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * Update or delete a policy node
+         * @description User-scoped access: 404 for non-members, 403 when the role lacks the needed capability.
+         */
+        patch: operations["v1_apps_enforcement_policy_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/admin/organizations/{organization_id}/apps/{app_id}/enforcement/revisions/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List policy revisions (admin only)
+         * @description Scope admin views to an organization and application from URL path kwargs.
+         */
+        get: operations["v1_admin_organizations_apps_enforcement_revisions_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/apps/{app_id}/enforcement/revisions/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List policy revisions
+         * @description User-scoped access: 404 for non-members, 403 when the role lacks the needed capability.
+         */
+        get: operations["v1_apps_enforcement_revisions_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/organizations/{organization_id}/apps/{app_id}/enforcement/revisions/query/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Query policy revisions (admin only)
+         * @description Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `changed_at` (datetime), `revision` (int), `scope_key` (string). Optional `ordering` is one of `scope_key`, `revision`, `changed_at`, with an optional leading `-`.
+         */
+        post: operations["v1_admin_organizations_apps_enforcement_revisions_query_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/apps/{app_id}/enforcement/revisions/query/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Query policy revisions
+         * @description Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `changed_at` (datetime), `revision` (int), `scope_key` (string). Optional `ordering` is one of `scope_key`, `revision`, `changed_at`, with an optional leading `-`.
+         */
+        post: operations["v1_apps_enforcement_revisions_query_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/organizations/{organization_id}/apps/{app_id}/enforcement/signing-keys/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List app signing keys (admin only)
+         * @description Scope admin views to an organization and application from URL path kwargs.
+         */
+        get: operations["v1_admin_organizations_apps_enforcement_signing_keys_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/apps/{app_id}/enforcement/signing-keys/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List app signing keys
+         * @description Signing keys are admin material: every route, reads included, needs ``enforcement.manage``.
+         */
+        get: operations["v1_apps_enforcement_signing_keys_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/organizations/{organization_id}/apps/{app_id}/enforcement/signing-keys/query/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Query app signing keys (admin only)
+         * @description Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `created_at` (datetime), `kid` (string), `status` (string). Optional `ordering` is one of `kid`, `status`, `created_at`, with an optional leading `-`.
+         */
+        post: operations["v1_admin_organizations_apps_enforcement_signing_keys_query_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/apps/{app_id}/enforcement/signing-keys/query/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Query app signing keys
+         * @description Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `created_at` (datetime), `kid` (string), `status` (string). Optional `ordering` is one of `kid`, `status`, `created_at`, with an optional leading `-`.
+         */
+        post: operations["v1_apps_enforcement_signing_keys_query_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/organizations/{organization_id}/apps/{app_id}/enforcement/signing-keys/rotate/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Rotate the app signing key (admin only)
+         * @description Scope admin views to an organization and application from URL path kwargs.
+         */
+        post: operations["v1_admin_organizations_apps_enforcement_signing_keys_rotate_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/apps/{app_id}/enforcement/signing-keys/rotate/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Rotate the app signing key
+         * @description Signing keys are admin material: every route, reads included, needs ``enforcement.manage``.
+         */
+        post: operations["v1_apps_enforcement_signing_keys_rotate_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/organizations/{organization_id}/apps/{app_id}/enforcement/signing-keys/{id}/revoke/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Revoke an app signing key (admin only)
+         * @description Scope admin views to an organization and application from URL path kwargs.
+         */
+        post: operations["v1_admin_organizations_apps_enforcement_signing_keys_revoke_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/apps/{app_id}/enforcement/signing-keys/{id}/revoke/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Revoke an app signing key
+         * @description Signing keys are admin material: every route, reads included, needs ``enforcement.manage``.
+         */
+        post: operations["v1_apps_enforcement_signing_keys_revoke_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/organizations/{organization_id}/apps/{app_id}/enforcement/ci/trust/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get the app's GitHub OIDC CI trust (admin only)
+         * @description Scope admin views to an organization and application from URL path kwargs.
+         */
+        get: operations["v1_admin_organizations_apps_enforcement_ci_trust_retrieve"];
+        /**
+         * Replace the app's GitHub OIDC CI trust (admin only)
+         * @description Scope admin views to an organization and application from URL path kwargs.
+         */
+        put: operations["v1_admin_organizations_apps_enforcement_ci_trust_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/apps/{app_id}/enforcement/ci/trust/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get the app's GitHub OIDC CI trust
+         * @description CI credentials can sign builds, so reads need ``ci.manage`` too.
+         */
+        get: operations["v1_apps_enforcement_ci_trust_retrieve"];
+        /**
+         * Replace the app's GitHub OIDC CI trust
+         * @description CI credentials can sign builds, so reads need ``ci.manage`` too.
+         */
+        put: operations["v1_apps_enforcement_ci_trust_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/organizations/{organization_id}/apps/{app_id}/enforcement/ci/trust/{id}/reset-pin/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reset a CI trust's pinned GitHub repository ids (admin only)
+         * @description Scope admin views to an organization and application from URL path kwargs.
+         */
+        post: operations["v1_admin_organizations_apps_enforcement_ci_trust_reset_pin_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/apps/{app_id}/enforcement/ci/trust/{id}/reset-pin/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reset a CI trust's pinned GitHub repository ids
+         * @description CI credentials can sign builds, so reads need ``ci.manage`` too.
+         */
+        post: operations["v1_apps_enforcement_ci_trust_reset_pin_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/organizations/{organization_id}/apps/{app_id}/enforcement/ci/keys/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List app CI keys (admin only)
+         * @description Scope admin views to an organization and application from URL path kwargs.
+         */
+        get: operations["v1_admin_organizations_apps_enforcement_ci_keys_list"];
+        put?: never;
+        /**
+         * Create an app CI key (admin only)
+         * @description Scope admin views to an organization and application from URL path kwargs.
+         */
+        post: operations["v1_admin_organizations_apps_enforcement_ci_keys_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/apps/{app_id}/enforcement/ci/keys/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List app CI keys
+         * @description CI credentials can sign builds, so reads need ``ci.manage`` too.
+         */
+        get: operations["v1_apps_enforcement_ci_keys_list"];
+        put?: never;
+        /**
+         * Create an app CI key
+         * @description CI credentials can sign builds, so reads need ``ci.manage`` too.
+         */
+        post: operations["v1_apps_enforcement_ci_keys_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/organizations/{organization_id}/apps/{app_id}/enforcement/ci/keys/query/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Query app CI keys (admin only)
+         * @description Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `created_at` (datetime), `name` (string), `prefix` (string), `revoked_at` (datetime). Optional `ordering` is one of `name`, `prefix`, `created_at`, `revoked_at`, with an optional leading `-`.
+         */
+        post: operations["v1_admin_organizations_apps_enforcement_ci_keys_query_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/apps/{app_id}/enforcement/ci/keys/query/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Query app CI keys
+         * @description Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `created_at` (datetime), `name` (string), `prefix` (string), `revoked_at` (datetime). Optional `ordering` is one of `name`, `prefix`, `created_at`, `revoked_at`, with an optional leading `-`.
+         */
+        post: operations["v1_apps_enforcement_ci_keys_query_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/organizations/{organization_id}/apps/{app_id}/enforcement/ci/keys/{id}/revoke/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Revoke an app CI key (admin only)
+         * @description Scope admin views to an organization and application from URL path kwargs.
+         */
+        post: operations["v1_admin_organizations_apps_enforcement_ci_keys_revoke_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/apps/{app_id}/enforcement/ci/keys/{id}/revoke/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Revoke an app CI key
+         * @description CI credentials can sign builds, so reads need ``ci.manage`` too.
+         */
+        post: operations["v1_apps_enforcement_ci_keys_revoke_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/organizations/{organization_id}/apps/{app_id}/builds/{id}/enforcement/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get a build's enforcement snapshot (admin only)
+         * @description Scope admin views to an organization and application from URL path kwargs.
+         */
+        get: operations["v1_admin_organizations_apps_builds_enforcement_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/apps/{app_id}/builds/{id}/enforcement/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get a build's enforcement snapshot
+         * @description User-scoped access: 404 for non-members, 403 when the role lacks the needed capability.
+         */
+        get: operations["v1_apps_builds_enforcement_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/organizations/{organization_id}/apps/{app_id}/builds/{id}/revoke/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Revoke a registered build (admin only)
+         * @description Scope admin views to an organization and application from URL path kwargs.
+         */
+        post: operations["v1_admin_organizations_apps_builds_revoke_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/apps/{app_id}/builds/{id}/revoke/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Revoke a registered build
+         * @description User-scoped access: 404 for non-members, 403 when the role lacks the needed capability.
+         */
+        post: operations["v1_apps_builds_revoke_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ci/builds/prepare/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Prepare a CI build: resolve its policy and sign its runtime manifest */
+        post: operations["v1_ci_builds_prepare_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ci/builds/{id}/finalize/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Finalize a CI build: sign the digest of the checksum manifest CI built
+         * @description A route on one build (``<uuid:pk>``). The build's app is the app the CI credential must be trusted for.
+         */
+        post: operations["v1_ci_builds_finalize_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ci/builds/{id}/register/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Register a finalized CI build with its pushed image digests
+         * @description A route on one build (``<uuid:pk>``). The build's app is the app the CI credential must be trusted for.
+         */
+        post: operations["v1_ci_builds_register_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ci/builds/{id}/abandon/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Abandon a prepared or finalized CI build
+         * @description A route on one build (``<uuid:pk>``). The build's app is the app the CI credential must be trusted for.
+         */
+        post: operations["v1_ci_builds_abandon_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/payments/checkout/": {
@@ -8224,6 +9093,10 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        AbandonBuildRequestRequest: {
+            /** @default  */
+            reason: string;
+        };
         /**
          * @description * `standard` - Standard
          *     * `express` - Express
@@ -8263,6 +9136,11 @@ export interface components {
             timeout: number;
             allow_credentials?: unknown;
         };
+        /**
+         * @description * `sha256` - sha256
+         * @enum {string}
+         */
+        AlgorithmEnum: "sha256";
         AllStatistics: {
             weekly: components["schemas"]["Statistics"];
             monthly: components["schemas"]["Statistics"];
@@ -8328,6 +9206,64 @@ export interface components {
              *     * `public` - Public (open registration)
              */
             registration_mode?: components["schemas"]["RegistrationModeEnum"];
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly updated_at: string;
+        };
+        /** @description A CI key without its secret. The hash is never serialized. */
+        AppCIKey: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly name: string;
+            readonly prefix: string;
+            readonly scopes: unknown;
+            readonly allowed_channels: unknown;
+            readonly created_by: number | null;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly last_used_at: string | null;
+            /** Format: date-time */
+            readonly revoked_at: string | null;
+            readonly revoked_by: number | null;
+        };
+        AppCIKeyCreateRequest: {
+            /** @default  */
+            name: string;
+            scopes: string[];
+            allowed_channels: string[];
+        };
+        /** @description A CI key without its secret. The hash is never serialized. */
+        AppCIKeyCreated: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly name: string;
+            readonly prefix: string;
+            readonly scopes: unknown;
+            readonly allowed_channels: unknown;
+            readonly created_by: number | null;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly last_used_at: string | null;
+            /** Format: date-time */
+            readonly revoked_at: string | null;
+            readonly revoked_by: number | null;
+            /** @description The full CI key. Shown only in this response. */
+            readonly key: string;
+        };
+        AppCITrust: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            readonly repository: string;
+            readonly repository_full_name: string;
+            readonly allowed_refs: unknown;
+            readonly allowed_workflows: unknown;
+            readonly allowed_channels: unknown;
+            readonly pinned_repository_id: string | null;
+            readonly pinned_repository_owner_id: string | null;
             /** Format: date-time */
             readonly created_at: string;
             /** Format: date-time */
@@ -8465,6 +9401,35 @@ export interface components {
              */
             registration_mode?: components["schemas"]["RegistrationModeEnum"];
         };
+        /** @description Public view of a signing key. The private key is never serialized. */
+        AppSigningKey: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly kid: string;
+            readonly status: components["schemas"]["AppSigningKeyStatusEnum"];
+            readonly public_key: string;
+            readonly certificate: unknown;
+            readonly certificate_signature: string;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly updated_at: string;
+            /** Format: date-time */
+            readonly retired_at: string | null;
+            /** Format: date-time */
+            readonly revoked_at: string | null;
+            readonly revoked_reason: string;
+        };
+        AppSigningKeyRevokeRequest: {
+            reason: string;
+        };
+        /**
+         * @description * `active` - active
+         *     * `retired` - retired
+         *     * `revoked` - revoked
+         * @enum {string}
+         */
+        AppSigningKeyStatusEnum: "active" | "retired" | "revoked";
         AppSubscription: {
             /** Format: uuid */
             readonly id: string;
@@ -9109,21 +10074,49 @@ export interface components {
             readonly updated_at: string;
             download_links?: string[];
             checksum: string;
+            readonly status: components["schemas"]["BuildStatusEnum"];
+            readonly distribution: string | null;
+            readonly architecture: string;
+            readonly image_repository: string;
+            readonly image_digest: string | null;
+            readonly image_index_digest: string;
+            readonly auth_method: string;
+            readonly source_repository: string;
+            readonly source_ref: string;
+            readonly source_sha: string;
+            readonly workflow: string;
+            readonly run_id: string;
+            /** Format: uuid */
+            readonly promoted_from: string | null;
+            /** Format: date-time */
+            readonly revoked_at: string | null;
+            readonly revoked_by: number | null;
+            readonly revoked_reason: string;
         };
-        /** @description Serializer for bulk build promotion response */
-        BuildPromotionByVersionResponse: {
-            version_number: string;
-            promoted: components["schemas"]["BuildPromotionResult"][];
-            skipped: {
-                [key: string]: string;
-            }[];
+        /** @description What LokSTEP applied to a build and signed. Carries the public key id only, never key material. */
+        BuildEnforcementSnapshot: {
+            /** Format: uuid */
+            readonly build_id: string;
+            readonly schema_version: number;
+            readonly resolved_settings: unknown;
+            readonly ci_settings: unknown;
+            readonly contributing_nodes: unknown;
+            readonly runtime_manifest: string;
+            readonly runtime_manifest_sha256: string;
+            readonly checksum_manifest_sha256: string;
+            readonly kid: string;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly finalized_at: string | null;
         };
-        /** @description Serializer for individual build promotion result */
-        BuildPromotionResult: {
-            original_build: components["schemas"]["Build"];
-            promoted_build: components["schemas"]["Build"];
-            from_track: string;
-            to_track: string;
+        /** @description Provenance reported by CI. Recorded for CI key builds only; OIDC builds take it from the token's claims. */
+        BuildMetadataRequest: {
+            source_repository?: string;
+            source_ref?: string;
+            source_sha?: string;
+            workflow?: string;
+            run_id?: string;
         };
         BuildRequest: {
             /** Format: uuid */
@@ -9141,6 +10134,15 @@ export interface components {
             /** Format: uri */
             link?: string | null;
         };
+        /**
+         * @description * `prepared` - Prepared
+         *     * `finalized` - Finalized
+         *     * `registered` - Registered
+         *     * `abandoned` - Abandoned
+         *     * `revoked` - Revoked
+         * @enum {string}
+         */
+        BuildStatusEnum: "prepared" | "finalized" | "registered" | "abandoned" | "revoked";
         BuildVersionCompatibility: {
             /** @default  */
             server_version: string;
@@ -9157,6 +10159,58 @@ export interface components {
             builds: components["schemas"]["Build"][];
             compatible_builds: components["schemas"]["CompatibilityObj"][];
         };
+        /** @description The build record returned by ``register``. */
+        CIBuild: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            readonly app: string;
+            readonly version_number: string;
+            readonly track: components["schemas"]["TrackEnum"];
+            readonly platform: components["schemas"]["PlatformEnum"];
+            readonly distribution: string | null;
+            readonly architecture: string;
+            readonly component: components["schemas"]["ComponentEnum"];
+            readonly status: components["schemas"]["BuildStatusEnum"];
+            readonly checksum: string;
+            readonly image_repository: string;
+            readonly image_digest: string | null;
+            readonly image_index_digest: string;
+            /** Format: uri */
+            readonly release_link: string;
+            readonly release_notes: string;
+            readonly download_links: unknown;
+            readonly auth_method: string;
+            readonly source_repository: string;
+            readonly source_ref: string;
+            readonly source_sha: string;
+            readonly workflow: string;
+            readonly run_id: string;
+            /** Format: uuid */
+            readonly promoted_from: string | null;
+            /** Format: date-time */
+            readonly released_at: string;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        CITrustEntryRequest: {
+            /**
+             * Format: uuid
+             * @description An AppGitHubRepository linked to this app.
+             */
+            repository: string;
+            /** @description Ref globs such as refs/tags/v* or refs/heads/main. At least one. */
+            allowed_refs: string[];
+            /** @description Workflow paths: .github/workflows/<file> in this repository, or <owner>/<repo>/.github/workflows/<file>[@<ref glob>]. Empty allows any workflow. */
+            allowed_workflows?: string[];
+            allowed_channels: string[];
+        };
+        CITrustResponse: {
+            trusts: components["schemas"]["AppCITrust"][];
+        };
+        CITrustUpdateRequest: {
+            trusts: components["schemas"]["CITrustEntryRequest"][];
+        };
         /**
          * @description * `finance` - Finance
          *     * `health` - Health
@@ -9172,6 +10226,13 @@ export interface components {
          * @enum {string}
          */
         CategoryEnum: "finance" | "health" | "productivity" | "developer_tools" | "education" | "communication" | "entertainment" | "commerce" | "security" | "business" | "other";
+        /**
+         * @description * `stable` - stable
+         *     * `beta` - beta
+         *     * `dev` - dev
+         * @enum {string}
+         */
+        ChannelEnum: "stable" | "beta" | "dev";
         /**
          * @description * `slack` - Slack
          *     * `discord` - Discord
@@ -9191,12 +10252,6 @@ export interface components {
             checkout_url: string;
             session_id: string;
         };
-        /**
-         * @description * `strict` - Strict (enforce build checksum)
-         *     * `allow_any` - Allow any build (skip checksum validation)
-         * @enum {string}
-         */
-        ChecksumPolicyEnum: "strict" | "allow_any";
         CompatibilityObj: {
             /** Format: uuid */
             client_build: string;
@@ -9241,6 +10296,11 @@ export interface components {
         DisableTwoFAResponse: {
             message: string;
         };
+        /**
+         * @description * `docker` - docker
+         * @enum {string}
+         */
+        DistributionEnum: "docker";
         EmailVerificationConfirmRequest: {
             token: string;
         };
@@ -9260,6 +10320,16 @@ export interface components {
             update: boolean;
             delete: boolean;
         };
+        /**
+         * @description * `LICENSE_INVALID` - LICENSE_INVALID
+         *     * `LICENSE_REVOKED` - LICENSE_REVOKED
+         *     * `BUILD_IDENTITY_INVALID` - BUILD_IDENTITY_INVALID
+         *     * `BUILD_REVOKED` - BUILD_REVOKED
+         *     * `ACTIVATION_LIMIT_REACHED` - ACTIVATION_LIMIT_REACHED
+         *     * `DEV_MODE_LICENSE_REQUIRED` - DEV_MODE_LICENSE_REQUIRED
+         * @enum {string}
+         */
+        ErrorEnum: "LICENSE_INVALID" | "LICENSE_REVOKED" | "BUILD_IDENTITY_INVALID" | "BUILD_REVOKED" | "ACTIVATION_LIMIT_REACHED" | "DEV_MODE_LICENSE_REQUIRED";
         ErrorResponse: {
             error: string;
         };
@@ -9501,6 +10571,22 @@ export interface components {
          * @enum {string}
          */
         FilterTypeEnum: "starts_with" | "includes" | "ends_with" | "equals" | "greater_than" | "greater_than_or_equal_to" | "less_than" | "less_than_or_equal_to";
+        /** @description CI builds ``checksums.json`` (schema 2) itself and sends only its digest; LokSTEP signs a statement naming it. */
+        FinalizeBuildRequestRequest: {
+            algorithm: components["schemas"]["AlgorithmEnum"];
+            /** @description SHA-256 of the exact checksums.json bytes written into the image. */
+            checksum_manifest_sha256: string;
+            /** @description Number of entries in checksums.json's files. At least 1 when integrity is required. */
+            file_count: number;
+            /** @description SHA-256 of the exact runtime-manifest.json bytes in the image. */
+            runtime_manifest_sha256: string;
+        };
+        FinalizeBuildResponse: {
+            /** @description Write as checksums.json.sig. Signs canonicalize() of the checksum digest statement. */
+            checksum_manifest_sig: components["schemas"]["SignatureEnvelope"];
+            /** @description The checksums.json SHA-256 LokSTEP signed; recorded as the build checksum. */
+            checksum_manifest_sha256: string;
+        };
         GitHubAppInfo: {
             configured: boolean;
             install_url: string;
@@ -9758,7 +10844,6 @@ export interface components {
             /** Format: date-time */
             expires_at?: string | null;
             max_activations?: number | null;
-            checksum_policy?: (components["schemas"]["ChecksumPolicyEnum"] | components["schemas"]["NullEnum"]) | null;
             note?: string;
             /** @default true */
             send_email: boolean;
@@ -9782,9 +10867,6 @@ export interface components {
             note?: string;
             /** Format: int64 */
             max_activations?: number | null;
-            readonly effective_max_activations: number;
-            checksum_policy?: (components["schemas"]["ChecksumPolicyEnum"] | components["schemas"]["BlankEnum"] | components["schemas"]["NullEnum"]) | null;
-            readonly effective_checksum_policy: string;
             is_active?: boolean;
             /** Format: date-time */
             readonly created_at: string;
@@ -9804,7 +10886,6 @@ export interface components {
             note?: string;
             /** Format: int64 */
             max_activations?: number | null;
-            checksum_policy?: (components["schemas"]["ChecksumPolicyEnum"] | components["schemas"]["BlankEnum"] | components["schemas"]["NullEnum"]) | null;
             is_active?: boolean;
             /** Format: date-time */
             expires_at?: string | null;
@@ -9816,14 +10897,12 @@ export interface components {
             readonly id: string;
             /** Format: uuid */
             readonly app: string;
-            max_activations?: number;
             expiration_policy?: components["schemas"]["ExpirationPolicyEnum"];
             /**
              * Format: int64
              * @description Used when expiration_policy is fixed_days.
              */
             default_expiration_days?: number | null;
-            checksum_policy?: components["schemas"]["ChecksumPolicyEnum"];
             /** @description Let signed-in users start one self-service free trial license for this application. */
             allow_free_trial?: boolean;
             trial_days?: number;
@@ -9834,14 +10913,12 @@ export interface components {
             readonly updated_at: string;
         };
         LicenseRulesRequest: {
-            max_activations?: number;
             expiration_policy?: components["schemas"]["ExpirationPolicyEnum"];
             /**
              * Format: int64
              * @description Used when expiration_policy is fixed_days.
              */
             default_expiration_days?: number | null;
-            checksum_policy?: components["schemas"]["ChecksumPolicyEnum"];
             /** @description Let signed-in users start one self-service free trial license for this application. */
             allow_free_trial?: boolean;
             trial_days?: number;
@@ -9860,6 +10937,26 @@ export interface components {
          * @enum {string}
          */
         LicenseTypeEnum: "paid" | "trial" | "complimentary" | "beta" | "development";
+        /**
+         * @description Admin view of a validation call. The license appears only as its last four characters.
+         *
+         *     A plain Serializer on purpose: ``core`` expands related objects in every ModelSerializer, and the expansion of
+         *     ``activation`` would include its license, whose primary key is the full key.
+         */
+        LicenseValidationEvent: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: date-time */
+            readonly at: string;
+            readonly outcome: string;
+            readonly license_last4: string;
+            /** Format: uuid */
+            readonly build: string | null;
+            readonly activation: number | null;
+            readonly installation_id: string;
+            readonly dev_mode: boolean;
+            readonly ip: string | null;
+        };
         ListFilterItemRequest: {
             value: unknown;
             filter_type: components["schemas"]["FilterTypeEnum"];
@@ -10391,6 +11488,21 @@ export interface components {
          * @enum {string}
          */
         OutcomeEnum: "success" | "failed";
+        PaginatedAppCIKeyList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["AppCIKey"][];
+        };
         PaginatedAppList: {
             /** @example 123 */
             count: number;
@@ -10465,6 +11577,21 @@ export interface components {
              */
             previous?: string | null;
             results: components["schemas"]["AppPaymentSettings"][];
+        };
+        PaginatedAppSigningKeyList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["AppSigningKey"][];
         };
         PaginatedAppSubscriptionList: {
             /** @example 123 */
@@ -10781,6 +11908,21 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["LicenseKey"][];
         };
+        PaginatedLicenseValidationEventList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["LicenseValidationEvent"][];
+        };
         PaginatedModuleList: {
             /** @example 123 */
             count: number;
@@ -10975,6 +12117,36 @@ export interface components {
              */
             previous?: string | null;
             results: components["schemas"]["PaymentSubscription"][];
+        };
+        PaginatedPolicyNodeList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["PolicyNode"][];
+        };
+        PaginatedPolicyRevisionList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["PolicyRevision"][];
         };
         PaginatedPublicAppList: {
             /** @example 123 */
@@ -11446,11 +12618,6 @@ export interface components {
             /** @description Replace the stored token. Stored encrypted and never returned. */
             token?: string;
         };
-        PatchedLicenseKeyAndChecksumValidateRequest: {
-            license_key?: string;
-            machine_id?: string;
-            build_checksum?: string;
-        };
         PatchedLicenseKeyRequest: {
             /** Format: uuid */
             app?: string;
@@ -11461,7 +12628,6 @@ export interface components {
             note?: string;
             /** Format: int64 */
             max_activations?: number | null;
-            checksum_policy?: (components["schemas"]["ChecksumPolicyEnum"] | components["schemas"]["BlankEnum"] | components["schemas"]["NullEnum"]) | null;
             is_active?: boolean;
             /** Format: date-time */
             expires_at?: string | null;
@@ -11469,14 +12635,12 @@ export interface components {
             last_validated?: string | null;
         };
         PatchedLicenseRulesRequest: {
-            max_activations?: number;
             expiration_policy?: components["schemas"]["ExpirationPolicyEnum"];
             /**
              * Format: int64
              * @description Used when expiration_policy is fixed_days.
              */
             default_expiration_days?: number | null;
-            checksum_policy?: components["schemas"]["ChecksumPolicyEnum"];
             /** @description Let signed-in users start one self-service free trial license for this application. */
             allow_free_trial?: boolean;
             trial_days?: number;
@@ -11587,6 +12751,9 @@ export interface components {
             amount?: string;
             currency?: string;
             payment_status?: components["schemas"]["PaymentStatusEnum"];
+        };
+        PatchedPolicyNodeUpdateRequest: {
+            settings?: components["schemas"]["PolicySettingsRequest"];
         };
         PatchedPublicNewsletterTokenRequest: {
             token?: string;
@@ -11874,15 +13041,89 @@ export interface components {
          *     * `android` - Android
          *     * `ios` - iOS
          *     * `docker` - Docker
+         *     * `linux` - Linux
          * @enum {string}
          */
-        PlatformEnum: "macos_silicon" | "macos_intel" | "windows" | "linux_arch" | "linux_deb" | "web" | "android" | "ios" | "docker";
+        PlatformEnum: "macos_silicon" | "macos_intel" | "windows" | "linux_arch" | "linux_deb" | "web" | "android" | "ios" | "docker" | "linux";
+        PolicyNode: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly channel: (components["schemas"]["ChannelEnum"] | components["schemas"]["NullEnum"]) | null;
+            readonly distribution: (components["schemas"]["DistributionEnum"] | components["schemas"]["NullEnum"]) | null;
+            readonly version: string | null;
+            readonly settings: {
+                [key: string]: unknown;
+            };
+            readonly resolved: {
+                [key: string]: unknown;
+            };
+            readonly revision: number;
+        };
+        PolicyNodeCreateRequest: {
+            channel: string;
+            distribution?: string | null;
+            version?: string | null;
+            settings?: components["schemas"]["PolicySettingsRequest"];
+        };
+        PolicyNodeListResponse: {
+            nodes: components["schemas"]["PolicyNode"][];
+        };
+        PolicyRevision: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            readonly node_id: string;
+            readonly scope_key: string;
+            readonly revision: number;
+            readonly previous: unknown;
+            readonly new: unknown;
+            /** Format: email */
+            readonly changed_by: string | null;
+            /** Format: date-time */
+            readonly changed_at: string;
+        };
+        /** @description Writable settings; every field is optional and null means "inherit". */
+        PolicySettingsRequest: {
+            licensing_required?: boolean | null;
+            integrity_required?: boolean | null;
+            update_check_enabled?: boolean | null;
+            update_check_on_startup?: boolean | null;
+            license_grace_hours?: number | null;
+            require_oidc?: boolean | null;
+            require_promotion?: boolean | null;
+            max_activations?: number | null;
+        };
         Pre2FALoginResponse: {
             session_id: string;
             requires_2fa: boolean;
             totp_enabled: boolean;
             passkey_enabled: boolean;
             backup_codes_available: boolean;
+        };
+        PrepareBuildRequestRequest: {
+            /** Format: uuid */
+            app_id: string;
+            version: string;
+            channel: components["schemas"]["ChannelEnum"];
+            distribution: components["schemas"]["DistributionEnum"];
+            platform: components["schemas"]["PlatformEnum"];
+            architecture: string;
+            component: components["schemas"]["ComponentEnum"];
+            /** Format: uuid */
+            promoted_from?: string | null;
+            metadata?: components["schemas"]["BuildMetadataRequest"];
+        };
+        PrepareBuildResponse: {
+            /** Format: uuid */
+            build_id: string;
+            /** @description Write canonicalize(runtime_manifest) as runtime-manifest.json. */
+            runtime_manifest: {
+                [key: string]: unknown;
+            };
+            /** @description Write as runtime-manifest.json.sig. */
+            runtime_manifest_sig: components["schemas"]["SignatureEnvelope"];
+            /** @description SHA-256 of the canonical runtime manifest bytes. */
+            runtime_manifest_sha256: string;
         };
         /**
          * @description * `low` - Low
@@ -11914,6 +13155,22 @@ export interface components {
             payment: components["schemas"]["Payment"];
             refund: components["schemas"]["Refund"];
             message: string;
+        };
+        PromoteBuildRequestRequest: {
+            /** Format: uuid */
+            build_id: string;
+            /** @description One of `stable`, `beta` or `dev`; it must be above the source's. */
+            target_channel: string;
+        };
+        PromoteBuildResponse: {
+            workflow: string;
+            inputs: components["schemas"]["PromotionInputs"];
+        };
+        PromotionInputs: {
+            tag: string;
+            channel: string;
+            /** Format: uuid */
+            promoted_from: string;
         };
         /**
          * @description * `github` - GitHub
@@ -12047,6 +13304,16 @@ export interface components {
          * @enum {string}
          */
         RefundStatusEnum: "pending" | "succeeded" | "failed" | "cancelled";
+        RegisterBuildRequestRequest: {
+            image_repository: string;
+            image_digest: string;
+            image_index_digest?: string | null;
+            /** Format: uri */
+            release_link: string;
+            /** @default  */
+            release_notes: string;
+            download_links?: string[];
+        };
         /** @description Registration payload. ``app`` and ``invitation_token`` only feed the registration gate and are never stored. */
         RegisterUserRequest: {
             password: string;
@@ -12101,6 +13368,25 @@ export interface components {
          * @enum {string}
          */
         RequestStatusEnum: "open" | "under_review" | "planned" | "in_progress" | "delivered" | "closed" | "rejected" | "canceled";
+        ResolveContributing: {
+            node_id: string;
+            revision: number;
+        };
+        ResolveGroups: {
+            frozen: string[];
+            ci: string[];
+            live: string[];
+        };
+        ResolvedPolicyResponse: {
+            settings: {
+                [key: string]: unknown;
+            };
+            contributing: components["schemas"]["ResolveContributing"][];
+            groups: components["schemas"]["ResolveGroups"];
+        };
+        RevokeBuildRequestRequest: {
+            reason: string;
+        };
         /**
          * @description * `markdown` - Markdown
          *     * `html` - HTML
@@ -12115,6 +13401,60 @@ export interface components {
          * @enum {string}
          */
         Role8eaEnum: "admin" | "developer" | "beta_tester" | "user";
+        RuntimeLatestBuild: {
+            /** Format: uuid */
+            build_id: string;
+            version: string;
+            /** Format: uri */
+            release_link: string;
+            /** Format: date-time */
+            released_at: string;
+        };
+        /** @description Documentation only. The unsigned ``LICENSE_INVALID`` answer carries ``payload`` alone (see the service). */
+        RuntimeLicenseEnvelope: {
+            payload: components["schemas"]["RuntimeLicensePayload"];
+            schema_version?: number;
+            kid?: string;
+            alg?: string;
+            signature?: string;
+            certificate?: {
+                [key: string]: unknown;
+            };
+            certificate_signature?: string;
+        };
+        /** @description Documentation only: the signed payload. Failures carry ``error`` instead of the last two fields. */
+        RuntimeLicensePayload: {
+            valid: boolean;
+            error?: components["schemas"]["ErrorEnum"];
+            /** Format: uuid */
+            app_id: string;
+            /** Format: uuid */
+            build_id: string | null;
+            installation_id: string;
+            nonce: string;
+            /** @description UTC, YYYY-MM-DDTHH:MM:SSZ */
+            issued_at: string;
+            /** @description issued_at + 24h; success only */
+            revalidate_after?: string;
+            /** @description Success only */
+            license_expires_at?: string | null;
+        };
+        RuntimeLicenseValidateRequestRequest: {
+            license_key: string;
+            installation_id: string;
+            /** Format: uuid */
+            build_id?: string | null;
+            runtime_manifest_sha256?: string | null;
+            nonce: string;
+            dev_mode: boolean;
+        };
+        RuntimeVersionCheckRequestRequest: {
+            build_id: string;
+        };
+        RuntimeVersionCheckResponse: {
+            update_available: boolean;
+            latest: components["schemas"]["RuntimeLatestBuild"] | null;
+        };
         ScopedLogEntry: {
             readonly id: number;
             /** Format: date-time */
@@ -12146,6 +13486,17 @@ export interface components {
          * @enum {string}
          */
         ScopedLogEntryScopeEnum: "platform" | "organization" | "application";
+        /** @description The ``.sig`` file content: signature by the app key, plus the app key certificate signed by the root. */
+        SignatureEnvelope: {
+            schema_version: number;
+            kid: string;
+            alg: string;
+            signature: string;
+            certificate: {
+                [key: string]: unknown;
+            };
+            certificate_signature: string;
+        };
         SignedMediaDownload: {
             /** Format: uri */
             url: string;
@@ -15923,6 +17274,13 @@ export interface operations {
                     "application/json": components["schemas"]["Build"];
                 };
             };
+            /** @description `{error: BUILD_IMMUTABLE}`: the build came through the CI build flow */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
         };
     };
     v1_builds_update: {
@@ -15950,6 +17308,13 @@ export interface operations {
                     "application/json": components["schemas"]["Build"];
                 };
             };
+            /** @description `{error: BUILD_IMMUTABLE}`: the build came through the CI build flow */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
         };
     };
     v1_builds_destroy: {
@@ -15970,6 +17335,13 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Build"];
                 };
+            };
+            /** @description `{error: BUILD_IMMUTABLE}`: the build came through the CI build flow */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -15998,6 +17370,13 @@ export interface operations {
                     "application/json": components["schemas"]["Build"];
                 };
             };
+            /** @description `{error: BUILD_IMMUTABLE}`: the build came through the CI build flow */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
         };
     };
     v1_github_builds_create: {
@@ -16025,58 +17404,96 @@ export interface operations {
             };
         };
     };
-    v1_license_validate_partial_update: {
+    v1_runtime_license_validate_create: {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
-                "application/json": components["schemas"]["PatchedLicenseKeyAndChecksumValidateRequest"];
-                "application/x-www-form-urlencoded": components["schemas"]["PatchedLicenseKeyAndChecksumValidateRequest"];
-                "multipart/form-data": components["schemas"]["PatchedLicenseKeyAndChecksumValidateRequest"];
+                "application/json": components["schemas"]["RuntimeLicenseValidateRequestRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["RuntimeLicenseValidateRequestRequest"];
+                "multipart/form-data": components["schemas"]["RuntimeLicenseValidateRequestRequest"];
             };
         };
         responses: {
-            /** @description License Validated */
-            204: {
+            /** @description Signed `valid: true` */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["RuntimeLicenseEnvelope"];
+                };
             };
-            /** @description Invalid build checksum */
+            /** @description Signed `BUILD_IDENTITY_INVALID`, or an unsigned `{error: validation_error}` */
             400: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["RuntimeLicenseEnvelope"];
+                };
             };
-            /** @description License is not valid (unknown, inactive, expired, or activation limit) */
+            /** @description Signed `valid: false` */
             403: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["RuntimeLicenseEnvelope"];
+                };
             };
         };
     };
-    v1_builds_version_upgrade_check_create: {
+    v1_apps_license_validation_events_list: {
         parameters: {
-            query?: never;
+            query?: {
+                build?: string;
+                /** @description Last four characters of the key */
+                license_last4?: string;
+                /** @description VALID or an error code */
+                outcome?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+            };
             header?: never;
-            path?: never;
+            path: {
+                app_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedLicenseValidationEventList"];
+                };
+            };
+        };
+    };
+    v1_apps_license_validation_events_query_create: {
+        parameters: {
+            query?: {
+                /** @description A page number within the paginated result set. */
+                page?: number;
+            };
+            header?: never;
+            path: {
+                app_id: string;
+            };
             cookie?: never;
         };
         requestBody?: {
             content: {
-                "application/json": {
-                    server_checksum: string;
-                    client_checksum: string;
-                    license_key?: string | null;
-                };
+                "application/json": components["schemas"]["ListQueryRequestRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ListQueryRequestRequest"];
+                "multipart/form-data": components["schemas"]["ListQueryRequestRequest"];
             };
         };
         responses: {
@@ -16085,8 +17502,40 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["BuildVersionCompatibilityResponse"];
+                    "application/json": components["schemas"]["PaginatedLicenseValidationEventList"];
                 };
+            };
+        };
+    };
+    v1_runtime_versions_check_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RuntimeVersionCheckRequestRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["RuntimeVersionCheckRequestRequest"];
+                "multipart/form-data": components["schemas"]["RuntimeVersionCheckRequestRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RuntimeVersionCheckResponse"];
+                };
+            };
+            /** @description `{error: BUILD_IDENTITY_INVALID}` */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -16346,6 +17795,67 @@ export interface operations {
             };
         };
     };
+    v1_admin_organizations_apps_license_validation_events_list: {
+        parameters: {
+            query?: {
+                build?: string;
+                /** @description Last four characters of the key */
+                license_last4?: string;
+                /** @description VALID or an error code */
+                outcome?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+            };
+            header?: never;
+            path: {
+                app_id: string;
+                organization_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedLicenseValidationEventList"];
+                };
+            };
+        };
+    };
+    v1_admin_organizations_apps_license_validation_events_query_create: {
+        parameters: {
+            query?: {
+                /** @description A page number within the paginated result set. */
+                page?: number;
+            };
+            header?: never;
+            path: {
+                app_id: string;
+                organization_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ListQueryRequestRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ListQueryRequestRequest"];
+                "multipart/form-data": components["schemas"]["ListQueryRequestRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedLicenseValidationEventList"];
+                };
+            };
+        };
+    };
     v1_admin_organizations_apps_licenses_query_create: {
         parameters: {
             query?: {
@@ -16516,34 +18026,6 @@ export interface operations {
             };
         };
     };
-    v1_admin_organizations_apps_builds_promote_version_create: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                app_id: string;
-                organization_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["BuildRequest"];
-                "application/x-www-form-urlencoded": components["schemas"]["BuildRequest"];
-                "multipart/form-data": components["schemas"]["BuildRequest"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BuildPromotionByVersionResponse"];
-                };
-            };
-        };
-    };
     v1_admin_organizations_apps_builds_promote_create: {
         parameters: {
             query?: never;
@@ -16556,9 +18038,9 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["BuildRequest"];
-                "application/x-www-form-urlencoded": components["schemas"]["BuildRequest"];
-                "multipart/form-data": components["schemas"]["BuildRequest"];
+                "application/json": components["schemas"]["PromoteBuildRequestRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PromoteBuildRequestRequest"];
+                "multipart/form-data": components["schemas"]["PromoteBuildRequestRequest"];
             };
         };
         responses: {
@@ -16567,7 +18049,34 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Build"];
+                    "application/json": components["schemas"]["PromoteBuildResponse"];
+                };
+            };
+        };
+    };
+    v1_apps_builds_promote_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                app_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PromoteBuildRequestRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PromoteBuildRequestRequest"];
+                "multipart/form-data": components["schemas"]["PromoteBuildRequestRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PromoteBuildResponse"];
                 };
             };
         };
@@ -16577,6 +18086,8 @@ export interface operations {
             query?: {
                 /** @description A page number within the paginated result set. */
                 page?: number;
+                /** @description prepared, finalized, registered, abandoned or revoked */
+                status?: string;
             };
             header?: never;
             path: {
@@ -16649,6 +18160,13 @@ export interface operations {
                     "application/json": components["schemas"]["Build"];
                 };
             };
+            /** @description `{error: BUILD_IMMUTABLE}`: the build came through the CI build flow */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
         };
     };
     v1_admin_organizations_apps_builds_update: {
@@ -16678,6 +18196,13 @@ export interface operations {
                     "application/json": components["schemas"]["Build"];
                 };
             };
+            /** @description `{error: BUILD_IMMUTABLE}`: the build came through the CI build flow */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
         };
     };
     v1_admin_organizations_apps_builds_destroy: {
@@ -16700,6 +18225,13 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Build"];
                 };
+            };
+            /** @description `{error: BUILD_IMMUTABLE}`: the build came through the CI build flow */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -16729,6 +18261,13 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Build"];
                 };
+            };
+            /** @description `{error: BUILD_IMMUTABLE}`: the build came through the CI build flow */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -16828,6 +18367,1410 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["BuildVersionCompatibility"];
                 };
+            };
+        };
+    };
+    v1_admin_organizations_apps_enforcement_policy_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                app_id: string;
+                organization_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PolicyNodeListResponse"];
+                };
+            };
+        };
+    };
+    v1_admin_organizations_apps_enforcement_policy_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                app_id: string;
+                organization_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PolicyNodeCreateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PolicyNodeCreateRequest"];
+                "multipart/form-data": components["schemas"]["PolicyNodeCreateRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PolicyNode"];
+                };
+            };
+        };
+    };
+    v1_apps_enforcement_policy_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                app_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PolicyNodeListResponse"];
+                };
+            };
+        };
+    };
+    v1_apps_enforcement_policy_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                app_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PolicyNodeCreateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PolicyNodeCreateRequest"];
+                "multipart/form-data": components["schemas"]["PolicyNodeCreateRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PolicyNode"];
+                };
+            };
+        };
+    };
+    v1_admin_organizations_apps_enforcement_policy_query_create: {
+        parameters: {
+            query?: {
+                /** @description A page number within the paginated result set. */
+                page?: number;
+            };
+            header?: never;
+            path: {
+                app_id: string;
+                organization_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ListQueryRequestRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ListQueryRequestRequest"];
+                "multipart/form-data": components["schemas"]["ListQueryRequestRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedPolicyNodeList"];
+                };
+            };
+        };
+    };
+    v1_apps_enforcement_policy_query_create: {
+        parameters: {
+            query?: {
+                /** @description A page number within the paginated result set. */
+                page?: number;
+            };
+            header?: never;
+            path: {
+                app_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ListQueryRequestRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ListQueryRequestRequest"];
+                "multipart/form-data": components["schemas"]["ListQueryRequestRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedPolicyNodeList"];
+                };
+            };
+        };
+    };
+    v1_admin_organizations_apps_enforcement_policy_resolve_retrieve: {
+        parameters: {
+            query: {
+                /** @description stable, beta or dev */
+                channel: string;
+                distribution?: string;
+                version?: string;
+            };
+            header?: never;
+            path: {
+                app_id: string;
+                organization_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResolvedPolicyResponse"];
+                };
+            };
+        };
+    };
+    v1_apps_enforcement_policy_resolve_retrieve: {
+        parameters: {
+            query: {
+                /** @description stable, beta or dev */
+                channel: string;
+                distribution?: string;
+                version?: string;
+            };
+            header?: never;
+            path: {
+                app_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResolvedPolicyResponse"];
+                };
+            };
+        };
+    };
+    v1_admin_organizations_apps_enforcement_policy_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                app_id: string;
+                id: string;
+                organization_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PolicyNode"];
+                };
+            };
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    v1_admin_organizations_apps_enforcement_policy_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                app_id: string;
+                id: string;
+                organization_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedPolicyNodeUpdateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedPolicyNodeUpdateRequest"];
+                "multipart/form-data": components["schemas"]["PatchedPolicyNodeUpdateRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PolicyNode"];
+                };
+            };
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    v1_apps_enforcement_policy_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                app_id: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PolicyNode"];
+                };
+            };
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    v1_apps_enforcement_policy_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                app_id: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedPolicyNodeUpdateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedPolicyNodeUpdateRequest"];
+                "multipart/form-data": components["schemas"]["PatchedPolicyNodeUpdateRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PolicyNode"];
+                };
+            };
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    v1_admin_organizations_apps_enforcement_revisions_list: {
+        parameters: {
+            query?: {
+                /** @description A page number within the paginated result set. */
+                page?: number;
+            };
+            header?: never;
+            path: {
+                app_id: string;
+                organization_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedPolicyRevisionList"];
+                };
+            };
+        };
+    };
+    v1_apps_enforcement_revisions_list: {
+        parameters: {
+            query?: {
+                /** @description A page number within the paginated result set. */
+                page?: number;
+            };
+            header?: never;
+            path: {
+                app_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedPolicyRevisionList"];
+                };
+            };
+        };
+    };
+    v1_admin_organizations_apps_enforcement_revisions_query_create: {
+        parameters: {
+            query?: {
+                /** @description A page number within the paginated result set. */
+                page?: number;
+            };
+            header?: never;
+            path: {
+                app_id: string;
+                organization_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ListQueryRequestRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ListQueryRequestRequest"];
+                "multipart/form-data": components["schemas"]["ListQueryRequestRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedPolicyRevisionList"];
+                };
+            };
+        };
+    };
+    v1_apps_enforcement_revisions_query_create: {
+        parameters: {
+            query?: {
+                /** @description A page number within the paginated result set. */
+                page?: number;
+            };
+            header?: never;
+            path: {
+                app_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ListQueryRequestRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ListQueryRequestRequest"];
+                "multipart/form-data": components["schemas"]["ListQueryRequestRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedPolicyRevisionList"];
+                };
+            };
+        };
+    };
+    v1_admin_organizations_apps_enforcement_signing_keys_list: {
+        parameters: {
+            query?: {
+                /** @description A page number within the paginated result set. */
+                page?: number;
+            };
+            header?: never;
+            path: {
+                app_id: string;
+                organization_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedAppSigningKeyList"];
+                };
+            };
+        };
+    };
+    v1_apps_enforcement_signing_keys_list: {
+        parameters: {
+            query?: {
+                /** @description A page number within the paginated result set. */
+                page?: number;
+            };
+            header?: never;
+            path: {
+                app_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedAppSigningKeyList"];
+                };
+            };
+        };
+    };
+    v1_admin_organizations_apps_enforcement_signing_keys_query_create: {
+        parameters: {
+            query?: {
+                /** @description A page number within the paginated result set. */
+                page?: number;
+            };
+            header?: never;
+            path: {
+                app_id: string;
+                organization_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ListQueryRequestRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ListQueryRequestRequest"];
+                "multipart/form-data": components["schemas"]["ListQueryRequestRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedAppSigningKeyList"];
+                };
+            };
+        };
+    };
+    v1_apps_enforcement_signing_keys_query_create: {
+        parameters: {
+            query?: {
+                /** @description A page number within the paginated result set. */
+                page?: number;
+            };
+            header?: never;
+            path: {
+                app_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ListQueryRequestRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ListQueryRequestRequest"];
+                "multipart/form-data": components["schemas"]["ListQueryRequestRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedAppSigningKeyList"];
+                };
+            };
+        };
+    };
+    v1_admin_organizations_apps_enforcement_signing_keys_rotate_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                app_id: string;
+                organization_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppSigningKey"];
+                };
+            };
+        };
+    };
+    v1_apps_enforcement_signing_keys_rotate_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                app_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppSigningKey"];
+                };
+            };
+        };
+    };
+    v1_admin_organizations_apps_enforcement_signing_keys_revoke_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                app_id: string;
+                id: string;
+                organization_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AppSigningKeyRevokeRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["AppSigningKeyRevokeRequest"];
+                "multipart/form-data": components["schemas"]["AppSigningKeyRevokeRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppSigningKey"];
+                };
+            };
+        };
+    };
+    v1_apps_enforcement_signing_keys_revoke_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                app_id: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AppSigningKeyRevokeRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["AppSigningKeyRevokeRequest"];
+                "multipart/form-data": components["schemas"]["AppSigningKeyRevokeRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppSigningKey"];
+                };
+            };
+        };
+    };
+    v1_admin_organizations_apps_enforcement_ci_trust_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                app_id: string;
+                organization_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CITrustResponse"];
+                };
+            };
+        };
+    };
+    v1_admin_organizations_apps_enforcement_ci_trust_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                app_id: string;
+                organization_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CITrustUpdateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CITrustUpdateRequest"];
+                "multipart/form-data": components["schemas"]["CITrustUpdateRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CITrustResponse"];
+                };
+            };
+        };
+    };
+    v1_apps_enforcement_ci_trust_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                app_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CITrustResponse"];
+                };
+            };
+        };
+    };
+    v1_apps_enforcement_ci_trust_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                app_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CITrustUpdateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CITrustUpdateRequest"];
+                "multipart/form-data": components["schemas"]["CITrustUpdateRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CITrustResponse"];
+                };
+            };
+        };
+    };
+    v1_admin_organizations_apps_enforcement_ci_trust_reset_pin_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                app_id: string;
+                id: string;
+                organization_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppCITrust"];
+                };
+            };
+        };
+    };
+    v1_apps_enforcement_ci_trust_reset_pin_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                app_id: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppCITrust"];
+                };
+            };
+        };
+    };
+    v1_admin_organizations_apps_enforcement_ci_keys_list: {
+        parameters: {
+            query?: {
+                /** @description A page number within the paginated result set. */
+                page?: number;
+            };
+            header?: never;
+            path: {
+                app_id: string;
+                organization_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedAppCIKeyList"];
+                };
+            };
+        };
+    };
+    v1_admin_organizations_apps_enforcement_ci_keys_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                app_id: string;
+                organization_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AppCIKeyCreateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["AppCIKeyCreateRequest"];
+                "multipart/form-data": components["schemas"]["AppCIKeyCreateRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppCIKeyCreated"];
+                };
+            };
+        };
+    };
+    v1_apps_enforcement_ci_keys_list: {
+        parameters: {
+            query?: {
+                /** @description A page number within the paginated result set. */
+                page?: number;
+            };
+            header?: never;
+            path: {
+                app_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedAppCIKeyList"];
+                };
+            };
+        };
+    };
+    v1_apps_enforcement_ci_keys_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                app_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AppCIKeyCreateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["AppCIKeyCreateRequest"];
+                "multipart/form-data": components["schemas"]["AppCIKeyCreateRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppCIKeyCreated"];
+                };
+            };
+        };
+    };
+    v1_admin_organizations_apps_enforcement_ci_keys_query_create: {
+        parameters: {
+            query?: {
+                /** @description A page number within the paginated result set. */
+                page?: number;
+            };
+            header?: never;
+            path: {
+                app_id: string;
+                organization_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ListQueryRequestRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ListQueryRequestRequest"];
+                "multipart/form-data": components["schemas"]["ListQueryRequestRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedAppCIKeyList"];
+                };
+            };
+        };
+    };
+    v1_apps_enforcement_ci_keys_query_create: {
+        parameters: {
+            query?: {
+                /** @description A page number within the paginated result set. */
+                page?: number;
+            };
+            header?: never;
+            path: {
+                app_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ListQueryRequestRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ListQueryRequestRequest"];
+                "multipart/form-data": components["schemas"]["ListQueryRequestRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedAppCIKeyList"];
+                };
+            };
+        };
+    };
+    v1_admin_organizations_apps_enforcement_ci_keys_revoke_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                app_id: string;
+                id: string;
+                organization_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppCIKey"];
+                };
+            };
+        };
+    };
+    v1_apps_enforcement_ci_keys_revoke_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                app_id: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppCIKey"];
+                };
+            };
+        };
+    };
+    v1_admin_organizations_apps_builds_enforcement_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                app_id: string;
+                id: string;
+                organization_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BuildEnforcementSnapshot"];
+                };
+            };
+        };
+    };
+    v1_apps_builds_enforcement_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                app_id: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BuildEnforcementSnapshot"];
+                };
+            };
+        };
+    };
+    v1_admin_organizations_apps_builds_revoke_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                app_id: string;
+                id: string;
+                organization_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RevokeBuildRequestRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["RevokeBuildRequestRequest"];
+                "multipart/form-data": components["schemas"]["RevokeBuildRequestRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Build"];
+                };
+            };
+            /** @description BUILD_STATE_INVALID: only registered builds can be revoked */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    v1_apps_builds_revoke_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                app_id: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RevokeBuildRequestRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["RevokeBuildRequestRequest"];
+                "multipart/form-data": components["schemas"]["RevokeBuildRequestRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Build"];
+                };
+            };
+            /** @description BUILD_STATE_INVALID: only registered builds can be revoked */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    v1_ci_builds_prepare_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PrepareBuildRequestRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PrepareBuildRequestRequest"];
+                "multipart/form-data": components["schemas"]["PrepareBuildRequestRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrepareBuildResponse"];
+                };
+            };
+            /** @description validation_error, BUILD_STATE_INVALID (promotion) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description CI_AUTH_INVALID */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description CI_APP_MISMATCH, CI_SCOPE_MISSING, CI_NOT_ALLOWED_FOR_CHANNEL, CI_IDENTITY_MISMATCH */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description BUILD_STATE_INVALID, DIGEST_ALREADY_REGISTERED, POLICY_RESOLUTION_FAILED */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Throttled */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description SIGNING_FAILED */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    v1_ci_builds_finalize_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FinalizeBuildRequestRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["FinalizeBuildRequestRequest"];
+                "multipart/form-data": components["schemas"]["FinalizeBuildRequestRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FinalizeBuildResponse"];
+                };
+            };
+            /** @description validation_error, BUILD_STATE_INVALID (promotion) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description CI_AUTH_INVALID */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description CI_APP_MISMATCH, CI_SCOPE_MISSING, CI_NOT_ALLOWED_FOR_CHANNEL, CI_IDENTITY_MISMATCH */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description BUILD_STATE_INVALID, DIGEST_ALREADY_REGISTERED, POLICY_RESOLUTION_FAILED */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Throttled */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description SIGNING_FAILED */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    v1_ci_builds_register_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RegisterBuildRequestRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["RegisterBuildRequestRequest"];
+                "multipart/form-data": components["schemas"]["RegisterBuildRequestRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CIBuild"];
+                };
+            };
+            /** @description validation_error, BUILD_STATE_INVALID (promotion) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description CI_AUTH_INVALID */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description CI_APP_MISMATCH, CI_SCOPE_MISSING, CI_NOT_ALLOWED_FOR_CHANNEL, CI_IDENTITY_MISMATCH */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description BUILD_STATE_INVALID, DIGEST_ALREADY_REGISTERED, POLICY_RESOLUTION_FAILED */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Throttled */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description SIGNING_FAILED */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    v1_ci_builds_abandon_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["AbandonBuildRequestRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["AbandonBuildRequestRequest"];
+                "multipart/form-data": components["schemas"]["AbandonBuildRequestRequest"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description validation_error, BUILD_STATE_INVALID (promotion) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description CI_AUTH_INVALID */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description CI_APP_MISMATCH, CI_SCOPE_MISSING, CI_NOT_ALLOWED_FOR_CHANNEL, CI_IDENTITY_MISMATCH */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description BUILD_STATE_INVALID, DIGEST_ALREADY_REGISTERED, POLICY_RESOLUTION_FAILED */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Throttled */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description SIGNING_FAILED */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

@@ -1,0 +1,172 @@
+[
+  {
+    "name": "nested_objects_unsorted_keys",
+    "input": {
+      "b": {
+        "z": 1,
+        "a": [
+          3,
+          {
+            "d": true,
+            "c": null
+          }
+        ]
+      },
+      "a": "x"
+    },
+    "output": "{\"a\":\"x\",\"b\":{\"a\":[3,{\"c\":null,\"d\":true}],\"z\":1}}"
+  },
+  {
+    "name": "array_order_preserved",
+    "input": [
+      3,
+      1,
+      2
+    ],
+    "output": "[3,1,2]"
+  },
+  {
+    "name": "unicode_non_ascii",
+    "input": {
+      "name": "caf\u00e9",
+      "city": "Z\u00fcrich",
+      "jp": "\u65e5\u672c"
+    },
+    "output": "{\"city\":\"Z\u00fcrich\",\"jp\":\"\u65e5\u672c\",\"name\":\"caf\u00e9\"}"
+  },
+  {
+    "name": "unicode_emoji",
+    "input": {
+      "emoji": "\ud83d\ude00\ud83d\ude80"
+    },
+    "output": "{\"emoji\":\"\ud83d\ude00\ud83d\ude80\"}"
+  },
+  {
+    "name": "escape_quote_and_backslash",
+    "input": {
+      "s": "say \"hi\" \\ there"
+    },
+    "output": "{\"s\":\"say \\\"hi\\\" \\\\ there\"}"
+  },
+  {
+    "name": "escape_control_characters",
+    "input": {
+      "s": "\u0001\u001f\n\t\r\b\f\u0000"
+    },
+    "output": "{\"s\":\"\\u0001\\u001f\\n\\t\\r\\b\\f\\u0000\"}"
+  },
+  {
+    "name": "no_escape_for_slash_del_and_line_separator",
+    "input": {
+      "s": "/\u007f\u2028"
+    },
+    "output": "{\"s\":\"/\u007f\u2028\"}"
+  },
+  {
+    "name": "keys_with_escapes_sorted_by_code_unit",
+    "input": {
+      "a\"b": 1,
+      "a\nb": 2
+    },
+    "output": "{\"a\\nb\":2,\"a\\\"b\":1}"
+  },
+  {
+    "name": "keys_sorted_by_utf16_code_units",
+    "input": {
+      "\ue000": 1,
+      "\ud83d\ude00": 2,
+      "a": 3
+    },
+    "output": "{\"a\":3,\"\ud83d\ude00\":2,\"\ue000\":1}"
+  },
+  {
+    "name": "empty_object",
+    "input": {},
+    "output": "{}"
+  },
+  {
+    "name": "empty_array",
+    "input": [],
+    "output": "[]"
+  },
+  {
+    "name": "nested_empty_containers",
+    "input": {
+      "b": [],
+      "a": {}
+    },
+    "output": "{\"a\":{},\"b\":[]}"
+  },
+  {
+    "name": "booleans_and_null",
+    "input": [
+      true,
+      false,
+      null
+    ],
+    "output": "[true,false,null]"
+  },
+  {
+    "name": "object_with_literals",
+    "input": {
+      "t": true,
+      "n": null,
+      "f": false
+    },
+    "output": "{\"f\":false,\"n\":null,\"t\":true}"
+  },
+  {
+    "name": "integers_negative_and_large",
+    "input": [
+      0,
+      -1,
+      42,
+      -9007199254740991,
+      9007199254740991,
+      1234567890123
+    ],
+    "output": "[0,-1,42,-9007199254740991,9007199254740991,1234567890123]"
+  },
+  {
+    "name": "top_level_string",
+    "input": "hello",
+    "output": "\"hello\""
+  },
+  {
+    "name": "top_level_integer",
+    "input": 7,
+    "output": "7"
+  },
+  {
+    "name": "top_level_null",
+    "input": null,
+    "output": "null"
+  },
+  {
+    "name": "certificate_shape",
+    "input": {
+      "schema_version": 1,
+      "root_kid": "root-1",
+      "not_before": "2026-12-21T10:00:00Z",
+      "kid": "app-0123456789abcdef",
+      "app_id": "8b9e0f0a-1c2d-4e5f-8a9b-0c1d2e3f4a5b",
+      "alg": "Ed25519",
+      "public_key": "MCowBQYDK2VwAyEA",
+      "not_after": "2027-12-21T10:00:00Z"
+    },
+    "output": "{\"alg\":\"Ed25519\",\"app_id\":\"8b9e0f0a-1c2d-4e5f-8a9b-0c1d2e3f4a5b\",\"kid\":\"app-0123456789abcdef\",\"not_after\":\"2027-12-21T10:00:00Z\",\"not_before\":\"2026-12-21T10:00:00Z\",\"public_key\":\"MCowBQYDK2VwAyEA\",\"root_kid\":\"root-1\",\"schema_version\":1}"
+  },
+  {
+    "name": "checksum_digest_statement",
+    "input": {
+      "schema_version": 2,
+      "type": "checksum_manifest_digest",
+      "build_id": "59213f19-8e2a-4c1d-9b7e-3f6a0d2c4b81",
+      "algorithm": "sha256",
+      "checksum_manifest_sha256": "3a7bd3e2360a3d29eea436fcfb7e44c735d117c42d1c1835420b6b9942dd4f1b",
+      "runtime_manifest_sha256": "a948904f2f0f479b8f8197694b30184b0d2ed1c1cd2a1ec0fb85d299a192a447"
+    },
+    "output": "{\"algorithm\":\"sha256\",\"build_id\":\"59213f19-8e2a-4c1d-9b7e-3f6a0d2c4b81\",\"checksum_manifest_sha256\":\"3a7bd3e2360a3d29eea436fcfb7e44c735d117c42d1c1835420b6b9942dd4f1b\",\"runtime_manifest_sha256\":\"a948904f2f0f479b8f8197694b30184b0d2ed1c1cd2a1ec0fb85d299a192a447\",\"schema_version\":2,\"type\":\"checksum_manifest_digest\"}",
+    "sha256": "a9b5db40fa9a3782505b07fa0bc588f9a3d5382008d89ddf4633008e7831abca"
+  }
+]

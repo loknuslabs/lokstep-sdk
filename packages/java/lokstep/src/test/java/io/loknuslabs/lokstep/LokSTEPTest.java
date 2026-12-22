@@ -47,7 +47,7 @@ class LokSTEPTest {
       RecordedRequest request = server.takeRequest();
       assertNull(request.getHeader("Authorization"));
       assertTrue(request.getPath().contains("app=" + APP_ID));
-      assertEquals("lokstep-sdk-java/0.3.0", request.getHeader("User-Agent"));
+      assertEquals("lokstep-sdk-java/1.0.0", request.getHeader("User-Agent"));
     }
   }
 
@@ -109,21 +109,20 @@ class LokSTEPTest {
       server.enqueue(json("{\"detail\":\"unavailable\"}").setResponseCode(503));
       server.start();
       try (LokSTEP lokstep =
-          client(server, LokSTEPConfig.builder(APP_ID).retries(2).retryBaseDelayMillis(0))) {
+          client(
+              server,
+              LokSTEPConfig.builder(APP_ID)
+                  .apiKey("lk_prefix.secret")
+                  .retries(2)
+                  .retryBaseDelayMillis(0))) {
         LokSTEPException error =
             assertThrows(
                 LokSTEPException.class,
-                () ->
-                    lokstep
-                        .licensing()
-                        .validate(
-                            new io.loknuslabs.lokstep.generated.model
-                                    .PatchedLicenseKeyAndChecksumValidateRequest()
-                                .licenseKey("00000000-0000-4000-8000-000000000000")));
+                () -> lokstep.licensing().claim("00000000-0000-4000-8000-000000000000"));
         assertEquals(503, error.getStatus());
       }
       assertEquals(1, server.getRequestCount());
-      assertNull(server.takeRequest().getHeader("Authorization"));
+      assertEquals("Api-Key lk_prefix.secret", server.takeRequest().getHeader("Authorization"));
     }
   }
 
@@ -185,7 +184,6 @@ class LokSTEPTest {
       "{\"key\":\"k\",\"app\":\""
           + APP_ID
           + "\",\"is_unclaimed\":false,"
-          + "\"effective_max_activations\":1,\"effective_checksum_policy\":\"strict\","
           + "\"created_at\":\"2026-01-01T00:00:00Z\",\"activations\":[]}";
 
   @Test

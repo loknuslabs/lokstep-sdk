@@ -4,13 +4,14 @@ on:
   workflow_dispatch:
     inputs:
       sdk:
-        description: SDK to publish. "all" publishes the TypeScript, Python, and Java SDKs.
+        description: SDK to publish. "all" publishes the TypeScript, Python, and Java SDKs and the Python runtime.
         type: choice
         options:
           - all
           - typescript
           - python
           - java
+          - runtime
         required: true
 
 # Two publishes of the same version must never overlap.
@@ -47,7 +48,7 @@ jobs:
           git fetch --force --tags origin
           python scripts/check_versions.py --sdk "$SDK" --require-untagged
           if [ "$SDK" = "all" ]; then
-            echo 'sdks=["typescript","python","java"]' >> "$GITHUB_OUTPUT"
+            echo 'sdks=["typescript","python","java","runtime"]' >> "$GITHUB_OUTPUT"
           else
             echo "sdks=[\"${SDK}\"]" >> "$GITHUB_OUTPUT"
           fi
@@ -90,6 +91,7 @@ jobs:
           yarn typecheck
           yarn test
           yarn build
+          yarn check:dist
 
       - name: Test and build the Python SDK
         if: matrix.sdk == 'python'
@@ -98,6 +100,16 @@ jobs:
           python -m pip install -e ".[dev]" build
           ruff check src/lokstep tests
           ruff format --check src/lokstep tests
+          pytest
+          python -m build
+
+      - name: Test and build the Python runtime
+        if: matrix.sdk == 'runtime'
+        working-directory: packages/python-runtime
+        run: |
+          python -m pip install -e ".[dev]" build
+          ruff check src tests
+          ruff format --check src tests
           pytest
           python -m build
 
@@ -139,8 +151,12 @@ jobs:
           TAG=$(python scripts/check_versions.py --sdk "$SDK" --require-untagged --print-tag)
           echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
 
+      # registry-url makes setup-node write an .npmrc with ${NODE_AUTH_TOKEN}, and cache: yarn runs
+      # `yarn cache dir` in this same step. Yarn 1 refuses to start when that variable is unset.
       - uses: actions/setup-node@v7
         if: matrix.sdk == 'typescript'
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           node-version: "20"
           registry-url: "https://npm.pkg.github.com"
@@ -155,7 +171,7 @@ jobs:
           java-version: "17"
 
       - uses: oras-project/setup-oras@v2
-        if: matrix.sdk == 'python'
+        if: matrix.sdk == 'python' || matrix.sdk == 'runtime'
 
       - name: Build and publish the TypeScript SDK
         if: matrix.sdk == 'typescript'
@@ -165,14 +181,16 @@ jobs:
         run: |
           yarn install --frozen-lockfile
           yarn build
+          yarn check:dist
           npm publish
 
       - name: Build the Python SDK
         if: matrix.sdk == 'python'
         working-directory: packages/python
         run: |
-          python -m pip install build
+          python -m pip install build twine
           python -m build
+          python -m twine check --strict dist/*
 
       - name: Publish the Python SDK to GitHub Packages
         if: matrix.sdk == 'python'
@@ -190,6 +208,48 @@ jobs:
             --annotation "org.opencontainers.image.version=${VERSION}" \
             dist/*
 
+      # Same credentials as django-lokdown and django-lokconfig. --skip-existing lets a rerun after a
+      # later step failed get past a version PyPI already has (PyPI never accepts a re-upload).
+      - name: Publish the Python SDK to PyPI
+        if: matrix.sdk == 'python'
+        working-directory: packages/python
+        env:
+          TWINE_USERNAME: ${{ secrets.PYPI_USERNAME }}
+          TWINE_PASSWORD: ${{ secrets.PYPI_PASSWORD }}
+        run: python -m twine upload --non-interactive --skip-existing dist/*
+
+      - name: Build the Python runtime
+        if: matrix.sdk == 'runtime'
+        working-directory: packages/python-runtime
+        run: |
+          python -m pip install build twine
+          python -m build
+          python -m twine check --strict dist/*
+
+      - name: Publish the Python runtime to GitHub Packages
+        if: matrix.sdk == 'runtime'
+        working-directory: packages/python-runtime
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_ACTOR: ${{ github.actor }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          VERSION="${TAG#runtime-v}"
+          echo "$GITHUB_TOKEN" | oras login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          oras push "ghcr.io/loknuslabs/lokstep-sdk/loknuslabs-lokstep-runtime:${VERSION}" \
+            --artifact-type application/vnd.lokstep.python \
+            --annotation "org.opencontainers.image.source=https://github.com/loknuslabs/lokstep-sdk" \
+            --annotation "org.opencontainers.image.version=${VERSION}" \
+            dist/*
+
+      - name: Publish the Python runtime to PyPI
+        if: matrix.sdk == 'runtime'
+        working-directory: packages/python-runtime
+        env:
+          TWINE_USERNAME: ${{ secrets.PYPI_USERNAME }}
+          TWINE_PASSWORD: ${{ secrets.PYPI_PASSWORD }}
+        run: python -m twine upload --non-interactive --skip-existing dist/*
+
       - name: Publish the Java SDK to GitHub Packages
         if: matrix.sdk == 'java'
         working-directory: packages/java
@@ -198,6 +258,7 @@ jobs:
           GITHUB_ACTOR: ${{ github.actor }}
         run: |
           mkdir -p "$HOME/.m2"
+          # shellcheck disable=SC2016  # Maven reads ${env.GITHUB_TOKEN} from settings.xml, not the shell.
           python -c 'from pathlib import Path; import os; Path.home().joinpath(".m2", "settings.xml").write_text("<settings><servers><server><id>github</id><username>" + os.environ["GITHUB_ACTOR"] + "</username><password>${env.GITHUB_TOKEN}</password></server></servers></settings>\n")'
           bash ./mvnw -B deploy -DskipTests
 

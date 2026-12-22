@@ -1,0 +1,5 @@
+# Dependency closure of packages/python-runtime plus its build backend (see README: refresh).
+cryptography>=43
+httpx>=0.27,<1
+setuptools>=75
+wheel

@@ -49,7 +49,6 @@ from lokstep.generated.api.discover_testimonial import (
     v1_public_discover_testimonials_retrieve,
 )
 from lokstep.generated.api.feedback_item import v1_feedback_items_list
-from lokstep.generated.api.license_ import v1_license_validate_partial_update
 from lokstep.generated.api.license_key import (
     v1_apps_license_rules_partial_update,
     v1_apps_license_rules_retrieve,
@@ -72,9 +71,6 @@ from lokstep.generated.models.license_trial_request import LicenseTrialRequest
 from lokstep.generated.models.patched_app_member_update_request import PatchedAppMemberUpdateRequest
 from lokstep.generated.models.patched_build_release_notes_update_request import (
     PatchedBuildReleaseNotesUpdateRequest,
-)
-from lokstep.generated.models.patched_license_key_and_checksum_validate_request import (
-    PatchedLicenseKeyAndChecksumValidateRequest,
 )
 from lokstep.generated.models.patched_license_rules_request import PatchedLicenseRulesRequest
 from lokstep.generated.models.register_user_request import RegisterUserRequest
@@ -373,13 +369,11 @@ class LicensingModule:
         app: str | None = None,
         allow_free_trial: bool | None = None,
         trial_days: int | None = None,
-        max_activations: int | None = None,
         is_active: bool | None = None,
     ):
         body = PatchedLicenseRulesRequest(
             allow_free_trial=UNSET if allow_free_trial is None else allow_free_trial,
             trial_days=_optional_int(trial_days),
-            max_activations=_optional_int(max_activations),
             is_active=UNSET if is_active is None else is_active,
         )
         return _parsed(
@@ -387,20 +381,6 @@ class LicensingModule:
                 UUID(app or self._config.application_id), client=self.raw, body=body
             )
         )
-
-    def validate(
-        self,
-        *,
-        license_key: str | None = None,
-        machine_id: str | None = None,
-        build_checksum: str | None = None,
-    ):
-        body = PatchedLicenseKeyAndChecksumValidateRequest(
-            license_key=UNSET if license_key is None else license_key,
-            machine_id=UNSET if machine_id is None else machine_id,
-            build_checksum=UNSET if build_checksum is None else build_checksum,
-        )
-        return _parsed(v1_license_validate_partial_update.sync_detailed(client=self.raw, body=body))
 
 
 class BuildsModule:

@@ -9,7 +9,6 @@ additionalProperties:
   modelPackage: io.loknuslabs.lokstep.generated.model
   groupId: io.loknuslabs
   artifactId: lokstep-sdk-java-api
-  artifactVersion: "0.3.0"
   artifactDescription: "Generated LokSTEP API client. Do not edit."
   dateLibrary: java8
   openApiNullable: "false"

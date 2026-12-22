@@ -7,8 +7,8 @@ import httpx2
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
-from ...models.build import Build
-from ...models.build_request import BuildRequest
+from ...models.promote_build_request_request import PromoteBuildRequestRequest
+from ...models.promote_build_response import PromoteBuildResponse
 from ...types import UNSET, Response, Unset
 
 
@@ -16,7 +16,10 @@ def _get_kwargs(
     organization_id: UUID,
     app_id: UUID,
     *,
-    body: BuildRequest | BuildRequest | BuildRequest | Unset = UNSET,
+    body: PromoteBuildRequestRequest
+    | PromoteBuildRequestRequest
+    | PromoteBuildRequestRequest
+    | Unset = UNSET,
 ) -> dict[str, Any]:
     headers: dict[str, Any] = {}
 
@@ -28,7 +31,7 @@ def _get_kwargs(
         ),
     }
 
-    if isinstance(body, BuildRequest):
+    if isinstance(body, PromoteBuildRequestRequest):
         _kwargs["json"] = body.to_dict()
 
         headers["Content-Type"] = "application/json"
@@ -39,9 +42,9 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx2.Response
-) -> Build | None:
+) -> PromoteBuildResponse | None:
     if response.status_code == 200:
-        response_200 = Build.from_dict(response.json())
+        response_200 = PromoteBuildResponse.from_dict(response.json())
 
         return response_200
 
@@ -53,7 +56,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx2.Response
-) -> Response[Build]:
+) -> Response[PromoteBuildResponse]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -67,26 +70,30 @@ def sync_detailed(
     app_id: UUID,
     *,
     client: AuthenticatedClient | Client,
-    body: BuildRequest | BuildRequest | BuildRequest | Unset = UNSET,
-) -> Response[Build]:
-    """Promote Local Build
+    body: PromoteBuildRequestRequest
+    | PromoteBuildRequestRequest
+    | PromoteBuildRequestRequest
+    | Unset = UNSET,
+) -> Response[PromoteBuildResponse]:
+    """Promote a build (admin only)
 
-     ADMIN ONLY: Promote an existing windows, macos_silicon, macos_intel, linux_arch, or linux_deb build
-    within the selected application to beta or stable.
+     ADMIN ONLY: Validate a promotion and return the inputs for the `lokstep-promote.yml` workflow, which
+    rebuilds the source build's tag for the target channel. Nothing is created here; the rebuild
+    registers the new build.
 
     Args:
         organization_id (UUID):
         app_id (UUID):
-        body (BuildRequest):
-        body (BuildRequest):
-        body (BuildRequest):
+        body (PromoteBuildRequestRequest):
+        body (PromoteBuildRequestRequest):
+        body (PromoteBuildRequestRequest):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Build]
+        Response[PromoteBuildResponse]
     """
 
     kwargs = _get_kwargs(
@@ -107,26 +114,30 @@ def sync(
     app_id: UUID,
     *,
     client: AuthenticatedClient | Client,
-    body: BuildRequest | BuildRequest | BuildRequest | Unset = UNSET,
-) -> Build | None:
-    """Promote Local Build
+    body: PromoteBuildRequestRequest
+    | PromoteBuildRequestRequest
+    | PromoteBuildRequestRequest
+    | Unset = UNSET,
+) -> PromoteBuildResponse | None:
+    """Promote a build (admin only)
 
-     ADMIN ONLY: Promote an existing windows, macos_silicon, macos_intel, linux_arch, or linux_deb build
-    within the selected application to beta or stable.
+     ADMIN ONLY: Validate a promotion and return the inputs for the `lokstep-promote.yml` workflow, which
+    rebuilds the source build's tag for the target channel. Nothing is created here; the rebuild
+    registers the new build.
 
     Args:
         organization_id (UUID):
         app_id (UUID):
-        body (BuildRequest):
-        body (BuildRequest):
-        body (BuildRequest):
+        body (PromoteBuildRequestRequest):
+        body (PromoteBuildRequestRequest):
+        body (PromoteBuildRequestRequest):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Build
+        PromoteBuildResponse
     """
 
     return sync_detailed(
@@ -142,26 +153,30 @@ async def asyncio_detailed(
     app_id: UUID,
     *,
     client: AuthenticatedClient | Client,
-    body: BuildRequest | BuildRequest | BuildRequest | Unset = UNSET,
-) -> Response[Build]:
-    """Promote Local Build
+    body: PromoteBuildRequestRequest
+    | PromoteBuildRequestRequest
+    | PromoteBuildRequestRequest
+    | Unset = UNSET,
+) -> Response[PromoteBuildResponse]:
+    """Promote a build (admin only)
 
-     ADMIN ONLY: Promote an existing windows, macos_silicon, macos_intel, linux_arch, or linux_deb build
-    within the selected application to beta or stable.
+     ADMIN ONLY: Validate a promotion and return the inputs for the `lokstep-promote.yml` workflow, which
+    rebuilds the source build's tag for the target channel. Nothing is created here; the rebuild
+    registers the new build.
 
     Args:
         organization_id (UUID):
         app_id (UUID):
-        body (BuildRequest):
-        body (BuildRequest):
-        body (BuildRequest):
+        body (PromoteBuildRequestRequest):
+        body (PromoteBuildRequestRequest):
+        body (PromoteBuildRequestRequest):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Build]
+        Response[PromoteBuildResponse]
     """
 
     kwargs = _get_kwargs(
@@ -180,26 +195,30 @@ async def asyncio(
     app_id: UUID,
     *,
     client: AuthenticatedClient | Client,
-    body: BuildRequest | BuildRequest | BuildRequest | Unset = UNSET,
-) -> Build | None:
-    """Promote Local Build
+    body: PromoteBuildRequestRequest
+    | PromoteBuildRequestRequest
+    | PromoteBuildRequestRequest
+    | Unset = UNSET,
+) -> PromoteBuildResponse | None:
+    """Promote a build (admin only)
 
-     ADMIN ONLY: Promote an existing windows, macos_silicon, macos_intel, linux_arch, or linux_deb build
-    within the selected application to beta or stable.
+     ADMIN ONLY: Validate a promotion and return the inputs for the `lokstep-promote.yml` workflow, which
+    rebuilds the source build's tag for the target channel. Nothing is created here; the rebuild
+    registers the new build.
 
     Args:
         organization_id (UUID):
         app_id (UUID):
-        body (BuildRequest):
-        body (BuildRequest):
-        body (BuildRequest):
+        body (PromoteBuildRequestRequest):
+        body (PromoteBuildRequestRequest):
+        body (PromoteBuildRequestRequest):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Build
+        PromoteBuildResponse
     """
 
     return (

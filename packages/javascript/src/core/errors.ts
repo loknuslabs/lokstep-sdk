@@ -85,7 +85,11 @@ function messageFromBody(body: unknown, fallback: string): { message: string; co
   delete record.trace;
   delete record.stack;
   delete record.exception;
-  const code = typeof record.code === "string" ? record.code : undefined;
+  let code = typeof record.code === "string" ? record.code : undefined;
+  // The runtime and CI routes answer `{"error": "BUILD_IDENTITY_INVALID"}`: there the error is the code.
+  if (code === undefined && typeof record.error === "string" && /^[A-Z][A-Z0-9_]*$/.test(record.error)) {
+    code = record.error;
+  }
   const detail = record.detail;
   if (typeof detail === "string" && !looksLikeTrace(detail)) {
     return { message: detail, code, details: undefined };

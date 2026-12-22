@@ -8,6 +8,7 @@ on:
       - "js-v*"
       - "python-v*"
       - "java-v*"
+      - "runtime-v*"
 
 jobs:
   versions:
@@ -58,6 +59,7 @@ jobs:
           node -e "const p=require('./package.json'); if(!p.files.includes('dist')) process.exit(1)"
           test -f dist/index.js
           test -f dist/index.d.ts
+          yarn check:dist
 
   python:
     name: Python
@@ -81,6 +83,62 @@ jobs:
           python -m build
       - name: Validate package metadata
         run: python -c "import pathlib,tomllib; data=tomllib.loads(pathlib.Path('pyproject.toml').read_text()); assert data['project']['name']=='loknuslabs-lokstep-sdk'"
+
+  python-runtime:
+    name: Python runtime
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/python-runtime
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - run: python -m pip install -e ".[dev]" build
+      - name: Check formatting
+        run: |
+          ruff check src tests
+          ruff format --check src tests
+      - name: Test
+        run: |
+          pytest
+          python -m build
+      - name: Validate package metadata
+        run: python -c "import pathlib,tomllib; data=tomllib.loads(pathlib.Path('pyproject.toml').read_text()); assert data['project']['name']=='loknuslabs-lokstep-runtime'"
+
+  # The runtime's canonical JSON vectors must be byte-identical to the ones lokstep-services tests
+  # against, so both sides agree on the bytes that get signed. lokstep-services is private: the job
+  # needs a read-only token in the LOKSTEP_SERVICES_READ_TOKEN secret, and skips with a notice
+  # without one (fork pull requests, or before the secret is configured). Set the repository
+  # variable LOKSTEP_SERVICES_REF to pin the services ref; it defaults to main.
+  runtime-vectors:
+    name: Runtime canonical vectors match lokstep-services
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      LOKSTEP_SERVICES_REF: ${{ vars.LOKSTEP_SERVICES_REF || 'main' }}
+      HAS_SERVICES_TOKEN: ${{ secrets.LOKSTEP_SERVICES_READ_TOKEN != '' }}
+    steps:
+      - name: Skip without a lokstep-services read token
+        if: env.HAS_SERVICES_TOKEN != 'true'
+        run: echo "::notice title=Canonical vectors not compared::LOKSTEP_SERVICES_READ_TOKEN is not available, so packages/python-runtime/tests/vectors/canonical.json was not compared with loknuslabs/lokstep-services@${LOKSTEP_SERVICES_REF}."
+      - uses: actions/checkout@v7
+        if: env.HAS_SERVICES_TOKEN == 'true'
+      - name: Check out lokstep-services vectors
+        if: env.HAS_SERVICES_TOKEN == 'true'
+        uses: actions/checkout@v7
+        with:
+          repository: loknuslabs/lokstep-services
+          ref: ${{ env.LOKSTEP_SERVICES_REF }}
+          token: ${{ secrets.LOKSTEP_SERVICES_READ_TOKEN }}
+          path: lokstep-services
+          sparse-checkout: tests/enforcement/vectors
+          persist-credentials: false
+      - name: Compare canonical vectors
+        if: env.HAS_SERVICES_TOKEN == 'true'
+        run: cmp packages/python-runtime/tests/vectors/canonical.json lokstep-services/tests/enforcement/vectors/canonical.json
 
   java:
     name: Java

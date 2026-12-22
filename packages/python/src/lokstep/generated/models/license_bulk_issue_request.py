@@ -9,7 +9,6 @@ from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
 from .. import types
-from ..models.checksum_policy_enum import ChecksumPolicyEnum, check_checksum_policy_enum
 from ..models.license_type_enum import LicenseTypeEnum, check_license_type_enum
 from ..types import UNSET, Unset
 
@@ -31,7 +30,6 @@ class LicenseBulkIssueRequest:
         count (int | Unset):
         expires_at (datetime.datetime | None | Unset):
         max_activations (int | None | Unset):
-        checksum_policy (ChecksumPolicyEnum | None | Unset):
         note (str | Unset):
         send_email (bool | Unset):  Default: True.
     """
@@ -42,7 +40,6 @@ class LicenseBulkIssueRequest:
     count: int | Unset = UNSET
     expires_at: datetime.datetime | None | Unset = UNSET
     max_activations: int | None | Unset = UNSET
-    checksum_policy: ChecksumPolicyEnum | None | Unset = UNSET
     note: str | Unset = UNSET
     send_email: bool | Unset = True
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
@@ -76,14 +73,6 @@ class LicenseBulkIssueRequest:
         else:
             max_activations = self.max_activations
 
-        checksum_policy: None | str | Unset
-        if isinstance(self.checksum_policy, Unset):
-            checksum_policy = UNSET
-        elif isinstance(self.checksum_policy, str):
-            checksum_policy = self.checksum_policy
-        else:
-            checksum_policy = self.checksum_policy
-
         note = self.note
 
         send_email = self.send_email
@@ -103,8 +92,6 @@ class LicenseBulkIssueRequest:
             field_dict["expires_at"] = expires_at
         if max_activations is not UNSET:
             field_dict["max_activations"] = max_activations
-        if checksum_policy is not UNSET:
-            field_dict["checksum_policy"] = checksum_policy
         if note is not UNSET:
             field_dict["note"] = note
         if send_email is not UNSET:
@@ -146,16 +133,6 @@ class LicenseBulkIssueRequest:
             else:
                 files.append(
                     ("max_activations", (None, str(self.max_activations).encode(), "text/plain"))
-                )
-
-        if not isinstance(self.checksum_policy, Unset):
-            if isinstance(self.checksum_policy, str):
-                files.append(
-                    ("checksum_policy", (None, str(self.checksum_policy).encode(), "text/plain"))
-                )
-            else:
-                files.append(
-                    ("checksum_policy", (None, str(self.checksum_policy).encode(), "text/plain"))
                 )
 
         if not isinstance(self.note, Unset):
@@ -216,23 +193,6 @@ class LicenseBulkIssueRequest:
 
         max_activations = _parse_max_activations(d.pop("max_activations", UNSET))
 
-        def _parse_checksum_policy(data: object) -> ChecksumPolicyEnum | None | Unset:
-            if data is None:
-                return data
-            if isinstance(data, Unset):
-                return data
-            try:
-                if not isinstance(data, str):
-                    raise TypeError()
-                checksum_policy_type_0 = check_checksum_policy_enum(data)
-
-                return checksum_policy_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(ChecksumPolicyEnum | None | Unset, data)
-
-        checksum_policy = _parse_checksum_policy(d.pop("checksum_policy", UNSET))
-
         note = d.pop("note", UNSET)
 
         send_email = d.pop("send_email", UNSET)
@@ -244,7 +204,6 @@ class LicenseBulkIssueRequest:
             count=count,
             expires_at=expires_at,
             max_activations=max_activations,
-            checksum_policy=checksum_policy,
             note=note,
             send_email=send_email,
         )

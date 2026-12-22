@@ -37,6 +37,7 @@ class PatchedBuildRequest:
             * `android` - Android
             * `ios` - iOS
             * `docker` - Docker
+            * `linux` - Linux
         deployment_type (DeploymentTypeEnum | Unset): * `self_hosted` - Self-Hosted
             * `local` - Local
             * `app_store` - App Store

@@ -7,7 +7,7 @@
     <parent>
         <groupId>io.loknuslabs</groupId>
         <artifactId>lokstep-sdk-java-parent</artifactId>
-        <version>0.3.0</version>
+        <version>1.0.0</version>
     </parent>
 
     <artifactId>lokstep-sdk-java</artifactId>
@@ -18,7 +18,7 @@
         <dependency>
             <groupId>io.loknuslabs</groupId>
             <artifactId>lokstep-sdk-java-api</artifactId>
-            <version>0.3.0</version>
+            <version>1.0.0</version>
         </dependency>
         <dependency>
             <groupId>com.squareup.okhttp3</groupId>
@@ -48,7 +48,7 @@
             <plugin>
                 <groupId>com.diffplug.spotless</groupId>
                 <artifactId>spotless-maven-plugin</artifactId>
-                <version>3.11.0</version>
+                <version>3.12.0</version>
                 <configuration>
                     <java>
                         <googleJavaFormat>

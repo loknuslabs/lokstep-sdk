@@ -1,0 +1,84 @@
+name: LokSTEP finalize build
+description: >
+  Write checksums.json from the hashed tree, have LokSTEP sign its digest, and write checksums.json.sig
+  next to the runtime manifest. Needs `id-token: write` unless ci_key is given.
+inputs:
+  api_url:
+    description: LokSTEP API origin (https, bare origin).
+    required: true
+  audience:
+    description: OIDC audience; must equal the backend's GITHUB_OIDC_AUDIENCE. Defaults to api_url.
+    required: false
+    default: ""
+  build_id:
+    description: Build ID from the prepare action.
+    required: true
+  app_id:
+    description: LokSTEP app UUID (used to verify the written manifests).
+    required: true
+  files:
+    description: Path to files.json (output of the hash action).
+    required: false
+    default: files.json
+  manifest_dir:
+    description: Directory the prepare action wrote to.
+    required: false
+    default: lokstep
+  ci_key:
+    description: LokSTEP CI key (lkci_...). Used only when no OIDC token can be requested.
+    required: false
+    default: ""
+  verify:
+    description: Verify the written manifests against the production keyring ("false" to skip).
+    required: false
+    default: "true"
+outputs:
+  manifest_dir:
+    description: Absolute path of the directory holding both manifests.
+    value: ${{ steps.run.outputs.manifest_dir }}
+  checksum_manifest_sha256:
+    description: SHA-256 of the written checksum manifest.
+    value: ${{ steps.run.outputs.checksum_manifest_sha256 }}
+runs:
+  using: composite
+  steps:
+    - id: install
+      shell: bash
+      # No secrets in this step's environment: it runs pip.
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+      run: |
+        set -euo pipefail
+        bin="$("$ACTION_PATH/../scripts/install-runtime.sh")"
+        "$ACTION_PATH/../scripts/set-output.sh" bin "$bin"
+    - id: run
+      shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+        BIN: ${{ steps.install.outputs.bin }}
+        API_URL: ${{ inputs.api_url }}
+        AUDIENCE: ${{ inputs.audience || inputs.api_url }}
+        LOKSTEP_CI_KEY: ${{ inputs.ci_key }}
+        BUILD_ID: ${{ inputs.build_id }}
+        APP_ID: ${{ inputs.app_id }}
+        FILES: ${{ inputs.files }}
+        MANIFEST_DIR: ${{ inputs.manifest_dir }}
+        VERIFY: ${{ inputs.verify }}
+      run: |
+        set -euo pipefail
+        export LOKSTEP_PYTHON="$BIN/python"
+        extra=()  # expanded as ${extra[@]+...}: Bash 3.2 on macOS runners calls an empty array unset
+        [ "$VERIFY" = "false" ] && extra+=(--no-verify)
+        token_file="$RUNNER_TEMP/lokstep-oidc-token"
+        trap 'rm -f "$token_file"' EXIT
+        if [ -n "${ACTIONS_ID_TOKEN_REQUEST_URL:-}" ]; then
+          "$ACTION_PATH/../scripts/mint-oidc-token.sh" "$token_file"
+          extra+=(--oidc-token-file "$token_file")
+        fi
+        "$BIN/lokstep-runtime" finalize --api "$API_URL" --build-id "$BUILD_ID" \
+          --app-id "$APP_ID" --files "$FILES" --out "$MANIFEST_DIR" ${extra[@]+"${extra[@]}"} \
+          > "$RUNNER_TEMP/lokstep-finalize.out"
+        while IFS='=' read -r key value; do
+          "$ACTION_PATH/../scripts/set-output.sh" "$key" "$value"
+        done < <(grep -E '^(checksum_manifest_sha256)=' "$RUNNER_TEMP/lokstep-finalize.out")
+        "$ACTION_PATH/../scripts/set-output.sh" manifest_dir "$(cd "$MANIFEST_DIR" && pwd)"

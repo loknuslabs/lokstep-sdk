@@ -16,11 +16,14 @@ def _get_kwargs(
     app_id: UUID,
     *,
     page: int | Unset = UNSET,
+    status: str | Unset = UNSET,
 ) -> dict[str, Any]:
 
     params: dict[str, Any] = {}
 
     params["page"] = page
+
+    params["status"] = status
 
     params = {k: v for k, v in params.items() if v is not UNSET and v is not None}
 
@@ -67,15 +70,17 @@ def sync_detailed(
     *,
     client: AuthenticatedClient | Client,
     page: int | Unset = UNSET,
+    status: str | Unset = UNSET,
 ) -> Response[PaginatedBuildList]:
     """List builds (admin only)
 
-     ADMIN ONLY: List builds for the selected application.
+     ADMIN ONLY: List builds of every status for the selected application. Filter with `status`.
 
     Args:
         organization_id (UUID):
         app_id (UUID):
         page (int | Unset):
+        status (str | Unset):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -89,6 +94,7 @@ def sync_detailed(
         organization_id=organization_id,
         app_id=app_id,
         page=page,
+        status=status,
     )
 
     response = client.get_httpx_client().request(
@@ -104,15 +110,17 @@ def sync(
     *,
     client: AuthenticatedClient | Client,
     page: int | Unset = UNSET,
+    status: str | Unset = UNSET,
 ) -> PaginatedBuildList | None:
     """List builds (admin only)
 
-     ADMIN ONLY: List builds for the selected application.
+     ADMIN ONLY: List builds of every status for the selected application. Filter with `status`.
 
     Args:
         organization_id (UUID):
         app_id (UUID):
         page (int | Unset):
+        status (str | Unset):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -127,6 +135,7 @@ def sync(
         app_id=app_id,
         client=client,
         page=page,
+        status=status,
     ).parsed
 
 
@@ -136,15 +145,17 @@ async def asyncio_detailed(
     *,
     client: AuthenticatedClient | Client,
     page: int | Unset = UNSET,
+    status: str | Unset = UNSET,
 ) -> Response[PaginatedBuildList]:
     """List builds (admin only)
 
-     ADMIN ONLY: List builds for the selected application.
+     ADMIN ONLY: List builds of every status for the selected application. Filter with `status`.
 
     Args:
         organization_id (UUID):
         app_id (UUID):
         page (int | Unset):
+        status (str | Unset):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -158,6 +169,7 @@ async def asyncio_detailed(
         organization_id=organization_id,
         app_id=app_id,
         page=page,
+        status=status,
     )
 
     response = await client.get_async_httpx_client().request(**kwargs)
@@ -171,15 +183,17 @@ async def asyncio(
     *,
     client: AuthenticatedClient | Client,
     page: int | Unset = UNSET,
+    status: str | Unset = UNSET,
 ) -> PaginatedBuildList | None:
     """List builds (admin only)
 
-     ADMIN ONLY: List builds for the selected application.
+     ADMIN ONLY: List builds of every status for the selected application. Filter with `status`.
 
     Args:
         organization_id (UUID):
         app_id (UUID):
         page (int | Unset):
+        status (str | Unset):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -195,5 +209,6 @@ async def asyncio(
             app_id=app_id,
             client=client,
             page=page,
+            status=status,
         )
     ).parsed

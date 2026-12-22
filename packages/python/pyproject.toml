@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "loknuslabs-lokstep-sdk"
-version = "0.3.0"
+version = "1.0.0"
 description = "Official LokSTEP Python SDK"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -13,7 +13,7 @@ authors = [{ name = "Loknus Labs" }]
 dependencies = ["attrs>=22.2.0", "httpx2>=2.16.2,<3"]
 
 [project.optional-dependencies]
-dev = ["pytest==9.2.0", "ruff==0.17.6"]
+dev = ["pytest==9.2.0", "ruff==0.17.7"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

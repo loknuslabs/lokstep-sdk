@@ -6,11 +6,17 @@ The distribution is named `loknuslabs-lokstep-sdk`. You still import it as `loks
 
 ## Install
 
-The package is `ghcr.io/loknuslabs/lokstep-sdk/loknuslabs-lokstep-sdk` on GitHub Packages. GitHub Packages has no PyPI index, so install the wheel from that package.
+From PyPI:
 
 ```bash
-oras pull ghcr.io/loknuslabs/lokstep-sdk/loknuslabs-lokstep-sdk:0.3.0
-pip install loknuslabs_lokstep_sdk-0.3.0-py3-none-any.whl
+pip install loknuslabs-lokstep-sdk
+```
+
+The same wheel is also on GitHub Packages as `ghcr.io/loknuslabs/lokstep-sdk/loknuslabs-lokstep-sdk`. GitHub Packages has no PyPI index, so install the wheel from that package:
+
+```bash
+oras pull ghcr.io/loknuslabs/lokstep-sdk/loknuslabs-lokstep-sdk:0.4.0
+pip install loknuslabs_lokstep_sdk-0.4.0-py3-none-any.whl
 ```
 
 A private package requires `read:packages`. Log in before pulling:

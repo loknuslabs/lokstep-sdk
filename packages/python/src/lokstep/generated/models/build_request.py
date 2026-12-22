@@ -37,6 +37,7 @@ class BuildRequest:
             * `android` - Android
             * `ios` - iOS
             * `docker` - Docker
+            * `linux` - Linux
         component (ComponentEnum): * `server` - Server
             * `client` - Client
             * `other` - Other

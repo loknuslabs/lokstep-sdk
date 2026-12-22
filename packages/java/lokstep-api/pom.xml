@@ -4,13 +4,13 @@
     <parent>
         <groupId>io.loknuslabs</groupId>
         <artifactId>lokstep-sdk-java-parent</artifactId>
-        <version>0.3.0</version>
+        <version>1.0.0</version>
     </parent>
     <groupId>io.loknuslabs</groupId>
     <artifactId>lokstep-sdk-java-api</artifactId>
     <packaging>jar</packaging>
     <name>lokstep-sdk-java-api</name>
-    <version>0.3.0</version>
+    <version>1.0.0</version>
     <url>https://github.com/openapitools/openapi-generator</url>
     <description>Generated LokSTEP API client. Do not edit.</description>
     <scm>

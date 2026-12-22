@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Check each SDK version, its changelog entry, and its release tag.
 
-Tags are ``js-vX.Y.Z``, ``python-vX.Y.Z``, and ``java-vX.Y.Z``. CI and the
+Tags are ``js-vX.Y.Z``, ``python-vX.Y.Z``, ``java-vX.Y.Z``, and ``runtime-vX.Y.Z``
+(the ``lokstep-runtime`` package in ``packages/python-runtime``). CI and the
 publish workflow pass ``--require-untagged`` so a package version cannot match
 a tag that already exists. A tag push checks ``--tag-ref`` instead, because
 that tag is supposed to match the package version.
@@ -24,11 +25,18 @@ SEMVER = re.compile(
     r"(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?"
     r"(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$"
 )
-SDKS = ("typescript", "python", "java")
+SDKS = ("typescript", "python", "java", "runtime")
 TAG_PREFIX = {
     "typescript": "js",
     "python": "python",
     "java": "java",
+    "runtime": "runtime",
+}
+PACKAGE_FOLDER = {
+    "typescript": "javascript",
+    "python": "python",
+    "java": "java",
+    "runtime": "python-runtime",
 }
 
 
@@ -66,6 +74,9 @@ def dependency_version(root: ET.Element, group_id: str, artifact_id: str) -> str
 def read_versions() -> dict[str, str]:
     package = json.loads((ROOT / "packages" / "javascript" / "package.json").read_text(encoding="utf-8"))
     python_project = tomllib.loads((ROOT / "packages" / "python" / "pyproject.toml").read_text(encoding="utf-8"))
+    runtime_project = tomllib.loads(
+        (ROOT / "packages" / "python-runtime" / "pyproject.toml").read_text(encoding="utf-8")
+    )
     java_parent = parse_pom(ROOT / "packages" / "java" / "pom.xml")
     java_module = parse_pom(ROOT / "packages" / "java" / "lokstep" / "pom.xml")
     java_api = parse_pom(ROOT / "packages" / "java" / "lokstep-api" / "pom.xml")
@@ -87,12 +98,12 @@ def read_versions() -> dict[str, str]:
         "typescript": package["version"],
         "python": python_project["project"]["version"],
         "java": next(iter(unique)),
+        "runtime": runtime_project["project"]["version"],
     }
 
 
 def changelog_path(sdk: str) -> Path:
-    folder = {"typescript": "javascript", "python": "python", "java": "java"}[sdk]
-    return ROOT / "packages" / folder / "CHANGELOG.md"
+    return ROOT / "packages" / PACKAGE_FOLDER[sdk] / "CHANGELOG.md"
 
 
 def require_semver(sdk: str, version: str) -> None:
@@ -138,7 +149,7 @@ def main() -> None:
     parser.add_argument(
         "--tag-ref",
         default="",
-        help="Tag name to compare with the SDK version, such as js-v0.1.0.",
+        help="Tag name to compare with the SDK version, such as js-v0.1.0 or runtime-v0.1.0.",
     )
     parser.add_argument(
         "--print-tag",

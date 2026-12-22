@@ -1,5 +1,26 @@
 # Changelog
 
+## 1.0.0
+
+- First 1.0.0 release. The TypeScript, Python and Java SDKs and `lokstep-runtime` now share this version. No changes to the Java SDK since 0.5.0; 0.5.1 was never published.
+
+## 0.5.1
+
+- No changes. Version bumped after the 0.5.0 release, as the version check requires.
+
+## 0.5.0
+
+- Regenerated from LokSTEP API 1.2.0. Breaking: `FinalizeBuildRequestRequest` now has `checksumManifestSha256` and `fileCount` instead of `files`, `include` and `exclude`, and `FinalizeBuildResponse` no longer has `checksumManifest`.
+
+## 0.4.1
+
+- No changes. Version bumped after the 0.4.0 release, as the version check requires.
+
+## 0.4.0
+
+- **Breaking:** `licensing().validate(...)` removed (the `PATCH /api/v1/license/validate/` endpoint no longer exists); runtime validation lives in `lokstep-runtime`. The `/api/v1/license/validate/` anonymous-path marker was removed from the interceptor.
+- **Not regenerated:** the Java generated client (`packages/java/lokstep-api`) is stale and has NOT been regenerated for the enforcement API; run `generate-java` (Docker/Maven) before release. These hand-written edits are uncompiled.
+
 ## 0.3.0
 
 - New `audit()` module: `forApp`, `events`, `forOrganization`, and `platform` for scoped audit logs.

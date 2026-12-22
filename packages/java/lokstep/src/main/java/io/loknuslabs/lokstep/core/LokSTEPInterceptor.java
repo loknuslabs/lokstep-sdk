@@ -16,7 +16,7 @@ import okhttp3.ResponseBody;
 
 /** Applies authentication, retries, logging, and an optional GET cache. */
 public final class LokSTEPInterceptor implements Interceptor {
-  static final String USER_AGENT = "lokstep-sdk-java/0.3.0";
+  static final String USER_AGENT = "lokstep-sdk-java/1.0.0";
 
   private final LokSTEPConfig config;
   private final Map<String, CachedResponse> cache = new ConcurrentHashMap<>();
@@ -112,9 +112,7 @@ public final class LokSTEPInterceptor implements Interceptor {
     String path = request.url().encodedPath();
     Request.Builder builder = request.newBuilder().header("User-Agent", USER_AGENT);
     // Registration is anonymous: a credential would turn it into a staff or forbidden request.
-    if (path.contains("/api/v1/public/")
-        || path.contains("/api/v1/license/validate/")
-        || path.contains("/api/v1/user/register/")) {
+    if (path.contains("/api/v1/public/") || path.contains("/api/v1/user/register/")) {
       return builder.removeHeader("Authorization").build();
     }
     if (config.getApiKey() == null && config.getAccessToken() == null) {

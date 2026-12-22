@@ -1,6 +1,6 @@
 {
   "name": "@loknuslabs/lokstep-sdk",
-  "version": "0.3.0",
+  "version": "1.0.0",
   "description": "Official LokSTEP TypeScript and JavaScript SDK",
   "license": "MIT",
   "type": "module",
@@ -32,6 +32,7 @@
   "scripts": {
     "generate": "openapi-typescript ../../openapi/openapi.json -o src/generated/schema.d.ts",
     "build": "tsup",
+    "check:dist": "node -e \"new (require('./dist/index.cjs').LokSTEP)({ applicationId: 'x' })\" && node --input-type=module -e \"import { LokSTEP } from './dist/index.js'; new LokSTEP({ applicationId: 'x' })\"",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src tests --max-warnings 0",
     "test": "vitest run",

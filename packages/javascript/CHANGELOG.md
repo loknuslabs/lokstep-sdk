@@ -1,5 +1,33 @@
 # Changelog
 
+## 1.0.0
+
+- First 1.0.0 release. The TypeScript, Python and Java SDKs and `lokstep-runtime` now share this version. 0.5.1 was never published.
+- New `versions.check(buildId, { signal, timeoutMs })`: whether a newer build is out, for browsers, Electron and React Native. It needs no credentials and gives up after 5 seconds by default.
+- Requests to `/api/v1/runtime/` never send `Authorization`, even when the client has an `apiKey` or `accessToken`.
+- `LokSTEPError.code` is now set for routes that answer `{"error": "SOME_CODE"}`, such as `BUILD_IDENTITY_INVALID`.
+- Works where `AbortSignal.any` is missing.
+- Fixed: `new LokSTEP()` threw `import_openapi_fetch.default is not a function` when the SDK was loaded with `require()`.
+
+## 0.5.1
+
+- No changes. Version bumped after the 0.5.0 release, as the version check requires.
+
+## 0.5.0
+
+- Regenerated from LokSTEP API 1.2.0. Breaking: the CI finalize request is now `{algorithm, checksum_manifest_sha256, file_count, runtime_manifest_sha256}` (no `files`, `include` or `exclude`), and its response no longer has `checksum_manifest`.
+
+## 0.4.1
+
+- No changes. Version bumped after the 0.4.0 release, as the version check requires.
+
+## 0.4.0
+
+- Regenerated for the build enforcement API (`/api/v1/runtime/license/validate/`, `/api/v1/runtime/versions/check/`, `/api/v1/ci/builds/...`, enforcement admin APIs).
+- **Breaking:** removed `licensing.validate()`. `PATCH /api/v1/license/validate/` no longer exists; runtime license validation and version checks now belong to the separate `lokstep-runtime` package. The generated runtime operations stay reachable through the raw client.
+- **Breaking:** `LicensingModule.updateRules` bodies no longer accept `max_activations` (removed from `LicenseRules`).
+- Removed generated models for the old license validate, `version-upgrade-check`, `checksum_policy`, and `LicenseRules.max_activations`.
+
 ## 0.3.0
 
 - New `audit` module: `audit.forApp()`, `audit.events()`, `audit.forOrganization()`, and `audit.platform()` for scoped audit logs.
