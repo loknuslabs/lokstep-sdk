@@ -150,8 +150,12 @@ jobs:
           TAG=$(python scripts/check_versions.py --sdk "$SDK" --require-untagged --print-tag)
           echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
 
+      # registry-url makes setup-node write an .npmrc with ${NODE_AUTH_TOKEN}, and cache: yarn runs
+      # `yarn cache dir` in this same step. Yarn 1 refuses to start when that variable is unset.
       - uses: actions/setup-node@v7
         if: matrix.sdk == 'typescript'
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           node-version: "20"
           registry-url: "https://npm.pkg.github.com"

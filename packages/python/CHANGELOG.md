@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.1
+
+- No changes yet. Version bumped after the 0.4.0 release, as the version check requires.
+
 ## 0.4.0
 
 - Published to PyPI (`pip install loknuslabs-lokstep-sdk`) as well as GitHub Packages.
