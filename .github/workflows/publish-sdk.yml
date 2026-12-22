@@ -81,6 +81,9 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
+      - name: Download Maven
+        if: matrix.sdk == 'java'
+        run: bash scripts/fetch_maven.sh
 
       - name: Test and build the TypeScript SDK
         if: matrix.sdk == 'typescript'
@@ -169,6 +172,9 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
+      - name: Download Maven
+        if: matrix.sdk == 'java'
+        run: bash scripts/fetch_maven.sh
 
       - uses: oras-project/setup-oras@v2
         if: matrix.sdk == 'python' || matrix.sdk == 'runtime'

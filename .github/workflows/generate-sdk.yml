@@ -53,6 +53,8 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
+      - name: Download Maven
+        run: bash scripts/fetch_maven.sh
 
       - name: Generate
         run: python scripts/generate_all.py --sdk "${{ inputs.sdk }}" --source "${{ inputs.source }}" --schema-url "${{ inputs.schema_url }}"

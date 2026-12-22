@@ -158,6 +158,9 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
+          cache: maven
+      - name: Download Maven
+        run: bash ../../scripts/fetch_maven.sh
       - name: Check formatting
         run: bash ./mvnw -B -pl lokstep spotless:check
       - name: Test

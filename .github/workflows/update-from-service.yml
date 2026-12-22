@@ -46,6 +46,8 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
+      - name: Download Maven
+        run: bash scripts/fetch_maven.sh
 
       - name: Regenerate the SDKs from the service schema
         run: python scripts/generate_all.py --sdk all --sync-from .service/documentation/openapi.json
