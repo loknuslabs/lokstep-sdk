@@ -257,7 +257,7 @@ def main(argv: list[str] | None = None) -> int:
         return failure.exit_code
     except ci.CIError as error:
         _fail(error.code, error.detail)
-        return ci.EXIT_CI_FAILURE
+        return error.exit_code
     except HashError as error:
         _fail("HASH_FAILED", str(error))
         return EXIT_INTERNAL

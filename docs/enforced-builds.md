@@ -128,6 +128,61 @@ jobs:
 
 **Run it on the tag.** Dispatch it with "Use workflow from: Tags → `<tag>`" (`gh workflow run lokstep-promote.yml --ref v1.2.3 ...`), or call it from a workflow that runs on the tag. It fails unless `github.ref` is `refs/tags/<tag>` and the tag resolves to `github.sha`, because the OIDC token (and so the trust's `allowed_refs`, `source_ref`, `source_sha` and the signed provenance) describes the ref the run was started on. A promotion dispatched from `main` would otherwise build the tag's code under `main`'s provenance and bypass `allowed_refs`. So the trust entry must allow the tag refs (`refs/tags/v*`). It uses the tag without a leading `v` as the version and calls `lokstep-docker-build.yml`, which builds `github.sha` (the tag's commit). For `workflow_dispatch` the file must exist in your repository; copy it or wrap it.
 
+## Registering desktop and mobile builds
+
+Builds that aren't Docker images (Electron apps, Android bundles) can be registered too, so that they can tell their users about updates. They are **not enforced**: LokSTEP freezes `integrity_required` off for them, because a desktop or mobile app has no trusted runtime to check its files. This needs a LokSTEP that accepts these distributions (loknuslabs/lokstep-services#91); an older one refuses `prepare`.
+
+| `distribution` | `platform` |
+| --- | --- |
+| `electron` | `macos_silicon`, `macos_intel`, `windows`, `linux` |
+| `play` | `android` |
+
+The order matters, because the app has to be bundled with its own build ID:
+
+```yaml
+- id: prepare
+  uses: loknuslabs/lokstep-sdk/.github/actions/prepare@ci-v1
+  with:
+    api_url: ${{ vars.LOKSTEP_API_URL }}
+    app_id: ${{ vars.LOKSTEP_WEB_APP_ID }}
+    version: "1.2.0"
+    channel: stable
+    distribution: electron
+    platform: macos_silicon
+    architecture: arm64
+    component: client
+- uses: loknuslabs/lokstep-sdk/.github/actions/build-json@ci-v1
+  with:
+    api_url: ${{ vars.LOKSTEP_API_URL }}
+    manifest_dir: ${{ steps.prepare.outputs.manifest_dir }}
+    channel: stable
+    version: "1.2.0"
+    out: client/public/lokstep/build.json
+# Nothing is hashed: finalize takes an empty file list.
+- run: echo '{"algorithm":"sha256","root":"/","files":{}}' > files.json
+- uses: loknuslabs/lokstep-sdk/.github/actions/finalize@ci-v1
+  with:
+    api_url: ${{ vars.LOKSTEP_API_URL }}
+    app_id: ${{ vars.LOKSTEP_WEB_APP_ID }}
+    build_id: ${{ steps.prepare.outputs.build_id }}
+    manifest_dir: ${{ steps.prepare.outputs.manifest_dir }}
+# ... build, sign and upload the app here, with build.json bundled in ...
+- uses: loknuslabs/lokstep-sdk/.github/actions/register@ci-v1
+  with:
+    api_url: ${{ vars.LOKSTEP_API_URL }}
+    build_id: ${{ steps.prepare.outputs.build_id }}
+    artifact_sha256: sha256:${{ steps.package.outputs.sha256 }}
+    download_links: |
+      https://downloads.example.com/app-1.2.0-arm64.dmg
+      https://downloads.example.com/app-1.2.0-arm64.zip
+    release_link: https://github.com/my-org/my-app/releases/tag/v1.2.0
+```
+
+- **`build.json`** is what the app reads at run time: `{"schema": 1, "app_id", "build_id", "api_url", "channel", "version"}`. The IDs come from the manifest `prepare` wrote, and `channel` and `version` must be what `prepare` was given. It holds nothing secret. Pass `build_id` to `versions.check()` in the TypeScript SDK.
+- **`register`** takes either an image or an artifact, never both. For an artifact, give the SHA-256 of the main file and 1 to 50 download links. An artifact can be registered once.
+- **Runners:** the actions run on Linux and macOS. They don't support Windows runners, so for a Windows app run `prepare`, `build-json`, `finalize` and `register` in Linux jobs, and pass `build.json` and the artifact's hash between the jobs.
+- On failure, call the `abandon` action with the build ID, as for images.
+
 ## What this does not protect against
 
 An enforced build gives authenticity (LokSTEP signed the policy and the file list), integrity detection (the protected files are the signed ones) and enforceable validation inside a trusted runtime. It does not make the image tamper-proof (design §11, D15). The runtime README's section of the same name has the details:

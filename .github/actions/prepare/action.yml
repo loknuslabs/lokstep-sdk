@@ -93,7 +93,7 @@ runs:
       run: |
         set -euo pipefail
         export LOKSTEP_PYTHON="$BIN/python"
-        extra=()
+        extra=()  # expanded as ${extra[@]+...}: Bash 3.2 on macOS runners calls an empty array unset
         [ -n "$PROMOTED_FROM" ] && extra+=(--promoted-from "$PROMOTED_FROM")
         [ "$VERIFY" = "false" ] && extra+=(--no-verify)
         token_file="$RUNNER_TEMP/lokstep-oidc-token"
@@ -106,7 +106,7 @@ runs:
         "$BIN/lokstep-runtime" prepare --api "$API_URL" --app-id "$APP_ID" \
           --version "$VERSION" --channel "$CHANNEL" --distribution "$DISTRIBUTION" \
           --platform "$PLATFORM" --architecture "$ARCHITECTURE" --component "$COMPONENT" \
-          --out "$OUT_DIR" "${extra[@]}" > "$RUNNER_TEMP/lokstep-prepare.out"
+          --out "$OUT_DIR" ${extra[@]+"${extra[@]}"} > "$RUNNER_TEMP/lokstep-prepare.out"
         while IFS='=' read -r key value; do
           "$ACTION_PATH/../scripts/set-output.sh" "$key" "$value"
         done < <(grep -E '^(build_id|runtime_manifest_sha256)=' "$RUNNER_TEMP/lokstep-prepare.out")

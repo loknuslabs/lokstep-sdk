@@ -1,0 +1,54 @@
+name: LokSTEP write build.json
+description: >
+  Write the build.json that a desktop, web or mobile app carries, so it can ask LokSTEP whether a newer
+  build is out. Run it after the prepare action and before the app is bundled. It calls nothing and
+  needs no credentials.
+inputs:
+  api_url:
+    description: LokSTEP API origin (https, bare origin).
+    required: true
+  manifest_dir:
+    description: Directory the prepare action wrote to (its manifest_dir output).
+    required: false
+    default: lokstep
+  channel:
+    description: dev, beta or stable. Must be what prepare was given.
+    required: true
+  version:
+    description: Build version. Must be what prepare was given.
+    required: true
+  out:
+    description: File to write, e.g. client/public/lokstep/build.json.
+    required: true
+outputs:
+  build_id:
+    description: The build ID written into the file.
+    value: ${{ steps.run.outputs.build_id }}
+runs:
+  using: composite
+  steps:
+    - id: install
+      shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+      run: |
+        set -euo pipefail
+        bin="$("$ACTION_PATH/../scripts/install-runtime.sh")"
+        "$ACTION_PATH/../scripts/set-output.sh" bin "$bin"
+    - id: run
+      shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+        BIN: ${{ steps.install.outputs.bin }}
+        API_URL: ${{ inputs.api_url }}
+        MANIFEST_DIR: ${{ inputs.manifest_dir }}
+        CHANNEL: ${{ inputs.channel }}
+        VERSION: ${{ inputs.version }}
+        OUT_FILE: ${{ inputs.out }}
+      run: |
+        set -euo pipefail
+        "$BIN/lokstep-runtime" write-build-json --api "$API_URL" --prepare-out "$MANIFEST_DIR" \
+          --channel "$CHANNEL" --version "$VERSION" --out "$OUT_FILE" > "$RUNNER_TEMP/lokstep-build-json.out"
+        while IFS='=' read -r key value; do
+          "$ACTION_PATH/../scripts/set-output.sh" "$key" "$value"
+        done < <(grep -E '^(build_id)=' "$RUNNER_TEMP/lokstep-build-json.out")

@@ -1,7 +1,9 @@
-"""CI subcommands of ``lokstep-runtime``: ``prepare``, ``finalize``, ``register``, ``abandon``.
+"""CI subcommands of ``lokstep-runtime``: ``prepare``, ``finalize``, ``register``, ``abandon`` and
+``write-build-json``.
 
-They call the LokSTEP CI API (``/api/v1/ci/builds/...``) and write the signed manifests into the
-image build context. Rules:
+All but the last call the LokSTEP CI API (``/api/v1/ci/builds/...``) and write the signed
+manifests into the image build context. ``write-build-json`` is local: it writes the
+``build.json`` that a desktop, web or mobile app carries to know its own build. Rules:
 
 - Credentials: ``Authorization: GitHubOIDC <jwt>`` from ``LOKSTEP_OIDC_TOKEN`` or
   ``--oidc-token-file``, else ``Authorization: Api-Key lkci_...`` from ``LOKSTEP_CI_KEY``. When
@@ -38,6 +40,7 @@ from urllib.parse import urlsplit
 
 import httpx
 
+from lokstep_runtime.errors import EXIT_CONFIG
 from lokstep_runtime.manifest import (
     canonicalize,
     load_checksum_manifest,
@@ -55,8 +58,12 @@ CI_KEY_ENV_VAR = "LOKSTEP_CI_KEY"
 EXIT_CI_FAILURE = 1
 # The most files LokSTEP accepts in a finalize's file_count.
 MAX_FILES = 200_000
+# The most download links LokSTEP accepts for one build.
+MAX_DOWNLOAD_LINKS = 50
+BUILD_JSON_SCHEMA = 1
 _LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1"}
 _MAX_DETAIL = 500
+_ARTIFACT_SHA256 = re.compile(r"\Asha256:[0-9a-f]{64}\Z")
 _STATUS = re.compile(r"\A[a-z_]{1,32}\Z")
 _MANIFEST_FILES = (
     "runtime-manifest.json",
@@ -72,10 +79,21 @@ HTTP_TRANSPORT: httpx.BaseTransport | None = None
 class CIError(Exception):
     """A CI failure: printed as ``lokstep-runtime: <code>: <detail>``, exit 1."""
 
+    exit_code = EXIT_CI_FAILURE
+
     def __init__(self, code: str, detail: str):
         super().__init__(f"{code}: {detail}")
         self.code = code
         self.detail = detail
+
+
+class CIFlagError(CIError):
+    """Flags that don't go together: exit 4, like argparse's own usage errors in this CLI."""
+
+    exit_code = EXIT_CONFIG
+
+    def __init__(self, detail: str):
+        super().__init__("USAGE", detail)
 
 
 def api_base(value: str | None, env: Mapping[str, str]) -> str:
@@ -356,24 +374,50 @@ def _checksum_manifest(files_path: str, build_id: str) -> dict:
     }
 
 
+def _register_target(args) -> dict[str, Any]:
+    """What was built: a pushed image, or a desktop/mobile artifact and where to download it."""
+    image = {
+        "--image-repository": args.image_repository,
+        "--image-digest": args.image_digest,
+        "--image-index-digest": args.image_index_digest,
+    }
+    links = args.download_link or []
+    if len(links) > MAX_DOWNLOAD_LINKS:
+        raise CIFlagError(f"at most {MAX_DOWNLOAD_LINKS} --download-link are allowed")
+    if args.artifact_sha256:
+        given = [flag for flag, value in image.items() if value]
+        if given:
+            raise CIFlagError(f"--artifact-sha256 can't be used with {', '.join(given)}")
+        if not _ARTIFACT_SHA256.match(args.artifact_sha256):
+            raise CIFlagError("--artifact-sha256 must be sha256:<64 lowercase hex characters>")
+        if not links:
+            raise CIFlagError("--artifact-sha256 needs at least one --download-link")
+        return {"artifact_sha256": args.artifact_sha256, "download_links": list(links)}
+    missing = [flag for flag in ("--image-repository", "--image-digest") if not image[flag]]
+    if missing:
+        raise CIFlagError(f"{', '.join(missing)} required (or --artifact-sha256 for an artifact)")
+    target: dict[str, Any] = {
+        "image_repository": args.image_repository,
+        "image_digest": args.image_digest,
+    }
+    if args.image_index_digest:
+        target["image_index_digest"] = args.image_index_digest
+    if links:
+        target["download_links"] = list(links)
+    return target
+
+
 def register(args, env: Mapping[str, str], keyring_factory) -> dict[str, str]:
+    target = _register_target(args)
     base = api_base(args.api, env)
     header = auth_header(args.oidc_token_file, env)
     build_id = _uuid(args.build_id, "--build-id")
-    body: dict[str, Any] = {
-        "image_repository": args.image_repository,
-        "image_digest": args.image_digest,
-        "release_link": args.release_link,
-    }
-    if args.image_index_digest:
-        body["image_index_digest"] = args.image_index_digest
+    body: dict[str, Any] = {**target, "release_link": args.release_link}
     if args.release_notes_file:
         try:
             body["release_notes"] = Path(args.release_notes_file).read_text(encoding="utf-8")
         except (OSError, UnicodeError) as error:
             raise CIError("USAGE", f"cannot read --release-notes-file: {_clean(error)}") from None
-    if args.download_link:
-        body["download_links"] = list(args.download_link)
     data = _json_object(
         _post(base, f"/api/v1/ci/builds/{build_id}/register/", header, body), "status"
     )
@@ -396,6 +440,43 @@ def abandon(args, env: Mapping[str, str], keyring_factory) -> dict[str, str]:
         connect_retries=ABANDON_CONNECT_RETRIES,
     )
     return {"build_id": build_id, "status": "abandoned"}
+
+
+def write_build_json(args, env: Mapping[str, str], keyring_factory) -> dict[str, str]:
+    """
+    ``build.json`` for an app that isn't a LokSTEP-enforced image: who it is and whom to ask about
+    updates. The IDs come from the runtime manifest ``prepare`` wrote (and verified).
+    """
+    base = api_base(args.api, env)
+    path = Path(args.prepare_out) / "runtime-manifest.json"
+    try:
+        manifest = parse_strict_json(path.read_bytes())
+    except OSError:
+        raise CIError("USAGE", f"{path} not found: run prepare first") from None
+    except ValueError as error:
+        raise CIError("USAGE", f"cannot read {path}: {_clean(error)}") from None
+    build = manifest.get("build") if isinstance(manifest, dict) else None
+    if not isinstance(build, dict):
+        raise CIError("USAGE", f"{path} is not a runtime manifest")
+    for flag, key in (("--channel", "channel"), ("--version", "version")):
+        if getattr(args, key) != build.get(key):
+            raise CIError(
+                "USAGE",
+                f"{flag} {_clean(getattr(args, key))} is not what prepare was given "
+                f"({_clean(build.get(key))})",
+            )
+    document = {
+        "schema": BUILD_JSON_SCHEMA,
+        "app_id": _uuid(build.get("app_id"), "the manifest's app_id"),
+        "build_id": _uuid(build.get("id"), "the manifest's build id"),
+        "api_url": base,
+        "channel": args.channel,
+        "version": args.version,
+    }
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(document, indent=2) + "\n", encoding="utf-8")
+    return {"build_id": document["build_id"], "build_json": str(out)}
 
 
 def add_parsers(commands) -> None:
@@ -434,21 +515,44 @@ def add_parsers(commands) -> None:
     f.add_argument("--runtime-manifest-sha256", help="default: sha256 of OUT/runtime-manifest.json")
     f.add_argument("--no-verify", action="store_true", help="skip verifying the written files")
 
-    r = commands.add_parser("register", help="CI: register the pushed image digests")
+    r = commands.add_parser(
+        "register", help="CI: register the pushed image, or a desktop or mobile artifact"
+    )
     common(r)
-    r.add_argument("--image-repository", required=True)
-    r.add_argument("--image-digest", required=True)
+    r.add_argument("--image-repository", help="with --image-digest, for a Docker image")
+    r.add_argument("--image-digest")
     r.add_argument("--image-index-digest")
+    r.add_argument(
+        "--artifact-sha256",
+        help="sha256:<hex> of a desktop or mobile artifact (no image)",
+    )
     r.add_argument("--release-link", required=True)
     r.add_argument("--release-notes-file")
-    r.add_argument("--download-link", action="append")
+    r.add_argument(
+        "--download-link", action="append", help="repeatable; required with --artifact-sha256"
+    )
 
     a = commands.add_parser("abandon", help="CI: abandon a prepared or finalized build")
     common(a)
     a.add_argument("--reason")
 
+    b = commands.add_parser(
+        "write-build-json", help="CI: write the build.json an app carries for its update checks"
+    )
+    b.add_argument("--api", help=f"LokSTEP API origin (default ${API_URL_ENV_VAR})")
+    b.add_argument("--prepare-out", required=True, help="the directory 'prepare' wrote to")
+    b.add_argument("--channel", required=True)
+    b.add_argument("--version", required=True)
+    b.add_argument("--out", required=True, help="the build.json file to write")
 
-HANDLERS = {"prepare": prepare, "finalize": finalize, "register": register, "abandon": abandon}
+
+HANDLERS = {
+    "prepare": prepare,
+    "finalize": finalize,
+    "register": register,
+    "abandon": abandon,
+    "write-build-json": write_build_json,
+}
 
 
 def run(args, keyring_factory) -> int:
