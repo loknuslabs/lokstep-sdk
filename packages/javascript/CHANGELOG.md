@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.2
+
+- No changes. Version bumped after the 1.1.1 release, as the version check requires.
+
 ## 1.1.1
 
 - No change to the package. The enforced Docker build and promote workflows can record release notes (`ci-v1.1.0`).
