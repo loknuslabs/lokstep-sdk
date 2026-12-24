@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.1
+
+- No changes. Version bumped after the 1.1.0 release, as the version check requires.
+
 ## 1.1.0
 
 - Fixed: creating anything through a list-and-create endpoint, such as a feature request or a beta problem report, threw an error after the server had saved it. These methods now return the created object instead of a page of results.

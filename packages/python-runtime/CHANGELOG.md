@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1
+
+- No change to the package. The enforced Docker build and promote workflows can record release notes (`ci-v1.1.0`).
+
 ## 1.0.0
 
 - First 1.0.0 release. `lokstep-runtime` now shares its version with the TypeScript, Python and Java SDKs. Startup validation is unchanged since 0.2.1.
