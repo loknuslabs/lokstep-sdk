@@ -45,7 +45,7 @@ def test_public_testimonials_omit_credentials() -> None:
     assert calls[0].url.path == "/api/v1/public/discover/testimonials/"
     assert calls[0].url.params["app"] == APP_ID
     assert "authorization" not in calls[0].headers
-    assert calls[0].headers["user-agent"] == "lokstep-sdk-python/1.1.0"
+    assert calls[0].headers["user-agent"] == "lokstep-sdk-python/1.1.1"
 
 
 def test_public_apps_search() -> None:

@@ -164,6 +164,24 @@ def test_register_uses_per_arch_digest_and_index_digest():
     assert "steps.digest.outputs.build_id" in step["with"]["build_id"]
 
 
+@pytest.mark.parametrize("notes", ["", 'Fixes `x` and $HOME\n\n- "quoted" item'])
+def test_release_notes_reach_register(tmp_path, notes):
+    steps = load("lokstep-docker-build.yml")["jobs"]["register"]["steps"]
+    write = next(s for s in steps if s.get("id") == "notes")
+    assert write["env"] == {"RELEASE_NOTES": "${{ inputs.release_notes }}"}
+    result, out = run_step(
+        write["run"], {"RELEASE_NOTES": notes, "RUNNER_TEMP": str(tmp_path)}, tmp_path
+    )
+    assert result.returncode == 0, result.stderr
+    file = out.removeprefix("file=").strip()
+    if notes:
+        assert Path(file).read_text() == notes + "\n"
+    else:
+        assert file == ""  # the register action leaves the notes out
+    register = next(s for s in steps if str(s.get("uses", "")).endswith("/register"))
+    assert register["with"]["release_notes_file"] == "${{ steps.notes.outputs.file }}"
+
+
 def test_promote_interface():
     data = load("lokstep-promote.yml")
     on = data[True]
@@ -333,7 +351,7 @@ def test_no_workflow_or_action_offers_a_pypi_runtime_install():
 
 def test_promote_passes_the_optional_inputs_through():
     build = load("lokstep-promote.yml")["jobs"]["build"]["with"]
-    for key in ("registry_username", "actions_ref", "platforms", "verify"):
+    for key in ("registry_username", "actions_ref", "platforms", "verify", "release_notes"):
         assert build[key] == "${{ inputs." + key + " }}"
 
 

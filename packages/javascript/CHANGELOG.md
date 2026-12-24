@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.1
+
+- No change to the package. The enforced Docker build and promote workflows can record release notes (`ci-v1.1.0`).
+
 ## 1.1.0
 
 - Create operations are typed as the created object only, no longer as a page of results too.

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.1
+
+- No changes. Version bumped after the 1.1.0 release, as the version check requires.
+
 ## 1.1.0
 
 - Create operations are typed as the created object only, no longer as a page of results too.

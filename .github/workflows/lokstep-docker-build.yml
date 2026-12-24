@@ -68,6 +68,10 @@ on:
         description: URL of the release (default this workflow run).
         type: string
         default: ""
+      release_notes:
+        description: Release notes to record with the build, plain text or Markdown (at most 20000 characters).
+        type: string
+        default: ""
       promoted_from:
         description: Build ID this build promotes (optional).
         type: string
@@ -85,7 +89,7 @@ on:
           SHA to take the actions from. With OIDC the commit of this workflow is used and this is
           ignored. Never move the tag this names.
         type: string
-        default: ci-v1.0.0
+        default: ci-v1.1.0
     secrets:
       registry_password:
         description: Registry password or token (default the workflow's GITHUB_TOKEN, for ghcr.io).
@@ -536,6 +540,19 @@ jobs:
           with open(os.environ["GITHUB_OUTPUT"], "a") as out:
               out.write("digest=" + d["digest"] + "\nbuild_id=" + d["build_id"] + "\n")
           PY
+      - name: Write the release notes
+        id: notes
+        shell: bash
+        env:
+          RELEASE_NOTES: ${{ inputs.release_notes }}
+        run: |
+          set -euo pipefail
+          file=""
+          if [ -n "$RELEASE_NOTES" ]; then
+            file="$RUNNER_TEMP/lokstep-release-notes.txt"
+            printf '%s\n' "$RELEASE_NOTES" > "$file"
+          fi
+          echo "file=$file" >> "$GITHUB_OUTPUT"
       - name: Register
         uses: ./.lokstep-sdk/.github/actions/register
         with:
@@ -547,6 +564,7 @@ jobs:
           image_digest: ${{ steps.digest.outputs.digest }}
           image_index_digest: ${{ needs.index.outputs.image_index_digest }}
           release_link: ${{ inputs.release_link || format('{0}/{1}/actions/runs/{2}', github.server_url, github.repository, github.run_id) }}
+          release_notes_file: ${{ steps.notes.outputs.file }}
       - name: Mark registered
         shell: bash
         run: |

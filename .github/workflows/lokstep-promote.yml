@@ -7,7 +7,7 @@
 # branch's provenance.
 # Callers of workflow_dispatch need a copy of this file (or a thin wrapper) in their repository.
 # See docs/enforced-builds.md. A reusable workflow cannot be called at a dynamic ref, so the build
-# workflow below is called at the immutable tag ci-v1.0.0 (never move it). The build workflow
+# workflow below is called at the immutable tag ci-v1.1.0 (never move it). The build workflow
 # then runs its own actions from the commit it was called at. Release bumps edit this tag, the
 # default of `actions_ref` in lokstep-docker-build.yml, and the docs together (a test checks it).
 name: LokSTEP promote
@@ -71,6 +71,10 @@ on:
         type: string
         default: ""
         description: URL of the release.
+      release_notes:
+        type: string
+        default: ""
+        description: Release notes to record with the build.
       verify:
         type: boolean
         default: false
@@ -81,7 +85,7 @@ on:
         description: Registry user (default github.actor).
       actions_ref:
         type: string
-        default: ci-v1.0.0
+        default: ci-v1.1.0
         description: Immutable SDK tag, used only when no OIDC token is available.
     secrets:
       registry_password:
@@ -153,6 +157,10 @@ on:
         type: string
         default: ""
         description: URL of the release.
+      release_notes:
+        type: string
+        default: ""
+        description: Release notes to record with the build.
       verify:
         type: boolean
         default: false
@@ -163,7 +171,7 @@ on:
         description: Registry user (default github.actor).
       actions_ref:
         type: string
-        default: ci-v1.0.0
+        default: ci-v1.1.0
         description: Immutable SDK tag, used only when no OIDC token is available.
 
 # No `permissions:` here on purpose: the jobs inherit the caller job's permissions. The caller grants
@@ -226,7 +234,7 @@ jobs:
 
   build:
     needs: check-tag
-    uses: loknuslabs/lokstep-sdk/.github/workflows/lokstep-docker-build.yml@ci-v1.0.0
+    uses: loknuslabs/lokstep-sdk/.github/workflows/lokstep-docker-build.yml@ci-v1.1.0
     with:
       app_id: ${{ inputs.app_id }}
       version: ${{ needs.check-tag.outputs.version }}
@@ -241,6 +249,7 @@ jobs:
       target: ${{ inputs.target }}
       platforms: ${{ inputs.platforms }}
       release_link: ${{ inputs.release_link }}
+      release_notes: ${{ inputs.release_notes }}
       promoted_from: ${{ inputs.promoted_from }}
       verify: ${{ inputs.verify }}
       registry_username: ${{ inputs.registry_username }}
