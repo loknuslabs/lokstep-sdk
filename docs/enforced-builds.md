@@ -32,7 +32,7 @@ jobs:
       # lokstep_ci_key: ${{ secrets.LOKSTEP_CI_KEY }}  # optional fallback, see "CI key"
 ```
 
-Inputs: `api_url`, `app_id`, `version`, `channel`, `component`, `image` (required); `audience`, `registry` (`ghcr.io`), `registry_username` (the actor), `actions_ref` (`ci-v1.0.0`), `context` (`.`), `dockerfile` (`Dockerfile`), `target` (`app`), `platforms`, `release_link`, `promoted_from`, `verify`. Outputs: `build_ids` (JSON map of architecture to build ID) and `image_index_digest`.
+Inputs: `api_url`, `app_id`, `version`, `channel`, `component`, `image` (required); `audience`, `registry` (`ghcr.io`), `registry_username` (the actor), `actions_ref` (`ci-v1.1.0`), `context` (`.`), `dockerfile` (`Dockerfile`), `target` (`app`), `platforms`, `release_link`, `release_notes` (shown to users by apps, empty by default), `promoted_from`, `verify`. Outputs: `build_ids` (JSON map of architecture to build ID) and `image_index_digest`.
 
 The workflow builds **the commit of the run that called it** (`github.sha`), which is the commit the OIDC token's `sha` claim, the trust's `allowed_refs` check and the signed provenance (`build.source.sha`) describe. It checks that commit out and fails unless `HEAD` equals `github.sha`; there is no `ref` input. To build a tag, run the caller on the tag (a `push: tags` trigger, or "Use workflow from" the tag).
 
@@ -42,13 +42,13 @@ For each platform one job runs: prepare, build the base image (`--target app`), 
 
 ### Pinning model
 
-Callers pin the workflow: `@ci-v1` follows compatible fixes, `@ci-v1.0.0` (an immutable release tag, never moved) or a full commit SHA is stricter. Whatever you pin, the workflow runs **that commit's** own actions, not whatever a moving tag points to later:
+Callers pin the workflow: `@ci-v1` follows compatible fixes, `@ci-v1.1.0` (an immutable release tag, never moved) or a full commit SHA is stricter. Whatever you pin, the workflow runs **that commit's** own actions, not whatever a moving tag points to later:
 
 1. The `plan` job requests a GitHub OIDC token (audience `lokstep-sdk-ref`, never printed or sent anywhere) and reads its `job_workflow_sha` claim, which is the commit of the workflow file that is running. No verification is needed because the token comes straight from the runner.
 2. Each job that needs the actions checks `loknuslabs/lokstep-sdk` out at that SHA into `.lokstep-sdk/` and uses them by local path (`./.lokstep-sdk/.github/actions/...`). Your own repository is checked out into `src/`, so the SDK is never in your build context; `context` and `dockerfile` are relative to your repository root (no `..`, no leading `/`).
-3. Without OIDC (CI key only, no `id-token: write`) it uses the input `actions_ref`, which must be an immutable `ci-vX.Y.Z` tag (checked out as `refs/tags/...`, so a same-named branch can't win) or a full SHA and defaults to `ci-v1.0.0`. Never move a `ci-vX.Y.Z` tag.
+3. Without OIDC (CI key only, no `id-token: write`) it uses the input `actions_ref`, which must be an immutable `ci-vX.Y.Z` tag (checked out as `refs/tags/...`, so a same-named branch can't win) or a full SHA and defaults to `ci-v1.1.0`. Never move a `ci-vX.Y.Z` tag.
 
-Third-party actions are pinned by SHA. A workflow cannot call another at a dynamic ref, so `lokstep-promote.yml` calls `lokstep-docker-build.yml@ci-v1.0.0`; pinning promote to a SHA still builds with the workflow at that tag. A release bump changes that tag, the `actions_ref` default and these docs together (a test checks the two agree). The SDK repository must be readable with the job's token (public or internal).
+Third-party actions are pinned by SHA. A workflow cannot call another at a dynamic ref, so `lokstep-promote.yml` calls `lokstep-docker-build.yml@ci-v1.1.0`; pinning promote to a SHA still builds with the workflow at that tag. A release bump changes that tag, the `actions_ref` default and these docs together (a test checks the two agree). The SDK repository must be readable with the job's token (public or internal).
 
 ### Tags and re-runs
 
