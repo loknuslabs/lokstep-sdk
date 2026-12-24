@@ -189,3 +189,24 @@ jobs:
           java-version: "17"
       - name: Fail when generated clients are stale
         run: python scripts/generate_all.py --check
+
+  # Releases the build workflows (docs/enforced-builds.md): when a push to main raises the version they
+  # name, this creates its ci-vX.Y.Z tag and moves ci-vX. Otherwise it does nothing.
+  tag-ci:
+    name: Tag the build workflows
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [versions, typescript, python, python-runtime, runtime-vectors, java, generated]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: tag-ci
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - run: python scripts/tag_ci.py --push

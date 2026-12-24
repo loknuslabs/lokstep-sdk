@@ -220,10 +220,10 @@ Finalize sends a fixed-size request, whatever the size of the image (LokSTEP 1.2
 
 Earlier versions sent every file's hash to Finalize (about 4 MB for 30,000 files), which LokSTEP's 2.5 MB request limit refused with a bare `HTTP 400`. Images built with runtime 0.1 cannot be verified by 0.2 and must be rebuilt.
 
-## Hand-off: first run and the `ci-v1` tag (done by a person)
+## Trial run and release
 
 1. In a scratch repository add a minimal app Dockerfile shaped as above and a caller workflow like the usage example, with `api_url` pointing at staging LokSTEP and the OIDC trust entry for that repository in place.
 2. Success run: expect two Builds (amd64, arm64) with status `registered` whose digests match the pushed images.
 3. Failure runs: with `api_url` pointing at a dead host the job must fail at prepare and push no image; with a forced failure in the push step both builds must end `abandoned`.
-4. After a good run, create and push the immutable tag `ci-v1.0.0` on the commit that holds the workflows and actions, and the moving tag `ci-v1` at the same commit. Never move `ci-v1.0.0`; move `ci-v1` only for compatible fixes (each with a new `ci-v1.x.y`, which also updates the `actions_ref` default and the promote workflow's tag); use `ci-v2` for breaking changes.
+4. After a good run, release: raise the `ci-vX.Y.Z` version in the pull request, in the `actions_ref` defaults of both workflows and in the promote workflow's `uses:` line, and merge. Once every check passes on `main`, CI (`scripts/tag_ci.py`) creates the immutable tag and moves `ci-vX` to it. Everyone on `@ci-v1` gets the change at that moment, so do the runs above before merging. Raise the major version for breaking changes. Without a raised version CI tags nothing, and warns when the workflows or actions changed.
 5. Protect the tags: create a repository tag ruleset on `ci-v*.*.*` that blocks update and deletion (or use immutable releases), and a ruleset that blocks creating branches named `ci-v*`.
