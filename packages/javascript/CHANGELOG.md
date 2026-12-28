@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.1
+
+- No changes. Version bumped after the 1.3.0 release, as the version check requires.
+
 ## 1.3.0
 
 - The customer portal can now show licenses, downloads and payments, sell a license, join the beta and accept the terms: `licenses()`, `downloads()`, `payments()`, `products()`, `startCheckout()`, `checkout()`, `beta()`, `joinBeta()` and `acceptTerms()`. `me()` now includes `terms`.
