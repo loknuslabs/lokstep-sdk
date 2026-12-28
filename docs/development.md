@@ -15,6 +15,7 @@ Add behavior in the handwritten trees:
 - `packages/javascript/src` except `src/generated`
 - `packages/python/src/lokstep` except `generated`
 - `packages/java/lokstep`
+- `packages/portal`
 
 Module methods must call the generated client. Do not re-declare request or response models.
 
@@ -29,6 +30,19 @@ yarn lint
 yarn test
 yarn build
 ```
+
+Customer portal, from `packages/portal`. It uses the TypeScript SDK from npm, not the one in this repository, so release an SDK change before the portal needs it.
+
+```bash
+yarn install
+yarn typecheck
+yarn lint
+yarn test
+yarn build
+yarn example
+```
+
+`yarn example` starts a small site that mounts the portal. See [its README](../packages/portal/README.md#the-example-site).
 
 Python, from `packages/python` after generation. The generated client uses `httpx2`, which is the HTTP library pinned by `openapi-python-client` 0.30.
 

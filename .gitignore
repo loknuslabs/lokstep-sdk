@@ -39,4 +39,5 @@ __pycache__/
 .ruff_cache/
 *.tsbuildinfo
 .openapi-generator-cache/
+.env.local
 .service/

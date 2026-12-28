@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.1
+
+- No changes. Version bumped after the 1.2.0 release, as the version check requires.
+
 ## 1.2.0
 
 - New `lokstep.portal({ clientId, callbackUrl })`: customers sign in to your site on LokSTEP's shared page. It starts and finishes the sign-in, renews it, signs out and reads the customer with `me()`.

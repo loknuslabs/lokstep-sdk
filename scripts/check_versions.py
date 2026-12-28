@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Check each SDK version, its changelog entry, and its release tag.
 
-Tags are ``js-vX.Y.Z``, ``python-vX.Y.Z``, ``java-vX.Y.Z``, and ``runtime-vX.Y.Z``
-(the ``lokstep-runtime`` package in ``packages/python-runtime``). CI and the
+Tags are ``js-vX.Y.Z``, ``python-vX.Y.Z``, ``java-vX.Y.Z``, ``runtime-vX.Y.Z``
+(the ``lokstep-runtime`` package in ``packages/python-runtime``), and
+``portal-vX.Y.Z`` (the React customer portal in ``packages/portal``). CI and the
 publish workflow pass ``--require-untagged`` so a package version cannot match
 a tag that already exists. A tag push checks ``--tag-ref`` instead, because
 that tag is supposed to match the package version.
@@ -25,18 +26,20 @@ SEMVER = re.compile(
     r"(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?"
     r"(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$"
 )
-SDKS = ("typescript", "python", "java", "runtime")
+SDKS = ("typescript", "python", "java", "runtime", "portal")
 TAG_PREFIX = {
     "typescript": "js",
     "python": "python",
     "java": "java",
     "runtime": "runtime",
+    "portal": "portal",
 }
 PACKAGE_FOLDER = {
     "typescript": "javascript",
     "python": "python",
     "java": "java",
     "runtime": "python-runtime",
+    "portal": "portal",
 }
 
 
@@ -73,6 +76,7 @@ def dependency_version(root: ET.Element, group_id: str, artifact_id: str) -> str
 
 def read_versions() -> dict[str, str]:
     package = json.loads((ROOT / "packages" / "javascript" / "package.json").read_text(encoding="utf-8"))
+    portal = json.loads((ROOT / "packages" / "portal" / "package.json").read_text(encoding="utf-8"))
     python_project = tomllib.loads((ROOT / "packages" / "python" / "pyproject.toml").read_text(encoding="utf-8"))
     runtime_project = tomllib.loads(
         (ROOT / "packages" / "python-runtime" / "pyproject.toml").read_text(encoding="utf-8")
@@ -99,6 +103,7 @@ def read_versions() -> dict[str, str]:
         "python": python_project["project"]["version"],
         "java": next(iter(unique)),
         "runtime": runtime_project["project"]["version"],
+        "portal": portal["version"],
     }
 
 
