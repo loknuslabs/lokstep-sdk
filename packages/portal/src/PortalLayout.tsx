@@ -1,25 +1,21 @@
 import { useId, useState, type ReactNode } from "react";
 import type { PortalCustomer } from "@loknuslabs/lokstep-sdk";
 import { Box, Button, List, ListItem, ListItemButton, ListItemText, Menu, MenuItem, Stack, Typography } from "@mui/material";
-import { NavLink, useLocation } from "react-router";
+import { NavLink } from "react-router";
 
 import type { Account } from "./account";
-import type { ExtraPage } from "./LokStepPortal";
 
 interface PortalLayoutProps {
   account: Account;
   customer: PortalCustomer;
-  extraPages: ExtraPage[];
+  /** The pages in order. A path can end in "/*". */
+  menu: { path: string; label: string }[];
   children: ReactNode;
 }
 
 /** The app's name and the customer's menu on top, the pages beside the content. On a phone the pages are a row. */
-export function PortalLayout({ account, customer, extraPages, children }: PortalLayoutProps) {
-  // NavLink compares whole addresses, and "/account/" is the same page as "/account".
-  const isHome = useLocation().pathname.replace(/\/+$/, "") === account.base;
-  const links = [{ to: account.home, label: "Account" }].concat(
-    extraPages.map(({ path, label }) => ({ to: `${account.base}/${path.replace(/\/\*$/, "")}`, label })),
-  );
+export function PortalLayout({ account, customer, menu, children }: PortalLayoutProps) {
+  const links = menu.map(({ path, label }) => ({ to: `${account.base}/${path.replace(/\/\*$/, "")}`, label }));
   return (
     <Box>
       <Stack
@@ -40,7 +36,6 @@ export function PortalLayout({ account, customer, extraPages, children }: Portal
                 <ListItemButton
                   component={NavLink}
                   to={to}
-                  end={to === account.home && !isHome}
                   sx={{ borderRadius: 1, whiteSpace: "nowrap", "&[aria-current=page]": { bgcolor: "action.selected" } }}
                 >
                   <ListItemText primary={label} />

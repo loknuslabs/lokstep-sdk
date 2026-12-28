@@ -1,10 +1,19 @@
 # LokSTEP customer portal
 
-A React component that gives your app's site an account area: customers sign in, see their account and open the pages you add. It looks like your site, because it takes its colors, type and spacing from your MUI theme.
+A React component that gives your app's site an account area: customers sign in, find their licenses, downloads and payments, and open the pages you add. It looks like your site, because it takes its colors, type and spacing from your MUI theme.
 
 Customers enter their password on LokSTEP's shared sign-in page, so your site never sees it.
 
-This version has the sign-in and the account page. Licenses, downloads and payments come in later versions.
+What customers find there:
+
+| Section | Address | |
+| --- | --- | --- |
+| Licenses | `licenses` | Their licenses with keys and machines. Also where they join an open beta and buy a license. |
+| Downloads | `downloads` | The newest builds they may download. |
+| Payments | `payments` | Their payments and refunds. They come back here after paying. |
+| Account | `profile` | Their name and email address. |
+
+Until a customer has accepted your current terms, the portal asks for that before anything else, including your own pages.
 
 ## Install
 
@@ -51,18 +60,30 @@ function Header() {
 | Setting | |
 | --- | --- |
 | `applicationId`, `clientId`, `basePath` | Required. |
+| `hide` | Sections to leave out, for example `["payments"]`. Their addresses stop working too. You can hide `licenses`, `downloads` and `payments`. |
 | `extraPages` | Your own pages, in the portal's menu and behind its sign-in. See below. |
 | `apiUrl`, `signInPage` | Another LokSTEP, for local work. |
 
 About `extraPages`:
 
-- `path` is a fixed address such as `servers`. For a page with its own routes under it, use `servers/*`. `callback` is taken.
+- `path` is a fixed address such as `servers`. For a page with its own routes under it, use `servers/*`. `callback`, `licenses`, `downloads`, `payments` and `profile` are taken.
 - The portal hides these pages from people who aren't signed in, but it can't yet prove to your server who is asking. Don't rely on it to protect private data.
 - The portal checks the sign-in when it opens. If the sign-in is ended somewhere else after that, an open page stays until it is reloaded.
 
 A page rendered on a server shows the portal as signed out until the browser takes over.
 
-The sign-in lasts as long as the browser tab. [The SDK's README](../javascript/README.md#customer-portal) has the details.
+## Betas and buying
+
+You set both up in LokSTEP, not here:
+
+- Customers can join when the app's beta is open and has a place left.
+- They can buy when the app takes real payments and they need a license. Until then the portal shows no price and no button.
+- Paying happens on Stripe's page. The portal never sees a card, and shows only what LokSTEP says about the payment, not what the address says.
+- Without `licenses` there is no place to join the beta or buy.
+
+## The sign-in
+
+It lasts as long as the browser tab. [The SDK's README](../javascript/README.md#customer-portal) has the details.
 
 ## The example site
 
