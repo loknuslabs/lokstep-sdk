@@ -39,6 +39,12 @@ function jsonResponse(body: unknown, status = 200, headers: Record<string, strin
 }
 
 describe("configuration", () => {
+  it("calls api.lokstep.net unless told otherwise", async () => {
+    const { fetch, calls } = recordedFetch(() => jsonResponse({ count: 0, results: [] }));
+    await new LokSTEP({ applicationId: APP_ID, fetch }).public.products.list();
+    expect(calls[0]?.url).toBe("https://api.lokstep.net/api/v1/public/apps/");
+  });
+
   it("rejects a missing application id", () => {
     expect(() => new LokSTEP({ applicationId: "  " })).toThrow(/applicationId/);
   });

@@ -1,6 +1,6 @@
 {
   "openapiSchema": "1.0.1",
-  "schemaUrl": "https://api.lokstep.com/api/schema/",
+  "schemaUrl": "https://api.lokstep.net/api/schema/",
   "node": "20",
   "python": "3.11",
   "java": "17",

@@ -7,6 +7,10 @@ from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
 from .. import types
+from ..models.remember_device_transport_enum import (
+    RememberDeviceTransportEnum,
+    check_remember_device_transport_enum,
+)
 from ..types import UNSET, Unset
 
 T = TypeVar("T", bound="TokenVerify2FARequestRequest")
@@ -14,15 +18,23 @@ T = TypeVar("T", bound="TokenVerify2FARequestRequest")
 
 @_attrs_define
 class TokenVerify2FARequestRequest:
-    """
+    """Options for skipping two-factor on this device at later sign-ins.
+
     Attributes:
         session_id (str):
+        device_name (str | Unset): Name shown in the session list. Defaults to browser and platform.
+        remember_device (bool | Unset): Skip the two-factor step on this device next time. Default: False.
+        remember_device_transport (RememberDeviceTransportEnum | Unset): * `cookie` - cookie
+            * `body` - body Default: 'cookie'.
         totp_token (str | Unset):
         passkey_response (Any | Unset):
         backup_code (str | Unset):
     """
 
     session_id: str
+    device_name: str | Unset = UNSET
+    remember_device: bool | Unset = False
+    remember_device_transport: RememberDeviceTransportEnum | Unset = "cookie"
     totp_token: str | Unset = UNSET
     passkey_response: Any | Unset = UNSET
     backup_code: str | Unset = UNSET
@@ -30,6 +42,14 @@ class TokenVerify2FARequestRequest:
 
     def to_dict(self) -> dict[str, Any]:
         session_id = self.session_id
+
+        device_name = self.device_name
+
+        remember_device = self.remember_device
+
+        remember_device_transport: str | Unset = UNSET
+        if not isinstance(self.remember_device_transport, Unset):
+            remember_device_transport = self.remember_device_transport
 
         totp_token = self.totp_token
 
@@ -44,6 +64,12 @@ class TokenVerify2FARequestRequest:
                 "session_id": session_id,
             }
         )
+        if device_name is not UNSET:
+            field_dict["device_name"] = device_name
+        if remember_device is not UNSET:
+            field_dict["remember_device"] = remember_device
+        if remember_device_transport is not UNSET:
+            field_dict["remember_device_transport"] = remember_device_transport
         if totp_token is not UNSET:
             field_dict["totp_token"] = totp_token
         if passkey_response is not UNSET:
@@ -57,6 +83,22 @@ class TokenVerify2FARequestRequest:
         files: types.RequestFiles = []
 
         files.append(("session_id", (None, str(self.session_id).encode(), "text/plain")))
+
+        if not isinstance(self.device_name, Unset):
+            files.append(("device_name", (None, str(self.device_name).encode(), "text/plain")))
+
+        if not isinstance(self.remember_device, Unset):
+            files.append(
+                ("remember_device", (None, str(self.remember_device).encode(), "text/plain"))
+            )
+
+        if not isinstance(self.remember_device_transport, Unset):
+            files.append(
+                (
+                    "remember_device_transport",
+                    (None, str(self.remember_device_transport).encode(), "text/plain"),
+                )
+            )
 
         if not isinstance(self.totp_token, Unset):
             files.append(("totp_token", (None, str(self.totp_token).encode(), "text/plain")))
@@ -79,6 +121,19 @@ class TokenVerify2FARequestRequest:
         d = dict(src_dict)
         session_id = d.pop("session_id")
 
+        device_name = d.pop("device_name", UNSET)
+
+        remember_device = d.pop("remember_device", UNSET)
+
+        _remember_device_transport = d.pop("remember_device_transport", UNSET)
+        remember_device_transport: RememberDeviceTransportEnum | Unset
+        if isinstance(_remember_device_transport, Unset):
+            remember_device_transport = UNSET
+        else:
+            remember_device_transport = check_remember_device_transport_enum(
+                _remember_device_transport
+            )
+
         totp_token = d.pop("totp_token", UNSET)
 
         passkey_response = d.pop("passkey_response", UNSET)
@@ -87,6 +142,9 @@ class TokenVerify2FARequestRequest:
 
         token_verify_2fa_request_request = cls(
             session_id=session_id,
+            device_name=device_name,
+            remember_device=remember_device,
+            remember_device_transport=remember_device_transport,
             totp_token=totp_token,
             passkey_response=passkey_response,
             backup_code=backup_code,

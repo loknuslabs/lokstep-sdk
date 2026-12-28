@@ -6,6 +6,7 @@ import httpx2
 import pytest
 
 from lokstep import LokSTEP, LokSTEPError, RegistrationClosedError
+from lokstep.config import LokSTEPConfig
 from lokstep.logging import redact
 
 APP_ID = "11111111-1111-1111-1111-111111111111"
@@ -15,6 +16,19 @@ def _json(body: dict, status: int = 200, headers: dict | None = None) -> httpx2.
     return httpx2.Response(
         status, json=body, headers=headers or {"content-type": "application/json"}
     )
+
+
+def test_calls_the_hosted_api_by_default() -> None:
+    calls: list[httpx2.Request] = []
+
+    def handler(request: httpx2.Request) -> httpx2.Response:
+        calls.append(request)
+        return _json({"count": 0, "results": []})
+
+    with LokSTEP(APP_ID, transport=httpx2.MockTransport(handler)) as lokstep:
+        lokstep.public.testimonials.list()
+    assert calls[0].url.host == "api.lokstep.net"
+    assert LokSTEPConfig(application_id=APP_ID).base_url == "https://api.lokstep.net"
 
 
 def test_configuration_validation() -> None:
@@ -45,7 +59,7 @@ def test_public_testimonials_omit_credentials() -> None:
     assert calls[0].url.path == "/api/v1/public/discover/testimonials/"
     assert calls[0].url.params["app"] == APP_ID
     assert "authorization" not in calls[0].headers
-    assert calls[0].headers["user-agent"] == "lokstep-sdk-python/1.1.2"
+    assert calls[0].headers["user-agent"] == "lokstep-sdk-python/1.2.0"
 
 
 def test_public_apps_search() -> None:

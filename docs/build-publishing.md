@@ -15,7 +15,7 @@ You can use `publish-build.yml` alone and supply every value yourself. The `buil
 
 1. **The application ID.** The UUID of your application in LokSTEP.
 2. **A LokSTEP API key.** Create a user API key for an account that is an **owner or admin of the application's organization**. The endpoint rejects any other user with HTTP 403. A dedicated service account is a good choice. Keys expire, so rotate the secret before then.
-3. **The API base URL.** The root of your LokSTEP API, for example `https://api.lokstep.com`. It has no default, so a typo cannot send a key to the wrong host.
+3. **The API base URL.** The root of your LokSTEP API, for example `https://api.lokstep.net`. It has no default, so a typo cannot send a key to the wrong host.
 
 Store the key as a repository (or environment) secret named `LOKSTEP_API_KEY`. Never put it in a workflow file or an input.
 
@@ -28,7 +28,7 @@ jobs:
   publish-build:
     uses: loknuslabs/lokstep-sdk/.github/workflows/publish-build.yml@main
     with:
-      api_base_url: https://api.lokstep.com
+      api_base_url: https://api.lokstep.net
       app_id: 00000000-0000-0000-0000-000000000000
       version_number: "1.2.3"
       release_link: https://github.com/your-org/your-repo/releases/tag/v1.2.3
@@ -131,7 +131,7 @@ jobs:
     needs: info
     uses: loknuslabs/lokstep-sdk/.github/workflows/publish-build.yml@main
     with:
-      api_base_url: https://api.lokstep.com
+      api_base_url: https://api.lokstep.net
       app_id: ${{ vars.LOKSTEP_APP_ID }}
       platform: web
       component: client
@@ -160,7 +160,7 @@ jobs:
     needs: info
     uses: loknuslabs/lokstep-sdk/.github/workflows/publish-build.yml@main
     with:
-      api_base_url: https://api.lokstep.com
+      api_base_url: https://api.lokstep.net
       app_id: ${{ vars.LOKSTEP_APP_ID }}
       platform: linux_deb
       component: other
@@ -187,7 +187,7 @@ jobs:
     needs: info
     uses: loknuslabs/lokstep-sdk/.github/workflows/publish-build.yml@main
     with:
-      api_base_url: https://api.lokstep.com
+      api_base_url: https://api.lokstep.net
       app_id: ${{ vars.LOKSTEP_APP_ID }}
       platform: docker
       version_number: ${{ needs.info.outputs.version_number }}
@@ -205,7 +205,7 @@ jobs:
   publish:
     uses: loknuslabs/lokstep-sdk/.github/workflows/publish-build.yml@main
     with:
-      api_base_url: https://api.lokstep.com
+      api_base_url: https://api.lokstep.net
       app_id: 00000000-0000-0000-0000-000000000000
       version_number: ${{ github.ref_name }}
       release_link: ${{ github.server_url }}/${{ github.repository }}/releases/tag/${{ github.ref_name }}

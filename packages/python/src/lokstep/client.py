@@ -30,7 +30,7 @@ class LokSTEP:
         self,
         application_id: str,
         *,
-        base_url: str = "https://api.lokstep.com",
+        base_url: str = "https://api.lokstep.net",
         api_key: str | None = None,
         access_token: str | None = None,
         timeout: int = 10_000,

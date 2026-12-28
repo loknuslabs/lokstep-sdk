@@ -7,6 +7,7 @@ from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
 from .. import types
+from ..types import UNSET, Unset
 
 T = TypeVar("T", bound="LoginInitRequestRequest")
 
@@ -17,16 +18,20 @@ class LoginInitRequestRequest:
     Attributes:
         username (str):
         password (str):
+        device_name (str | Unset): Name shown in the session list. Defaults to browser and platform.
     """
 
     username: str
     password: str
+    device_name: str | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         username = self.username
 
         password = self.password
+
+        device_name = self.device_name
 
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
@@ -36,6 +41,8 @@ class LoginInitRequestRequest:
                 "password": password,
             }
         )
+        if device_name is not UNSET:
+            field_dict["device_name"] = device_name
 
         return field_dict
 
@@ -45,6 +52,9 @@ class LoginInitRequestRequest:
         files.append(("username", (None, str(self.username).encode(), "text/plain")))
 
         files.append(("password", (None, str(self.password).encode(), "text/plain")))
+
+        if not isinstance(self.device_name, Unset):
+            files.append(("device_name", (None, str(self.device_name).encode(), "text/plain")))
 
         for prop_name, prop in self.additional_properties.items():
             files.append((prop_name, (None, str(prop).encode(), "text/plain")))
@@ -58,9 +68,12 @@ class LoginInitRequestRequest:
 
         password = d.pop("password")
 
+        device_name = d.pop("device_name", UNSET)
+
         login_init_request_request = cls(
             username=username,
             password=password,
+            device_name=device_name,
         )
 
         login_init_request_request.additional_properties = d

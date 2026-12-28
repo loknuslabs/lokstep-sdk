@@ -42,6 +42,11 @@ class LokSTEPTest {
   private static final String APP_ID = "11111111-1111-1111-1111-111111111111";
 
   @Test
+  void callsTheHostedApiByDefault() {
+    assertEquals("https://api.lokstep.net", LokSTEPConfig.builder(APP_ID).build().getBaseUrl());
+  }
+
+  @Test
   void rejectsInvalidConfiguration() {
     assertThrows(IllegalArgumentException.class, () -> LokSTEPConfig.builder("  ").build());
     assertThrows(
@@ -64,7 +69,7 @@ class LokSTEPTest {
       RecordedRequest request = server.takeRequest();
       assertNull(request.getHeader("Authorization"));
       assertTrue(request.getPath().contains("app=" + APP_ID));
-      assertEquals("lokstep-sdk-java/1.1.2", request.getHeader("User-Agent"));
+      assertEquals("lokstep-sdk-java/1.2.0", request.getHeader("User-Agent"));
     }
   }
 

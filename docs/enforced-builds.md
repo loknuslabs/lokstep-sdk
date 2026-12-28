@@ -19,7 +19,7 @@ jobs:
   build:
     uses: loknuslabs/lokstep-sdk/.github/workflows/lokstep-docker-build.yml@ci-v1
     with:
-      api_url: https://api.lokstep.com
+      api_url: https://api.lokstep.net
       app_id: 00000000-0000-0000-0000-000000000000
       version: "1.2.3"
       channel: stable          # dev | beta | stable
@@ -121,7 +121,7 @@ jobs:
       tag: v1.2.3
       channel: stable
       promoted_from: 11111111-1111-1111-1111-111111111111
-      api_url: https://api.lokstep.com
+      api_url: https://api.lokstep.net
       app_id: 00000000-0000-0000-0000-000000000000
       component: server
       image: my-org/my-app

@@ -7,7 +7,7 @@ info:
   license:
     name: Proprietary
   title: LokStep API
-  version: 1.4.0
+  version: 1.7.1
 servers:
 - url: /
 paths:
@@ -4812,6 +4812,44 @@ paths:
       security:
       - {}
       summary: Check whether a newer build is available
+      tags:
+      - Runtime
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /api/v1/runtime/release-notes/:
+    post:
+      description: "Called anonymously by apps to show \"What's new\". Browsers may\
+        \ call it from any origin, without credentials. `newer` holds up to 10 builds,\
+        \ newest first, by the same rules as the update check. An unknown, unregistered,\
+        \ unsigned or revoked `build_id` answers 404 `BUILD_IDENTITY_INVALID`. Notes\
+        \ are plain text or Markdown written by the publisher: escape them before\
+        \ showing them."
+      operationId: v1_runtime_release_notes_create
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RuntimeVersionCheckRequestRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/RuntimeVersionCheckRequestRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/RuntimeVersionCheckRequestRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RuntimeReleaseNotesResponse"
+          description: ""
+        "404":
+          description: "`{error: BUILD_IDENTITY_INVALID}`"
+      security:
+      - {}
+      summary: Release notes of a build and of newer ones
       tags:
       - Runtime
       x-content-type: application/json
@@ -13360,6 +13398,45 @@ paths:
       summary: "Retrieve, update, or delete an app subscription (admin only)"
       tags:
       - Subscriptions
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /api/v1/runtime/reports/:
+    post:
+      description: "For an app server whose only credential is the installation's\
+        \ license key. Creates a feedback item, a feature request or an unapproved\
+        \ testimonial for the license's app. Nothing opens a GitHub issue on arrival.\
+        \ An unknown, inactive, expired or revoked key answers 403 `LICENSE_INVALID`\
+        \ (no detail on which)."
+      operationId: v1_runtime_reports_create
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RuntimeReportRequestRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/RuntimeReportRequestRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/RuntimeReportRequestRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RuntimeReportResponse"
+          description: ""
+        "400":
+          description: "`{error: validation_error, details}`"
+        "403":
+          description: "`{error: LICENSE_INVALID}`"
+      security:
+      - {}
+      summary: Send a report with a license key
+      tags:
+      - Runtime
       x-content-type: application/json
       x-accepts:
       - application/json
@@ -25952,6 +26029,133 @@ paths:
       x-content-type: application/json
       x-accepts:
       - application/json
+  /api/v1/public/portal-clients/{client_id}/:
+    get:
+      description: Public. What the shared sign-in page shows. Returns 404 when the
+        app's portal is unknown or closed.
+      operationId: v1_public_portal_clients_retrieve
+      parameters:
+      - explode: false
+        in: path
+        name: client_id
+        required: true
+        schema:
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PortalClient"
+          description: ""
+        "404":
+          description: Portal not found
+      security:
+      - {}
+      summary: Describe the app behind a sign-in link
+      tags:
+      - Portal
+      x-accepts:
+      - application/json
+  /api/v1/portal-sign-in/authorize/:
+    post:
+      description: "Returns the app's registered address with a one-time code. Only\
+        \ a complete sign-in is accepted, not an API key."
+      operationId: v1_portal_sign_in_authorize_create
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PortalAuthorizeRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/PortalAuthorizeRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/PortalAuthorizeRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PortalAuthorizeResponse"
+          description: ""
+        "400":
+          description: The sign-in link isn't valid
+      summary: Finish a shared sign-in
+      tags:
+      - Portal
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /api/v1/portal-sign-in/token/:
+    post:
+      description: Standard OAuth 2.0 token endpoint for the `authorization_code`
+        (with PKCE) and `refresh_token` grants. The tokens it returns only work for
+        one app.
+      operationId: v1_portal_sign_in_token_create
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/PortalTokenRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PortalTokenResponse"
+          description: ""
+        "400":
+          description: Standard OAuth 2.0 error
+      security:
+      - {}
+      summary: Exchange a code or refresh token
+      tags:
+      - Portal
+      x-content-type: application/x-www-form-urlencoded
+      x-accepts:
+      - application/json
+  /api/v1/portal/me/:
+    get:
+      description: The person behind the portal token and the app it was issued for.
+      operationId: v1_portal_me_retrieve
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PortalMe"
+          description: ""
+        "401":
+          description: Not signed in to this app's portal
+      security:
+      - portalToken: []
+      summary: Describe the signed-in customer
+      tags:
+      - Portal
+      x-accepts:
+      - application/json
+  /api/v1/portal/sign-out/:
+    post:
+      description: Ends this app's tokens. The person stays signed in to LokStep and
+        to other apps.
+      operationId: v1_portal_sign_out_create
+      responses:
+        "204":
+          description: Signed out
+        "401":
+          description: Not signed in to this app's portal
+      security:
+      - portalToken: []
+      summary: Sign out of the app's portal
+      tags:
+      - Portal
+      x-accepts:
+      - application/json
   /api/v1/admin/user/invite/developer/:
     patch:
       description: "Invite User to Developer Group, as well as send them a link to\
@@ -26764,26 +26968,28 @@ paths:
       - application/json
   /api/auth/token/refresh:
     post:
-      description: Takes a valid refresh token and returns a new access token.
+      description: "Takes a valid refresh token and returns a new access token. Fails\
+        \ with 401 once the token's session has been revoked. When the response includes\
+        \ `refresh`, replace the stored one."
       operationId: auth_token_refresh_create
       requestBody:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/TokenRefreshRequest"
+              $ref: "#/components/schemas/SessionTokenRefreshRequest"
           application/x-www-form-urlencoded:
             schema:
-              $ref: "#/components/schemas/TokenRefreshRequest"
+              $ref: "#/components/schemas/SessionTokenRefreshRequest"
           multipart/form-data:
             schema:
-              $ref: "#/components/schemas/TokenRefreshRequest"
+              $ref: "#/components/schemas/SessionTokenRefreshRequest"
         required: true
       responses:
         "200":
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/TokenRefresh"
+                $ref: "#/components/schemas/SessionTokenRefresh"
           description: ""
       summary: Refresh JWT token
       tags:
@@ -26896,6 +27102,152 @@ paths:
       x-content-type: application/json
       x-accepts:
       - application/json
+  /api/auth/login/setup/totp:
+    post:
+      operationId: auth_login_setup_totp_create
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginSessionRequestRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/LoginSessionRequestRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/LoginSessionRequestRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TOTPSetupResponse"
+          description: ""
+        "400":
+          description: Invalid session or setup state
+        "403":
+          description: Not authorized
+      security:
+      - {}
+      summary: Begin TOTP setup during staff first login
+      tags:
+      - Authentication
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /api/auth/login/verify/totp:
+    post:
+      operationId: auth_login_verify_totp_create
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginTotpVerifySetupRequestRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/LoginTotpVerifySetupRequestRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/LoginTotpVerifySetupRequestRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffLoginSetupCompleteResponse"
+          description: ""
+        "401":
+          description: Invalid TOTP token
+        "400":
+          description: Invalid session or setup state
+        "403":
+          description: Not authorized
+        "500":
+          description: Failed to complete TOTP setup
+      security:
+      - {}
+      summary: Complete TOTP setup during staff first login
+      tags:
+      - Authentication
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /api/auth/login/setup/passkey:
+    post:
+      operationId: auth_login_setup_passkey_create
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginSessionRequestRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/LoginSessionRequestRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/LoginSessionRequestRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PasskeySetupResponse"
+          description: ""
+        "400":
+          description: Invalid session or setup state
+        "403":
+          description: Not authorized
+        "500":
+          description: Failed to generate passkey options or session
+      security:
+      - {}
+      summary: Begin passkey setup during staff first login
+      tags:
+      - Authentication
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /api/auth/login/verify/passkey:
+    post:
+      operationId: auth_login_verify_passkey_create
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PasskeyVerifySetupRequestRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/PasskeyVerifySetupRequestRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/PasskeyVerifySetupRequestRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffLoginSetupCompleteResponse"
+          description: ""
+        "401":
+          description: Invalid passkey response
+        "400":
+          description: Invalid session or setup state
+        "403":
+          description: Not authorized
+        "500":
+          description: Failed to save passkey credential
+      security:
+      - {}
+      summary: Complete passkey setup during staff first login
+      tags:
+      - Authentication
+      x-content-type: application/json
+      x-accepts:
+      - application/json
   /api/auth/oauth/providers:
     get:
       description: "Returns headless redirect metadata for each provider configured\
@@ -26950,7 +27302,8 @@ paths:
         \ `process=login`, and `csrfmiddlewaretoken` (synchronous form submit, not\
         \ XHR). `callback_url` must pass allauth `is_safe_url` and, when set, `LOKDOWN_SOCIALAUTH_ALLOWED_CALLBACK_ORIGINS`.\
         \ After OAuth completes, call `POST /api/auth/oauth/callback` from your SPA\
-        \ with session cookie and `X-CSRFToken` to receive JWTs or a pre-2FA `session_id`."
+        \ with session cookie and `X-CSRFToken` to receive JWTs. Social login does\
+        \ not require TOTP, backup codes, or passkey (including for staff)."
       operationId: auth_oauth_login_retrieve
       parameters:
       - description: Post-OAuth redirect URL passed to allauth headless. Prefer your
@@ -27002,14 +27355,16 @@ paths:
     post:
       description: "Primary SPA callback endpoint. Call after OAuth when the browser\
         \ has a Django session cookie (`sessionid` on the API origin). Returns JSON\
-        \ only — same shape as `POST /api/auth/login` when 2FA is off, or `session_id`\
-        \ + flags for `POST /api/auth/verify` when 2FA is enabled. Authenticates via\
-        \ Django **session cookie** (`sessionid`), not Bearer JWT. Requires **POST**\
-        \ with CSRF protection (`X-CSRFToken` header or `csrfmiddlewaretoken` body\
-        \ field). Same-origin SPAs can proxy `/accounts/*` and `/api/*` through Vite\
-        \ (e.g. `http://localhost:5173`) so the cookie is set on one host. Cross-origin\
-        \ SPAs need `fetch(..., { credentials: 'include' })` plus `CSRF_TRUSTED_ORIGINS`\
-        \ / `CORS_ALLOW_CREDENTIALS`."
+        \ only — JWT pair with `requires_2fa: false`. Social login does **not** require\
+        \ TOTP, backup codes, or passkey, including for staff when `ADMIN_2FA_REQUIRED`\
+        \ is True. A session that was signed in with a password instead gets the same\
+        \ answer as `POST /api/auth/login`, with a pending `session_id` when a second\
+        \ factor is needed. Authenticates via Django **session cookie** (`sessionid`),\
+        \ not Bearer JWT. Requires **POST** with CSRF protection (`X-CSRFToken` header\
+        \ or `csrfmiddlewaretoken` body field). Same-origin SPAs can proxy `/accounts/*`\
+        \ and `/api/*` through Vite (e.g. `http://localhost:5173`) so the cookie is\
+        \ set on one host. Cross-origin SPAs need `fetch(..., { credentials: 'include'\
+        \ })` plus `CSRF_TRUSTED_ORIGINS` / `CORS_ALLOW_CREDENTIALS`."
       operationId: auth_oauth_callback_create
       responses:
         "200":
@@ -27025,7 +27380,7 @@ paths:
         "503":
           description: allauth not installed
         "500":
-          description: Failed to create lokdown login session
+          description: Failed to issue lokdown tokens
       summary: Complete OAuth login (session to JWT)
       tags:
       - OAuth
@@ -27173,7 +27528,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/TwoFactorSetupCompleteResponse"
+                $ref: "#/components/schemas/MessageResponse"
           description: ""
         "401":
           content:
@@ -27278,6 +27633,8 @@ paths:
       - application/json
   /api/auth/2fa/disable:
     post:
+      description: Needs a fresh check first (`POST auth/confirm`). Forgets remembered
+        devices and signs out every session except the current one.
       operationId: auth_2fa_disable_create
       responses:
         "200":
@@ -27285,6 +27642,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/DisableTwoFAResponse"
+          description: ""
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorCodeResponse"
           description: ""
       summary: Disable 2FA
       tags:
@@ -27310,6 +27673,434 @@ paths:
       summary: Admin passkey authentication options
       tags:
       - 2FA Passkey
+      x-accepts:
+      - application/json
+  /api/auth/confirm:
+    post:
+      description: "Send a TOTP token, backup code, or passkey response. Users without\
+        \ two-factor send their password. The check lasts five minutes and covers\
+        \ one change."
+      operationId: auth_confirm_create
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ConfirmIdentityRequestRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/ConfirmIdentityRequestRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/ConfirmIdentityRequestRequest"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+          description: ""
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: ""
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: ""
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorCodeResponse"
+          description: ""
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: ""
+      summary: Confirm your identity before a security change
+      tags:
+      - Sessions
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /api/auth/confirm/passkey:
+    post:
+      operationId: auth_confirm_passkey_create
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConfirmPasskeyOptionsResponse"
+          description: ""
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: ""
+      summary: Get a passkey challenge for confirming your identity
+      tags:
+      - Sessions
+      x-accepts:
+      - application/json
+  /api/auth/sessions:
+    get:
+      operationId: auth_sessions_retrieve
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SessionListResponse"
+          description: ""
+      summary: List your signed-in sessions and remembered devices
+      tags:
+      - Sessions
+      x-accepts:
+      - application/json
+  /api/auth/sessions/count:
+    get:
+      operationId: auth_sessions_count_retrieve
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SessionCountResponse"
+          description: ""
+      summary: Count your signed-in sessions
+      tags:
+      - Sessions
+      x-accepts:
+      - application/json
+  /api/auth/sessions/revoke-others:
+    post:
+      operationId: auth_sessions_revoke_others_create
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RevokeOtherSessionsResponse"
+          description: ""
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorCodeResponse"
+          description: ""
+      summary: Sign out every other session
+      tags:
+      - Sessions
+      x-accepts:
+      - application/json
+  /api/auth/sessions/{session_id}:
+    delete:
+      description: Also forgets that session's remembered device. Revoking the current
+        session signs you out.
+      operationId: auth_sessions_destroy
+      parameters:
+      - explode: false
+        in: path
+        name: session_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+          description: ""
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorCodeResponse"
+          description: ""
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: ""
+      summary: Sign out one session
+      tags:
+      - Sessions
+      x-accepts:
+      - application/json
+  /api/auth/remembered-devices/{device_id}:
+    delete:
+      description: The device stays signed in but needs two-factor at its next sign-in.
+      operationId: auth_remembered_devices_destroy
+      parameters:
+      - explode: false
+        in: path
+        name: device_id
+        required: true
+        schema:
+          type: integer
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+          description: ""
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorCodeResponse"
+          description: ""
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: ""
+      summary: Forget a remembered device
+      tags:
+      - Sessions
+      x-accepts:
+      - application/json
+  /api/auth/device/start:
+    post:
+      description: "Called by the new device. Show `code` and `qr_code`, then check\
+        \ `auth/device/status`."
+      operationId: auth_device_start_create
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DeviceApprovalStartRequestRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/DeviceApprovalStartRequestRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/DeviceApprovalStartRequestRequest"
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeviceApprovalStartResponse"
+          description: ""
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: ""
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: ""
+      security:
+      - {}
+      summary: Start signing in a new device
+      tags:
+      - Device approval
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /api/auth/device/status:
+    post:
+      description: "Called by the new device every few seconds. When `claimed`, show\
+        \ `match_number`. Tokens are returned once, the first time the status is `approved`."
+      operationId: auth_device_status_create
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DeviceApprovalStatusRequestRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/DeviceApprovalStatusRequestRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/DeviceApprovalStatusRequestRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeviceApprovalStatusResponse"
+          description: ""
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: ""
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: ""
+      security:
+      - {}
+      summary: Check a new device's request
+      tags:
+      - Device approval
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /api/auth/device/lookup:
+    post:
+      description: Called by the signed-in device. The request then belongs to this
+        user only.
+      operationId: auth_device_lookup_create
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DeviceApprovalLookupRequestRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/DeviceApprovalLookupRequestRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/DeviceApprovalLookupRequestRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeviceApprovalDetailsResponse"
+          description: ""
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorCodeResponse"
+          description: ""
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: ""
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: ""
+      summary: Look up a new device by its code
+      tags:
+      - Device approval
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /api/auth/device/{request_id}/approve:
+    post:
+      description: Send the number shown on the new device. One wrong number ends
+        the request.
+      operationId: auth_device_approve_create
+      parameters:
+      - explode: false
+        in: path
+        name: request_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DeviceApprovalApproveRequestRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/DeviceApprovalApproveRequestRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/DeviceApprovalApproveRequestRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+          description: ""
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorCodeResponse"
+          description: ""
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorCodeResponse"
+          description: ""
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: ""
+      summary: Approve a new device
+      tags:
+      - Device approval
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /api/auth/device/{request_id}/deny:
+    post:
+      operationId: auth_device_deny_create
+      parameters:
+      - explode: false
+        in: path
+        name: request_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+          description: ""
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorCodeResponse"
+          description: ""
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: ""
+      summary: Deny a new device
+      tags:
+      - Device approval
       x-accepts:
       - application/json
   /api/auth/api-keys:
@@ -28878,10 +29669,30 @@ components:
       - app_installation
       type: string
     BackupCodeVerifyRequestRequest:
+      description: Options for skipping two-factor on this device at later sign-ins.
       example:
+        device_name: device_name
+        remember_device: false
+        remember_device_transport: ""
         session_id: session_id
         backup_code: backup_code
       properties:
+        device_name:
+          description: Name shown in the session list. Defaults to browser and platform.
+          type: string
+        remember_device:
+          default: false
+          description: Skip the two-factor step on this device next time.
+          type: boolean
+        remember_device_transport:
+          allOf:
+          - $ref: "#/components/schemas/RememberDeviceTransportEnum"
+          default: cookie
+          description: |-
+            `cookie` sets an HTTP-only cookie. `body` returns `device_token` once, for native apps that keep it in secure storage and send it in the `X-Lokdown-Device` header.
+
+            * `cookie` - cookie
+            * `body` - body
         session_id:
           minLength: 1
           type: string
@@ -28897,6 +29708,7 @@ components:
         access_token: access_token
         refresh_token: refresh_token
         requires_2fa: true
+        device_token: device_token
         message: message
       properties:
         access_token:
@@ -28905,6 +29717,9 @@ components:
           type: string
         requires_2fa:
           type: boolean
+        device_token:
+          description: "Present once, only when `remember_device_transport` is `body`."
+          type: string
         message:
           type: string
       required:
@@ -31377,6 +32192,53 @@ components:
       - client
       - other
       type: string
+    ConfirmIdentityRequestRequest:
+      example:
+        totp_token: totp_token
+        session_id: session_id
+        passkey_response: ""
+        backup_code: backup_code
+        password: password
+      properties:
+        totp_token:
+          type: string
+        session_id:
+          description: From `auth/confirm/passkey`. Passkey only.
+          minLength: 1
+          type: string
+        passkey_response: {}
+        backup_code:
+          type: string
+        password:
+          description: Accepted only when the user has no two-factor method.
+          minLength: 1
+          type: string
+          writeOnly: true
+      type: object
+    ConfirmPasskeyOptionsResponse:
+      example:
+        session_id: session_id
+        challenge: challenge
+        rp_id: rp_id
+        timeout: 0
+        options: ""
+      properties:
+        session_id:
+          type: string
+        challenge:
+          type: string
+        rp_id:
+          type: string
+        timeout:
+          type: integer
+        options: {}
+      required:
+      - challenge
+      - options
+      - rp_id
+      - session_id
+      - timeout
+      type: object
     CreateGitHubIssueRequest:
       example:
         repository: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
@@ -31449,6 +32311,156 @@ components:
       - self_hosted
       - local
       - app_store
+      type: string
+    DeviceApprovalApproveRequestRequest:
+      example:
+        match_number: match_number
+      properties:
+        match_number:
+          description: The number shown on the new device.
+          maxLength: 2
+          minLength: 1
+          type: string
+      required:
+      - match_number
+      type: object
+    DeviceApprovalDetailsResponse:
+      example:
+        id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        device_name: device_name
+        ip_address: ip_address
+        user_agent: user_agent
+        created_at: 2000-01-23T04:56:07.000+00:00
+        expires_at: 2000-01-23T04:56:07.000+00:00
+        requires_verification: true
+      properties:
+        id:
+          format: uuid
+          readOnly: true
+          type: string
+        device_name:
+          maxLength: 100
+          type: string
+        ip_address:
+          nullable: true
+          type: string
+        user_agent:
+          type: string
+        created_at:
+          format: date-time
+          readOnly: true
+          type: string
+        expires_at:
+          format: date-time
+          type: string
+        requires_verification:
+          description: Call `auth/confirm` before approving.
+          type: boolean
+      required:
+      - created_at
+      - expires_at
+      - id
+      - requires_verification
+      type: object
+    DeviceApprovalLookupRequestRequest:
+      example:
+        code: code
+      properties:
+        code:
+          maxLength: 32
+          minLength: 1
+          type: string
+      required:
+      - code
+      type: object
+    DeviceApprovalStartRequestRequest:
+      example:
+        device_name: device_name
+      properties:
+        device_name:
+          description: Name shown in the session list. Defaults to browser and platform.
+          type: string
+      type: object
+    DeviceApprovalStartResponse:
+      example:
+        code: code
+        device_secret: device_secret
+        qr_code: qr_code
+        approval_url: approval_url
+        expires_in: 0
+        interval: 6
+      properties:
+        code:
+          description: Short code to show on the new device.
+          type: string
+        device_secret:
+          description: Keep on the new device and never display it.
+          type: string
+        qr_code:
+          description: Base64 PNG.
+          type: string
+        approval_url:
+          type: string
+        expires_in:
+          description: Seconds.
+          type: integer
+        interval:
+          description: Seconds to wait between status checks.
+          type: integer
+      required:
+      - approval_url
+      - code
+      - device_secret
+      - expires_in
+      - interval
+      - qr_code
+      type: object
+    DeviceApprovalStatusRequestRequest:
+      example:
+        device_secret: device_secret
+      properties:
+        device_secret:
+          minLength: 1
+          type: string
+      required:
+      - device_secret
+      type: object
+    DeviceApprovalStatusResponse:
+      example:
+        status: pending
+        match_number: match_number
+        username: username
+        access_token: access_token
+        refresh_token: refresh_token
+      properties:
+        status:
+          $ref: "#/components/schemas/DeviceApprovalStatusResponseStatusEnum"
+        match_number:
+          description: Show this on the new device once the status is `claimed`.
+          type: string
+        username:
+          description: Account the device is now signed in to.
+          type: string
+        access_token:
+          type: string
+        refresh_token:
+          type: string
+      required:
+      - status
+      type: object
+    DeviceApprovalStatusResponseStatusEnum:
+      description: |-
+        * `pending` - pending
+        * `claimed` - claimed
+        * `approved` - approved
+        * `denied` - denied
+        * `expired` - expired
+      enum:
+      - pending
+      - claimed
+      - approved
+      - denied
+      - expired
       type: string
     DisableTwoFAResponse:
       example:
@@ -31633,6 +32645,20 @@ components:
       - delete
       - read
       - update
+      type: object
+    ErrorCodeResponse:
+      example:
+        error: error
+        code: code
+      properties:
+        error:
+          type: string
+        code:
+          description: "Machine-readable reason, such as `verification_required`."
+          type: string
+      required:
+      - code
+      - error
       type: object
     ErrorEnum:
       description: |-
@@ -33972,9 +34998,13 @@ components:
       type: object
     LoginInitRequestRequest:
       example:
+        device_name: device_name
         username: username
         password: password
       properties:
+        device_name:
+          description: Name shown in the session list. Defaults to browser and platform.
+          type: string
         username:
           minLength: 1
           type: string
@@ -33986,13 +35016,58 @@ components:
       - password
       - username
       type: object
-    LoginVerifyRequestRequest:
+    LoginSessionRequestRequest:
       example:
+        session_id: session_id
+      properties:
+        session_id:
+          minLength: 1
+          type: string
+      required:
+      - session_id
+      type: object
+    LoginTotpVerifySetupRequestRequest:
+      example:
+        session_id: session_id
+        totp_token: totp_token
+      properties:
+        session_id:
+          minLength: 1
+          type: string
+        totp_token:
+          minLength: 1
+          type: string
+      required:
+      - session_id
+      - totp_token
+      type: object
+    LoginVerifyRequestRequest:
+      description: Options for skipping two-factor on this device at later sign-ins.
+      example:
+        device_name: device_name
+        remember_device: false
+        remember_device_transport: ""
         session_id: session_id
         totp_token: totp_token
         passkey_response: ""
         backup_code: backup_code
       properties:
+        device_name:
+          description: Name shown in the session list. Defaults to browser and platform.
+          type: string
+        remember_device:
+          default: false
+          description: Skip the two-factor step on this device next time.
+          type: boolean
+        remember_device_transport:
+          allOf:
+          - $ref: "#/components/schemas/RememberDeviceTransportEnum"
+          default: cookie
+          description: |-
+            `cookie` sets an HTTP-only cookie. `body` returns `device_token` once, for native apps that keep it in secure storage and send it in the `X-Lokdown-Device` header.
+
+            * `cookie` - cookie
+            * `body` - body
         session_id:
           minLength: 1
           type: string
@@ -35242,16 +36317,12 @@ components:
       - providers
       type: object
     OAuthSessionBridgeResponse:
-      description: JWT pair or pre-2FA session after OAuth (same shape as password
-        login).
+      description: JWT pair after OAuth. Social login never requires a lokdown 2FA
+        step.
       example:
         requires_2fa: true
         access_token: access_token
         refresh_token: refresh_token
-        session_id: session_id
-        totp_enabled: true
-        passkey_enabled: true
-        backup_codes_available: true
       properties:
         requires_2fa:
           type: boolean
@@ -35259,15 +36330,9 @@ components:
           type: string
         refresh_token:
           type: string
-        session_id:
-          type: string
-        totp_enabled:
-          type: boolean
-        passkey_enabled:
-          type: boolean
-        backup_codes_available:
-          type: boolean
       required:
+      - access_token
+      - refresh_token
       - requires_2fa
       type: object
     Organization:
@@ -38436,6 +39501,7 @@ components:
           updated_at: 2000-01-23T04:56:07.000+00:00
           is_approved: true
           is_anonymous: true
+          publish_allowed: true
         - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
           app: ""
           title: title
@@ -38446,6 +39512,7 @@ components:
           updated_at: 2000-01-23T04:56:07.000+00:00
           is_approved: true
           is_anonymous: true
+          publish_allowed: true
       properties:
         count:
           example: 123
@@ -40929,23 +41996,227 @@ components:
           nullable: true
           type: integer
       type: object
+    PortalAuthorizeRequest:
+      example:
+        client_id: client_id
+        redirect_uri: redirect_uri
+        state: state
+        scope: scope
+        response_type: response_type
+        code_challenge: code_challenge
+        code_challenge_method: code_challenge_method
+        end_session: false
+      properties:
+        client_id:
+          minLength: 1
+          type: string
+        redirect_uri:
+          minLength: 1
+          type: string
+        state:
+          minLength: 1
+          type: string
+        scope:
+          minLength: 1
+          type: string
+        response_type:
+          minLength: 1
+          type: string
+        code_challenge:
+          minLength: 1
+          type: string
+        code_challenge_method:
+          minLength: 1
+          type: string
+        end_session:
+          default: false
+          description: "Sign out of LokStep afterwards, for a sign-in made only for\
+            \ this app."
+          type: boolean
+      required:
+      - client_id
+      - code_challenge
+      - code_challenge_method
+      - redirect_uri
+      - response_type
+      - scope
+      - state
+      type: object
+    PortalAuthorizeResponse:
+      example:
+        redirect_to: redirect_to
+      properties:
+        redirect_to:
+          type: string
+      required:
+      - redirect_to
+      type: object
+    PortalClient:
+      example:
+        app: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        name: name
+        logo_url: https://openapi-generator.tech
+        registration_mode: ""
+      properties:
+        app:
+          format: uuid
+          readOnly: true
+          type: string
+        name:
+          readOnly: true
+          type: string
+        logo_url:
+          format: uri
+          readOnly: true
+          type: string
+        registration_mode:
+          allOf:
+          - $ref: "#/components/schemas/RegistrationModeEnum"
+          description: |-
+            Who can register for this application: nobody (private), invited users (beta), or anyone (public).
+
+            * `private` - Private (registration closed)
+            * `beta` - Beta (invitation required)
+            * `public` - Public (open registration)
+          readOnly: true
+      required:
+      - app
+      - logo_url
+      - name
+      - registration_mode
+      type: object
+    PortalMe:
+      description: The signed-in person. Pass the token's app as ``app`` in the context.
+      example:
+        email: email
+        first_name: first_name
+        last_name: last_name
+        email_verified: true
+        app: ""
+      properties:
+        email:
+          format: email
+          readOnly: true
+          title: Email address
+          type: string
+        first_name:
+          readOnly: true
+          type: string
+        last_name:
+          readOnly: true
+          type: string
+        email_verified:
+          readOnly: true
+          type: boolean
+        app:
+          allOf:
+          - $ref: "#/components/schemas/PortalMeApp"
+          readOnly: true
+      required:
+      - app
+      - email
+      - email_verified
+      - first_name
+      - last_name
+      type: object
+    PortalMeApp:
+      properties:
+        id:
+          format: uuid
+          readOnly: true
+          type: string
+        name:
+          readOnly: true
+          type: string
+      required:
+      - id
+      - name
+      type: object
+    PortalTokenRequest:
+      description: Documentation only. The token endpoint reads the form itself.
+      properties:
+        grant_type:
+          description: authorization_code or refresh_token
+          minLength: 1
+          type: string
+        client_id:
+          minLength: 1
+          type: string
+        code:
+          minLength: 1
+          type: string
+        redirect_uri:
+          minLength: 1
+          type: string
+        code_verifier:
+          minLength: 1
+          type: string
+        refresh_token:
+          minLength: 1
+          type: string
+      required:
+      - client_id
+      - grant_type
+      type: object
+    PortalTokenResponse:
+      example:
+        access_token: access_token
+        token_type: token_type
+        expires_in: 0
+        scope: scope
+        refresh_token: refresh_token
+        refresh_expires_in: 6
+      properties:
+        access_token:
+          type: string
+        token_type:
+          type: string
+        expires_in:
+          type: integer
+        scope:
+          type: string
+        refresh_token:
+          type: string
+        refresh_expires_in:
+          type: integer
+      required:
+      - access_token
+      - expires_in
+      - refresh_expires_in
+      - refresh_token
+      - scope
+      - token_type
+      type: object
     Pre2FALoginResponse:
       example:
         session_id: session_id
         requires_2fa: true
+        requires_2fa_setup: false
         totp_enabled: true
         passkey_enabled: true
         backup_codes_available: true
+        totp_available: true
+        passkey_available: true
+        remember_device_available: true
       properties:
         session_id:
           type: string
         requires_2fa:
+          type: boolean
+        requires_2fa_setup:
+          default: false
           type: boolean
         totp_enabled:
           type: boolean
         passkey_enabled:
           type: boolean
         backup_codes_available:
+          type: boolean
+        totp_available:
+          type: boolean
+        passkey_available:
+          type: boolean
+        remember_device_available:
           type: boolean
       required:
       - backup_codes_available
@@ -41820,6 +43091,51 @@ components:
       - mode
       - requires_invitation
       type: object
+    RememberDeviceTransportEnum:
+      description: |-
+        * `cookie` - cookie
+        * `body` - body
+      enum:
+      - cookie
+      - body
+      type: string
+    RememberedDevice:
+      example:
+        id: 6
+        device_name: device_name
+        ip_address: ip_address
+        user_agent: user_agent
+        created_at: 2000-01-23T04:56:07.000+00:00
+        last_used_at: 2000-01-23T04:56:07.000+00:00
+        expires_at: 2000-01-23T04:56:07.000+00:00
+      properties:
+        id:
+          readOnly: true
+          type: integer
+        device_name:
+          maxLength: 100
+          type: string
+        ip_address:
+          nullable: true
+          type: string
+        user_agent:
+          type: string
+        created_at:
+          format: date-time
+          readOnly: true
+          type: string
+        last_used_at:
+          format: date-time
+          nullable: true
+          type: string
+        expires_at:
+          format: date-time
+          type: string
+      required:
+      - created_at
+      - expires_at
+      - id
+      type: object
     RequestStatusEnum:
       description: |-
         * `open` - Open
@@ -41926,6 +43242,19 @@ components:
           type: string
       required:
       - reason
+      type: object
+    RevokeOtherSessionsResponse:
+      example:
+        message: message
+        revoked: 0
+      properties:
+        message:
+          type: string
+        revoked:
+          type: integer
+      required:
+      - message
+      - revoked
       type: object
     RichTextFormatEnum:
       description: |-
@@ -42093,6 +43422,169 @@ components:
       - license_key
       - nonce
       type: object
+    RuntimeRelease:
+      example:
+        version: version
+        release_notes: release_notes
+        release_link: https://openapi-generator.tech
+        released_at: 2000-01-23T04:56:07.000+00:00
+      properties:
+        version:
+          type: string
+        release_notes:
+          type: string
+        release_link:
+          format: uri
+          type: string
+        released_at:
+          format: date-time
+          type: string
+      required:
+      - release_link
+      - release_notes
+      - released_at
+      - version
+      type: object
+    RuntimeReleaseNotesResponse:
+      example:
+        current:
+          version: version
+          release_notes: release_notes
+          release_link: https://openapi-generator.tech
+          released_at: 2000-01-23T04:56:07.000+00:00
+        newer:
+        - version: version
+          release_notes: release_notes
+          release_link: https://openapi-generator.tech
+          released_at: 2000-01-23T04:56:07.000+00:00
+        - version: version
+          release_notes: release_notes
+          release_link: https://openapi-generator.tech
+          released_at: 2000-01-23T04:56:07.000+00:00
+      properties:
+        current:
+          $ref: "#/components/schemas/RuntimeRelease"
+        newer:
+          items:
+            $ref: "#/components/schemas/RuntimeRelease"
+          type: array
+      required:
+      - current
+      - newer
+      type: object
+    RuntimeReportContextRequest:
+      description: "What the report is about. Free text from the app, shown to reviewers\
+        \ as it is."
+      example:
+        app_version: ""
+        server_version: ""
+        browser: ""
+        platform: ""
+      properties:
+        app_version:
+          default: ""
+          maxLength: 40
+          type: string
+        server_version:
+          default: ""
+          maxLength: 40
+          type: string
+        browser:
+          default: ""
+          maxLength: 80
+          type: string
+        platform:
+          default: ""
+          maxLength: 80
+          type: string
+      type: object
+    RuntimeReportKindEnum:
+      description: |-
+        * `problem` - Problem
+        * `feature_request` - Feature request
+        * `review` - Review
+      enum:
+      - problem
+      - feature_request
+      - review
+      type: string
+    RuntimeReportRequestRequest:
+      example:
+        license_key: license_key
+        installation_id: installation_id
+        build_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        kind: problem
+        title: title
+        message: message
+        context:
+          app_version: ""
+          server_version: ""
+          browser: ""
+          platform: ""
+        diagnostics: ""
+        rating: 1
+        publish_allowed: false
+      properties:
+        license_key:
+          maxLength: 255
+          minLength: 1
+          type: string
+        installation_id:
+          maxLength: 64
+          minLength: 1
+          nullable: true
+          pattern: "^[A-Za-z0-9-]{1,64}$"
+          type: string
+        build_id:
+          format: uuid
+          nullable: true
+          type: string
+        kind:
+          $ref: "#/components/schemas/RuntimeReportKindEnum"
+        title:
+          maxLength: 200
+          minLength: 1
+          type: string
+        message:
+          maxLength: 5000
+          minLength: 1
+          type: string
+        context:
+          $ref: "#/components/schemas/RuntimeReportContextRequest"
+        diagnostics:
+          default: ""
+          description: Problem reports only. Remove personal data before sending.
+          maxLength: 30000
+          type: string
+        rating:
+          description: "Reviews only, required"
+          maximum: 5
+          minimum: 1
+          type: integer
+        publish_allowed:
+          default: false
+          description: "Reviews only: the author agrees to have it shown publicly"
+          type: boolean
+      required:
+      - kind
+      - license_key
+      - message
+      - title
+      type: object
+    RuntimeReportResponse:
+      example:
+        id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        kind: problem
+      properties:
+        id:
+          format: uuid
+          type: string
+        kind:
+          $ref: "#/components/schemas/RuntimeReportKindEnum"
+      required:
+      - id
+      - kind
+      type: object
     RuntimeVersionCheckRequestRequest:
       example:
         build_id: build_id
@@ -42221,6 +43713,96 @@ components:
       - organization
       - application
       type: string
+    SessionCountResponse:
+      example:
+        count: 0
+      properties:
+        count:
+          type: integer
+      required:
+      - count
+      type: object
+    SessionListResponse:
+      example:
+        count: 0
+        sessions:
+        - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          kind: api
+          device_name: device_name
+          ip_address: ip_address
+          user_agent: user_agent
+          created_at: 2000-01-23T04:56:07.000+00:00
+          last_seen_at: 2000-01-23T04:56:07.000+00:00
+          expires_at: 2000-01-23T04:56:07.000+00:00
+          is_current: true
+        - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          kind: api
+          device_name: device_name
+          ip_address: ip_address
+          user_agent: user_agent
+          created_at: 2000-01-23T04:56:07.000+00:00
+          last_seen_at: 2000-01-23T04:56:07.000+00:00
+          expires_at: 2000-01-23T04:56:07.000+00:00
+          is_current: true
+        remembered_devices:
+        - id: 6
+          device_name: device_name
+          ip_address: ip_address
+          user_agent: user_agent
+          created_at: 2000-01-23T04:56:07.000+00:00
+          last_used_at: 2000-01-23T04:56:07.000+00:00
+          expires_at: 2000-01-23T04:56:07.000+00:00
+        - id: 6
+          device_name: device_name
+          ip_address: ip_address
+          user_agent: user_agent
+          created_at: 2000-01-23T04:56:07.000+00:00
+          last_used_at: 2000-01-23T04:56:07.000+00:00
+          expires_at: 2000-01-23T04:56:07.000+00:00
+      properties:
+        count:
+          type: integer
+        sessions:
+          items:
+            $ref: "#/components/schemas/UserSession"
+          type: array
+        remembered_devices:
+          items:
+            $ref: "#/components/schemas/RememberedDevice"
+          type: array
+      required:
+      - count
+      - remembered_devices
+      - sessions
+      type: object
+    SessionTokenRefresh:
+      description: "Refresh only while the token's session is active, and keep the\
+        \ session's expiry in step."
+      example:
+        refresh: refresh
+        access: access
+      properties:
+        refresh:
+          type: string
+        access:
+          readOnly: true
+          type: string
+      required:
+      - access
+      - refresh
+      type: object
+    SessionTokenRefreshRequest:
+      description: "Refresh only while the token's session is active, and keep the\
+        \ session's expiry in step."
+      example:
+        refresh: refresh
+      properties:
+        refresh:
+          minLength: 1
+          type: string
+      required:
+      - refresh
+      type: object
     SignatureEnvelope:
       description: "The ``.sig`` file content: signature by the app key, plus the\
         \ app key certificate signed by the root."
@@ -42265,6 +43847,7 @@ components:
         access: access
         refresh: refresh
         requires_2fa: true
+        device_token: device_token
       properties:
         access:
           type: string
@@ -42272,6 +43855,9 @@ components:
           type: string
         requires_2fa:
           type: boolean
+        device_token:
+          description: "Present once, only when `remember_device_transport` is `body`."
+          type: string
       required:
       - access
       - refresh
@@ -42301,6 +43887,39 @@ components:
       - feedback_item
       - beta_feedback
       type: string
+    StaffLoginSetupCompleteResponse:
+      example:
+        access_token: access_token
+        refresh_token: refresh_token
+        requires_2fa: true
+        device_token: device_token
+        message: message
+        backup_codes:
+        - backup_codes
+        - backup_codes
+      properties:
+        access_token:
+          type: string
+        refresh_token:
+          type: string
+        requires_2fa:
+          type: boolean
+        device_token:
+          description: "Present once, only when `remember_device_transport` is `body`."
+          type: string
+        message:
+          type: string
+        backup_codes:
+          description: Present only after TOTP setup. Passkey enrollment does not
+            generate backup codes.
+          items:
+            type: string
+          type: array
+      required:
+      - access_token
+      - refresh_token
+      - requires_2fa
+      type: object
     Statistics:
       example:
         scope: scope
@@ -43202,6 +44821,7 @@ components:
         updated_at: 2000-01-23T04:56:07.000+00:00
         is_approved: true
         is_anonymous: true
+        publish_allowed: true
       properties:
         id:
           format: uuid
@@ -43236,11 +44856,15 @@ components:
           type: boolean
         is_anonymous:
           type: boolean
+        publish_allowed:
+          readOnly: true
+          type: boolean
       required:
       - app
       - content
       - created_at
       - id
+      - publish_allowed
       - title
       - updated_at
       type: object
@@ -43256,6 +44880,7 @@ components:
         updated_at: 2000-01-23T04:56:07.000+00:00
         is_approved: true
         is_anonymous: true
+        publish_allowed: true
       properties:
         id:
           format: uuid
@@ -43290,11 +44915,15 @@ components:
           type: boolean
         is_anonymous:
           type: boolean
+        publish_allowed:
+          readOnly: true
+          type: boolean
       required:
       - app
       - content
       - created_at
       - id
+      - publish_allowed
       - title
       - updated_at
       type: object
@@ -43352,6 +44981,7 @@ components:
         access_token: access_token
         refresh_token: refresh_token
         requires_2fa: true
+        device_token: device_token
       properties:
         access_token:
           type: string
@@ -43359,42 +44989,41 @@ components:
           type: string
         requires_2fa:
           type: boolean
+        device_token:
+          description: "Present once, only when `remember_device_transport` is `body`."
+          type: string
       required:
       - access_token
       - refresh_token
       - requires_2fa
       type: object
-    TokenRefresh:
-      example:
-        access: access
-        refresh: refresh
-      properties:
-        access:
-          readOnly: true
-          type: string
-        refresh:
-          type: string
-      required:
-      - access
-      - refresh
-      type: object
-    TokenRefreshRequest:
-      example:
-        refresh: refresh
-      properties:
-        refresh:
-          minLength: 1
-          type: string
-      required:
-      - refresh
-      type: object
     TokenVerify2FARequestRequest:
+      description: Options for skipping two-factor on this device at later sign-ins.
       example:
+        device_name: device_name
+        remember_device: false
+        remember_device_transport: ""
         session_id: session_id
         totp_token: totp_token
         passkey_response: ""
         backup_code: backup_code
       properties:
+        device_name:
+          description: Name shown in the session list. Defaults to browser and platform.
+          type: string
+        remember_device:
+          default: false
+          description: Skip the two-factor step on this device next time.
+          type: boolean
+        remember_device_transport:
+          allOf:
+          - $ref: "#/components/schemas/RememberDeviceTransportEnum"
+          default: cookie
+          description: |-
+            `cookie` sets an HTTP-only cookie. `body` returns `device_token` once, for native apps that keep it in secure storage and send it in the `X-Lokdown-Device` header.
+
+            * `cookie` - cookie
+            * `body` - body
         session_id:
           minLength: 1
           type: string
@@ -43425,7 +45054,7 @@ components:
       - status_changed
       type: string
     TwoFactorSetupCompleteResponse:
-      description: Returned after successful TOTP or passkey enrollment verification.
+      description: Returned after successful TOTP enrollment verification.
       example:
         message: message
         backup_codes:
@@ -43435,8 +45064,8 @@ components:
         message:
           type: string
         backup_codes:
-          description: Plaintext backup codes shown once after setup. Empty when passkey
-            enrollment did not generate new codes (user already had codes).
+          description: Plaintext backup codes shown once after TOTP setup. They are
+            not returned again via the API.
           items:
             type: string
           type: array
@@ -43683,6 +45312,61 @@ components:
       - groups
       - id
       type: object
+    UserSession:
+      example:
+        id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        kind: api
+        device_name: device_name
+        ip_address: ip_address
+        user_agent: user_agent
+        created_at: 2000-01-23T04:56:07.000+00:00
+        last_seen_at: 2000-01-23T04:56:07.000+00:00
+        expires_at: 2000-01-23T04:56:07.000+00:00
+        is_current: true
+      properties:
+        id:
+          format: uuid
+          readOnly: true
+          type: string
+        kind:
+          $ref: "#/components/schemas/UserSessionKindEnum"
+        device_name:
+          maxLength: 100
+          type: string
+        ip_address:
+          nullable: true
+          type: string
+        user_agent:
+          type: string
+        created_at:
+          format: date-time
+          readOnly: true
+          type: string
+        last_seen_at:
+          format: date-time
+          type: string
+        expires_at:
+          format: date-time
+          nullable: true
+          type: string
+        is_current:
+          readOnly: true
+          type: boolean
+      required:
+      - created_at
+      - id
+      - is_current
+      type: object
+    UserSessionKindEnum:
+      description: |-
+        * `api` - API
+        * `admin` - Django admin
+        * `browser` - Browser
+      enum:
+      - api
+      - admin
+      - browser
+      type: string
     VerifyPaymentRequest:
       example:
         session_id: session_id
@@ -43722,4 +45406,9 @@ components:
       - private
       - invitation
       type: string
+  securitySchemes:
+    portalToken:
+      description: "`Bearer <access token>` from the shared sign-in, for one app."
+      scheme: bearer
+      type: http
 

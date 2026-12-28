@@ -15,16 +15,18 @@ interface CacheEntry {
  * with whatever credentials the instance has, and a key shipped in a browser bundle must never be sent.
  */
 export function isRuntimeUrl(url: string): boolean {
-  return new URL(url, "https://api.lokstep.com").pathname.includes("/api/v1/runtime/");
+  return new URL(url, "https://api.lokstep.net").pathname.includes("/api/v1/runtime/");
 }
 
 function isPublicUrl(url: string): boolean {
-  const path = new URL(url, "https://api.lokstep.com").pathname;
+  const path = new URL(url, "https://api.lokstep.net").pathname;
   return (
     isRuntimeUrl(url) ||
     path.includes("/api/v1/public/") ||
     // Registration is anonymous: a credential would turn it into a staff or forbidden request.
-    path.includes("/api/v1/user/register/")
+    path.includes("/api/v1/user/register/") ||
+    // The code or refresh token in the form is the only credential here.
+    path.includes("/api/v1/portal-sign-in/token/")
   );
 }
 

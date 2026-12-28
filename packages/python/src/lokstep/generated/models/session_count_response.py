@@ -6,32 +6,27 @@ from typing import Any, TypeVar
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
-T = TypeVar("T", bound="TokenRefresh")
+T = TypeVar("T", bound="SessionCountResponse")
 
 
 @_attrs_define
-class TokenRefresh:
+class SessionCountResponse:
     """
     Attributes:
-        access (str):
-        refresh (str):
+        count (int):
     """
 
-    access: str
-    refresh: str
+    count: int
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
-        access = self.access
-
-        refresh = self.refresh
+        count = self.count
 
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
             {
-                "access": access,
-                "refresh": refresh,
+                "count": count,
             }
         )
 
@@ -40,17 +35,14 @@ class TokenRefresh:
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         d = dict(src_dict)
-        access = d.pop("access")
+        count = d.pop("count")
 
-        refresh = d.pop("refresh")
-
-        token_refresh = cls(
-            access=access,
-            refresh=refresh,
+        session_count_response = cls(
+            count=count,
         )
 
-        token_refresh.additional_properties = d
-        return token_refresh
+        session_count_response.additional_properties = d
+        return session_count_response
 
     @property
     def additional_keys(self) -> list[str]:

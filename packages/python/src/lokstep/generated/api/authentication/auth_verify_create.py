@@ -81,9 +81,12 @@ def sync_detailed(
     """Verify 2FA and complete login
 
     Args:
-        body (LoginVerifyRequestRequest):
-        body (LoginVerifyRequestRequest):
-        body (LoginVerifyRequestRequest):
+        body (LoginVerifyRequestRequest): Options for skipping two-factor on this device at later
+            sign-ins.
+        body (LoginVerifyRequestRequest): Options for skipping two-factor on this device at later
+            sign-ins.
+        body (LoginVerifyRequestRequest): Options for skipping two-factor on this device at later
+            sign-ins.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -115,9 +118,12 @@ def sync(
     """Verify 2FA and complete login
 
     Args:
-        body (LoginVerifyRequestRequest):
-        body (LoginVerifyRequestRequest):
-        body (LoginVerifyRequestRequest):
+        body (LoginVerifyRequestRequest): Options for skipping two-factor on this device at later
+            sign-ins.
+        body (LoginVerifyRequestRequest): Options for skipping two-factor on this device at later
+            sign-ins.
+        body (LoginVerifyRequestRequest): Options for skipping two-factor on this device at later
+            sign-ins.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -144,9 +150,12 @@ async def asyncio_detailed(
     """Verify 2FA and complete login
 
     Args:
-        body (LoginVerifyRequestRequest):
-        body (LoginVerifyRequestRequest):
-        body (LoginVerifyRequestRequest):
+        body (LoginVerifyRequestRequest): Options for skipping two-factor on this device at later
+            sign-ins.
+        body (LoginVerifyRequestRequest): Options for skipping two-factor on this device at later
+            sign-ins.
+        body (LoginVerifyRequestRequest): Options for skipping two-factor on this device at later
+            sign-ins.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -176,9 +185,12 @@ async def asyncio(
     """Verify 2FA and complete login
 
     Args:
-        body (LoginVerifyRequestRequest):
-        body (LoginVerifyRequestRequest):
-        body (LoginVerifyRequestRequest):
+        body (LoginVerifyRequestRequest): Options for skipping two-factor on this device at later
+            sign-ins.
+        body (LoginVerifyRequestRequest): Options for skipping two-factor on this device at later
+            sign-ins.
+        body (LoginVerifyRequestRequest): Options for skipping two-factor on this device at later
+            sign-ins.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.

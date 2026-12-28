@@ -5,7 +5,7 @@ import okhttp3.OkHttpClient;
 
 /** Validated SDK configuration. Timeouts are milliseconds. */
 public final class LokSTEPConfig {
-  public static final String DEFAULT_BASE_URL = "https://api.lokstep.com";
+  public static final String DEFAULT_BASE_URL = "https://api.lokstep.net";
 
   private final String baseUrl;
   private final String applicationId;

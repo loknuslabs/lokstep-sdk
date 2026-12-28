@@ -79,9 +79,12 @@ def sync_detailed(
     """Verify backup code and complete login
 
     Args:
-        body (BackupCodeVerifyRequestRequest):
-        body (BackupCodeVerifyRequestRequest):
-        body (BackupCodeVerifyRequestRequest):
+        body (BackupCodeVerifyRequestRequest): Options for skipping two-factor on this device at
+            later sign-ins.
+        body (BackupCodeVerifyRequestRequest): Options for skipping two-factor on this device at
+            later sign-ins.
+        body (BackupCodeVerifyRequestRequest): Options for skipping two-factor on this device at
+            later sign-ins.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -113,9 +116,12 @@ def sync(
     """Verify backup code and complete login
 
     Args:
-        body (BackupCodeVerifyRequestRequest):
-        body (BackupCodeVerifyRequestRequest):
-        body (BackupCodeVerifyRequestRequest):
+        body (BackupCodeVerifyRequestRequest): Options for skipping two-factor on this device at
+            later sign-ins.
+        body (BackupCodeVerifyRequestRequest): Options for skipping two-factor on this device at
+            later sign-ins.
+        body (BackupCodeVerifyRequestRequest): Options for skipping two-factor on this device at
+            later sign-ins.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -142,9 +148,12 @@ async def asyncio_detailed(
     """Verify backup code and complete login
 
     Args:
-        body (BackupCodeVerifyRequestRequest):
-        body (BackupCodeVerifyRequestRequest):
-        body (BackupCodeVerifyRequestRequest):
+        body (BackupCodeVerifyRequestRequest): Options for skipping two-factor on this device at
+            later sign-ins.
+        body (BackupCodeVerifyRequestRequest): Options for skipping two-factor on this device at
+            later sign-ins.
+        body (BackupCodeVerifyRequestRequest): Options for skipping two-factor on this device at
+            later sign-ins.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -174,9 +183,12 @@ async def asyncio(
     """Verify backup code and complete login
 
     Args:
-        body (BackupCodeVerifyRequestRequest):
-        body (BackupCodeVerifyRequestRequest):
-        body (BackupCodeVerifyRequestRequest):
+        body (BackupCodeVerifyRequestRequest): Options for skipping two-factor on this device at
+            later sign-ins.
+        body (BackupCodeVerifyRequestRequest): Options for skipping two-factor on this device at
+            later sign-ins.
+        body (BackupCodeVerifyRequestRequest): Options for skipping two-factor on this device at
+            later sign-ins.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.

@@ -68,6 +68,8 @@ The backend currently publishes the schema with `SPECTACULAR_SETTINGS['AUTHENTIC
 
 `GET /api/v1/public/apps/{app_id}/registration/` (registration status) is public too, and `POST /api/v1/user/register/` is sent without credentials by the handwritten SDKs so the registration gate sees an anonymous caller. The `registration` module in each SDK wraps both.
 
+`POST /api/v1/portal-sign-in/token/` is public as well: the code or refresh token in the form is the only credential. The other `/api/v1/portal/` operations take a customer's portal token, never an API key. The TypeScript SDK's `portal()` handles both.
+
 The public content operations that exist today are apps, testimonials, blog posts, FAQs, newsletters, and builds. `public.downloads` (newest stable build per component and platform) and `public.changelog` (full stable release history) both call `GET /api/v1/public/builds/`. Pricing, features, and announcements are not in the schema. Those SDK accessors raise an unsupported error instead of inventing types.
 
 ## Generator post-processing

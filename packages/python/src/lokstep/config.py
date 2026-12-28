@@ -11,7 +11,7 @@ from urllib.parse import urlparse
 class LokSTEPConfig:
     """Validated SDK configuration. Timeout and retry delays are milliseconds."""
 
-    base_url: str = "https://api.lokstep.com"
+    base_url: str = "https://api.lokstep.net"
     application_id: str = ""
     api_key: str | None = None
     access_token: str | None = None

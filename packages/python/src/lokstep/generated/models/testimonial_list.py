@@ -28,6 +28,7 @@ class TestimonialList:
         content (str):
         created_at (datetime.datetime):
         updated_at (datetime.datetime):
+        publish_allowed (bool):
         user (EmbeddedUser | None | Unset):
         rating (RatingEnum | Unset): * `1` - 1
             * `2` - 2
@@ -44,6 +45,7 @@ class TestimonialList:
     content: str
     created_at: datetime.datetime
     updated_at: datetime.datetime
+    publish_allowed: bool
     user: EmbeddedUser | None | Unset = UNSET
     rating: RatingEnum | Unset = UNSET
     is_approved: bool | Unset = UNSET
@@ -64,6 +66,8 @@ class TestimonialList:
         created_at = self.created_at.isoformat()
 
         updated_at = self.updated_at.isoformat()
+
+        publish_allowed = self.publish_allowed
 
         user: dict[str, Any] | None | Unset
         if isinstance(self.user, Unset):
@@ -91,6 +95,7 @@ class TestimonialList:
                 "content": content,
                 "created_at": created_at,
                 "updated_at": updated_at,
+                "publish_allowed": publish_allowed,
             }
         )
         if user is not UNSET:
@@ -120,6 +125,8 @@ class TestimonialList:
         created_at = datetime.datetime.fromisoformat(d.pop("created_at"))
 
         updated_at = datetime.datetime.fromisoformat(d.pop("updated_at"))
+
+        publish_allowed = d.pop("publish_allowed")
 
         def _parse_user(data: object) -> EmbeddedUser | None | Unset:
             if data is None:
@@ -156,6 +163,7 @@ class TestimonialList:
             content=content,
             created_at=created_at,
             updated_at=updated_at,
+            publish_allowed=publish_allowed,
             user=user,
             rating=rating,
             is_approved=is_approved,

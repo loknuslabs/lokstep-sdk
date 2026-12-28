@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "LokStep API",
-    "version": "1.4.0",
+    "version": "1.7.1",
     "contact": {
       "name": "Loknus Labs LLC",
       "email": "support@lokstep.net",
@@ -6017,6 +6017,54 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/RuntimeVersionCheckResponse"
+                }
+              }
+            },
+            "description": ""
+          },
+          "404": {
+            "description": "`{error: BUILD_IDENTITY_INVALID}`"
+          }
+        }
+      }
+    },
+    "/api/v1/runtime/release-notes/": {
+      "post": {
+        "operationId": "v1_runtime_release_notes_create",
+        "description": "Called anonymously by apps to show \"What's new\". Browsers may call it from any origin, without credentials. `newer` holds up to 10 builds, newest first, by the same rules as the update check. An unknown, unregistered, unsigned or revoked `build_id` answers 404 `BUILD_IDENTITY_INVALID`. Notes are plain text or Markdown written by the publisher: escape them before showing them.",
+        "summary": "Release notes of a build and of newer ones",
+        "tags": [
+          "Runtime"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RuntimeVersionCheckRequestRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/RuntimeVersionCheckRequestRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/RuntimeVersionCheckRequestRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {}
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuntimeReleaseNotesResponse"
                 }
               }
             },
@@ -16662,6 +16710,57 @@
               }
             },
             "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/runtime/reports/": {
+      "post": {
+        "operationId": "v1_runtime_reports_create",
+        "description": "For an app server whose only credential is the installation's license key. Creates a feedback item, a feature request or an unapproved testimonial for the license's app. Nothing opens a GitHub issue on arrival. An unknown, inactive, expired or revoked key answers 403 `LICENSE_INVALID` (no detail on which).",
+        "summary": "Send a report with a license key",
+        "tags": [
+          "Runtime"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RuntimeReportRequestRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/RuntimeReportRequestRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/RuntimeReportRequestRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {}
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuntimeReportResponse"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "description": "`{error: validation_error, details}`"
+          },
+          "403": {
+            "description": "`{error: LICENSE_INVALID}`"
           }
         }
       }
@@ -32340,6 +32439,180 @@
         }
       }
     },
+    "/api/v1/public/portal-clients/{client_id}/": {
+      "get": {
+        "operationId": "v1_public_portal_clients_retrieve",
+        "description": "Public. What the shared sign-in page shows. Returns 404 when the app's portal is unknown or closed.",
+        "summary": "Describe the app behind a sign-in link",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "client_id",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "Portal"
+        ],
+        "security": [
+          {}
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortalClient"
+                }
+              }
+            },
+            "description": ""
+          },
+          "404": {
+            "description": "Portal not found"
+          }
+        }
+      }
+    },
+    "/api/v1/portal-sign-in/authorize/": {
+      "post": {
+        "operationId": "v1_portal_sign_in_authorize_create",
+        "description": "Returns the app's registered address with a one-time code. Only a complete sign-in is accepted, not an API key.",
+        "summary": "Finish a shared sign-in",
+        "tags": [
+          "Portal"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PortalAuthorizeRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/PortalAuthorizeRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PortalAuthorizeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortalAuthorizeResponse"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "description": "The sign-in link isn't valid"
+          }
+        }
+      }
+    },
+    "/api/v1/portal-sign-in/token/": {
+      "post": {
+        "operationId": "v1_portal_sign_in_token_create",
+        "description": "Standard OAuth 2.0 token endpoint for the `authorization_code` (with PKCE) and `refresh_token` grants. The tokens it returns only work for one app.",
+        "summary": "Exchange a code or refresh token",
+        "tags": [
+          "Portal"
+        ],
+        "requestBody": {
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/PortalTokenRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {}
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortalTokenResponse"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "description": "Standard OAuth 2.0 error"
+          }
+        }
+      }
+    },
+    "/api/v1/portal/me/": {
+      "get": {
+        "operationId": "v1_portal_me_retrieve",
+        "description": "The person behind the portal token and the app it was issued for.",
+        "summary": "Describe the signed-in customer",
+        "tags": [
+          "Portal"
+        ],
+        "security": [
+          {
+            "portalToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortalMe"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Not signed in to this app's portal"
+          }
+        }
+      }
+    },
+    "/api/v1/portal/sign-out/": {
+      "post": {
+        "operationId": "v1_portal_sign_out_create",
+        "description": "Ends this app's tokens. The person stays signed in to LokStep and to other apps.",
+        "summary": "Sign out of the app's portal",
+        "tags": [
+          "Portal"
+        ],
+        "security": [
+          {
+            "portalToken": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Signed out"
+          },
+          "401": {
+            "description": "Not signed in to this app's portal"
+          }
+        }
+      }
+    },
     "/api/v1/admin/user/invite/developer/": {
       "patch": {
         "operationId": "v1_admin_user_invite_developer_partial_update",
@@ -33386,7 +33659,7 @@
     "/api/auth/token/refresh": {
       "post": {
         "operationId": "auth_token_refresh_create",
-        "description": "Takes a valid refresh token and returns a new access token.",
+        "description": "Takes a valid refresh token and returns a new access token. Fails with 401 once the token's session has been revoked. When the response includes `refresh`, replace the stored one.",
         "summary": "Refresh JWT token",
         "tags": [
           "Authentication"
@@ -33395,17 +33668,17 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/TokenRefreshRequest"
+                "$ref": "#/components/schemas/SessionTokenRefreshRequest"
               }
             },
             "application/x-www-form-urlencoded": {
               "schema": {
-                "$ref": "#/components/schemas/TokenRefreshRequest"
+                "$ref": "#/components/schemas/SessionTokenRefreshRequest"
               }
             },
             "multipart/form-data": {
               "schema": {
-                "$ref": "#/components/schemas/TokenRefreshRequest"
+                "$ref": "#/components/schemas/SessionTokenRefreshRequest"
               }
             }
           },
@@ -33416,7 +33689,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/TokenRefresh"
+                  "$ref": "#/components/schemas/SessionTokenRefresh"
                 }
               }
             },
@@ -33576,6 +33849,221 @@
         }
       }
     },
+    "/api/auth/login/setup/totp": {
+      "post": {
+        "operationId": "auth_login_setup_totp_create",
+        "summary": "Begin TOTP setup during staff first login",
+        "tags": [
+          "Authentication"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginSessionRequestRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginSessionRequestRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginSessionRequestRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {}
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TOTPSetupResponse"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "description": "Invalid session or setup state"
+          },
+          "403": {
+            "description": "Not authorized"
+          }
+        }
+      }
+    },
+    "/api/auth/login/verify/totp": {
+      "post": {
+        "operationId": "auth_login_verify_totp_create",
+        "summary": "Complete TOTP setup during staff first login",
+        "tags": [
+          "Authentication"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginTotpVerifySetupRequestRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginTotpVerifySetupRequestRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginTotpVerifySetupRequestRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {}
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffLoginSetupCompleteResponse"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Invalid TOTP token"
+          },
+          "400": {
+            "description": "Invalid session or setup state"
+          },
+          "403": {
+            "description": "Not authorized"
+          },
+          "500": {
+            "description": "Failed to complete TOTP setup"
+          }
+        }
+      }
+    },
+    "/api/auth/login/setup/passkey": {
+      "post": {
+        "operationId": "auth_login_setup_passkey_create",
+        "summary": "Begin passkey setup during staff first login",
+        "tags": [
+          "Authentication"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginSessionRequestRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginSessionRequestRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginSessionRequestRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {}
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PasskeySetupResponse"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "description": "Invalid session or setup state"
+          },
+          "403": {
+            "description": "Not authorized"
+          },
+          "500": {
+            "description": "Failed to generate passkey options or session"
+          }
+        }
+      }
+    },
+    "/api/auth/login/verify/passkey": {
+      "post": {
+        "operationId": "auth_login_verify_passkey_create",
+        "summary": "Complete passkey setup during staff first login",
+        "tags": [
+          "Authentication"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasskeyVerifySetupRequestRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/PasskeyVerifySetupRequestRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PasskeyVerifySetupRequestRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {}
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffLoginSetupCompleteResponse"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Invalid passkey response"
+          },
+          "400": {
+            "description": "Invalid session or setup state"
+          },
+          "403": {
+            "description": "Not authorized"
+          },
+          "500": {
+            "description": "Failed to save passkey credential"
+          }
+        }
+      }
+    },
     "/api/auth/oauth/providers": {
       "get": {
         "operationId": "auth_oauth_providers_retrieve",
@@ -33628,7 +34116,7 @@
     "/api/auth/oauth/{provider}/login": {
       "get": {
         "operationId": "auth_oauth_login_retrieve",
-        "description": "Returns headless redirect metadata to start browser OAuth for Google/GitHub/etc. POST a form to `redirect_url` with `provider`, `callback_url`, `process=login`, and `csrfmiddlewaretoken` (synchronous form submit, not XHR). `callback_url` must pass allauth `is_safe_url` and, when set, `LOKDOWN_SOCIALAUTH_ALLOWED_CALLBACK_ORIGINS`. After OAuth completes, call `POST /api/auth/oauth/callback` from your SPA with session cookie and `X-CSRFToken` to receive JWTs or a pre-2FA `session_id`.",
+        "description": "Returns headless redirect metadata to start browser OAuth for Google/GitHub/etc. POST a form to `redirect_url` with `provider`, `callback_url`, `process=login`, and `csrfmiddlewaretoken` (synchronous form submit, not XHR). `callback_url` must pass allauth `is_safe_url` and, when set, `LOKDOWN_SOCIALAUTH_ALLOWED_CALLBACK_ORIGINS`. After OAuth completes, call `POST /api/auth/oauth/callback` from your SPA with session cookie and `X-CSRFToken` to receive JWTs. Social login does not require TOTP, backup codes, or passkey (including for staff).",
         "summary": "OAuth redirect metadata for one provider",
         "parameters": [
           {
@@ -33689,7 +34177,7 @@
     "/api/auth/oauth/callback": {
       "post": {
         "operationId": "auth_oauth_callback_create",
-        "description": "Primary SPA callback endpoint. Call after OAuth when the browser has a Django session cookie (`sessionid` on the API origin). Returns JSON only \u2014 same shape as `POST /api/auth/login` when 2FA is off, or `session_id` + flags for `POST /api/auth/verify` when 2FA is enabled. Authenticates via Django **session cookie** (`sessionid`), not Bearer JWT. Requires **POST** with CSRF protection (`X-CSRFToken` header or `csrfmiddlewaretoken` body field). Same-origin SPAs can proxy `/accounts/*` and `/api/*` through Vite (e.g. `http://localhost:5173`) so the cookie is set on one host. Cross-origin SPAs need `fetch(..., { credentials: 'include' })` plus `CSRF_TRUSTED_ORIGINS` / `CORS_ALLOW_CREDENTIALS`.",
+        "description": "Primary SPA callback endpoint. Call after OAuth when the browser has a Django session cookie (`sessionid` on the API origin). Returns JSON only \u2014 JWT pair with `requires_2fa: false`. Social login does **not** require TOTP, backup codes, or passkey, including for staff when `ADMIN_2FA_REQUIRED` is True. A session that was signed in with a password instead gets the same answer as `POST /api/auth/login`, with a pending `session_id` when a second factor is needed. Authenticates via Django **session cookie** (`sessionid`), not Bearer JWT. Requires **POST** with CSRF protection (`X-CSRFToken` header or `csrfmiddlewaretoken` body field). Same-origin SPAs can proxy `/accounts/*` and `/api/*` through Vite (e.g. `http://localhost:5173`) so the cookie is set on one host. Cross-origin SPAs need `fetch(..., { credentials: 'include' })` plus `CSRF_TRUSTED_ORIGINS` / `CORS_ALLOW_CREDENTIALS`.",
         "summary": "Complete OAuth login (session to JWT)",
         "tags": [
           "OAuth"
@@ -33715,7 +34203,7 @@
             "description": "allauth not installed"
           },
           "500": {
-            "description": "Failed to create lokdown login session"
+            "description": "Failed to issue lokdown tokens"
           }
         }
       }
@@ -33930,7 +34418,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/TwoFactorSetupCompleteResponse"
+                  "$ref": "#/components/schemas/MessageResponse"
                 }
               }
             },
@@ -34084,6 +34572,7 @@
     "/api/auth/2fa/disable": {
       "post": {
         "operationId": "auth_2fa_disable_create",
+        "description": "Needs a fresh check first (`POST auth/confirm`). Forgets remembered devices and signs out every session except the current one.",
         "summary": "Disable 2FA",
         "tags": [
           "2FA"
@@ -34094,6 +34583,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/DisableTwoFAResponse"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorCodeResponse"
                 }
               }
             },
@@ -34126,6 +34625,632 @@
           },
           "400": {
             "description": "No active session"
+          }
+        }
+      }
+    },
+    "/api/auth/confirm": {
+      "post": {
+        "operationId": "auth_confirm_create",
+        "description": "Send a TOTP token, backup code, or passkey response. Users without two-factor send their password. The check lasts five minutes and covers one change.",
+        "summary": "Confirm your identity before a security change",
+        "tags": [
+          "Sessions"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmIdentityRequestRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmIdentityRequestRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmIdentityRequestRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description": ""
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/auth/confirm/passkey": {
+      "post": {
+        "operationId": "auth_confirm_passkey_create",
+        "summary": "Get a passkey challenge for confirming your identity",
+        "tags": [
+          "Sessions"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfirmPasskeyOptionsResponse"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/auth/sessions": {
+      "get": {
+        "operationId": "auth_sessions_retrieve",
+        "summary": "List your signed-in sessions and remembered devices",
+        "tags": [
+          "Sessions"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionListResponse"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/auth/sessions/count": {
+      "get": {
+        "operationId": "auth_sessions_count_retrieve",
+        "summary": "Count your signed-in sessions",
+        "tags": [
+          "Sessions"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionCountResponse"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/auth/sessions/revoke-others": {
+      "post": {
+        "operationId": "auth_sessions_revoke_others_create",
+        "summary": "Sign out every other session",
+        "tags": [
+          "Sessions"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RevokeOtherSessionsResponse"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/auth/sessions/{session_id}": {
+      "delete": {
+        "operationId": "auth_sessions_destroy",
+        "description": "Also forgets that session's remembered device. Revoking the current session signs you out.",
+        "summary": "Sign out one session",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "Sessions"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description": ""
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/auth/remembered-devices/{device_id}": {
+      "delete": {
+        "operationId": "auth_remembered_devices_destroy",
+        "description": "The device stays signed in but needs two-factor at its next sign-in.",
+        "summary": "Forget a remembered device",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "device_id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "Sessions"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description": ""
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/auth/device/start": {
+      "post": {
+        "operationId": "auth_device_start_create",
+        "description": "Called by the new device. Show `code` and `qr_code`, then check `auth/device/status`.",
+        "summary": "Start signing in a new device",
+        "tags": [
+          "Device approval"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeviceApprovalStartRequestRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/DeviceApprovalStartRequestRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/DeviceApprovalStartRequestRequest"
+              }
+            }
+          }
+        },
+        "security": [
+          {}
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceApprovalStartResponse"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": ""
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/auth/device/status": {
+      "post": {
+        "operationId": "auth_device_status_create",
+        "description": "Called by the new device every few seconds. When `claimed`, show `match_number`. Tokens are returned once, the first time the status is `approved`.",
+        "summary": "Check a new device's request",
+        "tags": [
+          "Device approval"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeviceApprovalStatusRequestRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/DeviceApprovalStatusRequestRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/DeviceApprovalStatusRequestRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {}
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceApprovalStatusResponse"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": ""
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/auth/device/lookup": {
+      "post": {
+        "operationId": "auth_device_lookup_create",
+        "description": "Called by the signed-in device. The request then belongs to this user only.",
+        "summary": "Look up a new device by its code",
+        "tags": [
+          "Device approval"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeviceApprovalLookupRequestRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/DeviceApprovalLookupRequestRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/DeviceApprovalLookupRequestRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceApprovalDetailsResponse"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description": ""
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": ""
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/auth/device/{request_id}/approve": {
+      "post": {
+        "operationId": "auth_device_approve_create",
+        "description": "Send the number shown on the new device. One wrong number ends the request.",
+        "summary": "Approve a new device",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "request_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "Device approval"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeviceApprovalApproveRequestRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/DeviceApprovalApproveRequestRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/DeviceApprovalApproveRequestRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description": ""
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/auth/device/{request_id}/deny": {
+      "post": {
+        "operationId": "auth_device_deny_create",
+        "summary": "Deny a new device",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "request_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "Device approval"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description": ""
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": ""
           }
         }
       }
@@ -35526,7 +36651,26 @@
       },
       "BackupCodeVerifyRequestRequest": {
         "type": "object",
+        "description": "Options for skipping two-factor on this device at later sign-ins.",
         "properties": {
+          "device_name": {
+            "type": "string",
+            "description": "Name shown in the session list. Defaults to browser and platform."
+          },
+          "remember_device": {
+            "type": "boolean",
+            "default": false,
+            "description": "Skip the two-factor step on this device next time."
+          },
+          "remember_device_transport": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RememberDeviceTransportEnum"
+              }
+            ],
+            "default": "cookie",
+            "description": "`cookie` sets an HTTP-only cookie. `body` returns `device_token` once, for native apps that keep it in secure storage and send it in the `X-Lokdown-Device` header.\n\n* `cookie` - cookie\n* `body` - body"
+          },
           "session_id": {
             "type": "string",
             "minLength": 1
@@ -35552,6 +36696,10 @@
           },
           "requires_2fa": {
             "type": "boolean"
+          },
+          "device_token": {
+            "type": "string",
+            "description": "Present once, only when `remember_device_transport` is `body`."
           },
           "message": {
             "type": "string"
@@ -37950,6 +39098,54 @@
         "type": "string",
         "description": "* `server` - Server\n* `client` - Client\n* `other` - Other"
       },
+      "ConfirmIdentityRequestRequest": {
+        "type": "object",
+        "properties": {
+          "totp_token": {
+            "type": "string"
+          },
+          "session_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "From `auth/confirm/passkey`. Passkey only."
+          },
+          "passkey_response": {},
+          "backup_code": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string",
+            "writeOnly": true,
+            "minLength": 1,
+            "description": "Accepted only when the user has no two-factor method."
+          }
+        }
+      },
+      "ConfirmPasskeyOptionsResponse": {
+        "type": "object",
+        "properties": {
+          "session_id": {
+            "type": "string"
+          },
+          "challenge": {
+            "type": "string"
+          },
+          "rp_id": {
+            "type": "string"
+          },
+          "timeout": {
+            "type": "integer"
+          },
+          "options": {}
+        },
+        "required": [
+          "challenge",
+          "options",
+          "rp_id",
+          "session_id",
+          "timeout"
+        ]
+      },
       "CreateGitHubIssueRequest": {
         "type": "object",
         "properties": {
@@ -38015,6 +39211,166 @@
         ],
         "type": "string",
         "description": "* `self_hosted` - Self-Hosted\n* `local` - Local\n* `app_store` - App Store"
+      },
+      "DeviceApprovalApproveRequestRequest": {
+        "type": "object",
+        "properties": {
+          "match_number": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The number shown on the new device.",
+            "maxLength": 2
+          }
+        },
+        "required": [
+          "match_number"
+        ]
+      },
+      "DeviceApprovalDetailsResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "readOnly": true
+          },
+          "device_name": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "ip_address": {
+            "type": "string",
+            "nullable": true
+          },
+          "user_agent": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "requires_verification": {
+            "type": "boolean",
+            "description": "Call `auth/confirm` before approving."
+          }
+        },
+        "required": [
+          "created_at",
+          "expires_at",
+          "id",
+          "requires_verification"
+        ]
+      },
+      "DeviceApprovalLookupRequestRequest": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32
+          }
+        },
+        "required": [
+          "code"
+        ]
+      },
+      "DeviceApprovalStartRequestRequest": {
+        "type": "object",
+        "properties": {
+          "device_name": {
+            "type": "string",
+            "description": "Name shown in the session list. Defaults to browser and platform."
+          }
+        }
+      },
+      "DeviceApprovalStartResponse": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Short code to show on the new device."
+          },
+          "device_secret": {
+            "type": "string",
+            "description": "Keep on the new device and never display it."
+          },
+          "qr_code": {
+            "type": "string",
+            "description": "Base64 PNG."
+          },
+          "approval_url": {
+            "type": "string"
+          },
+          "expires_in": {
+            "type": "integer",
+            "description": "Seconds."
+          },
+          "interval": {
+            "type": "integer",
+            "description": "Seconds to wait between status checks."
+          }
+        },
+        "required": [
+          "approval_url",
+          "code",
+          "device_secret",
+          "expires_in",
+          "interval",
+          "qr_code"
+        ]
+      },
+      "DeviceApprovalStatusRequestRequest": {
+        "type": "object",
+        "properties": {
+          "device_secret": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "device_secret"
+        ]
+      },
+      "DeviceApprovalStatusResponse": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/DeviceApprovalStatusResponseStatusEnum"
+          },
+          "match_number": {
+            "type": "string",
+            "description": "Show this on the new device once the status is `claimed`."
+          },
+          "username": {
+            "type": "string",
+            "description": "Account the device is now signed in to."
+          },
+          "access_token": {
+            "type": "string"
+          },
+          "refresh_token": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "DeviceApprovalStatusResponseStatusEnum": {
+        "enum": [
+          "pending",
+          "claimed",
+          "approved",
+          "denied",
+          "expired"
+        ],
+        "type": "string",
+        "description": "* `pending` - pending\n* `claimed` - claimed\n* `approved` - approved\n* `denied` - denied\n* `expired` - expired"
       },
       "DisableTwoFAResponse": {
         "type": "object",
@@ -38222,6 +39578,22 @@
           "delete",
           "read",
           "update"
+        ]
+      },
+      "ErrorCodeResponse": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string",
+            "description": "Machine-readable reason, such as `verification_required`."
+          }
+        },
+        "required": [
+          "code",
+          "error"
         ]
       },
       "ErrorEnum": {
@@ -40418,6 +41790,10 @@
       "LoginInitRequestRequest": {
         "type": "object",
         "properties": {
+          "device_name": {
+            "type": "string",
+            "description": "Name shown in the session list. Defaults to browser and platform."
+          },
           "username": {
             "type": "string",
             "minLength": 1
@@ -40433,9 +41809,57 @@
           "username"
         ]
       },
-      "LoginVerifyRequestRequest": {
+      "LoginSessionRequestRequest": {
         "type": "object",
         "properties": {
+          "session_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "session_id"
+        ]
+      },
+      "LoginTotpVerifySetupRequestRequest": {
+        "type": "object",
+        "properties": {
+          "session_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "totp_token": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "session_id",
+          "totp_token"
+        ]
+      },
+      "LoginVerifyRequestRequest": {
+        "type": "object",
+        "description": "Options for skipping two-factor on this device at later sign-ins.",
+        "properties": {
+          "device_name": {
+            "type": "string",
+            "description": "Name shown in the session list. Defaults to browser and platform."
+          },
+          "remember_device": {
+            "type": "boolean",
+            "default": false,
+            "description": "Skip the two-factor step on this device next time."
+          },
+          "remember_device_transport": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RememberDeviceTransportEnum"
+              }
+            ],
+            "default": "cookie",
+            "description": "`cookie` sets an HTTP-only cookie. `body` returns `device_token` once, for native apps that keep it in secure storage and send it in the `X-Lokdown-Device` header.\n\n* `cookie` - cookie\n* `body` - body"
+          },
           "session_id": {
             "type": "string",
             "minLength": 1
@@ -41625,7 +43049,7 @@
       },
       "OAuthSessionBridgeResponse": {
         "type": "object",
-        "description": "JWT pair or pre-2FA session after OAuth (same shape as password login).",
+        "description": "JWT pair after OAuth. Social login never requires a lokdown 2FA step.",
         "properties": {
           "requires_2fa": {
             "type": "boolean"
@@ -41635,21 +43059,11 @@
           },
           "refresh_token": {
             "type": "string"
-          },
-          "session_id": {
-            "type": "string"
-          },
-          "totp_enabled": {
-            "type": "boolean"
-          },
-          "passkey_enabled": {
-            "type": "boolean"
-          },
-          "backup_codes_available": {
-            "type": "boolean"
           }
         },
         "required": [
+          "access_token",
+          "refresh_token",
           "requires_2fa"
         ]
       },
@@ -46047,6 +47461,221 @@
           }
         }
       },
+      "PortalAuthorizeRequest": {
+        "type": "object",
+        "properties": {
+          "client_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "redirect_uri": {
+            "type": "string",
+            "minLength": 1
+          },
+          "state": {
+            "type": "string",
+            "minLength": 1
+          },
+          "scope": {
+            "type": "string",
+            "minLength": 1
+          },
+          "response_type": {
+            "type": "string",
+            "minLength": 1
+          },
+          "code_challenge": {
+            "type": "string",
+            "minLength": 1
+          },
+          "code_challenge_method": {
+            "type": "string",
+            "minLength": 1
+          },
+          "end_session": {
+            "type": "boolean",
+            "default": false,
+            "description": "Sign out of LokStep afterwards, for a sign-in made only for this app."
+          }
+        },
+        "required": [
+          "client_id",
+          "code_challenge",
+          "code_challenge_method",
+          "redirect_uri",
+          "response_type",
+          "scope",
+          "state"
+        ]
+      },
+      "PortalAuthorizeResponse": {
+        "type": "object",
+        "properties": {
+          "redirect_to": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "redirect_to"
+        ]
+      },
+      "PortalClient": {
+        "type": "object",
+        "properties": {
+          "app": {
+            "type": "string",
+            "format": "uuid",
+            "readOnly": true
+          },
+          "name": {
+            "type": "string",
+            "readOnly": true
+          },
+          "logo_url": {
+            "type": "string",
+            "format": "uri",
+            "readOnly": true
+          },
+          "registration_mode": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RegistrationModeEnum"
+              }
+            ],
+            "readOnly": true,
+            "description": "Who can register for this application: nobody (private), invited users (beta), or anyone (public).\n\n* `private` - Private (registration closed)\n* `beta` - Beta (invitation required)\n* `public` - Public (open registration)"
+          }
+        },
+        "required": [
+          "app",
+          "logo_url",
+          "name",
+          "registration_mode"
+        ]
+      },
+      "PortalMe": {
+        "type": "object",
+        "description": "The signed-in person. Pass the token's app as ``app`` in the context.",
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "readOnly": true,
+            "title": "Email address"
+          },
+          "first_name": {
+            "type": "string",
+            "readOnly": true
+          },
+          "last_name": {
+            "type": "string",
+            "readOnly": true
+          },
+          "email_verified": {
+            "type": "boolean",
+            "readOnly": true
+          },
+          "app": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PortalMeApp"
+              }
+            ],
+            "readOnly": true
+          }
+        },
+        "required": [
+          "app",
+          "email",
+          "email_verified",
+          "first_name",
+          "last_name"
+        ]
+      },
+      "PortalMeApp": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "readOnly": true
+          },
+          "name": {
+            "type": "string",
+            "readOnly": true
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "PortalTokenRequest": {
+        "type": "object",
+        "description": "Documentation only. The token endpoint reads the form itself.",
+        "properties": {
+          "grant_type": {
+            "type": "string",
+            "minLength": 1,
+            "description": "authorization_code or refresh_token"
+          },
+          "client_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "code": {
+            "type": "string",
+            "minLength": 1
+          },
+          "redirect_uri": {
+            "type": "string",
+            "minLength": 1
+          },
+          "code_verifier": {
+            "type": "string",
+            "minLength": 1
+          },
+          "refresh_token": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "client_id",
+          "grant_type"
+        ]
+      },
+      "PortalTokenResponse": {
+        "type": "object",
+        "properties": {
+          "access_token": {
+            "type": "string"
+          },
+          "token_type": {
+            "type": "string"
+          },
+          "expires_in": {
+            "type": "integer"
+          },
+          "scope": {
+            "type": "string"
+          },
+          "refresh_token": {
+            "type": "string"
+          },
+          "refresh_expires_in": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "access_token",
+          "expires_in",
+          "refresh_expires_in",
+          "refresh_token",
+          "scope",
+          "token_type"
+        ]
+      },
       "Pre2FALoginResponse": {
         "type": "object",
         "properties": {
@@ -46056,6 +47685,10 @@
           "requires_2fa": {
             "type": "boolean"
           },
+          "requires_2fa_setup": {
+            "type": "boolean",
+            "default": false
+          },
           "totp_enabled": {
             "type": "boolean"
           },
@@ -46063,6 +47696,15 @@
             "type": "boolean"
           },
           "backup_codes_available": {
+            "type": "boolean"
+          },
+          "totp_available": {
+            "type": "boolean"
+          },
+          "passkey_available": {
+            "type": "boolean"
+          },
+          "remember_device_available": {
             "type": "boolean"
           }
         },
@@ -46889,6 +48531,53 @@
           "requires_invitation"
         ]
       },
+      "RememberDeviceTransportEnum": {
+        "enum": [
+          "cookie",
+          "body"
+        ],
+        "type": "string",
+        "description": "* `cookie` - cookie\n* `body` - body"
+      },
+      "RememberedDevice": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "device_name": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "ip_address": {
+            "type": "string",
+            "nullable": true
+          },
+          "user_agent": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "last_used_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "created_at",
+          "expires_at",
+          "id"
+        ]
+      },
       "RequestStatusEnum": {
         "enum": [
           "open",
@@ -46980,6 +48669,21 @@
         },
         "required": [
           "reason"
+        ]
+      },
+      "RevokeOtherSessionsResponse": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string"
+          },
+          "revoked": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "message",
+          "revoked"
         ]
       },
       "RichTextFormatEnum": {
@@ -47147,6 +48851,161 @@
           "nonce"
         ]
       },
+      "RuntimeRelease": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "string"
+          },
+          "release_notes": {
+            "type": "string"
+          },
+          "release_link": {
+            "type": "string",
+            "format": "uri"
+          },
+          "released_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "release_link",
+          "release_notes",
+          "released_at",
+          "version"
+        ]
+      },
+      "RuntimeReleaseNotesResponse": {
+        "type": "object",
+        "properties": {
+          "current": {
+            "$ref": "#/components/schemas/RuntimeRelease"
+          },
+          "newer": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RuntimeRelease"
+            }
+          }
+        },
+        "required": [
+          "current",
+          "newer"
+        ]
+      },
+      "RuntimeReportContextRequest": {
+        "type": "object",
+        "description": "What the report is about. Free text from the app, shown to reviewers as it is.",
+        "properties": {
+          "app_version": {
+            "type": "string",
+            "default": "",
+            "maxLength": 40
+          },
+          "server_version": {
+            "type": "string",
+            "default": "",
+            "maxLength": 40
+          },
+          "browser": {
+            "type": "string",
+            "default": "",
+            "maxLength": 80
+          },
+          "platform": {
+            "type": "string",
+            "default": "",
+            "maxLength": 80
+          }
+        }
+      },
+      "RuntimeReportKindEnum": {
+        "enum": [
+          "problem",
+          "feature_request",
+          "review"
+        ],
+        "type": "string",
+        "description": "* `problem` - Problem\n* `feature_request` - Feature request\n* `review` - Review"
+      },
+      "RuntimeReportRequestRequest": {
+        "type": "object",
+        "properties": {
+          "license_key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255
+          },
+          "installation_id": {
+            "type": "string",
+            "nullable": true,
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[A-Za-z0-9-]{1,64}$"
+          },
+          "build_id": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "kind": {
+            "$ref": "#/components/schemas/RuntimeReportKindEnum"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 5000
+          },
+          "context": {
+            "$ref": "#/components/schemas/RuntimeReportContextRequest"
+          },
+          "diagnostics": {
+            "type": "string",
+            "default": "",
+            "description": "Problem reports only. Remove personal data before sending.",
+            "maxLength": 30000
+          },
+          "rating": {
+            "type": "integer",
+            "maximum": 5,
+            "minimum": 1,
+            "description": "Reviews only, required"
+          },
+          "publish_allowed": {
+            "type": "boolean",
+            "default": false,
+            "description": "Reviews only: the author agrees to have it shown publicly"
+          }
+        },
+        "required": [
+          "kind",
+          "license_key",
+          "message",
+          "title"
+        ]
+      },
+      "RuntimeReportResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/RuntimeReportKindEnum"
+          }
+        },
+        "required": [
+          "id",
+          "kind"
+        ]
+      },
       "RuntimeVersionCheckRequestRequest": {
         "type": "object",
         "properties": {
@@ -47285,6 +49144,72 @@
         "type": "string",
         "description": "* `platform` - Platform\n* `organization` - Organization\n* `application` - Application"
       },
+      "SessionCountResponse": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "count"
+        ]
+      },
+      "SessionListResponse": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer"
+          },
+          "sessions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UserSession"
+            }
+          },
+          "remembered_devices": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RememberedDevice"
+            }
+          }
+        },
+        "required": [
+          "count",
+          "remembered_devices",
+          "sessions"
+        ]
+      },
+      "SessionTokenRefresh": {
+        "type": "object",
+        "description": "Refresh only while the token's session is active, and keep the session's expiry in step.",
+        "properties": {
+          "refresh": {
+            "type": "string"
+          },
+          "access": {
+            "type": "string",
+            "readOnly": true
+          }
+        },
+        "required": [
+          "access",
+          "refresh"
+        ]
+      },
+      "SessionTokenRefreshRequest": {
+        "type": "object",
+        "description": "Refresh only while the token's session is active, and keep the session's expiry in step.",
+        "properties": {
+          "refresh": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "refresh"
+        ]
+      },
       "SignatureEnvelope": {
         "type": "object",
         "description": "The ``.sig`` file content: signature by the app key, plus the app key certificate signed by the root.",
@@ -47345,6 +49270,10 @@
           },
           "requires_2fa": {
             "type": "boolean"
+          },
+          "device_token": {
+            "type": "string",
+            "description": "Present once, only when `remember_device_transport` is `body`."
           }
         },
         "required": [
@@ -47372,6 +49301,39 @@
         ],
         "type": "string",
         "description": "* `any` - Any\n* `feature_request` - Feature request\n* `feedback_item` - Feedback item\n* `beta_feedback` - Beta feedback"
+      },
+      "StaffLoginSetupCompleteResponse": {
+        "type": "object",
+        "properties": {
+          "access_token": {
+            "type": "string"
+          },
+          "refresh_token": {
+            "type": "string"
+          },
+          "requires_2fa": {
+            "type": "boolean"
+          },
+          "device_token": {
+            "type": "string",
+            "description": "Present once, only when `remember_device_transport` is `body`."
+          },
+          "message": {
+            "type": "string"
+          },
+          "backup_codes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Present only after TOTP setup. Passkey enrollment does not generate backup codes."
+          }
+        },
+        "required": [
+          "access_token",
+          "refresh_token",
+          "requires_2fa"
+        ]
       },
       "Statistics": {
         "type": "object",
@@ -48296,6 +50258,10 @@
           },
           "is_anonymous": {
             "type": "boolean"
+          },
+          "publish_allowed": {
+            "type": "boolean",
+            "readOnly": true
           }
         },
         "required": [
@@ -48303,6 +50269,7 @@
           "content",
           "created_at",
           "id",
+          "publish_allowed",
           "title",
           "updated_at"
         ]
@@ -48357,6 +50324,10 @@
           },
           "is_anonymous": {
             "type": "boolean"
+          },
+          "publish_allowed": {
+            "type": "boolean",
+            "readOnly": true
           }
         },
         "required": [
@@ -48364,6 +50335,7 @@
           "content",
           "created_at",
           "id",
+          "publish_allowed",
           "title",
           "updated_at"
         ]
@@ -48431,6 +50403,10 @@
           },
           "requires_2fa": {
             "type": "boolean"
+          },
+          "device_token": {
+            "type": "string",
+            "description": "Present once, only when `remember_device_transport` is `body`."
           }
         },
         "required": [
@@ -48439,37 +50415,28 @@
           "requires_2fa"
         ]
       },
-      "TokenRefresh": {
-        "type": "object",
-        "properties": {
-          "access": {
-            "type": "string",
-            "readOnly": true
-          },
-          "refresh": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "access",
-          "refresh"
-        ]
-      },
-      "TokenRefreshRequest": {
-        "type": "object",
-        "properties": {
-          "refresh": {
-            "type": "string",
-            "minLength": 1
-          }
-        },
-        "required": [
-          "refresh"
-        ]
-      },
       "TokenVerify2FARequestRequest": {
         "type": "object",
+        "description": "Options for skipping two-factor on this device at later sign-ins.",
         "properties": {
+          "device_name": {
+            "type": "string",
+            "description": "Name shown in the session list. Defaults to browser and platform."
+          },
+          "remember_device": {
+            "type": "boolean",
+            "default": false,
+            "description": "Skip the two-factor step on this device next time."
+          },
+          "remember_device_transport": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RememberDeviceTransportEnum"
+              }
+            ],
+            "default": "cookie",
+            "description": "`cookie` sets an HTTP-only cookie. `body` returns `device_token` once, for native apps that keep it in secure storage and send it in the `X-Lokdown-Device` header.\n\n* `cookie` - cookie\n* `body` - body"
+          },
           "session_id": {
             "type": "string",
             "minLength": 1
@@ -48505,7 +50472,7 @@
       },
       "TwoFactorSetupCompleteResponse": {
         "type": "object",
-        "description": "Returned after successful TOTP or passkey enrollment verification.",
+        "description": "Returned after successful TOTP enrollment verification.",
         "properties": {
           "message": {
             "type": "string"
@@ -48515,7 +50482,7 @@
             "items": {
               "type": "string"
             },
-            "description": "Plaintext backup codes shown once after setup. Empty when passkey enrollment did not generate new codes (user already had codes)."
+            "description": "Plaintext backup codes shown once after TOTP setup. They are not returned again via the API."
           }
         },
         "required": [
@@ -48715,6 +50682,62 @@
           "id"
         ]
       },
+      "UserSession": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "readOnly": true
+          },
+          "kind": {
+            "$ref": "#/components/schemas/UserSessionKindEnum"
+          },
+          "device_name": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "ip_address": {
+            "type": "string",
+            "nullable": true
+          },
+          "user_agent": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "last_seen_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "is_current": {
+            "type": "boolean",
+            "readOnly": true
+          }
+        },
+        "required": [
+          "created_at",
+          "id",
+          "is_current"
+        ]
+      },
+      "UserSessionKindEnum": {
+        "enum": [
+          "api",
+          "admin",
+          "browser"
+        ],
+        "type": "string",
+        "description": "* `api` - API\n* `admin` - Django admin\n* `browser` - Browser"
+      },
       "VerifyPaymentRequest": {
         "type": "object",
         "properties": {
@@ -48754,6 +50777,13 @@
         ],
         "type": "string",
         "description": "* `private` - Private\n* `invitation` - Invitation"
+      }
+    },
+    "securitySchemes": {
+      "portalToken": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "`Bearer <access token>` from the shared sign-in, for one app."
       }
     }
   }

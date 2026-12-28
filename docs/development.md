@@ -78,7 +78,7 @@ py scripts/check_versions.py --require-untagged
 
 | Option | Default | Notes |
 | --- | --- | --- |
-| Base URL | `https://api.lokstep.com` | Absolute `http` or `https` URL. |
+| Base URL | `https://api.lokstep.net` | Absolute `http` or `https` URL. |
 | Application ID | required | Sent as the public `app` query when a discover call does not override it. |
 | API key | optional | Sent as `Authorization: Api-Key ...` and preferred over a bearer token. |
 | Access token | optional | Sent as `Authorization: Bearer ...`. |

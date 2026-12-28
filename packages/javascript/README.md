@@ -14,7 +14,7 @@ yarn add @loknuslabs/lokstep-sdk
 import { LokSTEP } from "@loknuslabs/lokstep-sdk";
 
 const lokstep = new LokSTEP({
-  baseUrl: "https://api.lokstep.com",
+  baseUrl: "https://api.lokstep.net",
   applicationId: "your-application-id",
   apiKey: "your-api-key",
   timeout: 10000,
@@ -38,6 +38,38 @@ const { updateAvailable, latest } = await lokstep.versions.check(buildId, { time
 ```
 
 It works in browsers, Electron and React Native, and needs no `apiKey`: requests to `/api/v1/runtime/` never send credentials, even when the client has them. It gives up after `timeoutMs` (5000 by default; the client's own `timeout` also applies). An unknown or revoked build throws code `BUILD_IDENTITY_INVALID`. Treat any failure as "no update" so that an update check never gets in your app's way.
+
+## Customer portal
+
+`lokstep.portal()` signs your customers in on your own site. They enter their password on LokSTEP's shared sign-in page, so your site never sees it, and the tokens your site gets back only work for your app. It runs in the browser and needs no `apiKey`.
+
+```ts
+const account = new LokSTEP({ applicationId: "your-application-id" }).portal({
+  clientId: "your-portal-client-id",
+  callbackUrl: "https://example.com/account/callback",
+});
+
+// The "Sign in" button:
+await account.signIn({ returnTo: "/account/licenses" });
+
+// On the callback page:
+const { returnTo } = await account.finishSignIn();
+
+// Anywhere, once signed in:
+const customer = await account.me(); // email, first_name, last_name, email_verified, app
+await account.signOut();
+```
+
+- `callbackUrl` must be exactly the address registered for your app in LokSTEP. The page must use `https`, or `localhost` while you develop.
+- `finishSignIn()` takes the one-time code out of the address bar. After any error from it, let the person sign in again. The code is `sign_in_failed` when LokSTEP refused the sign-in.
+- `me()` renews an expired sign-in for you. If it throws code `signed_out`, the sign-in has ended: show "Sign in". After any other error from it the person is still signed in.
+- `isSignedIn()` only looks at this tab, without a request.
+- `signOut()` ends this app's sign-in, not the person's LokSTEP sign-in. It forgets the sign-in here at once, and throws if LokSTEP couldn't be told.
+- The sign-in is kept in `sessionStorage`, so it ends with the tab. Pass `storage` to keep it elsewhere, but don't share one between tabs.
+- A duplicated tab starts with a copy of the sign-in. Only one of the two can renew it, so the other asks the person to sign in again.
+- For local work, set `baseUrl` on the client and `signInPage` on the portal.
+
+## Credentials and options
 
 Public requests do not send `Authorization`. `apiKey` is sent as `Authorization: Api-Key ...` and is preferred over `accessToken` (`Authorization: Bearer ...`). Authenticated modules are `licensing`, `builds`, `payments`, `beta`, `feedback`, `analytics`, `audit`, and `appMembers`. `registration` and `versions` are anonymous. `lokstep.raw` is the `openapi-fetch` client typed by the generated schema.
 

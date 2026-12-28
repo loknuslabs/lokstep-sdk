@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.0
+
+- The default API address is now `https://api.lokstep.net`, where LokSTEP runs. If you set `baseUrl` to `https://api.lokstep.com`, change it.
+- Regenerated from LokSTEP API 1.7.1. Reviews now include `publish_allowed`.
+
 ## 1.1.2
 
 - No changes. Version bumped after the 1.1.1 release, as the version check requires.

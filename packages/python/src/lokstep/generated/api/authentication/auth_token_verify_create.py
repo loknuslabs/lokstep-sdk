@@ -80,9 +80,12 @@ def sync_detailed(
     token pair to prove the authentication of those credentials.
 
     Args:
-        body (TokenVerify2FARequestRequest):
-        body (TokenVerify2FARequestRequest):
-        body (TokenVerify2FARequestRequest):
+        body (TokenVerify2FARequestRequest): Options for skipping two-factor on this device at
+            later sign-ins.
+        body (TokenVerify2FARequestRequest): Options for skipping two-factor on this device at
+            later sign-ins.
+        body (TokenVerify2FARequestRequest): Options for skipping two-factor on this device at
+            later sign-ins.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -117,9 +120,12 @@ def sync(
     token pair to prove the authentication of those credentials.
 
     Args:
-        body (TokenVerify2FARequestRequest):
-        body (TokenVerify2FARequestRequest):
-        body (TokenVerify2FARequestRequest):
+        body (TokenVerify2FARequestRequest): Options for skipping two-factor on this device at
+            later sign-ins.
+        body (TokenVerify2FARequestRequest): Options for skipping two-factor on this device at
+            later sign-ins.
+        body (TokenVerify2FARequestRequest): Options for skipping two-factor on this device at
+            later sign-ins.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -149,9 +155,12 @@ async def asyncio_detailed(
     token pair to prove the authentication of those credentials.
 
     Args:
-        body (TokenVerify2FARequestRequest):
-        body (TokenVerify2FARequestRequest):
-        body (TokenVerify2FARequestRequest):
+        body (TokenVerify2FARequestRequest): Options for skipping two-factor on this device at
+            later sign-ins.
+        body (TokenVerify2FARequestRequest): Options for skipping two-factor on this device at
+            later sign-ins.
+        body (TokenVerify2FARequestRequest): Options for skipping two-factor on this device at
+            later sign-ins.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -184,9 +193,12 @@ async def asyncio(
     token pair to prove the authentication of those credentials.
 
     Args:
-        body (TokenVerify2FARequestRequest):
-        body (TokenVerify2FARequestRequest):
-        body (TokenVerify2FARequestRequest):
+        body (TokenVerify2FARequestRequest): Options for skipping two-factor on this device at
+            later sign-ins.
+        body (TokenVerify2FARequestRequest): Options for skipping two-factor on this device at
+            later sign-ins.
+        body (TokenVerify2FARequestRequest): Options for skipping two-factor on this device at
+            later sign-ins.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.

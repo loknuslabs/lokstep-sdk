@@ -28,7 +28,7 @@ export interface ResolvedConfig {
   retryBaseDelayMs: number;
 }
 
-function requiredText(value: string, name: string): string {
+export function requiredText(value: string, name: string): string {
   const trimmed = value.trim();
   if (!trimmed) {
     throw new Error(`${name} is required.`);
@@ -37,6 +37,19 @@ function requiredText(value: string, name: string): string {
     throw new Error(`${name} contains an invalid character.`);
   }
   return trimmed;
+}
+
+export function httpUrl(value: string, name: string): URL {
+  let parsed: URL;
+  try {
+    parsed = new URL(value);
+  } catch {
+    throw new Error(`${name} must be an absolute http(s) URL.`);
+  }
+  if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+    throw new Error(`${name} must be an absolute http(s) URL.`);
+  }
+  return parsed;
 }
 
 function optionalSecret(value: string | undefined, name: string): string | undefined {
@@ -48,16 +61,8 @@ function optionalSecret(value: string | undefined, name: string): string | undef
 
 export function resolveConfig(options: LokSTEPOptions): ResolvedConfig {
   const applicationId = requiredText(options.applicationId ?? "", "applicationId");
-  const baseUrlInput = (options.baseUrl ?? "https://api.lokstep.com").trim().replace(/\/+$/, "");
-  let parsed: URL;
-  try {
-    parsed = new URL(baseUrlInput);
-  } catch {
-    throw new Error("baseUrl must be an absolute http(s) URL.");
-  }
-  if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
-    throw new Error("baseUrl must be an absolute http(s) URL.");
-  }
+  const baseUrlInput = (options.baseUrl ?? "https://api.lokstep.net").trim().replace(/\/+$/, "");
+  const parsed = httpUrl(baseUrlInput, "baseUrl");
   const timeout = options.timeout ?? 10_000;
   if (!Number.isFinite(timeout) || timeout <= 0) {
     throw new Error("timeout must be a positive number of milliseconds.");
