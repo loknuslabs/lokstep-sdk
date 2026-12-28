@@ -1,14 +1,20 @@
-import { useEffect, useState, type ReactNode } from "react";
-import type { PortalCustomer } from "@loknuslabs/lokstep-sdk";
-import { Alert, Button, CircularProgress, Stack, Typography } from "@mui/material";
-import { Route, Routes } from "react-router";
+import { useState, type ReactNode } from "react";
+import type { PortalModule } from "@loknuslabs/lokstep-sdk";
+import { Alert, Button, Stack, Typography } from "@mui/material";
+import { Navigate, Route, Routes } from "react-router";
 
 import { accountFor, useStatus, type Account, type PortalSettings } from "./account";
+import { Loading } from "./Loaded";
 import { PortalLayout } from "./PortalLayout";
 import { AccountPage } from "./pages/AccountPage";
 import { CallbackPage } from "./pages/CallbackPage";
+import { DownloadsPage } from "./pages/DownloadsPage";
+import { LicensesPage } from "./pages/LicensesPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
+import { PaymentsPage } from "./pages/PaymentsPage";
 import { SignInPage } from "./pages/SignInPage";
+import { TermsPage } from "./pages/TermsPage";
+import { useRequest } from "./useRequest";
 import { View } from "./View";
 
 /** A page of the site's own, in the portal's menu and behind its sign-in. */
@@ -20,27 +26,37 @@ export interface ExtraPage {
   element: ReactNode;
 }
 
+const SECTIONS = ["licenses", "downloads", "payments"] as const;
+const LABELS = { licenses: "Licenses", downloads: "Downloads", payments: "Payments" };
+const PROFILE = "profile";
+
+/** A part of the portal that a site can leave out. */
+export type Section = (typeof SECTIONS)[number];
+
 export interface LokStepPortalProps extends PortalSettings {
+  /** Leaves sections out of the menu, and their addresses too. */
+  hide?: Section[];
   extraPages?: ExtraPage[];
 }
 
 /** An app's customer portal. Mount it on a route that ends in "/*", inside the site's own theme and router. */
-export function LokStepPortal({ extraPages = [], ...settings }: LokStepPortalProps) {
+export function LokStepPortal({ hide = [], extraPages = [], ...settings }: LokStepPortalProps) {
   const account = accountFor(settings);
   return (
     <Routes key={account.key}>
       <Route path="callback" element={<CallbackPage account={account} />} />
-      <Route path="*" element={<Private account={account} extraPages={extraPages} />} />
+      <Route path="*" element={<Private account={account} hide={hide} extraPages={extraPages} />} />
     </Routes>
   );
 }
 
 interface PrivateProps {
   account: Account;
+  hide: Section[];
   extraPages: ExtraPage[];
 }
 
-function Private({ account, extraPages }: PrivateProps) {
+function Private({ account, hide, extraPages }: PrivateProps) {
   const status = useStatus(account);
   const [initial] = useState(status);
   if (status !== "signed-in") {
@@ -50,31 +66,15 @@ function Private({ account, extraPages }: PrivateProps) {
       </View>
     );
   }
-  return <SignedIn account={account} extraPages={extraPages} />;
+  return <SignedIn account={account} hide={hide} extraPages={extraPages} />;
 }
 
-function SignedIn({ account, extraPages }: PrivateProps) {
-  const [customer, setCustomer] = useState<PortalCustomer>();
-  const [failed, setFailed] = useState(false);
-  const [attempt, setAttempt] = useState(1);
-  const retried = attempt > 1;
+const loadCustomer = (portal: PortalModule) => portal.me();
 
-  useEffect(() => {
-    let current = true;
-    account.customer().then(
-      (loaded) => current && setCustomer(loaded),
-      () => current && setFailed(true),
-    );
-    return () => {
-      current = false;
-    };
-  }, [account, attempt]);
+function SignedIn({ account, hide, extraPages }: PrivateProps) {
+  const { data: customer, failed, retried, retry } = useRequest(account, loadCustomer);
 
   if (failed) {
-    const retry = () => {
-      setFailed(false);
-      setAttempt(attempt + 1);
-    };
     return (
       <View key="failed" replaced={retried}>
         <Stack spacing={2} sx={{ alignItems: "flex-start", py: 4 }}>
@@ -95,18 +95,48 @@ function SignedIn({ account, extraPages }: PrivateProps) {
   if (!customer) {
     return (
       <View key="loading" role="status" replaced={retried}>
-        <Stack direction="row" spacing={2} sx={{ alignItems: "center", py: 4 }}>
-          <CircularProgress size={24} aria-hidden />
-          <span>Loading your account…</span>
-        </Stack>
+        <Loading>Loading your account…</Loading>
       </View>
     );
   }
+  const { terms } = customer;
+  if (terms.current && !terms.accepted) {
+    return (
+      <View key="terms" replaced={retried}>
+        <TermsPage account={account} terms={terms} current={terms.current} onChange={retry} />
+      </View>
+    );
+  }
+
+  const shown = SECTIONS.filter((section) => !hide.includes(section));
+  const pages: Record<Section, ReactNode> = {
+    licenses: (
+      <LicensesPage
+        account={account}
+        appName={customer.app.name}
+        checkoutPage={hide.includes("payments") ? "licenses" : "payments"}
+        onTermsRequired={retry}
+      />
+    ),
+    downloads: <DownloadsPage account={account} />,
+    payments: (
+      <PaymentsPage account={account} licenses={hide.includes("licenses") ? undefined : `${account.base}/licenses`} />
+    ),
+  };
+  const menu = [
+    ...shown.map((section) => ({ path: section, label: LABELS[section] })),
+    { path: PROFILE, label: "Account" },
+    ...extraPages,
+  ];
   return (
-    <PortalLayout account={account} customer={customer} extraPages={extraPages}>
+    <PortalLayout key="pages" account={account} customer={customer} menu={menu}>
       <View replaced={retried}>
         <Routes>
-          <Route index element={<AccountPage customer={customer} />} />
+          <Route index element={<Navigate to={`${account.base}/${menu[0].path}`} replace />} />
+          {shown.map((section) => (
+            <Route key={section} path={section} element={pages[section]} />
+          ))}
+          <Route path={PROFILE} element={<AccountPage customer={customer} />} />
           {extraPages.map(({ path, element }) => (
             <Route key={path} path={path} element={element} />
           ))}

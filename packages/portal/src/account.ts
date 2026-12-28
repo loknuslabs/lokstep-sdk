@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { LokSTEP, LokSTEPError, type PortalCustomer, type PortalModule } from "@loknuslabs/lokstep-sdk";
+import { LokSTEP, LokSTEPError, type PortalModule } from "@loknuslabs/lokstep-sdk";
 
 /** Which app this is, and where its portal is on the site. Give the portal and the header the same settings. */
 export interface PortalSettings {
@@ -84,9 +84,15 @@ export class Account {
     return result;
   }
 
-  async customer(): Promise<PortalCustomer> {
+  /** The full address of one of the portal's pages. */
+  addressOf(page: string): string {
+    return `${location.origin}${this.base}/${page}`;
+  }
+
+  /** Asks for something as the customer. When the sign-in turns out to have ended, everything on the page hears it. */
+  async request<T>(ask: (portal: PortalModule) => Promise<T>): Promise<T> {
     try {
-      return await this.portal.me();
+      return await ask(this.portal);
     } catch (error) {
       if (error instanceof LokSTEPError && error.code === "signed_out" && !this.portal.isSignedIn()) {
         this.ended = true;

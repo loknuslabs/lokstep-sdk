@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.0
+
+- Customers see their licenses with keys and machines, the builds they can download, and their payments.
+- They can join an open beta and buy a license, on the licenses page.
+- The portal asks for your current terms before anything else.
+- `hide` leaves out sections.
+- The portal opens on the licenses. The account page moved to `profile`.
+- Needs LokSTEP API 1.10.0 or newer.
+
 ## 0.1.0
 
 - First version: sign-in on LokSTEP's shared page, the account page, a menu that takes your site's own pages, and `useLokStepAccount()` for your site's header.

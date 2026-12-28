@@ -619,10 +619,10 @@
   resolved "https://registry.yarnpkg.com/@keyv/serialize/-/serialize-1.1.1.tgz#0c01dd3a3483882af7cf3878d4e71d505c81fc4a"
   integrity sha512-dXn3FZhPv0US+7dtJsIi2R+c7qWYiReoEh5zUntWCf4oSpMNib8FDhSoed6m3QyZdx5hK7iLFkYk3rNxwt8vTA==
 
-"@loknuslabs/lokstep-sdk@^1.2.0":
-  version "1.2.0"
-  resolved "https://registry.yarnpkg.com/@loknuslabs/lokstep-sdk/-/lokstep-sdk-1.2.0.tgz#5fafd1c95f5cd2a8966f69074e6e66fc2ebc2ef9"
-  integrity sha512-9gp4/BXtVj13YFPtzL7CFtI1eafkvxo8SLPOoeXik4jmUn9/V9Gv7EZrM8IJObCrZi4CzmTm6eZnCgFyaUbGJw==
+"@loknuslabs/lokstep-sdk@^1.3.0":
+  version "1.3.0"
+  resolved "https://registry.yarnpkg.com/@loknuslabs/lokstep-sdk/-/lokstep-sdk-1.3.0.tgz#ea93faaf1afe369980296e3bd8c0bf1fffca1545"
+  integrity sha512-4wvdqJrgiTNokuNZ0CI8E9v8R5TMA4YccWPxxFb8xF5mPVE7fzIqPe2vnMSiWDngjtlUDR4qyZMUGUHzfHI2ug==
   dependencies:
     openapi-fetch "0.17.0"
 

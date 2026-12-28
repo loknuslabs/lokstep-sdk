@@ -1,6 +1,6 @@
 {
   "name": "@loknuslabs/lokstep-portal",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Customer portal for apps on LokSTEP, as a React component",
   "license": "MIT",
   "type": "module",
@@ -35,7 +35,7 @@
     "prepublishOnly": "yarn build"
   },
   "dependencies": {
-    "@loknuslabs/lokstep-sdk": "^1.2.0"
+    "@loknuslabs/lokstep-sdk": "^1.3.0"
   },
   "peerDependencies": {
     "@emotion/react": "^11.14.0",
