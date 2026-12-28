@@ -7,7 +7,7 @@ info:
   license:
     name: Proprietary
   title: LokStep API
-  version: 1.7.1
+  version: 1.10.0
 servers:
 - url: /
 paths:
@@ -140,7 +140,8 @@ paths:
         \ A beta application only registers callers who also send the `invitation_token`\
         \ from their invitation email; everyone else receives the same 202 as a successful\
         \ registration and nothing is created. Omitting `app` is the unchanged platform\
-        \ signup."
+        \ signup. Send `terms` when the person accepted the current terms on the form.\
+        \ It is recorded together with the account, and only when an account is created."
       operationId: v1_user_register_create
       requestBody:
         content:
@@ -175,6 +176,8 @@ paths:
           description: The application is private.
         "404":
           description: Unknown application.
+        "409":
+          description: '`terms.version` is not the current version.'
       summary: Register user
       tags:
       - User
@@ -3971,9 +3974,9 @@ paths:
       - application/json
   /api/v1/licenses/claim/:
     post:
-      description: Attach a license that was issued to your email address before you
-        had an account. The key must be unclaimed and issued to the email address
-        of the signed-in user.
+      description: "Attach a license to your account with its key. The key must be\
+        \ unclaimed, and issued either to your email address or to nobody in particular.\
+        \ You must have accepted the current terms."
       operationId: v1_licenses_claim_create
       requestBody:
         content:
@@ -3994,6 +3997,8 @@ paths:
               schema:
                 $ref: "#/components/schemas/LicenseKey"
           description: ""
+        "403":
+          description: The current terms aren't accepted (`terms_required`)
         "404":
           description: No claimable license for this key
       summary: Claim a license key
@@ -4029,6 +4034,8 @@ paths:
           description: ""
         "400":
           description: Free trials are not offered for this application
+        "403":
+          description: The current terms aren't accepted (`terms_required`)
         "409":
           description: The user already has a license for this application
       summary: Start a free trial license
@@ -5095,8 +5102,8 @@ paths:
     post:
       description: "ADMIN ONLY: Issue several licenses without a payment for the selected\
         \ application, either to a list of email addresses (`recipients`) or as unassigned\
-        \ keys (`count`). Addresses without an account receive an unclaimed key. At\
-        \ most `LICENSE_BULK_MAX` keys per request."
+        \ keys (`count`). Addresses that no account has verified receive an unclaimed\
+        \ key. At most `LICENSE_BULK_MAX` keys per request."
       operationId: v1_admin_organizations_apps_licenses_bulk_create
       parameters:
       - explode: false
@@ -8261,6 +8268,149 @@ paths:
       x-content-type: application/json
       x-accepts:
       - application/json
+  /api/v1/apps/{app_id}/portal-test/:
+    delete:
+      operationId: v1_apps_portal_test_destroy
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      responses:
+        "204":
+          description: Removed
+        "403":
+          description: Only the app's administrators can test it
+        "404":
+          description: Unknown application
+      summary: Clear your portal test
+      tags:
+      - Portal test
+      x-accepts:
+      - application/json
+    get:
+      description: The caller's own results. They are removed after 7 days.
+      operationId: v1_apps_portal_test_retrieve
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PortalTest"
+          description: ""
+        "403":
+          description: Only the app's administrators can test it
+        "404":
+          description: Unknown application
+      summary: Show your portal test
+      tags:
+      - Portal test
+      x-accepts:
+      - application/json
+    post:
+      description: "Opens a page in Stripe's test mode, in place of an earlier run\
+        \ of the same case. `refunded` refunds the successful test payment instead\
+        \ and has no page. Stripe comes back to `return_url` with `portal_test` set\
+        \ to the case. No real license, payment or beta place is touched."
+      operationId: v1_apps_portal_test_create
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PortalTestStartRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/PortalTestStartRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/PortalTestStartRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PortalTestStarted"
+          description: ""
+        "403":
+          description: Only the app's administrators can test it
+        "404":
+          description: Unknown application
+        "409":
+          description: "The test keys are missing, or there is no payment to refund"
+        "502":
+          description: Stripe refused
+      summary: Run one case of the portal test
+      tags:
+      - Portal test
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /api/v1/apps/{app_id}/portal-test/leave/:
+    post:
+      description: "Closes the Stripe page of a canceled or declined case, so that\
+        \ Stripe reports how it ended."
+      operationId: v1_apps_portal_test_leave_create
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PortalTestLeaveRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/PortalTestLeaveRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/PortalTestLeaveRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PortalTest"
+          description: ""
+        "403":
+          description: Only the app's administrators can test it
+        "404":
+          description: Unknown application
+      summary: Say that you came back from Stripe
+      tags:
+      - Portal test
+      x-content-type: application/json
+      x-accepts:
+      - application/json
   /api/v1/payments/checkout/:
     post:
       description: Create a Stripe Checkout Session for a one-time app purchase.
@@ -8284,6 +8434,10 @@ paths:
               schema:
                 $ref: "#/components/schemas/CheckoutSessionResponse"
           description: ""
+        "403":
+          description: The current terms aren't accepted (`terms_required`)
+        "409":
+          description: The caller can't buy a license for this app. `code` says why
       summary: Create Stripe Checkout Session
       tags:
       - Payments
@@ -26121,7 +26275,9 @@ paths:
       - application/json
   /api/v1/portal/me/:
     get:
-      description: The person behind the portal token and the app it was issued for.
+      description: "The person behind the portal token, the app it was issued for,\
+        \ and whether they accepted the current terms. While `terms.accepted` is false,\
+        \ new licenses can't be used and `terms.current` is what to show."
       operationId: v1_portal_me_retrieve
       responses:
         "200":
@@ -26139,6 +26295,314 @@ paths:
       - Portal
       x-accepts:
       - application/json
+  /api/v1/portal/licenses/:
+    get:
+      description: "The caller's own licenses, newest first, with their machines and\
+        \ how many each channel allows."
+      operationId: v1_portal_licenses_list
+      parameters:
+      - description: A page number within the paginated result set.
+        explode: true
+        in: query
+        name: page
+        required: false
+        schema:
+          type: integer
+        style: form
+      - description: Number of results to return per page.
+        explode: true
+        in: query
+        name: page_size
+        required: false
+        schema:
+          type: integer
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedPortalLicenseList"
+          description: ""
+        "401":
+          description: Not signed in to this app's portal
+      security:
+      - portalToken: []
+      summary: List your licenses for the app
+      tags:
+      - Portal
+      x-accepts:
+      - application/json
+  /api/v1/portal/downloads/:
+    get:
+      description: "Newest first. Stable builds are open to everyone when the app\
+        \ is publicly listed, and otherwise to people with a license or a role on\
+        \ the app. Other tracks need an active license or a role that includes them."
+      operationId: v1_portal_downloads_list
+      parameters:
+      - description: "Keep only the newest build for each track, component, platform\
+          \ and architecture."
+        explode: true
+        in: query
+        name: latest
+        required: false
+        schema:
+          type: boolean
+        style: form
+      - description: A page number within the paginated result set.
+        explode: true
+        in: query
+        name: page
+        required: false
+        schema:
+          type: integer
+        style: form
+      - description: Number of results to return per page.
+        explode: true
+        in: query
+        name: page_size
+        required: false
+        schema:
+          type: integer
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedPortalDownloadList"
+          description: ""
+        "401":
+          description: Not signed in to this app's portal
+      security:
+      - portalToken: []
+      summary: List the app's builds you can download
+      tags:
+      - Portal
+      x-accepts:
+      - application/json
+  /api/v1/portal/payments/:
+    get:
+      description: "The caller's own completed and refunded payments, newest first."
+      operationId: v1_portal_payments_list
+      parameters:
+      - description: A page number within the paginated result set.
+        explode: true
+        in: query
+        name: page
+        required: false
+        schema:
+          type: integer
+        style: form
+      - description: Number of results to return per page.
+        explode: true
+        in: query
+        name: page_size
+        required: false
+        schema:
+          type: integer
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedPortalPaymentList"
+          description: ""
+        "401":
+          description: Not signed in to this app's portal
+      security:
+      - portalToken: []
+      summary: List your payments for the app
+      tags:
+      - Portal
+      x-accepts:
+      - application/json
+  /api/v1/portal/beta/:
+    get:
+      description: "Whether the beta takes people and whether the caller is in it.\
+        \ `can_join` says nothing about the caller's email address and terms, which\
+        \ joining also asks for."
+      operationId: v1_portal_beta_retrieve
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PortalBeta"
+          description: ""
+        "401":
+          description: Not signed in to this app's portal
+      security:
+      - portalToken: []
+      summary: Describe the app's beta
+      tags:
+      - Portal
+      x-accepts:
+      - application/json
+  /api/v1/portal/beta/join/:
+    post:
+      description: "Gives the caller a place, and a beta license unless `needs_payment`\
+        \ is true. Someone who already joined gets the same answer again."
+      operationId: v1_portal_beta_join_create
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PortalBeta"
+          description: ""
+        "401":
+          description: Not signed in to this app's portal
+        "403":
+          description: "The address isn't verified (`email_not_verified`), the terms\
+            \ aren't accepted (`terms_required`), or an administrator removed the\
+            \ caller"
+        "409":
+          description: "The beta is full, closed or paused"
+      security:
+      - portalToken: []
+      summary: Join the app's open beta
+      tags:
+      - Portal
+      x-accepts:
+      - application/json
+  /api/v1/portal/products/:
+    get:
+      description: '`products` is empty while the app doesn''t take real payments.
+        Show a way to buy only when `can_buy` is true.'
+      operationId: v1_portal_products_retrieve
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PortalShop"
+          description: ""
+        "401":
+          description: Not signed in to this app's portal
+      security:
+      - portalToken: []
+      summary: Show what the app sells
+      tags:
+      - Portal
+      x-accepts:
+      - application/json
+  /api/v1/portal/checkout/:
+    post:
+      description: "Opens a Stripe page and returns its address. Stripe comes back\
+        \ to `return_url` with `checkout` set to the checkout's id, and with `canceled=1`\
+        \ when the customer left without paying. An earlier page of the caller for\
+        \ this app stops working."
+      operationId: v1_portal_checkout_create
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PortalCheckoutStartRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/PortalCheckoutStartRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/PortalCheckoutStartRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PortalCheckoutStarted"
+          description: ""
+        "400":
+          description: '`return_url` isn''t on one of the app''s sites'
+        "401":
+          description: Not signed in to this app's portal
+        "403":
+          description: The current terms aren't accepted (`terms_required`)
+        "409":
+          description: The caller can't buy a license. `code` says why
+        "502":
+          description: Stripe couldn't open the page
+      security:
+      - portalToken: []
+      summary: Start buying a license
+      tags:
+      - Portal
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /api/v1/portal/checkout/{checkout_id}/:
+    get:
+      description: "The state of the caller's own checkout. It stays `open` until\
+        \ Stripe's notice arrives, usually within seconds of the payment."
+      operationId: v1_portal_checkout_retrieve
+      parameters:
+      - explode: false
+        in: path
+        name: checkout_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PortalCheckout"
+          description: ""
+        "401":
+          description: Not signed in to this app's portal
+        "404":
+          description: Not the caller's
+      security:
+      - portalToken: []
+      summary: Check a purchase
+      tags:
+      - Portal
+      x-accepts:
+      - application/json
+  /api/v1/portal/terms/accept/:
+    post:
+      description: "Records that the caller accepted `version`, for the app of the\
+        \ token. It counts for every app. Licenses that were waiting for this become\
+        \ usable and their keys are emailed."
+      operationId: v1_portal_terms_accept_create
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TermsConfirmationRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/TermsConfirmationRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/TermsConfirmationRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TermsStatus"
+          description: ""
+        "400":
+          description: A confirmation is missing
+        "401":
+          description: Not signed in to this app's portal
+        "409":
+          description: '`version` is not the current version'
+      security:
+      - portalToken: []
+      summary: Accept the current terms in the app's portal
+      tags:
+      - Portal
+      x-content-type: application/json
+      x-accepts:
+      - application/json
   /api/v1/portal/sign-out/:
     post:
       description: Ends this app's tokens. The person stays signed in to LokStep and
@@ -26154,6 +26618,75 @@ paths:
       summary: Sign out of the app's portal
       tags:
       - Portal
+      x-accepts:
+      - application/json
+  /api/v1/public/terms/:
+    get:
+      description: "For the sign-up page, where the person has no account yet."
+      operationId: v1_public_terms_retrieve
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PublicTerms"
+          description: ""
+      security:
+      - {}
+      summary: Show the current terms to anyone
+      tags:
+      - Terms
+      x-accepts:
+      - application/json
+  /api/v1/terms/:
+    get:
+      operationId: v1_terms_retrieve
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TermsStatus"
+          description: ""
+      summary: Show the current terms and whether you accepted them
+      tags:
+      - Terms
+      x-accepts:
+      - application/json
+  /api/v1/terms/accept/:
+    post:
+      description: "Records who accepted which version, when, and for which app. The\
+        \ record can't be changed. Licenses that were waiting for this become usable\
+        \ and their keys are emailed. API keys are refused, because a person has to\
+        \ accept."
+      operationId: v1_terms_accept_create
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TermsAcceptRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/TermsAcceptRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/TermsAcceptRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TermsStatus"
+          description: ""
+        "400":
+          description: A confirmation is missing
+        "409":
+          description: '`version` is not the current version'
+      summary: Accept the current terms
+      tags:
+      - Terms
+      x-content-type: application/json
       x-accepts:
       - application/json
   /api/v1/admin/user/invite/developer/:
@@ -28229,6 +28762,7 @@ components:
     ActivityTypeEnum:
       description: |-
         * `invitation_accepted` - Invitation accepted
+        * `joined` - Joined an open beta
         * `program_accessed` - Program accessed
         * `build_downloaded` - Build downloaded
         * `task_started` - Task started
@@ -28239,6 +28773,7 @@ components:
         * `legacy` - Legacy
       enum:
       - invitation_accepted
+      - joined
       - program_accessed
       - build_downloaded
       - task_started
@@ -30279,7 +30814,7 @@ components:
         allow_bug_reports: true
         allow_task_submissions: true
         require_task_completion: true
-        issue_license_on_join: true
+        testers_pay: true
         license_days: 1
         is_active: true
         created_by: 1
@@ -30324,6 +30859,7 @@ components:
           nullable: true
           type: string
         max_testers:
+          description: 0 means no limit.
           format: int64
           maximum: 9223372036854775807
           minimum: 0
@@ -30336,9 +30872,9 @@ components:
           type: boolean
         require_task_completion:
           type: boolean
-        issue_license_on_join:
-          description: "Issue a beta license key to each tester who joins, so the\
-            \ program needs no payment."
+        testers_pay:
+          description: People who join an open beta have to buy their license. Invited
+            testers never pay.
           type: boolean
         license_days:
           minimum: 1
@@ -30502,7 +31038,7 @@ components:
         allow_bug_reports: true
         allow_task_submissions: true
         require_task_completion: true
-        issue_license_on_join: true
+        testers_pay: true
         license_days: 1
         is_active: true
       properties:
@@ -30528,6 +31064,7 @@ components:
           nullable: true
           type: string
         max_testers:
+          description: 0 means no limit.
           format: int64
           maximum: 9223372036854775807
           minimum: 0
@@ -30540,9 +31077,9 @@ components:
           type: boolean
         require_task_completion:
           type: boolean
-        issue_license_on_join:
-          description: "Issue a beta license key to each tester who joins, so the\
-            \ program needs no payment."
+        testers_pay:
+          description: People who join an open beta have to buy their license. Invited
+            testers never pay.
           type: boolean
         license_days:
           minimum: 1
@@ -32087,6 +32624,20 @@ components:
       required:
       - trusts
       type: object
+    CannotBuyReasonEnum:
+      description: |-
+        * `not_for_sale` - The app doesn't sell licenses at the moment.
+        * `has_license` - You already have a license for this app.
+        * `license_disabled` - Your license was disabled. Contact support.
+        * `not_a_customer` - This app doesn't sell licenses to everyone yet.
+        * `confirming` - Your last payment is being confirmed. Wait a moment, then look at your payments.
+      enum:
+      - not_for_sale
+      - has_license
+      - license_disabled
+      - not_a_customer
+      - confirming
+      type: string
     CategoryEnum:
       description: |-
         * `finance` - Finance
@@ -34604,6 +35155,7 @@ components:
           note: note
           max_activations: 5559347081229897728
           is_active: true
+          terms_pending: true
           created_at: 2000-01-23T04:56:07.000+00:00
           expires_at: 2000-01-23T04:56:07.000+00:00
           last_validated: 2000-01-23T04:56:07.000+00:00
@@ -34627,6 +35179,7 @@ components:
           note: note
           max_activations: 5559347081229897728
           is_active: true
+          terms_pending: true
           created_at: 2000-01-23T04:56:07.000+00:00
           expires_at: 2000-01-23T04:56:07.000+00:00
           last_validated: 2000-01-23T04:56:07.000+00:00
@@ -34673,6 +35226,7 @@ components:
         note: note
         max_activations: 5559347081229897728
         is_active: true
+        terms_pending: true
         created_at: 2000-01-23T04:56:07.000+00:00
         expires_at: 2000-01-23T04:56:07.000+00:00
         last_validated: 2000-01-23T04:56:07.000+00:00
@@ -34715,6 +35269,9 @@ components:
           type: integer
         is_active:
           type: boolean
+        terms_pending:
+          readOnly: true
+          type: boolean
         created_at:
           format: date-time
           readOnly: true
@@ -34738,6 +35295,7 @@ components:
       - created_at
       - is_unclaimed
       - key
+      - terms_pending
       type: object
     LicenseKeyRequest:
       example:
@@ -37305,7 +37863,7 @@ components:
           allow_bug_reports: true
           allow_task_submissions: true
           require_task_completion: true
-          issue_license_on_join: true
+          testers_pay: true
           license_days: 1
           is_active: true
           created_by: 1
@@ -37327,7 +37885,7 @@ components:
           allow_bug_reports: true
           allow_task_submissions: true
           require_task_completion: true
-          issue_license_on_join: true
+          testers_pay: true
           license_days: 1
           is_active: true
           created_by: 1
@@ -38079,6 +38637,7 @@ components:
           note: note
           max_activations: 5559347081229897728
           is_active: true
+          terms_pending: true
           created_at: 2000-01-23T04:56:07.000+00:00
           expires_at: 2000-01-23T04:56:07.000+00:00
           last_validated: 2000-01-23T04:56:07.000+00:00
@@ -38102,6 +38661,7 @@ components:
           note: note
           max_activations: 5559347081229897728
           is_active: true
+          terms_pending: true
           created_at: 2000-01-23T04:56:07.000+00:00
           expires_at: 2000-01-23T04:56:07.000+00:00
           last_validated: 2000-01-23T04:56:07.000+00:00
@@ -38962,6 +39522,180 @@ components:
         results:
           items:
             $ref: "#/components/schemas/PolicyRevision"
+          type: array
+      required:
+      - count
+      - results
+      type: object
+    PaginatedPortalDownloadList:
+      example:
+        count: 123
+        next: http://api.example.org/accounts/?page=4
+        previous: http://api.example.org/accounts/?page=2
+        results:
+        - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          version_number: version_number
+          release_notes: release_notes
+          release_link: https://openapi-generator.tech
+          platform: ""
+          deployment_type: ""
+          component: ""
+          released_at: 2000-01-23T04:56:07.000+00:00
+          download_links: ""
+          checksum: checksum
+          track: ""
+          architecture: architecture
+        - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          version_number: version_number
+          release_notes: release_notes
+          release_link: https://openapi-generator.tech
+          platform: ""
+          deployment_type: ""
+          component: ""
+          released_at: 2000-01-23T04:56:07.000+00:00
+          download_links: ""
+          checksum: checksum
+          track: ""
+          architecture: architecture
+      properties:
+        count:
+          example: 123
+          type: integer
+        next:
+          example: http://api.example.org/accounts/?page=4
+          format: uri
+          nullable: true
+          type: string
+        previous:
+          example: http://api.example.org/accounts/?page=2
+          format: uri
+          nullable: true
+          type: string
+        results:
+          items:
+            $ref: "#/components/schemas/PortalDownload"
+          type: array
+      required:
+      - count
+      - results
+      type: object
+    PaginatedPortalLicenseList:
+      example:
+        count: 123
+        next: http://api.example.org/accounts/?page=4
+        previous: http://api.example.org/accounts/?page=2
+        results:
+        - key: key
+          license_type: ""
+          status: ""
+          created_at: 2000-01-23T04:56:07.000+00:00
+          expires_at: 2000-01-23T04:56:07.000+00:00
+          channels:
+          - channel: channel
+            used: 0
+            limit: 6
+          - channel: channel
+            used: 0
+            limit: 6
+          machines:
+          - id: id
+            channel: channel
+            is_blocked: true
+            activated_at: 2000-01-23T04:56:07.000+00:00
+            last_seen: 2000-01-23T04:56:07.000+00:00
+          - id: id
+            channel: channel
+            is_blocked: true
+            activated_at: 2000-01-23T04:56:07.000+00:00
+            last_seen: 2000-01-23T04:56:07.000+00:00
+          is_test: true
+        - key: key
+          license_type: ""
+          status: ""
+          created_at: 2000-01-23T04:56:07.000+00:00
+          expires_at: 2000-01-23T04:56:07.000+00:00
+          channels:
+          - channel: channel
+            used: 0
+            limit: 6
+          - channel: channel
+            used: 0
+            limit: 6
+          machines:
+          - id: id
+            channel: channel
+            is_blocked: true
+            activated_at: 2000-01-23T04:56:07.000+00:00
+            last_seen: 2000-01-23T04:56:07.000+00:00
+          - id: id
+            channel: channel
+            is_blocked: true
+            activated_at: 2000-01-23T04:56:07.000+00:00
+            last_seen: 2000-01-23T04:56:07.000+00:00
+          is_test: true
+      properties:
+        count:
+          example: 123
+          type: integer
+        next:
+          example: http://api.example.org/accounts/?page=4
+          format: uri
+          nullable: true
+          type: string
+        previous:
+          example: http://api.example.org/accounts/?page=2
+          format: uri
+          nullable: true
+          type: string
+        results:
+          items:
+            $ref: "#/components/schemas/PortalLicense"
+          type: array
+      required:
+      - count
+      - results
+      type: object
+    PaginatedPortalPaymentList:
+      example:
+        count: 123
+        next: http://api.example.org/accounts/?page=4
+        previous: http://api.example.org/accounts/?page=2
+        results:
+        - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          product_name: product_name
+          amount: amount
+          currency: currency
+          payment_status: ""
+          timestamp: 2000-01-23T04:56:07.000+00:00
+          refund_amount: refund_amount
+          refund_timestamp: 2000-01-23T04:56:07.000+00:00
+          is_test: true
+        - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          product_name: product_name
+          amount: amount
+          currency: currency
+          payment_status: ""
+          timestamp: 2000-01-23T04:56:07.000+00:00
+          refund_amount: refund_amount
+          refund_timestamp: 2000-01-23T04:56:07.000+00:00
+          is_test: true
+      properties:
+        count:
+          example: 123
+          type: integer
+        next:
+          example: http://api.example.org/accounts/?page=4
+          format: uri
+          nullable: true
+          type: string
+        previous:
+          example: http://api.example.org/accounts/?page=2
+          format: uri
+          nullable: true
+          type: string
+        results:
+          items:
+            $ref: "#/components/schemas/PortalPayment"
           type: array
       required:
       - count
@@ -39984,7 +40718,7 @@ components:
         allow_bug_reports: true
         allow_task_submissions: true
         require_task_completion: true
-        issue_license_on_join: true
+        testers_pay: true
         license_days: 1
         is_active: true
       properties:
@@ -40010,6 +40744,7 @@ components:
           nullable: true
           type: string
         max_testers:
+          description: 0 means no limit.
           format: int64
           maximum: 9223372036854775807
           minimum: 0
@@ -40022,9 +40757,9 @@ components:
           type: boolean
         require_task_completion:
           type: boolean
-        issue_license_on_join:
-          description: "Issue a beta license key to each tester who joins, so the\
-            \ program needs no payment."
+        testers_pay:
+          description: People who join an open beta have to buy their license. Invited
+            testers never pay.
           type: boolean
         license_days:
           minimum: 1
@@ -42051,6 +42786,134 @@ components:
       required:
       - redirect_to
       type: object
+    PortalBeta:
+      example:
+        status: none
+        name: name
+        joined: true
+        can_join: true
+        needs_payment: true
+      properties:
+        status:
+          $ref: "#/components/schemas/PortalBetaStatusEnum"
+        name:
+          description: Blank when the app has no beta.
+          type: string
+        joined:
+          type: boolean
+        can_join:
+          description: "Joining gives the caller a place, or the license that a member\
+            \ is still missing."
+          type: boolean
+        needs_payment:
+          description: The caller has to buy their license. Invited testers never
+            do.
+          type: boolean
+      required:
+      - can_join
+      - joined
+      - name
+      - needs_payment
+      - status
+      type: object
+    PortalBetaStatusEnum:
+      description: |-
+        * `none` - The app has no beta
+        * `open` - Anyone can join
+        * `closed` - By invitation only
+        * `full` - Open, without a free place
+        * `paused` - Paused
+      enum:
+      - none
+      - open
+      - closed
+      - full
+      - paused
+      type: string
+    PortalChannelUsage:
+      example:
+        channel: channel
+        used: 0
+        limit: 6
+      properties:
+        channel:
+          type: string
+        used:
+          description: Machines in use on this channel. Blocked ones don't count.
+          type: integer
+        limit:
+          description: Null means no limit.
+          nullable: true
+          type: integer
+      required:
+      - channel
+      - limit
+      - used
+      type: object
+    PortalCheckout:
+      example:
+        id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        status: ""
+        created_at: 2000-01-23T04:56:07.000+00:00
+      properties:
+        id:
+          format: uuid
+          readOnly: true
+          type: string
+        status:
+          allOf:
+          - $ref: "#/components/schemas/PortalCheckoutStatusEnum"
+          readOnly: true
+        created_at:
+          format: date-time
+          readOnly: true
+          type: string
+      required:
+      - created_at
+      - id
+      - status
+      type: object
+    PortalCheckoutStartRequest:
+      example:
+        return_url: https://openapi-generator.tech
+      properties:
+        return_url:
+          description: The page of the app's site to come back to.
+          format: uri
+          maxLength: 1000
+          minLength: 1
+          type: string
+      required:
+      - return_url
+      type: object
+    PortalCheckoutStarted:
+      example:
+        id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        checkout_url: https://openapi-generator.tech
+      properties:
+        id:
+          format: uuid
+          type: string
+        checkout_url:
+          description: Send the browser here.
+          format: uri
+          type: string
+      required:
+      - checkout_url
+      - id
+      type: object
+    PortalCheckoutStatusEnum:
+      description: |-
+        * `open` - Waiting for the payment
+        * `paid` - Paid
+        * `refunded` - Paid and refunded
+        * `expired` - Ended without a payment
+      enum:
+      - open
+      - paid
+      - refunded
+      - expired
+      type: string
     PortalClient:
       example:
         app: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
@@ -42085,6 +42948,199 @@ components:
       - name
       - registration_mode
       type: object
+    PortalDownload:
+      example:
+        id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        version_number: version_number
+        release_notes: release_notes
+        release_link: https://openapi-generator.tech
+        platform: ""
+        deployment_type: ""
+        component: ""
+        released_at: 2000-01-23T04:56:07.000+00:00
+        download_links: ""
+        checksum: checksum
+        track: ""
+        architecture: architecture
+      properties:
+        id:
+          format: uuid
+          readOnly: true
+          type: string
+        version_number:
+          readOnly: true
+          type: string
+        release_notes:
+          readOnly: true
+          type: string
+        release_link:
+          format: uri
+          readOnly: true
+          type: string
+        platform:
+          allOf:
+          - $ref: "#/components/schemas/PlatformEnum"
+          readOnly: true
+        deployment_type:
+          allOf:
+          - $ref: "#/components/schemas/DeploymentTypeEnum"
+          readOnly: true
+        component:
+          allOf:
+          - $ref: "#/components/schemas/ComponentEnum"
+          readOnly: true
+        released_at:
+          format: date-time
+          readOnly: true
+          type: string
+        download_links:
+          readOnly: true
+        checksum:
+          readOnly: true
+          type: string
+        track:
+          allOf:
+          - $ref: "#/components/schemas/TrackEnum"
+          readOnly: true
+        architecture:
+          readOnly: true
+          type: string
+      required:
+      - architecture
+      - checksum
+      - component
+      - deployment_type
+      - download_links
+      - id
+      - platform
+      - release_link
+      - release_notes
+      - released_at
+      - track
+      - version_number
+      type: object
+    PortalLicense:
+      description: One of the caller's licenses. Pass a ``MachineLimits`` as ``limits``
+        in the context.
+      example:
+        key: key
+        license_type: ""
+        status: ""
+        created_at: 2000-01-23T04:56:07.000+00:00
+        expires_at: 2000-01-23T04:56:07.000+00:00
+        channels:
+        - channel: channel
+          used: 0
+          limit: 6
+        - channel: channel
+          used: 0
+          limit: 6
+        machines:
+        - id: id
+          channel: channel
+          is_blocked: true
+          activated_at: 2000-01-23T04:56:07.000+00:00
+          last_seen: 2000-01-23T04:56:07.000+00:00
+        - id: id
+          channel: channel
+          is_blocked: true
+          activated_at: 2000-01-23T04:56:07.000+00:00
+          last_seen: 2000-01-23T04:56:07.000+00:00
+        is_test: true
+      properties:
+        key:
+          description: Blank while the license waits for the terms to be accepted.
+          readOnly: true
+          type: string
+        license_type:
+          allOf:
+          - $ref: "#/components/schemas/LicenseTypeEnum"
+          readOnly: true
+        status:
+          allOf:
+          - $ref: "#/components/schemas/PortalLicenseStatusEnum"
+          readOnly: true
+        created_at:
+          format: date-time
+          readOnly: true
+          type: string
+        expires_at:
+          format: date-time
+          nullable: true
+          readOnly: true
+          type: string
+        channels:
+          description: How many machines the license has and may have.
+          items:
+            $ref: "#/components/schemas/PortalChannelUsage"
+          readOnly: true
+          type: array
+        machines:
+          items:
+            $ref: "#/components/schemas/PortalMachine"
+          readOnly: true
+          type: array
+        is_test:
+          description: Made up by an administrator's own portal test. Show it as a
+            test.
+          readOnly: true
+          type: boolean
+      required:
+      - channels
+      - created_at
+      - expires_at
+      - is_test
+      - key
+      - license_type
+      - machines
+      - status
+      type: object
+    PortalLicenseStatusEnum:
+      description: |-
+        * `active` - Active
+        * `expired` - Expired
+        * `disabled` - Disabled
+        * `terms_required` - Waiting for the terms to be accepted
+      enum:
+      - active
+      - expired
+      - disabled
+      - terms_required
+      type: string
+    PortalMachine:
+      example:
+        id: id
+        channel: channel
+        is_blocked: true
+        activated_at: 2000-01-23T04:56:07.000+00:00
+        last_seen: 2000-01-23T04:56:07.000+00:00
+      properties:
+        id:
+          description: The first eight characters of the machine's ID.
+          readOnly: true
+          type: string
+        channel:
+          readOnly: true
+          type: string
+        is_blocked:
+          description: An administrator stopped this machine.
+          readOnly: true
+          type: boolean
+        activated_at:
+          format: date-time
+          readOnly: true
+          type: string
+        last_seen:
+          format: date-time
+          readOnly: true
+          type: string
+      required:
+      - activated_at
+      - channel
+      - id
+      - is_blocked
+      - last_seen
+      type: object
     PortalMe:
       description: The signed-in person. Pass the token's app as ``app`` in the context.
       example:
@@ -42093,6 +43149,7 @@ components:
         last_name: last_name
         email_verified: true
         app: ""
+        terms: ""
       properties:
         email:
           format: email
@@ -42112,12 +43169,18 @@ components:
           allOf:
           - $ref: "#/components/schemas/PortalMeApp"
           readOnly: true
+        terms:
+          allOf:
+          - $ref: "#/components/schemas/TermsStatus"
+          description: '`held_licenses` counts this app''s licenses only.'
+          readOnly: true
       required:
       - app
       - email
       - email_verified
       - first_name
       - last_name
+      - terms
       type: object
     PortalMeApp:
       properties:
@@ -42132,6 +43195,260 @@ components:
       - id
       - name
       type: object
+    PortalPayment:
+      description: "A payment as its buyer sees it, without Stripe's ids."
+      example:
+        id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        product_name: product_name
+        amount: amount
+        currency: currency
+        payment_status: ""
+        timestamp: 2000-01-23T04:56:07.000+00:00
+        refund_amount: refund_amount
+        refund_timestamp: 2000-01-23T04:56:07.000+00:00
+        is_test: true
+      properties:
+        id:
+          format: uuid
+          readOnly: true
+          type: string
+        product_name:
+          description: Blank when the product is unknown or was deleted.
+          readOnly: true
+          type: string
+        amount:
+          format: decimal
+          pattern: "^-?\\d{0,8}(?:\\.\\d{0,2})?$"
+          readOnly: true
+          type: string
+        currency:
+          readOnly: true
+          type: string
+        payment_status:
+          allOf:
+          - $ref: "#/components/schemas/PaymentStatusEnum"
+          readOnly: true
+        timestamp:
+          format: date-time
+          readOnly: true
+          type: string
+        refund_amount:
+          format: decimal
+          nullable: true
+          pattern: "^-?\\d{0,8}(?:\\.\\d{0,2})?$"
+          readOnly: true
+          type: string
+        refund_timestamp:
+          format: date-time
+          nullable: true
+          readOnly: true
+          type: string
+        is_test:
+          description: Made up by an administrator's own portal test. Show it as a
+            test.
+          readOnly: true
+          type: boolean
+      required:
+      - amount
+      - currency
+      - id
+      - is_test
+      - payment_status
+      - product_name
+      - refund_amount
+      - refund_timestamp
+      - timestamp
+      type: object
+    PortalProduct:
+      example:
+        id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        name: name
+        description: description
+        unit_amount: 0
+        currency: currency
+      properties:
+        id:
+          format: uuid
+          readOnly: true
+          type: string
+        name:
+          readOnly: true
+          type: string
+        description:
+          readOnly: true
+          type: string
+        unit_amount:
+          description: Amount in the currency's minor unit.
+          readOnly: true
+          type: integer
+        currency:
+          readOnly: true
+          type: string
+      required:
+      - currency
+      - description
+      - id
+      - name
+      - unit_amount
+      type: object
+    PortalShop:
+      example:
+        products:
+        - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          name: name
+          description: description
+          unit_amount: 0
+          currency: currency
+        - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          name: name
+          description: description
+          unit_amount: 0
+          currency: currency
+        can_buy: true
+        reason: not_for_sale
+      properties:
+        products:
+          items:
+            $ref: "#/components/schemas/PortalProduct"
+          type: array
+        can_buy:
+          type: boolean
+        reason:
+          description: |-
+            Why the caller can't buy. Blank when they can.
+
+            * `not_for_sale` - The app doesn't sell licenses at the moment.
+            * `has_license` - You already have a license for this app.
+            * `license_disabled` - Your license was disabled. Contact support.
+            * `not_a_customer` - This app doesn't sell licenses to everyone yet.
+            * `confirming` - Your last payment is being confirmed. Wait a moment, then look at your payments.
+          enum:
+          - not_for_sale
+          - has_license
+          - license_disabled
+          - not_a_customer
+          - confirming
+          - ""
+          type: string
+      required:
+      - can_buy
+      - products
+      - reason
+      type: object
+    PortalTest:
+      example:
+        available: true
+        real_payments: true
+        portal_url: portal_url
+        cases:
+        - case: paid
+          result: not_run
+        - case: paid
+          result: not_run
+      properties:
+        available:
+          description: False while the server has no Stripe test keys.
+          type: boolean
+        real_payments:
+          description: Whether customers can buy a license now.
+          type: boolean
+        portal_url:
+          description: "Blank when the app has no portal, or it is turned off."
+          type: string
+        cases:
+          items:
+            $ref: "#/components/schemas/PortalTestCase"
+          type: array
+      required:
+      - available
+      - cases
+      - portal_url
+      - real_payments
+      type: object
+    PortalTestCase:
+      example:
+        case: paid
+        result: not_run
+      properties:
+        case:
+          $ref: "#/components/schemas/PortalTestStepEnum"
+        result:
+          $ref: "#/components/schemas/PortalTestResultEnum"
+      required:
+      - case
+      - result
+      type: object
+    PortalTestLeaveCaseEnum:
+      description: |-
+        * `paid` - Payment succeeded
+        * `canceled` - Payment canceled
+        * `declined` - Card declined
+      enum:
+      - paid
+      - canceled
+      - declined
+      type: string
+    PortalTestLeaveRequest:
+      example:
+        case: paid
+      properties:
+        case:
+          $ref: "#/components/schemas/PortalTestLeaveCaseEnum"
+      required:
+      - case
+      type: object
+    PortalTestResultEnum:
+      description: |-
+        * `not_run` - Not run yet
+        * `waiting` - Waiting for Stripe
+        * `passed` - Passed
+        * `failed` - Failed
+      enum:
+      - not_run
+      - waiting
+      - passed
+      - failed
+      type: string
+    PortalTestStartRequest:
+      example:
+        case: paid
+        return_url: https://openapi-generator.tech
+      properties:
+        case:
+          $ref: "#/components/schemas/PortalTestStepEnum"
+        return_url:
+          description: A page of the LokStep dashboard to come back to.
+          format: uri
+          maxLength: 1000
+          minLength: 1
+          type: string
+      required:
+      - case
+      - return_url
+      type: object
+    PortalTestStarted:
+      example:
+        checkout_url: checkout_url
+      properties:
+        checkout_url:
+          description: "Send the browser here. Blank for the refund, which has no\
+            \ page."
+          type: string
+      required:
+      - checkout_url
+      type: object
+    PortalTestStepEnum:
+      description: |-
+        * `paid` - Payment succeeded
+        * `canceled` - Payment canceled
+        * `declined` - Card declined
+        * `refunded` - Refunded
+      enum:
+      - paid
+      - canceled
+      - declined
+      - refunded
+      type: string
     PortalTokenRequest:
       description: Documentation only. The token endpoint reads the form itself.
       properties:
@@ -42788,6 +44105,18 @@ components:
       - name
       - slug
       type: object
+    PublicTerms:
+      example:
+        current: ""
+      properties:
+        current:
+          allOf:
+          - $ref: "#/components/schemas/TermsVersion"
+          description: Null until the first version is published.
+          nullable: true
+      required:
+      - current
+      type: object
     RatingEnum:
       description: |-
         * `1` - 1
@@ -42972,8 +44301,10 @@ components:
       - release_link
       type: object
     RegisterUserRequest:
-      description: Registration payload. ``app`` and ``invitation_token`` only feed
-        the registration gate and are never stored.
+      description: |-
+        Registration payload. ``app`` and ``invitation_token`` feed the registration gate; ``terms`` is recorded apart.
+
+        None of the three is stored on the account.
       example:
         password: password
         email: email
@@ -42981,6 +44312,7 @@ components:
         last_name: last_name
         app: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
         invitation_token: invitation_token
+        terms: ""
       properties:
         password:
           maxLength: 128
@@ -43009,6 +44341,13 @@ components:
             the application is in beta mode.
           maxLength: 512
           type: string
+          writeOnly: true
+        terms:
+          allOf:
+          - $ref: "#/components/schemas/TermsConfirmationRequest"
+          description: "Acceptance of the current terms. Without it the account works,\
+            \ but gets no usable license."
+          nullable: true
           writeOnly: true
       required:
       - email
@@ -43065,6 +44404,7 @@ components:
         mode: mode
         accepting_registration: true
         requires_invitation: true
+        beta_full: true
         message: message
       properties:
         app:
@@ -43081,12 +44421,17 @@ components:
         requires_invitation:
           readOnly: true
           type: boolean
+        beta_full:
+          description: The beta is open to everyone but has no free place.
+          readOnly: true
+          type: boolean
         message:
           readOnly: true
           type: string
       required:
       - accepting_registration
       - app
+      - beta_full
       - message
       - mode
       - requires_invitation
@@ -44809,6 +46154,111 @@ components:
       - usability
       - custom
       type: string
+    TermsAcceptRequest:
+      description: The two confirmations and the version they are about.
+      example:
+        version: version
+        accept_terms: true
+        confirm_adult_in_us: true
+        app: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+      properties:
+        version:
+          description: The version the person was shown.
+          maxLength: 32
+          minLength: 1
+          type: string
+        accept_terms:
+          description: Accepts the terms and privacy policy. Must be true.
+          type: boolean
+        confirm_adult_in_us:
+          description: Confirms being 18 or over and in the United States. Must be
+            true.
+          type: boolean
+        app:
+          description: "The app the person is joining. An unknown one is left out\
+            \ of the record, not refused."
+          format: uuid
+          nullable: true
+          type: string
+      required:
+      - accept_terms
+      - confirm_adult_in_us
+      - version
+      type: object
+    TermsConfirmationRequest:
+      description: The two confirmations and the version they are about.
+      example:
+        version: version
+        accept_terms: true
+        confirm_adult_in_us: true
+      properties:
+        version:
+          description: The version the person was shown.
+          maxLength: 32
+          minLength: 1
+          type: string
+        accept_terms:
+          description: Accepts the terms and privacy policy. Must be true.
+          type: boolean
+        confirm_adult_in_us:
+          description: Confirms being 18 or over and in the United States. Must be
+            true.
+          type: boolean
+      required:
+      - accept_terms
+      - confirm_adult_in_us
+      - version
+      type: object
+    TermsStatus:
+      example:
+        current: ""
+        accepted: true
+        accepted_before: true
+        held_licenses: 0
+      properties:
+        current:
+          allOf:
+          - $ref: "#/components/schemas/TermsVersion"
+          description: Null until the first version is published.
+          nullable: true
+        accepted:
+          description: Whether new licenses can be issued to this person.
+          type: boolean
+        accepted_before:
+          description: Whether this person ever accepted any version.
+          type: boolean
+        held_licenses:
+          description: Licenses that wait for this person to accept.
+          type: integer
+      required:
+      - accepted
+      - accepted_before
+      - current
+      - held_licenses
+      type: object
+    TermsVersion:
+      properties:
+        version:
+          readOnly: true
+          type: string
+        terms_url:
+          format: uri
+          readOnly: true
+          type: string
+        privacy_url:
+          format: uri
+          readOnly: true
+          type: string
+        published_at:
+          format: date-time
+          readOnly: true
+          type: string
+      required:
+      - privacy_url
+      - published_at
+      - terms_url
+      - version
+      type: object
     Testimonial:
       example:
         id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
@@ -45402,9 +46852,11 @@ components:
       description: |-
         * `private` - Private
         * `invitation` - Invitation
+        * `open` - Open
       enum:
       - private
       - invitation
+      - open
       type: string
   securitySchemes:
     portalToken:

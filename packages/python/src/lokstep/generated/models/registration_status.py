@@ -19,6 +19,7 @@ class RegistrationStatus:
         mode (str): One of `private`, `beta` or `public`.
         accepting_registration (bool):
         requires_invitation (bool):
+        beta_full (bool): The beta is open to everyone but has no free place.
         message (str):
     """
 
@@ -26,6 +27,7 @@ class RegistrationStatus:
     mode: str
     accepting_registration: bool
     requires_invitation: bool
+    beta_full: bool
     message: str
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
@@ -38,6 +40,8 @@ class RegistrationStatus:
 
         requires_invitation = self.requires_invitation
 
+        beta_full = self.beta_full
+
         message = self.message
 
         field_dict: dict[str, Any] = {}
@@ -48,6 +52,7 @@ class RegistrationStatus:
                 "mode": mode,
                 "accepting_registration": accepting_registration,
                 "requires_invitation": requires_invitation,
+                "beta_full": beta_full,
                 "message": message,
             }
         )
@@ -65,6 +70,8 @@ class RegistrationStatus:
 
         requires_invitation = d.pop("requires_invitation")
 
+        beta_full = d.pop("beta_full")
+
         message = d.pop("message")
 
         registration_status = cls(
@@ -72,6 +79,7 @@ class RegistrationStatus:
             mode=mode,
             accepting_registration=accepting_registration,
             requires_invitation=requires_invitation,
+            beta_full=beta_full,
             message=message,
         )
 

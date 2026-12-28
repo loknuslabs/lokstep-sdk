@@ -8,6 +8,7 @@ from attrs import field as _attrs_field
 
 if TYPE_CHECKING:
     from ..models.portal_me_app import PortalMeApp
+    from ..models.terms_status import TermsStatus
 
 
 T = TypeVar("T", bound="PortalMe")
@@ -23,6 +24,7 @@ class PortalMe:
         last_name (str):
         email_verified (bool):
         app (PortalMeApp):
+        terms (TermsStatus):
     """
 
     email: str
@@ -30,6 +32,7 @@ class PortalMe:
     last_name: str
     email_verified: bool
     app: PortalMeApp
+    terms: TermsStatus
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -43,6 +46,8 @@ class PortalMe:
 
         app = self.app.to_dict()
 
+        terms = self.terms.to_dict()
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
@@ -52,6 +57,7 @@ class PortalMe:
                 "last_name": last_name,
                 "email_verified": email_verified,
                 "app": app,
+                "terms": terms,
             }
         )
 
@@ -60,6 +66,7 @@ class PortalMe:
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         from ..models.portal_me_app import PortalMeApp  # noqa: PLC0415
+        from ..models.terms_status import TermsStatus  # noqa: PLC0415
 
         d = dict(src_dict)
         email = d.pop("email")
@@ -72,12 +79,15 @@ class PortalMe:
 
         app = PortalMeApp.from_dict(d.pop("app"))
 
+        terms = TermsStatus.from_dict(d.pop("terms"))
+
         portal_me = cls(
             email=email,
             first_name=first_name,
             last_name=last_name,
             email_verified=email_verified,
             app=app,
+            terms=terms,
         )
 
         portal_me.additional_properties = d

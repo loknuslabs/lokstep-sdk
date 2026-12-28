@@ -96,7 +96,7 @@ export interface paths {
         put?: never;
         /**
          * Register user
-         * @description Register a user. Anonymous callers always receive 202 with the same message, whether or not the address already has an account; a confirmation (or notice) is sent by email. Staff creating an account on someone's behalf receive 201 with the created user. Pass `app` to register for a specific application. A private application returns 403 with code `registration_closed`. A beta application only registers callers who also send the `invitation_token` from their invitation email; everyone else receives the same 202 as a successful registration and nothing is created. Omitting `app` is the unchanged platform signup.
+         * @description Register a user. Anonymous callers always receive 202 with the same message, whether or not the address already has an account; a confirmation (or notice) is sent by email. Staff creating an account on someone's behalf receive 201 with the created user. Pass `app` to register for a specific application. A private application returns 403 with code `registration_closed`. A beta application only registers callers who also send the `invitation_token` from their invitation email; everyone else receives the same 202 as a successful registration and nothing is created. Omitting `app` is the unchanged platform signup. Send `terms` when the person accepted the current terms on the form. It is recorded together with the account, and only when an account is created.
          */
         post: operations["v1_user_register_create"];
         delete?: never;
@@ -1524,7 +1524,7 @@ export interface paths {
         put?: never;
         /**
          * Claim a license key
-         * @description Attach a license that was issued to your email address before you had an account. The key must be unclaimed and issued to the email address of the signed-in user.
+         * @description Attach a license to your account with its key. The key must be unclaimed, and issued either to your email address or to nobody in particular. You must have accepted the current terms.
          */
         post: operations["v1_licenses_claim_create"];
         delete?: never;
@@ -1944,7 +1944,7 @@ export interface paths {
         put?: never;
         /**
          * Bulk issue license keys (admin only)
-         * @description ADMIN ONLY: Issue several licenses without a payment for the selected application, either to a list of email addresses (`recipients`) or as unassigned keys (`count`). Addresses without an account receive an unclaimed key. At most `LICENSE_BULK_MAX` keys per request.
+         * @description ADMIN ONLY: Issue several licenses without a payment for the selected application, either to a list of email addresses (`recipients`) or as unassigned keys (`count`). Addresses that no account has verified receive an unclaimed key. At most `LICENSE_BULK_MAX` keys per request.
          */
         post: operations["v1_admin_organizations_apps_licenses_bulk_create"];
         delete?: never;
@@ -3020,6 +3020,51 @@ export interface paths {
          * @description A route on one build (``<uuid:pk>``). The build's app is the app the CI credential must be trusted for.
          */
         post: operations["v1_ci_builds_abandon_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/apps/{app_id}/portal-test/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Show your portal test
+         * @description The caller's own results. They are removed after 7 days.
+         */
+        get: operations["v1_apps_portal_test_retrieve"];
+        put?: never;
+        /**
+         * Run one case of the portal test
+         * @description Opens a page in Stripe's test mode, in place of an earlier run of the same case. `refunded` refunds the successful test payment instead and has no page. Stripe comes back to `return_url` with `portal_test` set to the case. No real license, payment or beta place is touched.
+         */
+        post: operations["v1_apps_portal_test_create"];
+        /** Clear your portal test */
+        delete: operations["v1_apps_portal_test_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/apps/{app_id}/portal-test/leave/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Say that you came back from Stripe
+         * @description Closes the Stripe page of a canceled or declined case, so that Stripe reports how it ended.
+         */
+        post: operations["v1_apps_portal_test_leave_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -8489,11 +8534,191 @@ export interface paths {
         };
         /**
          * Describe the signed-in customer
-         * @description The person behind the portal token and the app it was issued for.
+         * @description The person behind the portal token, the app it was issued for, and whether they accepted the current terms. While `terms.accepted` is false, new licenses can't be used and `terms.current` is what to show.
          */
         get: operations["v1_portal_me_retrieve"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/portal/licenses/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List your licenses for the app
+         * @description The caller's own licenses, newest first, with their machines and how many each channel allows.
+         */
+        get: operations["v1_portal_licenses_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/portal/downloads/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the app's builds you can download
+         * @description Newest first. Stable builds are open to everyone when the app is publicly listed, and otherwise to people with a license or a role on the app. Other tracks need an active license or a role that includes them.
+         */
+        get: operations["v1_portal_downloads_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/portal/payments/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List your payments for the app
+         * @description The caller's own completed and refunded payments, newest first.
+         */
+        get: operations["v1_portal_payments_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/portal/beta/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Describe the app's beta
+         * @description Whether the beta takes people and whether the caller is in it. `can_join` says nothing about the caller's email address and terms, which joining also asks for.
+         */
+        get: operations["v1_portal_beta_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/portal/beta/join/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Join the app's open beta
+         * @description Gives the caller a place, and a beta license unless `needs_payment` is true. Someone who already joined gets the same answer again.
+         */
+        post: operations["v1_portal_beta_join_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/portal/products/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Show what the app sells
+         * @description `products` is empty while the app doesn't take real payments. Show a way to buy only when `can_buy` is true.
+         */
+        get: operations["v1_portal_products_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/portal/checkout/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start buying a license
+         * @description Opens a Stripe page and returns its address. Stripe comes back to `return_url` with `checkout` set to the checkout's id, and with `canceled=1` when the customer left without paying. An earlier page of the caller for this app stops working.
+         */
+        post: operations["v1_portal_checkout_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/portal/checkout/{checkout_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Check a purchase
+         * @description The state of the caller's own checkout. It stays `open` until Stripe's notice arrives, usually within seconds of the payment.
+         */
+        get: operations["v1_portal_checkout_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/portal/terms/accept/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Accept the current terms in the app's portal
+         * @description Records that the caller accepted `version`, for the app of the token. It counts for every app. Licenses that were waiting for this become usable and their keys are emailed.
+         */
+        post: operations["v1_portal_terms_accept_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -8514,6 +8739,63 @@ export interface paths {
          * @description Ends this app's tokens. The person stays signed in to LokStep and to other apps.
          */
         post: operations["v1_portal_sign_out_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/terms/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Show the current terms to anyone
+         * @description For the sign-up page, where the person has no account yet.
+         */
+        get: operations["v1_public_terms_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/terms/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Show the current terms and whether you accepted them */
+        get: operations["v1_terms_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/terms/accept/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Accept the current terms
+         * @description Records who accepted which version, when, and for which app. The record can't be changed. Licenses that were waiting for this become usable and their keys are emailed. API keys are refused, because a person has to accept.
+         */
+        post: operations["v1_terms_accept_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -9548,6 +9830,7 @@ export interface components {
         ActionEnum: "create_issue" | "skip";
         /**
          * @description * `invitation_accepted` - Invitation accepted
+         *     * `joined` - Joined an open beta
          *     * `program_accessed` - Program accessed
          *     * `build_downloaded` - Build downloaded
          *     * `task_started` - Task started
@@ -9558,7 +9841,7 @@ export interface components {
          *     * `legacy` - Legacy
          * @enum {string}
          */
-        ActivityTypeEnum: "invitation_accepted" | "program_accessed" | "build_downloaded" | "task_started" | "task_completed" | "feedback_submitted" | "bug_report_submitted" | "attachment_uploaded" | "legacy";
+        ActivityTypeEnum: "invitation_accepted" | "joined" | "program_accessed" | "build_downloaded" | "task_started" | "task_completed" | "feedback_submitted" | "bug_report_submitted" | "attachment_uploaded" | "legacy";
         AdminCompatibilitySystem: {
             client_compatibility?: components["schemas"]["CompatibilityObj"][] | null;
             server_compatibility?: components["schemas"]["CompatibilityObj"][] | null;
@@ -10142,14 +10425,17 @@ export interface components {
             start_date?: string | null;
             /** Format: date-time */
             end_date?: string | null;
-            /** Format: int64 */
+            /**
+             * Format: int64
+             * @description 0 means no limit.
+             */
             max_testers?: number;
             allow_feedback?: boolean;
             allow_bug_reports?: boolean;
             allow_task_submissions?: boolean;
             require_task_completion?: boolean;
-            /** @description Issue a beta license key to each tester who joins, so the program needs no payment. */
-            issue_license_on_join?: boolean;
+            /** @description People who join an open beta have to buy their license. Invited testers never pay. */
+            testers_pay?: boolean;
             license_days?: number | null;
             is_active?: boolean;
             readonly created_by: number | null;
@@ -10207,14 +10493,17 @@ export interface components {
             start_date?: string | null;
             /** Format: date-time */
             end_date?: string | null;
-            /** Format: int64 */
+            /**
+             * Format: int64
+             * @description 0 means no limit.
+             */
             max_testers?: number;
             allow_feedback?: boolean;
             allow_bug_reports?: boolean;
             allow_task_submissions?: boolean;
             require_task_completion?: boolean;
-            /** @description Issue a beta license key to each tester who joins, so the program needs no payment. */
-            issue_license_on_join?: boolean;
+            /** @description People who join an open beta have to buy their license. Invited testers never pay. */
+            testers_pay?: boolean;
             license_days?: number | null;
             is_active?: boolean;
         };
@@ -10668,6 +10957,15 @@ export interface components {
         CITrustUpdateRequest: {
             trusts: components["schemas"]["CITrustEntryRequest"][];
         };
+        /**
+         * @description * `not_for_sale` - The app doesn't sell licenses at the moment.
+         *     * `has_license` - You already have a license for this app.
+         *     * `license_disabled` - Your license was disabled. Contact support.
+         *     * `not_a_customer` - This app doesn't sell licenses to everyone yet.
+         *     * `confirming` - Your last payment is being confirmed. Wait a moment, then look at your payments.
+         * @enum {string}
+         */
+        CannotBuyReasonEnum: "not_for_sale" | "has_license" | "license_disabled" | "not_a_customer" | "confirming";
         /**
          * @description * `finance` - Finance
          *     * `health` - Health
@@ -11472,6 +11770,7 @@ export interface components {
             /** Format: int64 */
             max_activations?: number | null;
             is_active?: boolean;
+            readonly terms_pending: boolean;
             /** Format: date-time */
             readonly created_at: string;
             /** Format: date-time */
@@ -12773,6 +13072,51 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["PolicyRevision"][];
         };
+        PaginatedPortalDownloadList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["PortalDownload"][];
+        };
+        PaginatedPortalLicenseList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["PortalLicense"][];
+        };
+        PaginatedPortalPaymentList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["PortalPayment"][];
+        };
         PaginatedPublicAppList: {
             /** @example 123 */
             count: number;
@@ -13081,14 +13425,17 @@ export interface components {
             start_date?: string | null;
             /** Format: date-time */
             end_date?: string | null;
-            /** Format: int64 */
+            /**
+             * Format: int64
+             * @description 0 means no limit.
+             */
             max_testers?: number;
             allow_feedback?: boolean;
             allow_bug_reports?: boolean;
             allow_task_submissions?: boolean;
             require_task_completion?: boolean;
-            /** @description Issue a beta license key to each tester who joins, so the program needs no payment. */
-            issue_license_on_join?: boolean;
+            /** @description People who join an open beta have to buy their license. Invited testers never pay. */
+            testers_pay?: boolean;
             license_days?: number | null;
             is_active?: boolean;
         };
@@ -13750,6 +14097,63 @@ export interface components {
         PortalAuthorizeResponse: {
             redirect_to: string;
         };
+        PortalBeta: {
+            status: components["schemas"]["PortalBetaStatusEnum"];
+            /** @description Blank when the app has no beta. */
+            name: string;
+            joined: boolean;
+            /** @description Joining gives the caller a place, or the license that a member is still missing. */
+            can_join: boolean;
+            /** @description The caller has to buy their license. Invited testers never do. */
+            needs_payment: boolean;
+        };
+        /**
+         * @description * `none` - The app has no beta
+         *     * `open` - Anyone can join
+         *     * `closed` - By invitation only
+         *     * `full` - Open, without a free place
+         *     * `paused` - Paused
+         * @enum {string}
+         */
+        PortalBetaStatusEnum: "none" | "open" | "closed" | "full" | "paused";
+        PortalChannelUsage: {
+            channel: string;
+            /** @description Machines in use on this channel. Blocked ones don't count. */
+            used: number;
+            /** @description Null means no limit. */
+            limit: number | null;
+        };
+        PortalCheckout: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly status: components["schemas"]["PortalCheckoutStatusEnum"];
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        PortalCheckoutStartRequest: {
+            /**
+             * Format: uri
+             * @description The page of the app's site to come back to.
+             */
+            return_url: string;
+        };
+        PortalCheckoutStarted: {
+            /** Format: uuid */
+            id: string;
+            /**
+             * Format: uri
+             * @description Send the browser here.
+             */
+            checkout_url: string;
+        };
+        /**
+         * @description * `open` - Waiting for the payment
+         *     * `paid` - Paid
+         *     * `refunded` - Paid and refunded
+         *     * `expired` - Ended without a payment
+         * @enum {string}
+         */
+        PortalCheckoutStatusEnum: "open" | "paid" | "refunded" | "expired";
         PortalClient: {
             /** Format: uuid */
             readonly app: string;
@@ -13765,6 +14169,58 @@ export interface components {
              */
             readonly registration_mode: components["schemas"]["RegistrationModeEnum"];
         };
+        PortalDownload: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly version_number: string;
+            readonly release_notes: string;
+            /** Format: uri */
+            readonly release_link: string;
+            readonly platform: components["schemas"]["PlatformEnum"];
+            readonly deployment_type: components["schemas"]["DeploymentTypeEnum"];
+            readonly component: components["schemas"]["ComponentEnum"];
+            /** Format: date-time */
+            readonly released_at: string;
+            readonly download_links: unknown;
+            readonly checksum: string;
+            readonly track: components["schemas"]["TrackEnum"];
+            readonly architecture: string;
+        };
+        /** @description One of the caller's licenses. Pass a ``MachineLimits`` as ``limits`` in the context. */
+        PortalLicense: {
+            /** @description Blank while the license waits for the terms to be accepted. */
+            readonly key: string;
+            readonly license_type: components["schemas"]["LicenseTypeEnum"];
+            readonly status: components["schemas"]["PortalLicenseStatusEnum"];
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly expires_at: string | null;
+            /** @description How many machines the license has and may have. */
+            readonly channels: components["schemas"]["PortalChannelUsage"][];
+            readonly machines: components["schemas"]["PortalMachine"][];
+            /** @description Made up by an administrator's own portal test. Show it as a test. */
+            readonly is_test: boolean;
+        };
+        /**
+         * @description * `active` - Active
+         *     * `expired` - Expired
+         *     * `disabled` - Disabled
+         *     * `terms_required` - Waiting for the terms to be accepted
+         * @enum {string}
+         */
+        PortalLicenseStatusEnum: "active" | "expired" | "disabled" | "terms_required";
+        PortalMachine: {
+            /** @description The first eight characters of the machine's ID. */
+            readonly id: string;
+            readonly channel: string;
+            /** @description An administrator stopped this machine. */
+            readonly is_blocked: boolean;
+            /** Format: date-time */
+            readonly activated_at: string;
+            /** Format: date-time */
+            readonly last_seen: string;
+        };
         /** @description The signed-in person. Pass the token's app as ``app`` in the context. */
         PortalMe: {
             /**
@@ -13776,12 +14232,107 @@ export interface components {
             readonly last_name: string;
             readonly email_verified: boolean;
             readonly app: components["schemas"]["PortalMeApp"];
+            /** @description `held_licenses` counts this app's licenses only. */
+            readonly terms: components["schemas"]["TermsStatus"];
         };
         PortalMeApp: {
             /** Format: uuid */
             readonly id: string;
             readonly name: string;
         };
+        /** @description A payment as its buyer sees it, without Stripe's ids. */
+        PortalPayment: {
+            /** Format: uuid */
+            readonly id: string;
+            /** @description Blank when the product is unknown or was deleted. */
+            readonly product_name: string;
+            /** Format: decimal */
+            readonly amount: string;
+            readonly currency: string;
+            readonly payment_status: components["schemas"]["PaymentStatusEnum"];
+            /** Format: date-time */
+            readonly timestamp: string;
+            /** Format: decimal */
+            readonly refund_amount: string | null;
+            /** Format: date-time */
+            readonly refund_timestamp: string | null;
+            /** @description Made up by an administrator's own portal test. Show it as a test. */
+            readonly is_test: boolean;
+        };
+        PortalProduct: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly name: string;
+            readonly description: string;
+            /** @description Amount in the currency's minor unit. */
+            readonly unit_amount: number;
+            readonly currency: string;
+        };
+        PortalShop: {
+            products: components["schemas"]["PortalProduct"][];
+            can_buy: boolean;
+            /**
+             * @description Why the caller can't buy. Blank when they can.
+             *
+             *     * `not_for_sale` - The app doesn't sell licenses at the moment.
+             *     * `has_license` - You already have a license for this app.
+             *     * `license_disabled` - Your license was disabled. Contact support.
+             *     * `not_a_customer` - This app doesn't sell licenses to everyone yet.
+             *     * `confirming` - Your last payment is being confirmed. Wait a moment, then look at your payments.
+             */
+            reason: components["schemas"]["CannotBuyReasonEnum"] | components["schemas"]["BlankEnum"];
+        };
+        PortalTest: {
+            /** @description False while the server has no Stripe test keys. */
+            available: boolean;
+            /** @description Whether customers can buy a license now. */
+            real_payments: boolean;
+            /** @description Blank when the app has no portal, or it is turned off. */
+            portal_url: string;
+            cases: components["schemas"]["PortalTestCase"][];
+        };
+        PortalTestCase: {
+            case: components["schemas"]["PortalTestStepEnum"];
+            result: components["schemas"]["PortalTestResultEnum"];
+        };
+        /**
+         * @description * `paid` - Payment succeeded
+         *     * `canceled` - Payment canceled
+         *     * `declined` - Card declined
+         * @enum {string}
+         */
+        PortalTestLeaveCaseEnum: "paid" | "canceled" | "declined";
+        PortalTestLeaveRequest: {
+            case: components["schemas"]["PortalTestLeaveCaseEnum"];
+        };
+        /**
+         * @description * `not_run` - Not run yet
+         *     * `waiting` - Waiting for Stripe
+         *     * `passed` - Passed
+         *     * `failed` - Failed
+         * @enum {string}
+         */
+        PortalTestResultEnum: "not_run" | "waiting" | "passed" | "failed";
+        PortalTestStartRequest: {
+            case: components["schemas"]["PortalTestStepEnum"];
+            /**
+             * Format: uri
+             * @description A page of the LokStep dashboard to come back to.
+             */
+            return_url: string;
+        };
+        PortalTestStarted: {
+            /** @description Send the browser here. Blank for the refund, which has no page. */
+            checkout_url: string;
+        };
+        /**
+         * @description * `paid` - Payment succeeded
+         *     * `canceled` - Payment canceled
+         *     * `declined` - Card declined
+         *     * `refunded` - Refunded
+         * @enum {string}
+         */
+        PortalTestStepEnum: "paid" | "canceled" | "declined" | "refunded";
         /** @description Documentation only. The token endpoint reads the form itself. */
         PortalTokenRequest: {
             /** @description authorization_code or refresh_token */
@@ -13971,6 +14522,10 @@ export interface components {
             name: string;
             slug: string;
         };
+        PublicTerms: {
+            /** @description Null until the first version is published. */
+            current: components["schemas"]["TermsVersion"] | null;
+        };
         /**
          * @description * `1` - 1
          *     * `2` - 2
@@ -14037,7 +14592,11 @@ export interface components {
             /** @description At least one for electron and play builds. */
             download_links?: string[];
         };
-        /** @description Registration payload. ``app`` and ``invitation_token`` only feed the registration gate and are never stored. */
+        /**
+         * @description Registration payload. ``app`` and ``invitation_token`` feed the registration gate; ``terms`` is recorded apart.
+         *
+         *     None of the three is stored on the account.
+         */
         RegisterUserRequest: {
             password: string;
             /** Format: email */
@@ -14051,6 +14610,8 @@ export interface components {
             app?: string | null;
             /** @description Beta invitation token from the invitation email. Required when the application is in beta mode. */
             invitation_token?: string;
+            /** @description Acceptance of the current terms. Without it the account works, but gets no usable license. */
+            terms?: components["schemas"]["TermsConfirmationRequest"] | null;
         };
         /** @description Uniform answer to an anonymous registration, identical whether or not the address already has an account. */
         RegistrationAccepted: {
@@ -14077,6 +14638,8 @@ export interface components {
             readonly mode: string;
             readonly accepting_registration: boolean;
             readonly requires_invitation: boolean;
+            /** @description The beta is open to everyone but has no free place. */
+            readonly beta_full: boolean;
             readonly message: string;
         };
         /**
@@ -14660,6 +15223,48 @@ export interface components {
          * @enum {string}
          */
         TaskTypeEnum: "general" | "feature_testing" | "bug_reproduction" | "performance" | "compatibility" | "usability" | "custom";
+        /** @description The two confirmations and the version they are about. */
+        TermsAcceptRequest: {
+            /** @description The version the person was shown. */
+            version: string;
+            /** @description Accepts the terms and privacy policy. Must be true. */
+            accept_terms: boolean;
+            /** @description Confirms being 18 or over and in the United States. Must be true. */
+            confirm_adult_in_us: boolean;
+            /**
+             * Format: uuid
+             * @description The app the person is joining. An unknown one is left out of the record, not refused.
+             */
+            app?: string | null;
+        };
+        /** @description The two confirmations and the version they are about. */
+        TermsConfirmationRequest: {
+            /** @description The version the person was shown. */
+            version: string;
+            /** @description Accepts the terms and privacy policy. Must be true. */
+            accept_terms: boolean;
+            /** @description Confirms being 18 or over and in the United States. Must be true. */
+            confirm_adult_in_us: boolean;
+        };
+        TermsStatus: {
+            /** @description Null until the first version is published. */
+            current: components["schemas"]["TermsVersion"] | null;
+            /** @description Whether new licenses can be issued to this person. */
+            accepted: boolean;
+            /** @description Whether this person ever accepted any version. */
+            accepted_before: boolean;
+            /** @description Licenses that wait for this person to accept. */
+            held_licenses: number;
+        };
+        TermsVersion: {
+            readonly version: string;
+            /** Format: uri */
+            readonly terms_url: string;
+            /** Format: uri */
+            readonly privacy_url: string;
+            /** Format: date-time */
+            readonly published_at: string;
+        };
         Testimonial: {
             /** Format: uuid */
             readonly id: string;
@@ -14872,9 +15477,10 @@ export interface components {
         /**
          * @description * `private` - Private
          *     * `invitation` - Invitation
+         *     * `open` - Open
          * @enum {string}
          */
-        VisibilityEnum: "private" | "invitation";
+        VisibilityEnum: "private" | "invitation" | "open";
     };
     responses: never;
     parameters: never;
@@ -15022,6 +15628,13 @@ export interface operations {
             };
             /** @description Unknown application. */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `terms.version` is not the current version. */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -17681,6 +18294,13 @@ export interface operations {
                     "application/json": components["schemas"]["LicenseKey"];
                 };
             };
+            /** @description The current terms aren't accepted (`terms_required`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
             /** @description No claimable license for this key */
             404: {
                 headers: {
@@ -17715,6 +18335,13 @@ export interface operations {
             };
             /** @description Free trials are not offered for this application */
             400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The current terms aren't accepted (`terms_required`) */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -20569,6 +21196,171 @@ export interface operations {
             };
         };
     };
+    v1_apps_portal_test_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                app_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortalTest"];
+                };
+            };
+            /** @description Only the app's administrators can test it */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown application */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    v1_apps_portal_test_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                app_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PortalTestStartRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PortalTestStartRequest"];
+                "multipart/form-data": components["schemas"]["PortalTestStartRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortalTestStarted"];
+                };
+            };
+            /** @description Only the app's administrators can test it */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown application */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The test keys are missing, or there is no payment to refund */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Stripe refused */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    v1_apps_portal_test_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                app_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Removed */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Only the app's administrators can test it */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown application */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    v1_apps_portal_test_leave_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                app_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PortalTestLeaveRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PortalTestLeaveRequest"];
+                "multipart/form-data": components["schemas"]["PortalTestLeaveRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortalTest"];
+                };
+            };
+            /** @description Only the app's administrators can test it */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown application */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     v1_payments_checkout_create: {
         parameters: {
             query?: never;
@@ -20591,6 +21383,20 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["CheckoutSessionResponse"];
                 };
+            };
+            /** @description The current terms aren't accepted (`terms_required`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The caller can't buy a license for this app. `code` says why */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -31909,6 +32715,334 @@ export interface operations {
             };
         };
     };
+    v1_portal_licenses_list: {
+        parameters: {
+            query?: {
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedPortalLicenseList"];
+                };
+            };
+            /** @description Not signed in to this app's portal */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    v1_portal_downloads_list: {
+        parameters: {
+            query?: {
+                /** @description Keep only the newest build for each track, component, platform and architecture. */
+                latest?: boolean;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedPortalDownloadList"];
+                };
+            };
+            /** @description Not signed in to this app's portal */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    v1_portal_payments_list: {
+        parameters: {
+            query?: {
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedPortalPaymentList"];
+                };
+            };
+            /** @description Not signed in to this app's portal */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    v1_portal_beta_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortalBeta"];
+                };
+            };
+            /** @description Not signed in to this app's portal */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    v1_portal_beta_join_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortalBeta"];
+                };
+            };
+            /** @description Not signed in to this app's portal */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The address isn't verified (`email_not_verified`), the terms aren't accepted (`terms_required`), or an administrator removed the caller */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The beta is full, closed or paused */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    v1_portal_products_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortalShop"];
+                };
+            };
+            /** @description Not signed in to this app's portal */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    v1_portal_checkout_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PortalCheckoutStartRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PortalCheckoutStartRequest"];
+                "multipart/form-data": components["schemas"]["PortalCheckoutStartRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortalCheckoutStarted"];
+                };
+            };
+            /** @description `return_url` isn't on one of the app's sites */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in to this app's portal */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The current terms aren't accepted (`terms_required`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The caller can't buy a license. `code` says why */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Stripe couldn't open the page */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    v1_portal_checkout_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                checkout_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortalCheckout"];
+                };
+            };
+            /** @description Not signed in to this app's portal */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not the caller's */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    v1_portal_terms_accept_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TermsConfirmationRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["TermsConfirmationRequest"];
+                "multipart/form-data": components["schemas"]["TermsConfirmationRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TermsStatus"];
+                };
+            };
+            /** @description A confirmation is missing */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in to this app's portal */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `version` is not the current version */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     v1_portal_sign_out_create: {
         parameters: {
             query?: never;
@@ -31927,6 +33061,83 @@ export interface operations {
             };
             /** @description Not signed in to this app's portal */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    v1_public_terms_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicTerms"];
+                };
+            };
+        };
+    };
+    v1_terms_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TermsStatus"];
+                };
+            };
+        };
+    };
+    v1_terms_accept_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TermsAcceptRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["TermsAcceptRequest"];
+                "multipart/form-data": components["schemas"]["TermsAcceptRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TermsStatus"];
+                };
+            };
+            /** @description A confirmation is missing */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `version` is not the current version */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

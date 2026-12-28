@@ -59,7 +59,7 @@ def test_public_testimonials_omit_credentials() -> None:
     assert calls[0].url.path == "/api/v1/public/discover/testimonials/"
     assert calls[0].url.params["app"] == APP_ID
     assert "authorization" not in calls[0].headers
-    assert calls[0].headers["user-agent"] == "lokstep-sdk-python/1.2.1"
+    assert calls[0].headers["user-agent"] == "lokstep-sdk-python/1.3.0"
 
 
 def test_public_apps_search() -> None:
@@ -135,6 +135,7 @@ def test_start_trial_posts_the_configured_app() -> None:
         "key": "k",
         "app": APP_ID,
         "is_unclaimed": False,
+        "terms_pending": False,
         "created_at": "2026-01-01T00:00:00Z",
         "activations": [],
     }
@@ -164,6 +165,7 @@ def test_claim_posts_the_key() -> None:
         "key": "abc",
         "app": APP_ID,
         "is_unclaimed": False,
+        "terms_pending": False,
         "created_at": "2026-01-01T00:00:00Z",
         "activations": [],
     }
@@ -375,6 +377,7 @@ def test_registration_status_reads_the_configured_app_without_credentials() -> N
         "mode": "beta",
         "accepting_registration": False,
         "requires_invitation": True,
+        "beta_full": False,
         "message": "Invite only.",
     }
     client, calls = _recording_client(body, 200, api_key="lk_prefix.secret")

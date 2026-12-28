@@ -69,7 +69,7 @@ class LokSTEPTest {
       RecordedRequest request = server.takeRequest();
       assertNull(request.getHeader("Authorization"));
       assertTrue(request.getPath().contains("app=" + APP_ID));
-      assertEquals("lokstep-sdk-java/1.2.1", request.getHeader("User-Agent"));
+      assertEquals("lokstep-sdk-java/1.3.0", request.getHeader("User-Agent"));
     }
   }
 
@@ -206,7 +206,7 @@ class LokSTEPTest {
       "{\"key\":\"k\",\"app\":\""
           + APP_ID
           + "\",\"is_unclaimed\":false,"
-          + "\"created_at\":\"2026-01-01T00:00:00Z\",\"activations\":[]}";
+          + "\"created_at\":\"2026-01-01T00:00:00Z\",\"terms_pending\":false,\"activations\":[]}";
 
   @Test
   void publicDownloadsRequestLatestBuildsWithoutCredentials() throws Exception {
@@ -305,7 +305,7 @@ class LokSTEPTest {
               "{\"app\":\""
                   + APP_ID
                   + "\",\"mode\":\"beta\",\"accepting_registration\":false,"
-                  + "\"requires_invitation\":true,\"message\":\"Invite only.\"}"));
+                  + "\"requires_invitation\":true,\"beta_full\":false,\"message\":\"Invite only.\"}"));
       server.start();
       try (LokSTEP lokstep =
           client(server, LokSTEPConfig.builder(APP_ID).apiKey("lk_prefix.secret"))) {

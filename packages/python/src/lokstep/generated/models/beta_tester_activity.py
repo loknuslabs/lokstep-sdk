@@ -23,6 +23,7 @@ class BetaTesterActivity:
         tester (UUID):
         program_tester (None | UUID):
         activity_type (ActivityTypeEnum): * `invitation_accepted` - Invitation accepted
+            * `joined` - Joined an open beta
             * `program_accessed` - Program accessed
             * `build_downloaded` - Build downloaded
             * `task_started` - Task started

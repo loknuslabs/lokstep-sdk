@@ -54,6 +54,10 @@ def _parse_response(
         response_404 = cast(Any, None)
         return response_404
 
+    if response.status_code == 409:
+        response_409 = cast(Any, None)
+        return response_409
+
     if client.raise_on_unexpected_status:
         raise errors.UnexpectedStatus(response.status_code, response.content)
     else:
@@ -84,15 +88,22 @@ def sync_detailed(
     application. A private application returns 403 with code `registration_closed`. A beta application
     only registers callers who also send the `invitation_token` from their invitation email; everyone
     else receives the same 202 as a successful registration and nothing is created. Omitting `app` is
-    the unchanged platform signup.
+    the unchanged platform signup. Send `terms` when the person accepted the current terms on the form.
+    It is recorded together with the account, and only when an account is created.
 
     Args:
-        body (RegisterUserRequest): Registration payload. ``app`` and ``invitation_token`` only
-            feed the registration gate and are never stored.
-        body (RegisterUserRequest): Registration payload. ``app`` and ``invitation_token`` only
-            feed the registration gate and are never stored.
-        body (RegisterUserRequest): Registration payload. ``app`` and ``invitation_token`` only
-            feed the registration gate and are never stored.
+        body (RegisterUserRequest): Registration payload. ``app`` and ``invitation_token`` feed
+            the registration gate; ``terms`` is recorded apart.
+
+            None of the three is stored on the account.
+        body (RegisterUserRequest): Registration payload. ``app`` and ``invitation_token`` feed
+            the registration gate; ``terms`` is recorded apart.
+
+            None of the three is stored on the account.
+        body (RegisterUserRequest): Registration payload. ``app`` and ``invitation_token`` feed
+            the registration gate; ``terms`` is recorded apart.
+
+            None of the three is stored on the account.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -126,15 +137,22 @@ def sync(
     application. A private application returns 403 with code `registration_closed`. A beta application
     only registers callers who also send the `invitation_token` from their invitation email; everyone
     else receives the same 202 as a successful registration and nothing is created. Omitting `app` is
-    the unchanged platform signup.
+    the unchanged platform signup. Send `terms` when the person accepted the current terms on the form.
+    It is recorded together with the account, and only when an account is created.
 
     Args:
-        body (RegisterUserRequest): Registration payload. ``app`` and ``invitation_token`` only
-            feed the registration gate and are never stored.
-        body (RegisterUserRequest): Registration payload. ``app`` and ``invitation_token`` only
-            feed the registration gate and are never stored.
-        body (RegisterUserRequest): Registration payload. ``app`` and ``invitation_token`` only
-            feed the registration gate and are never stored.
+        body (RegisterUserRequest): Registration payload. ``app`` and ``invitation_token`` feed
+            the registration gate; ``terms`` is recorded apart.
+
+            None of the three is stored on the account.
+        body (RegisterUserRequest): Registration payload. ``app`` and ``invitation_token`` feed
+            the registration gate; ``terms`` is recorded apart.
+
+            None of the three is stored on the account.
+        body (RegisterUserRequest): Registration payload. ``app`` and ``invitation_token`` feed
+            the registration gate; ``terms`` is recorded apart.
+
+            None of the three is stored on the account.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -163,15 +181,22 @@ async def asyncio_detailed(
     application. A private application returns 403 with code `registration_closed`. A beta application
     only registers callers who also send the `invitation_token` from their invitation email; everyone
     else receives the same 202 as a successful registration and nothing is created. Omitting `app` is
-    the unchanged platform signup.
+    the unchanged platform signup. Send `terms` when the person accepted the current terms on the form.
+    It is recorded together with the account, and only when an account is created.
 
     Args:
-        body (RegisterUserRequest): Registration payload. ``app`` and ``invitation_token`` only
-            feed the registration gate and are never stored.
-        body (RegisterUserRequest): Registration payload. ``app`` and ``invitation_token`` only
-            feed the registration gate and are never stored.
-        body (RegisterUserRequest): Registration payload. ``app`` and ``invitation_token`` only
-            feed the registration gate and are never stored.
+        body (RegisterUserRequest): Registration payload. ``app`` and ``invitation_token`` feed
+            the registration gate; ``terms`` is recorded apart.
+
+            None of the three is stored on the account.
+        body (RegisterUserRequest): Registration payload. ``app`` and ``invitation_token`` feed
+            the registration gate; ``terms`` is recorded apart.
+
+            None of the three is stored on the account.
+        body (RegisterUserRequest): Registration payload. ``app`` and ``invitation_token`` feed
+            the registration gate; ``terms`` is recorded apart.
+
+            None of the three is stored on the account.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -203,15 +228,22 @@ async def asyncio(
     application. A private application returns 403 with code `registration_closed`. A beta application
     only registers callers who also send the `invitation_token` from their invitation email; everyone
     else receives the same 202 as a successful registration and nothing is created. Omitting `app` is
-    the unchanged platform signup.
+    the unchanged platform signup. Send `terms` when the person accepted the current terms on the form.
+    It is recorded together with the account, and only when an account is created.
 
     Args:
-        body (RegisterUserRequest): Registration payload. ``app`` and ``invitation_token`` only
-            feed the registration gate and are never stored.
-        body (RegisterUserRequest): Registration payload. ``app`` and ``invitation_token`` only
-            feed the registration gate and are never stored.
-        body (RegisterUserRequest): Registration payload. ``app`` and ``invitation_token`` only
-            feed the registration gate and are never stored.
+        body (RegisterUserRequest): Registration payload. ``app`` and ``invitation_token`` feed
+            the registration gate; ``terms`` is recorded apart.
+
+            None of the three is stored on the account.
+        body (RegisterUserRequest): Registration payload. ``app`` and ``invitation_token`` feed
+            the registration gate; ``terms`` is recorded apart.
+
+            None of the three is stored on the account.
+        body (RegisterUserRequest): Registration payload. ``app`` and ``invitation_token`` feed
+            the registration gate; ``terms`` is recorded apart.
+
+            None of the three is stored on the account.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.

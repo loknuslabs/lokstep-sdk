@@ -1,9 +1,10 @@
 from typing import Literal
 
-VisibilityEnum = Literal["invitation", "private"]
+VisibilityEnum = Literal["invitation", "open", "private"]
 
 VISIBILITY_ENUM_VALUES: set[VisibilityEnum] = {
     "invitation",
+    "open",
     "private",
 }
 

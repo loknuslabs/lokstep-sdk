@@ -56,13 +56,18 @@ await account.signIn({ returnTo: "/account/licenses" });
 const { returnTo } = await account.finishSignIn();
 
 // Anywhere, once signed in:
-const customer = await account.me(); // email, first_name, last_name, email_verified, app
+const customer = await account.me(); // email, first_name, last_name, email_verified, app, terms
+const { results } = await account.licenses(); // this customer's own, for your app only
 await account.signOut();
 ```
 
 - `callbackUrl` must be exactly the address registered for your app in LokSTEP. The page must use `https`, or `localhost` while you develop.
 - `finishSignIn()` takes the one-time code out of the address bar. After any error from it, let the person sign in again. The code is `sign_in_failed` when LokSTEP refused the sign-in.
 - `me()` renews an expired sign-in for you. If it throws code `signed_out`, the sign-in has ended: show "Sign in". After any other error from it the person is still signed in.
+- `licenses()`, `downloads()` and `payments()` return one page: `count` and `results`, 20 at a time. Pass `page` and `pageSize` for others, and `latest: true` to `downloads()` for the newest build of each kind.
+- While `me()` says `terms.accepted` is false, show `terms.current` and send both confirmations with `acceptTerms()`. Until then the customer can't join the beta or buy.
+- `beta()` and `joinBeta()` cover an open beta.
+- `products()` says what your app sells and whether this customer can buy it. `startCheckout({ returnUrl })` gives you the payment page's address. The customer comes back to `returnUrl` with `checkout=<id>`. Ask `checkout(id)` how it ended, and don't trust the address: it stays `open` until the payment is confirmed.
 - `isSignedIn()` only looks at this tab, without a request.
 - `signOut()` ends this app's sign-in, not the person's LokSTEP sign-in. It forgets the sign-in here at once, and throws if LokSTEP couldn't be told.
 - The sign-in is kept in `sessionStorage`, so it ends with the tab. Pass `storage` to keep it elsewhere, but don't share one between tabs.
