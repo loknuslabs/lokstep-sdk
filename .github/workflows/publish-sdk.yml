@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       sdk:
-        description: SDK to publish. "all" publishes the TypeScript, Python, and Java SDKs and the Python runtime.
+        description: SDK to publish. "all" publishes the TypeScript, Python, and Java SDKs, the Python runtime, and the customer portal.
         type: choice
         options:
           - all
@@ -12,6 +12,7 @@ on:
           - python
           - java
           - runtime
+          - portal
         required: true
 
 # Two publishes of the same version must never overlap.
@@ -48,7 +49,7 @@ jobs:
           git fetch --force --tags origin
           python scripts/check_versions.py --sdk "$SDK" --require-untagged
           if [ "$SDK" = "all" ]; then
-            echo 'sdks=["typescript","python","java","runtime"]' >> "$GITHUB_OUTPUT"
+            echo 'sdks=["typescript","python","java","runtime","portal"]' >> "$GITHUB_OUTPUT"
           else
             echo "sdks=[\"${SDK}\"]" >> "$GITHUB_OUTPUT"
           fi
@@ -70,11 +71,11 @@ jobs:
           python-version: "3.11"
 
       - uses: actions/setup-node@v7
-        if: matrix.sdk == 'typescript'
+        if: matrix.sdk == 'typescript' || matrix.sdk == 'portal'
         with:
           node-version: "24"
           cache: yarn
-          cache-dependency-path: packages/javascript/yarn.lock
+          cache-dependency-path: packages/${{ matrix.sdk == 'portal' && 'portal' || 'javascript' }}/yarn.lock
 
       - uses: actions/setup-java@v6
         if: matrix.sdk == 'java'
@@ -96,6 +97,16 @@ jobs:
           yarn build
           yarn check:dist
           yarn check:types
+
+      - name: Test and build the customer portal
+        if: matrix.sdk == 'portal'
+        working-directory: packages/portal
+        run: |
+          yarn install --frozen-lockfile
+          yarn lint
+          yarn typecheck
+          yarn test
+          yarn build
 
       - name: Test and build the Python SDK
         if: matrix.sdk == 'python'
@@ -160,11 +171,11 @@ jobs:
       # No registry-url: it makes setup-node write an .npmrc with ${NODE_AUTH_TOKEN}, and Yarn 1
       # refuses to start when that variable is unset. Trusted publishing needs no token.
       - uses: actions/setup-node@v7
-        if: matrix.sdk == 'typescript'
+        if: matrix.sdk == 'typescript' || matrix.sdk == 'portal'
         with:
           node-version: "24"
           cache: yarn
-          cache-dependency-path: packages/javascript/yarn.lock
+          cache-dependency-path: packages/${{ matrix.sdk == 'portal' && 'portal' || 'javascript' }}/yarn.lock
 
       - uses: actions/setup-java@v6
         if: matrix.sdk == 'java'
@@ -186,6 +197,14 @@ jobs:
           yarn build
           yarn check:dist
           yarn check:types
+          npm publish
+
+      - name: Build and publish the customer portal to npm
+        if: matrix.sdk == 'portal'
+        working-directory: packages/portal
+        run: |
+          yarn install --frozen-lockfile
+          yarn build
           npm publish
 
       - name: Build the Python SDK

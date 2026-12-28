@@ -10,6 +10,7 @@ The backend OpenAPI document is the only source of endpoint, model, and enum def
 | Python | `loknuslabs-lokstep-sdk` | PyPI, GitHub Packages |
 | Java | `io.loknuslabs:lokstep-sdk-java` | GitHub Packages |
 | Python runtime | `loknuslabs-lokstep-runtime` | PyPI, GitHub Packages |
+| Customer portal (React) | `@loknuslabs/lokstep-portal` | npm |
 
 Java 17, Python 3.11, and Node.js 20 are the minimum supported runtimes. The Java SDK does not depend on Spring. The Python SDK does not depend on Django. The TypeScript SDK does not depend on React.
 
@@ -29,6 +30,8 @@ Python and Java expose the same options and the same modules: `public`, `registr
 ### Customer portal
 
 The TypeScript SDK can sign customers in to your app's own site through LokSTEP's shared sign-in page: see [packages/javascript](packages/javascript/README.md#customer-portal). It works in the browser, so Python and Java only have the generated operations.
+
+On a React site with MUI, [packages/portal](packages/portal/README.md) has the pages ready-made, in your site's own theme.
 
 ### Registration gating
 

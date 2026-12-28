@@ -30,6 +30,26 @@ updates:
         patterns:
           - "*"
 
+  - package-ecosystem: npm
+    directory: /packages/portal
+    schedule:
+      interval: weekly
+    ignore:
+      # Same reason as in /packages/javascript.
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
+      # The tests run on the oldest major version the package supports.
+      - dependency-name: "react-router"
+        update-types: ["version-update:semver-major"]
+    open-pull-requests-limit: 5
+    labels:
+      - dependencies
+      - javascript
+    groups:
+      dependencies:
+        patterns:
+          - "*"
+
   - package-ecosystem: pip
     directory: /packages/python
     schedule:

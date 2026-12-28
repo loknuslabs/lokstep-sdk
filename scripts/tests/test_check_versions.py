@@ -17,7 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import check_versions  # noqa: E402
 
-VERSIONS = {"typescript": "1.2.0", "python": "2.0.1", "java": "3.1.4", "runtime": "0.9.0"}
+VERSIONS = {"typescript": "1.2.0", "python": "2.0.1", "java": "3.1.4", "runtime": "0.9.0", "portal": "0.4.0"}
 
 POM = """<project xmlns="http://maven.apache.org/POM/4.0.0">
   {parent}
@@ -63,6 +63,7 @@ class CheckVersionsTest(unittest.TestCase):
     def write_tree(self, versions: dict[str, str], java_api_dependency: str | None = None) -> None:
         java = versions["java"]
         self.write("packages/javascript/package.json", json.dumps({"version": versions["typescript"]}))
+        self.write("packages/portal/package.json", json.dumps({"version": versions["portal"]}))
         self.write("packages/python/pyproject.toml", f'[project]\nversion = "{versions["python"]}"\n')
         self.write("packages/python-runtime/pyproject.toml", f'[project]\nversion = "{versions["runtime"]}"\n')
         self.write(
@@ -103,9 +104,16 @@ class CheckVersionsTest(unittest.TestCase):
         self.assertIn("python 2.0.1 tag python-v2.0.1", out)
         self.assertIn("java 3.1.4 tag java-v3.1.4", out)
         self.assertIn("runtime 0.9.0 tag runtime-v0.9.0", out)
+        self.assertIn("portal 0.4.0 tag portal-v0.4.0", out)
 
     def test_a_tagged_version_fails_and_names_the_sdk(self) -> None:
-        for sdk, tag in (("typescript", "js-v1.2.0"), ("java", "java-v3.1.4"), ("runtime", "runtime-v0.9.0")):
+        tags = (
+            ("typescript", "js-v1.2.0"),
+            ("java", "java-v3.1.4"),
+            ("runtime", "runtime-v0.9.0"),
+            ("portal", "portal-v0.4.0"),
+        )
+        for sdk, tag in tags:
             with self.subTest(sdk=sdk):
                 git(self.root, "tag", tag)
                 error, _ = self.run_check("--require-untagged")
