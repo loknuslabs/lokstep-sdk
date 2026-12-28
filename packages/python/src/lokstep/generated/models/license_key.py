@@ -25,6 +25,7 @@ class LicenseKey:
         key (str):
         app (UUID):
         is_unclaimed (bool):
+        terms_pending (bool):
         created_at (datetime.datetime):
         activations (list[LicenseActivation]):
         user (int | None | Unset):
@@ -44,6 +45,7 @@ class LicenseKey:
     key: str
     app: UUID
     is_unclaimed: bool
+    terms_pending: bool
     created_at: datetime.datetime
     activations: list[LicenseActivation]
     user: int | None | Unset = UNSET
@@ -62,6 +64,8 @@ class LicenseKey:
         app = str(self.app)
 
         is_unclaimed = self.is_unclaimed
+
+        terms_pending = self.terms_pending
 
         created_at = self.created_at.isoformat()
 
@@ -115,6 +119,7 @@ class LicenseKey:
                 "key": key,
                 "app": app,
                 "is_unclaimed": is_unclaimed,
+                "terms_pending": terms_pending,
                 "created_at": created_at,
                 "activations": activations,
             }
@@ -148,6 +153,8 @@ class LicenseKey:
         app = UUID(d.pop("app"))
 
         is_unclaimed = d.pop("is_unclaimed")
+
+        terms_pending = d.pop("terms_pending")
 
         created_at = datetime.datetime.fromisoformat(d.pop("created_at"))
 
@@ -227,6 +234,7 @@ class LicenseKey:
             key=key,
             app=app,
             is_unclaimed=is_unclaimed,
+            terms_pending=terms_pending,
             created_at=created_at,
             activations=activations,
             user=user,

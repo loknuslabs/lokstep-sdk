@@ -100,6 +100,7 @@ from .build_status_enum import BuildStatusEnum
 from .build_version_compatibility import BuildVersionCompatibility
 from .build_version_compatibility_request import BuildVersionCompatibilityRequest
 from .build_version_compatibility_response import BuildVersionCompatibilityResponse
+from .cannot_buy_reason_enum import CannotBuyReasonEnum
 from .category_enum import CategoryEnum
 from .channel_enum import ChannelEnum
 from .channel_type_enum import ChannelTypeEnum
@@ -305,6 +306,9 @@ from .paginated_payment_product_list import PaginatedPaymentProductList
 from .paginated_payment_subscription_list import PaginatedPaymentSubscriptionList
 from .paginated_policy_node_list import PaginatedPolicyNodeList
 from .paginated_policy_revision_list import PaginatedPolicyRevisionList
+from .paginated_portal_download_list import PaginatedPortalDownloadList
+from .paginated_portal_license_list import PaginatedPortalLicenseList
+from .paginated_portal_payment_list import PaginatedPortalPaymentList
 from .paginated_public_app_list import PaginatedPublicAppList
 from .paginated_public_build_download_list import PaginatedPublicBuildDownloadList
 from .paginated_refund_list import PaginatedRefundList
@@ -407,9 +411,31 @@ from .policy_revision import PolicyRevision
 from .policy_settings_request import PolicySettingsRequest
 from .portal_authorize_request import PortalAuthorizeRequest
 from .portal_authorize_response import PortalAuthorizeResponse
+from .portal_beta import PortalBeta
+from .portal_beta_status_enum import PortalBetaStatusEnum
+from .portal_channel_usage import PortalChannelUsage
+from .portal_checkout import PortalCheckout
+from .portal_checkout_start_request import PortalCheckoutStartRequest
+from .portal_checkout_started import PortalCheckoutStarted
+from .portal_checkout_status_enum import PortalCheckoutStatusEnum
 from .portal_client import PortalClient
+from .portal_download import PortalDownload
+from .portal_license import PortalLicense
+from .portal_license_status_enum import PortalLicenseStatusEnum
+from .portal_machine import PortalMachine
 from .portal_me import PortalMe
 from .portal_me_app import PortalMeApp
+from .portal_payment import PortalPayment
+from .portal_product import PortalProduct
+from .portal_shop import PortalShop
+from .portal_test import PortalTest
+from .portal_test_case import PortalTestCase
+from .portal_test_leave_case_enum import PortalTestLeaveCaseEnum
+from .portal_test_leave_request import PortalTestLeaveRequest
+from .portal_test_result_enum import PortalTestResultEnum
+from .portal_test_start_request import PortalTestStartRequest
+from .portal_test_started import PortalTestStarted
+from .portal_test_step_enum import PortalTestStepEnum
 from .portal_token_request import PortalTokenRequest
 from .portal_token_response import PortalTokenResponse
 from .pre_2fa_login_response import Pre2FALoginResponse
@@ -431,6 +457,7 @@ from .public_newsletter_message import PublicNewsletterMessage
 from .public_newsletter_subscribe_request import PublicNewsletterSubscribeRequest
 from .public_newsletter_token_request import PublicNewsletterTokenRequest
 from .public_organization import PublicOrganization
+from .public_terms import PublicTerms
 from .rating_enum import RatingEnum
 from .refund import Refund
 from .refund_request import RefundRequest
@@ -503,6 +530,10 @@ from .support_ticket_list import SupportTicketList
 from .support_ticket_request import SupportTicketRequest
 from .sync_direction_enum import SyncDirectionEnum
 from .task_type_enum import TaskTypeEnum
+from .terms_accept_request import TermsAcceptRequest
+from .terms_confirmation_request import TermsConfirmationRequest
+from .terms_status import TermsStatus
+from .terms_version import TermsVersion
 from .testimonial import Testimonial
 from .testimonial_list import TestimonialList
 from .testimonial_request import TestimonialRequest
@@ -630,6 +661,7 @@ __all__ = (
     "BuildVersionCompatibility",
     "BuildVersionCompatibilityRequest",
     "BuildVersionCompatibilityResponse",
+    "CannotBuyReasonEnum",
     "CategoryEnum",
     "ChannelEnum",
     "ChannelTypeEnum",
@@ -833,6 +865,9 @@ __all__ = (
     "PaginatedPaymentSubscriptionList",
     "PaginatedPolicyNodeList",
     "PaginatedPolicyRevisionList",
+    "PaginatedPortalDownloadList",
+    "PaginatedPortalLicenseList",
+    "PaginatedPortalPaymentList",
     "PaginatedPublicAppList",
     "PaginatedPublicBuildDownloadList",
     "PaginatedRefundList",
@@ -923,9 +958,31 @@ __all__ = (
     "PolicySettingsRequest",
     "PortalAuthorizeRequest",
     "PortalAuthorizeResponse",
+    "PortalBeta",
+    "PortalBetaStatusEnum",
+    "PortalChannelUsage",
+    "PortalCheckout",
+    "PortalCheckoutStarted",
+    "PortalCheckoutStartRequest",
+    "PortalCheckoutStatusEnum",
     "PortalClient",
+    "PortalDownload",
+    "PortalLicense",
+    "PortalLicenseStatusEnum",
+    "PortalMachine",
     "PortalMe",
     "PortalMeApp",
+    "PortalPayment",
+    "PortalProduct",
+    "PortalShop",
+    "PortalTest",
+    "PortalTestCase",
+    "PortalTestLeaveCaseEnum",
+    "PortalTestLeaveRequest",
+    "PortalTestResultEnum",
+    "PortalTestStarted",
+    "PortalTestStartRequest",
+    "PortalTestStepEnum",
     "PortalTokenRequest",
     "PortalTokenResponse",
     "Pre2FALoginResponse",
@@ -947,6 +1004,7 @@ __all__ = (
     "PublicNewsletterSubscribeRequest",
     "PublicNewsletterTokenRequest",
     "PublicOrganization",
+    "PublicTerms",
     "RatingEnum",
     "Refund",
     "RefundRequest",
@@ -1019,6 +1077,10 @@ __all__ = (
     "SupportTicketRequest",
     "SyncDirectionEnum",
     "TaskTypeEnum",
+    "TermsAcceptRequest",
+    "TermsConfirmationRequest",
+    "TermsStatus",
+    "TermsVersion",
     "Testimonial",
     "TestimonialList",
     "TestimonialRequest",

@@ -59,6 +59,7 @@ interface Call {
   authorization: string | null;
   contentType: string | null;
   form: Record<string, string>;
+  body: string;
 }
 
 type Answer = (call: Call) => Response | Promise<Response>;
@@ -69,12 +70,14 @@ let answer: Answer;
 
 const fetchImpl: typeof fetch = async (input, init) => {
   const request = new Request(input, init);
+  const body = await request.text();
   const call = {
     url: request.url,
     method: request.method,
     authorization: request.headers.get("authorization"),
     contentType: request.headers.get("content-type"),
-    form: fields(new URLSearchParams(await request.text())),
+    form: fields(new URLSearchParams(body)),
+    body,
   };
   calls.push(call);
   return answer(call);
@@ -540,5 +543,70 @@ describe("portal: where the sign-in is kept", () => {
       storage: { getItem: blocked, setItem: blocked, removeItem: blocked },
     });
     expect(account.isSignedIn()).toBe(false);
+  });
+});
+
+describe("portal: what the customer sees and does", () => {
+  const page = { count: 1, next: null, previous: null, results: [{ is_test: false }] };
+
+  it.each([
+    ["licenses", "licenses/?page=2&page_size=5"],
+    ["payments", "payments/?page=2&page_size=5"],
+    ["downloads", "downloads/?page=2&page_size=5"],
+  ] as const)("reads a page of %s", async (list, path) => {
+    const account = await signedIn();
+    answer = () => json(page);
+    expect(await account[list]({ page: 2, pageSize: 5 })).toEqual(page);
+    expect(calls).toEqual([
+      expect.objectContaining({ url: `${API}/api/v1/portal/${path}`, method: "GET", authorization: "Bearer access-1" }),
+    ]);
+  });
+
+  it("sends no query when nothing is asked for, and can ask for the newest builds only", async () => {
+    const account = await signedIn();
+    answer = () => json(page);
+    await account.downloads();
+    await account.downloads({ latest: true });
+    expect(calls.map((call) => call.url)).toEqual([
+      `${API}/api/v1/portal/downloads/`,
+      `${API}/api/v1/portal/downloads/?latest=true`,
+    ]);
+  });
+
+  it.each([
+    ["beta", "GET", "beta/"],
+    ["joinBeta", "POST", "beta/join/"],
+    ["products", "GET", "products/"],
+  ] as const)("calls the right address for %s", async (name, method, path) => {
+    const account = await signedIn();
+    answer = () => json({ ok: true });
+    expect(await account[name]()).toEqual({ ok: true });
+    expect(calls).toEqual([expect.objectContaining({ url: `${API}/api/v1/portal/${path}`, method })]);
+  });
+
+  it("starts a purchase and asks how it ended", async () => {
+    const account = await signedIn();
+    answer = () => json({ id: "co-1", checkout_url: "https://pay.example.com/1" }, 201);
+    const started = await account.startCheckout({ returnUrl: "https://app.example.com/account/payments" });
+    expect(started.checkout_url).toBe("https://pay.example.com/1");
+    expect(JSON.parse(calls[0].body)).toEqual({ return_url: "https://app.example.com/account/payments" });
+    answer = () => json({ id: "co-1", status: "paid" });
+    expect((await account.checkout("../me")).status).toBe("paid");
+    expect(calls[1].url).toBe(`${API}/api/v1/portal/checkout/..%2Fme/`);
+  });
+
+  it("sends both confirmations with the version that was shown", async () => {
+    const account = await signedIn();
+    answer = () => json({ accepted: true });
+    await account.acceptTerms({ version: "1.0", acceptTerms: true, confirmAdultInUs: true });
+    expect(calls[0].url).toBe(`${API}/api/v1/portal/terms/accept/`);
+    expect(JSON.parse(calls[0].body)).toEqual({ version: "1.0", accept_terms: true, confirm_adult_in_us: true });
+  });
+
+  it("passes on why something was refused", async () => {
+    const account = await signedIn();
+    answer = () => json({ detail: "Verify your email address first.", code: "email_not_verified" }, 403);
+    await expect(account.joinBeta()).rejects.toMatchObject({ status: 403, code: "email_not_verified" });
+    expect(account.isSignedIn()).toBe(true);
   });
 });

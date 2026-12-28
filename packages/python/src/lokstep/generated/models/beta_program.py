@@ -37,15 +37,15 @@ class BetaProgram:
         objectives (str | Unset):
         visibility (VisibilityEnum | Unset): * `private` - Private
             * `invitation` - Invitation
+            * `open` - Open
         start_date (datetime.datetime | None | Unset):
         end_date (datetime.datetime | None | Unset):
-        max_testers (int | Unset):
+        max_testers (int | Unset): 0 means no limit.
         allow_feedback (bool | Unset):
         allow_bug_reports (bool | Unset):
         allow_task_submissions (bool | Unset):
         require_task_completion (bool | Unset):
-        issue_license_on_join (bool | Unset): Issue a beta license key to each tester who joins, so the program needs no
-            payment.
+        testers_pay (bool | Unset): People who join an open beta have to buy their license. Invited testers never pay.
         license_days (int | None | Unset):
         is_active (bool | Unset):
     """
@@ -69,7 +69,7 @@ class BetaProgram:
     allow_bug_reports: bool | Unset = UNSET
     allow_task_submissions: bool | Unset = UNSET
     require_task_completion: bool | Unset = UNSET
-    issue_license_on_join: bool | Unset = UNSET
+    testers_pay: bool | Unset = UNSET
     license_days: int | None | Unset = UNSET
     is_active: bool | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
@@ -132,7 +132,7 @@ class BetaProgram:
 
         require_task_completion = self.require_task_completion
 
-        issue_license_on_join = self.issue_license_on_join
+        testers_pay = self.testers_pay
 
         license_days: int | None | Unset
         if isinstance(self.license_days, Unset):
@@ -177,8 +177,8 @@ class BetaProgram:
             field_dict["allow_task_submissions"] = allow_task_submissions
         if require_task_completion is not UNSET:
             field_dict["require_task_completion"] = require_task_completion
-        if issue_license_on_join is not UNSET:
-            field_dict["issue_license_on_join"] = issue_license_on_join
+        if testers_pay is not UNSET:
+            field_dict["testers_pay"] = testers_pay
         if license_days is not UNSET:
             field_dict["license_days"] = license_days
         if is_active is not UNSET:
@@ -280,7 +280,7 @@ class BetaProgram:
 
         require_task_completion = d.pop("require_task_completion", UNSET)
 
-        issue_license_on_join = d.pop("issue_license_on_join", UNSET)
+        testers_pay = d.pop("testers_pay", UNSET)
 
         def _parse_license_days(data: object) -> int | None | Unset:
             if data is None:
@@ -313,7 +313,7 @@ class BetaProgram:
             allow_bug_reports=allow_bug_reports,
             allow_task_submissions=allow_task_submissions,
             require_task_completion=require_task_completion,
-            issue_license_on_join=issue_license_on_join,
+            testers_pay=testers_pay,
             license_days=license_days,
             is_active=is_active,
         )

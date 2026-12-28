@@ -1,8 +1,9 @@
 # Changelog
 
-## 1.2.1
+## 1.3.0
 
-- No changes. Version bumped after the 1.2.0 release, as the version check requires.
+- Regenerated from LokSTEP API 1.10.0, which adds the customer portal's lists, checkout, beta and terms.
+- Needs LokSTEP API 1.10.0 or newer, because licenses and the registration status have new required fields.
 
 ## 1.2.0
 

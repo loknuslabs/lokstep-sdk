@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "LokStep API",
-    "version": "1.7.1",
+    "version": "1.10.0",
     "contact": {
       "name": "Loknus Labs LLC",
       "email": "support@lokstep.net",
@@ -168,7 +168,7 @@
     "/api/v1/user/register/": {
       "post": {
         "operationId": "v1_user_register_create",
-        "description": "Register a user. Anonymous callers always receive 202 with the same message, whether or not the address already has an account; a confirmation (or notice) is sent by email. Staff creating an account on someone's behalf receive 201 with the created user. Pass `app` to register for a specific application. A private application returns 403 with code `registration_closed`. A beta application only registers callers who also send the `invitation_token` from their invitation email; everyone else receives the same 202 as a successful registration and nothing is created. Omitting `app` is the unchanged platform signup.",
+        "description": "Register a user. Anonymous callers always receive 202 with the same message, whether or not the address already has an account; a confirmation (or notice) is sent by email. Staff creating an account on someone's behalf receive 201 with the created user. Pass `app` to register for a specific application. A private application returns 403 with code `registration_closed`. A beta application only registers callers who also send the `invitation_token` from their invitation email; everyone else receives the same 202 as a successful registration and nothing is created. Omitting `app` is the unchanged platform signup. Send `terms` when the person accepted the current terms on the form. It is recorded together with the account, and only when an account is created.",
         "summary": "Register user",
         "tags": [
           "User"
@@ -226,6 +226,9 @@
           },
           "404": {
             "description": "Unknown application."
+          },
+          "409": {
+            "description": "`terms.version` is not the current version."
           }
         }
       }
@@ -4969,7 +4972,7 @@
     "/api/v1/licenses/claim/": {
       "post": {
         "operationId": "v1_licenses_claim_create",
-        "description": "Attach a license that was issued to your email address before you had an account. The key must be unclaimed and issued to the email address of the signed-in user.",
+        "description": "Attach a license to your account with its key. The key must be unclaimed, and issued either to your email address or to nobody in particular. You must have accepted the current terms.",
         "summary": "Claim a license key",
         "tags": [
           "License Key"
@@ -5004,6 +5007,9 @@
               }
             },
             "description": ""
+          },
+          "403": {
+            "description": "The current terms aren't accepted (`terms_required`)"
           },
           "404": {
             "description": "No claimable license for this key"
@@ -5052,6 +5058,9 @@
           },
           "400": {
             "description": "Free trials are not offered for this application"
+          },
+          "403": {
+            "description": "The current terms aren't accepted (`terms_required`)"
           },
           "409": {
             "description": "The user already has a license for this application"
@@ -6376,7 +6385,7 @@
     "/api/v1/admin/organizations/{organization_id}/apps/{app_id}/licenses/bulk/": {
       "post": {
         "operationId": "v1_admin_organizations_apps_licenses_bulk_create",
-        "description": "ADMIN ONLY: Issue several licenses without a payment for the selected application, either to a list of email addresses (`recipients`) or as unassigned keys (`count`). Addresses without an account receive an unclaimed key. At most `LICENSE_BULK_MAX` keys per request.",
+        "description": "ADMIN ONLY: Issue several licenses without a payment for the selected application, either to a list of email addresses (`recipients`) or as unassigned keys (`count`). Addresses that no account has verified receive an unclaimed key. At most `LICENSE_BULK_MAX` keys per request.",
         "summary": "Bulk issue license keys (admin only)",
         "parameters": [
           {
@@ -10324,6 +10333,196 @@
         }
       }
     },
+    "/api/v1/apps/{app_id}/portal-test/": {
+      "get": {
+        "operationId": "v1_apps_portal_test_retrieve",
+        "description": "The caller's own results. They are removed after 7 days.",
+        "summary": "Show your portal test",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "app_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "Portal test"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortalTest"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "description": "Only the app's administrators can test it"
+          },
+          "404": {
+            "description": "Unknown application"
+          }
+        }
+      },
+      "post": {
+        "operationId": "v1_apps_portal_test_create",
+        "description": "Opens a page in Stripe's test mode, in place of an earlier run of the same case. `refunded` refunds the successful test payment instead and has no page. Stripe comes back to `return_url` with `portal_test` set to the case. No real license, payment or beta place is touched.",
+        "summary": "Run one case of the portal test",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "app_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "Portal test"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PortalTestStartRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/PortalTestStartRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PortalTestStartRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortalTestStarted"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "description": "Only the app's administrators can test it"
+          },
+          "404": {
+            "description": "Unknown application"
+          },
+          "409": {
+            "description": "The test keys are missing, or there is no payment to refund"
+          },
+          "502": {
+            "description": "Stripe refused"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "v1_apps_portal_test_destroy",
+        "summary": "Clear your portal test",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "app_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "Portal test"
+        ],
+        "responses": {
+          "204": {
+            "description": "Removed"
+          },
+          "403": {
+            "description": "Only the app's administrators can test it"
+          },
+          "404": {
+            "description": "Unknown application"
+          }
+        }
+      }
+    },
+    "/api/v1/apps/{app_id}/portal-test/leave/": {
+      "post": {
+        "operationId": "v1_apps_portal_test_leave_create",
+        "description": "Closes the Stripe page of a canceled or declined case, so that Stripe reports how it ended.",
+        "summary": "Say that you came back from Stripe",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "app_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "Portal test"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PortalTestLeaveRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/PortalTestLeaveRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PortalTestLeaveRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortalTest"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "description": "Only the app's administrators can test it"
+          },
+          "404": {
+            "description": "Unknown application"
+          }
+        }
+      }
+    },
     "/api/v1/payments/checkout/": {
       "post": {
         "operationId": "v1_payments_checkout_create",
@@ -10362,6 +10561,12 @@
               }
             },
             "description": ""
+          },
+          "403": {
+            "description": "The current terms aren't accepted (`terms_required`)"
+          },
+          "409": {
+            "description": "The caller can't buy a license for this app. `code` says why"
           }
         }
       }
@@ -32563,7 +32768,7 @@
     "/api/v1/portal/me/": {
       "get": {
         "operationId": "v1_portal_me_retrieve",
-        "description": "The person behind the portal token and the app it was issued for.",
+        "description": "The person behind the portal token, the app it was issued for, and whether they accepted the current terms. While `terms.accepted` is false, new licenses can't be used and `terms.current` is what to show.",
         "summary": "Describe the signed-in customer",
         "tags": [
           "Portal"
@@ -32590,6 +32795,422 @@
         }
       }
     },
+    "/api/v1/portal/licenses/": {
+      "get": {
+        "operationId": "v1_portal_licenses_list",
+        "description": "The caller's own licenses, newest first, with their machines and how many each channel allows.",
+        "summary": "List your licenses for the app",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "A page number within the paginated result set.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "page_size",
+            "required": false,
+            "in": "query",
+            "description": "Number of results to return per page.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "tags": [
+          "Portal"
+        ],
+        "security": [
+          {
+            "portalToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedPortalLicenseList"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Not signed in to this app's portal"
+          }
+        }
+      }
+    },
+    "/api/v1/portal/downloads/": {
+      "get": {
+        "operationId": "v1_portal_downloads_list",
+        "description": "Newest first. Stable builds are open to everyone when the app is publicly listed, and otherwise to people with a license or a role on the app. Other tracks need an active license or a role that includes them.",
+        "summary": "List the app's builds you can download",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "latest",
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "Keep only the newest build for each track, component, platform and architecture."
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "A page number within the paginated result set.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "page_size",
+            "required": false,
+            "in": "query",
+            "description": "Number of results to return per page.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "tags": [
+          "Portal"
+        ],
+        "security": [
+          {
+            "portalToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedPortalDownloadList"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Not signed in to this app's portal"
+          }
+        }
+      }
+    },
+    "/api/v1/portal/payments/": {
+      "get": {
+        "operationId": "v1_portal_payments_list",
+        "description": "The caller's own completed and refunded payments, newest first.",
+        "summary": "List your payments for the app",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "A page number within the paginated result set.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "page_size",
+            "required": false,
+            "in": "query",
+            "description": "Number of results to return per page.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "tags": [
+          "Portal"
+        ],
+        "security": [
+          {
+            "portalToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedPortalPaymentList"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Not signed in to this app's portal"
+          }
+        }
+      }
+    },
+    "/api/v1/portal/beta/": {
+      "get": {
+        "operationId": "v1_portal_beta_retrieve",
+        "description": "Whether the beta takes people and whether the caller is in it. `can_join` says nothing about the caller's email address and terms, which joining also asks for.",
+        "summary": "Describe the app's beta",
+        "tags": [
+          "Portal"
+        ],
+        "security": [
+          {
+            "portalToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortalBeta"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Not signed in to this app's portal"
+          }
+        }
+      }
+    },
+    "/api/v1/portal/beta/join/": {
+      "post": {
+        "operationId": "v1_portal_beta_join_create",
+        "description": "Gives the caller a place, and a beta license unless `needs_payment` is true. Someone who already joined gets the same answer again.",
+        "summary": "Join the app's open beta",
+        "tags": [
+          "Portal"
+        ],
+        "security": [
+          {
+            "portalToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortalBeta"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Not signed in to this app's portal"
+          },
+          "403": {
+            "description": "The address isn't verified (`email_not_verified`), the terms aren't accepted (`terms_required`), or an administrator removed the caller"
+          },
+          "409": {
+            "description": "The beta is full, closed or paused"
+          }
+        }
+      }
+    },
+    "/api/v1/portal/products/": {
+      "get": {
+        "operationId": "v1_portal_products_retrieve",
+        "description": "`products` is empty while the app doesn't take real payments. Show a way to buy only when `can_buy` is true.",
+        "summary": "Show what the app sells",
+        "tags": [
+          "Portal"
+        ],
+        "security": [
+          {
+            "portalToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortalShop"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Not signed in to this app's portal"
+          }
+        }
+      }
+    },
+    "/api/v1/portal/checkout/": {
+      "post": {
+        "operationId": "v1_portal_checkout_create",
+        "description": "Opens a Stripe page and returns its address. Stripe comes back to `return_url` with `checkout` set to the checkout's id, and with `canceled=1` when the customer left without paying. An earlier page of the caller for this app stops working.",
+        "summary": "Start buying a license",
+        "tags": [
+          "Portal"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PortalCheckoutStartRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/PortalCheckoutStartRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PortalCheckoutStartRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "portalToken": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortalCheckoutStarted"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "description": "`return_url` isn't on one of the app's sites"
+          },
+          "401": {
+            "description": "Not signed in to this app's portal"
+          },
+          "403": {
+            "description": "The current terms aren't accepted (`terms_required`)"
+          },
+          "409": {
+            "description": "The caller can't buy a license. `code` says why"
+          },
+          "502": {
+            "description": "Stripe couldn't open the page"
+          }
+        }
+      }
+    },
+    "/api/v1/portal/checkout/{checkout_id}/": {
+      "get": {
+        "operationId": "v1_portal_checkout_retrieve",
+        "description": "The state of the caller's own checkout. It stays `open` until Stripe's notice arrives, usually within seconds of the payment.",
+        "summary": "Check a purchase",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "checkout_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "Portal"
+        ],
+        "security": [
+          {
+            "portalToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortalCheckout"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Not signed in to this app's portal"
+          },
+          "404": {
+            "description": "Not the caller's"
+          }
+        }
+      }
+    },
+    "/api/v1/portal/terms/accept/": {
+      "post": {
+        "operationId": "v1_portal_terms_accept_create",
+        "description": "Records that the caller accepted `version`, for the app of the token. It counts for every app. Licenses that were waiting for this become usable and their keys are emailed.",
+        "summary": "Accept the current terms in the app's portal",
+        "tags": [
+          "Portal"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TermsConfirmationRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/TermsConfirmationRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/TermsConfirmationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "portalToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TermsStatus"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "description": "A confirmation is missing"
+          },
+          "401": {
+            "description": "Not signed in to this app's portal"
+          },
+          "409": {
+            "description": "`version` is not the current version"
+          }
+        }
+      }
+    },
     "/api/v1/portal/sign-out/": {
       "post": {
         "operationId": "v1_portal_sign_out_create",
@@ -32609,6 +33230,100 @@
           },
           "401": {
             "description": "Not signed in to this app's portal"
+          }
+        }
+      }
+    },
+    "/api/v1/public/terms/": {
+      "get": {
+        "operationId": "v1_public_terms_retrieve",
+        "description": "For the sign-up page, where the person has no account yet.",
+        "summary": "Show the current terms to anyone",
+        "tags": [
+          "Terms"
+        ],
+        "security": [
+          {}
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicTerms"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/terms/": {
+      "get": {
+        "operationId": "v1_terms_retrieve",
+        "summary": "Show the current terms and whether you accepted them",
+        "tags": [
+          "Terms"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TermsStatus"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/terms/accept/": {
+      "post": {
+        "operationId": "v1_terms_accept_create",
+        "description": "Records who accepted which version, when, and for which app. The record can't be changed. Licenses that were waiting for this become usable and their keys are emailed. API keys are refused, because a person has to accept.",
+        "summary": "Accept the current terms",
+        "tags": [
+          "Terms"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TermsAcceptRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/TermsAcceptRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/TermsAcceptRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TermsStatus"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "description": "A confirmation is missing"
+          },
+          "409": {
+            "description": "`version` is not the current version"
           }
         }
       }
@@ -35428,6 +36143,7 @@
       "ActivityTypeEnum": {
         "enum": [
           "invitation_accepted",
+          "joined",
           "program_accessed",
           "build_downloaded",
           "task_started",
@@ -35438,7 +36154,7 @@
           "legacy"
         ],
         "type": "string",
-        "description": "* `invitation_accepted` - Invitation accepted\n* `program_accessed` - Program accessed\n* `build_downloaded` - Build downloaded\n* `task_started` - Task started\n* `task_completed` - Task completed\n* `feedback_submitted` - Feedback submitted\n* `bug_report_submitted` - Bug report submitted\n* `attachment_uploaded` - Attachment uploaded\n* `legacy` - Legacy"
+        "description": "* `invitation_accepted` - Invitation accepted\n* `joined` - Joined an open beta\n* `program_accessed` - Program accessed\n* `build_downloaded` - Build downloaded\n* `task_started` - Task started\n* `task_completed` - Task completed\n* `feedback_submitted` - Feedback submitted\n* `bug_report_submitted` - Bug report submitted\n* `attachment_uploaded` - Attachment uploaded\n* `legacy` - Legacy"
       },
       "AdminCompatibilitySystem": {
         "type": "object",
@@ -37313,7 +38029,8 @@
             "type": "integer",
             "maximum": 9223372036854775807,
             "minimum": 0,
-            "format": "int64"
+            "format": "int64",
+            "description": "0 means no limit."
           },
           "allow_feedback": {
             "type": "boolean"
@@ -37327,9 +38044,9 @@
           "require_task_completion": {
             "type": "boolean"
           },
-          "issue_license_on_join": {
+          "testers_pay": {
             "type": "boolean",
-            "description": "Issue a beta license key to each tester who joins, so the program needs no payment."
+            "description": "People who join an open beta have to buy their license. Invited testers never pay."
           },
           "license_days": {
             "type": "integer",
@@ -37520,7 +38237,8 @@
             "type": "integer",
             "maximum": 9223372036854775807,
             "minimum": 0,
-            "format": "int64"
+            "format": "int64",
+            "description": "0 means no limit."
           },
           "allow_feedback": {
             "type": "boolean"
@@ -37534,9 +38252,9 @@
           "require_task_completion": {
             "type": "boolean"
           },
-          "issue_license_on_join": {
+          "testers_pay": {
             "type": "boolean",
-            "description": "Issue a beta license key to each tester who joins, so the program needs no payment."
+            "description": "People who join an open beta have to buy their license. Invited testers never pay."
           },
           "license_days": {
             "type": "integer",
@@ -38997,6 +39715,17 @@
         "required": [
           "trusts"
         ]
+      },
+      "CannotBuyReasonEnum": {
+        "enum": [
+          "not_for_sale",
+          "has_license",
+          "license_disabled",
+          "not_a_customer",
+          "confirming"
+        ],
+        "type": "string",
+        "description": "* `not_for_sale` - The app doesn't sell licenses at the moment.\n* `has_license` - You already have a license for this app.\n* `license_disabled` - Your license was disabled. Contact support.\n* `not_a_customer` - This app doesn't sell licenses to everyone yet.\n* `confirming` - Your last payment is being confirmed. Wait a moment, then look at your payments."
       },
       "CategoryEnum": {
         "enum": [
@@ -41507,6 +42236,10 @@
           "is_active": {
             "type": "boolean"
           },
+          "terms_pending": {
+            "type": "boolean",
+            "readOnly": true
+          },
           "created_at": {
             "type": "string",
             "format": "date-time",
@@ -41535,7 +42268,8 @@
           "app",
           "created_at",
           "is_unclaimed",
-          "key"
+          "key",
+          "terms_pending"
         ]
       },
       "LicenseKeyRequest": {
@@ -44762,6 +45496,99 @@
           }
         }
       },
+      "PaginatedPortalDownloadList": {
+        "type": "object",
+        "required": [
+          "count",
+          "results"
+        ],
+        "properties": {
+          "count": {
+            "type": "integer",
+            "example": 123
+          },
+          "next": {
+            "type": "string",
+            "nullable": true,
+            "format": "uri",
+            "example": "http://api.example.org/accounts/?page=4"
+          },
+          "previous": {
+            "type": "string",
+            "nullable": true,
+            "format": "uri",
+            "example": "http://api.example.org/accounts/?page=2"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PortalDownload"
+            }
+          }
+        }
+      },
+      "PaginatedPortalLicenseList": {
+        "type": "object",
+        "required": [
+          "count",
+          "results"
+        ],
+        "properties": {
+          "count": {
+            "type": "integer",
+            "example": 123
+          },
+          "next": {
+            "type": "string",
+            "nullable": true,
+            "format": "uri",
+            "example": "http://api.example.org/accounts/?page=4"
+          },
+          "previous": {
+            "type": "string",
+            "nullable": true,
+            "format": "uri",
+            "example": "http://api.example.org/accounts/?page=2"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PortalLicense"
+            }
+          }
+        }
+      },
+      "PaginatedPortalPaymentList": {
+        "type": "object",
+        "required": [
+          "count",
+          "results"
+        ],
+        "properties": {
+          "count": {
+            "type": "integer",
+            "example": 123
+          },
+          "next": {
+            "type": "string",
+            "nullable": true,
+            "format": "uri",
+            "example": "http://api.example.org/accounts/?page=4"
+          },
+          "previous": {
+            "type": "string",
+            "nullable": true,
+            "format": "uri",
+            "example": "http://api.example.org/accounts/?page=2"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PortalPayment"
+            }
+          }
+        }
+      },
       "PaginatedPublicAppList": {
         "type": "object",
         "required": [
@@ -45526,7 +46353,8 @@
             "type": "integer",
             "maximum": 9223372036854775807,
             "minimum": 0,
-            "format": "int64"
+            "format": "int64",
+            "description": "0 means no limit."
           },
           "allow_feedback": {
             "type": "boolean"
@@ -45540,9 +46368,9 @@
           "require_task_completion": {
             "type": "boolean"
           },
-          "issue_license_on_join": {
+          "testers_pay": {
             "type": "boolean",
-            "description": "Issue a beta license key to each tester who joins, so the program needs no payment."
+            "description": "People who join an open beta have to buy their license. Invited testers never pay."
           },
           "license_days": {
             "type": "integer",
@@ -47519,6 +48347,140 @@
           "redirect_to"
         ]
       },
+      "PortalBeta": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/PortalBetaStatusEnum"
+          },
+          "name": {
+            "type": "string",
+            "description": "Blank when the app has no beta."
+          },
+          "joined": {
+            "type": "boolean"
+          },
+          "can_join": {
+            "type": "boolean",
+            "description": "Joining gives the caller a place, or the license that a member is still missing."
+          },
+          "needs_payment": {
+            "type": "boolean",
+            "description": "The caller has to buy their license. Invited testers never do."
+          }
+        },
+        "required": [
+          "can_join",
+          "joined",
+          "name",
+          "needs_payment",
+          "status"
+        ]
+      },
+      "PortalBetaStatusEnum": {
+        "enum": [
+          "none",
+          "open",
+          "closed",
+          "full",
+          "paused"
+        ],
+        "type": "string",
+        "description": "* `none` - The app has no beta\n* `open` - Anyone can join\n* `closed` - By invitation only\n* `full` - Open, without a free place\n* `paused` - Paused"
+      },
+      "PortalChannelUsage": {
+        "type": "object",
+        "properties": {
+          "channel": {
+            "type": "string"
+          },
+          "used": {
+            "type": "integer",
+            "description": "Machines in use on this channel. Blocked ones don't count."
+          },
+          "limit": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Null means no limit."
+          }
+        },
+        "required": [
+          "channel",
+          "limit",
+          "used"
+        ]
+      },
+      "PortalCheckout": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "readOnly": true
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PortalCheckoutStatusEnum"
+              }
+            ],
+            "readOnly": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          }
+        },
+        "required": [
+          "created_at",
+          "id",
+          "status"
+        ]
+      },
+      "PortalCheckoutStartRequest": {
+        "type": "object",
+        "properties": {
+          "return_url": {
+            "type": "string",
+            "format": "uri",
+            "minLength": 1,
+            "description": "The page of the app's site to come back to.",
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "return_url"
+        ]
+      },
+      "PortalCheckoutStarted": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "checkout_url": {
+            "type": "string",
+            "format": "uri",
+            "description": "Send the browser here."
+          }
+        },
+        "required": [
+          "checkout_url",
+          "id"
+        ]
+      },
+      "PortalCheckoutStatusEnum": {
+        "enum": [
+          "open",
+          "paid",
+          "refunded",
+          "expired"
+        ],
+        "type": "string",
+        "description": "* `open` - Waiting for the payment\n* `paid` - Paid\n* `refunded` - Paid and refunded\n* `expired` - Ended without a payment"
+      },
       "PortalClient": {
         "type": "object",
         "properties": {
@@ -47553,6 +48515,205 @@
           "registration_mode"
         ]
       },
+      "PortalDownload": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "readOnly": true
+          },
+          "version_number": {
+            "type": "string",
+            "readOnly": true
+          },
+          "release_notes": {
+            "type": "string",
+            "readOnly": true
+          },
+          "release_link": {
+            "type": "string",
+            "format": "uri",
+            "readOnly": true
+          },
+          "platform": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PlatformEnum"
+              }
+            ],
+            "readOnly": true
+          },
+          "deployment_type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DeploymentTypeEnum"
+              }
+            ],
+            "readOnly": true
+          },
+          "component": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ComponentEnum"
+              }
+            ],
+            "readOnly": true
+          },
+          "released_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "download_links": {
+            "readOnly": true
+          },
+          "checksum": {
+            "type": "string",
+            "readOnly": true
+          },
+          "track": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TrackEnum"
+              }
+            ],
+            "readOnly": true
+          },
+          "architecture": {
+            "type": "string",
+            "readOnly": true
+          }
+        },
+        "required": [
+          "architecture",
+          "checksum",
+          "component",
+          "deployment_type",
+          "download_links",
+          "id",
+          "platform",
+          "release_link",
+          "release_notes",
+          "released_at",
+          "track",
+          "version_number"
+        ]
+      },
+      "PortalLicense": {
+        "type": "object",
+        "description": "One of the caller's licenses. Pass a ``MachineLimits`` as ``limits`` in the context.",
+        "properties": {
+          "key": {
+            "type": "string",
+            "readOnly": true,
+            "description": "Blank while the license waits for the terms to be accepted."
+          },
+          "license_type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LicenseTypeEnum"
+              }
+            ],
+            "readOnly": true
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PortalLicenseStatusEnum"
+              }
+            ],
+            "readOnly": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true,
+            "nullable": true
+          },
+          "channels": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PortalChannelUsage"
+            },
+            "readOnly": true,
+            "description": "How many machines the license has and may have."
+          },
+          "machines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PortalMachine"
+            },
+            "readOnly": true
+          },
+          "is_test": {
+            "type": "boolean",
+            "readOnly": true,
+            "description": "Made up by an administrator's own portal test. Show it as a test."
+          }
+        },
+        "required": [
+          "channels",
+          "created_at",
+          "expires_at",
+          "is_test",
+          "key",
+          "license_type",
+          "machines",
+          "status"
+        ]
+      },
+      "PortalLicenseStatusEnum": {
+        "enum": [
+          "active",
+          "expired",
+          "disabled",
+          "terms_required"
+        ],
+        "type": "string",
+        "description": "* `active` - Active\n* `expired` - Expired\n* `disabled` - Disabled\n* `terms_required` - Waiting for the terms to be accepted"
+      },
+      "PortalMachine": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "readOnly": true,
+            "description": "The first eight characters of the machine's ID."
+          },
+          "channel": {
+            "type": "string",
+            "readOnly": true
+          },
+          "is_blocked": {
+            "type": "boolean",
+            "readOnly": true,
+            "description": "An administrator stopped this machine."
+          },
+          "activated_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "last_seen": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          }
+        },
+        "required": [
+          "activated_at",
+          "channel",
+          "id",
+          "is_blocked",
+          "last_seen"
+        ]
+      },
       "PortalMe": {
         "type": "object",
         "description": "The signed-in person. Pass the token's app as ``app`` in the context.",
@@ -47582,6 +48743,15 @@
               }
             ],
             "readOnly": true
+          },
+          "terms": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TermsStatus"
+              }
+            ],
+            "readOnly": true,
+            "description": "`held_licenses` counts this app's licenses only."
           }
         },
         "required": [
@@ -47589,7 +48759,8 @@
           "email",
           "email_verified",
           "first_name",
-          "last_name"
+          "last_name",
+          "terms"
         ]
       },
       "PortalMeApp": {
@@ -47609,6 +48780,253 @@
           "id",
           "name"
         ]
+      },
+      "PortalPayment": {
+        "type": "object",
+        "description": "A payment as its buyer sees it, without Stripe's ids.",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "readOnly": true
+          },
+          "product_name": {
+            "type": "string",
+            "readOnly": true,
+            "description": "Blank when the product is unknown or was deleted."
+          },
+          "amount": {
+            "type": "string",
+            "format": "decimal",
+            "pattern": "^-?\\d{0,8}(?:\\.\\d{0,2})?$",
+            "readOnly": true
+          },
+          "currency": {
+            "type": "string",
+            "readOnly": true
+          },
+          "payment_status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PaymentStatusEnum"
+              }
+            ],
+            "readOnly": true
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "refund_amount": {
+            "type": "string",
+            "format": "decimal",
+            "pattern": "^-?\\d{0,8}(?:\\.\\d{0,2})?$",
+            "readOnly": true,
+            "nullable": true
+          },
+          "refund_timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true,
+            "nullable": true
+          },
+          "is_test": {
+            "type": "boolean",
+            "readOnly": true,
+            "description": "Made up by an administrator's own portal test. Show it as a test."
+          }
+        },
+        "required": [
+          "amount",
+          "currency",
+          "id",
+          "is_test",
+          "payment_status",
+          "product_name",
+          "refund_amount",
+          "refund_timestamp",
+          "timestamp"
+        ]
+      },
+      "PortalProduct": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "readOnly": true
+          },
+          "name": {
+            "type": "string",
+            "readOnly": true
+          },
+          "description": {
+            "type": "string",
+            "readOnly": true
+          },
+          "unit_amount": {
+            "type": "integer",
+            "readOnly": true,
+            "description": "Amount in the currency's minor unit."
+          },
+          "currency": {
+            "type": "string",
+            "readOnly": true
+          }
+        },
+        "required": [
+          "currency",
+          "description",
+          "id",
+          "name",
+          "unit_amount"
+        ]
+      },
+      "PortalShop": {
+        "type": "object",
+        "properties": {
+          "products": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PortalProduct"
+            }
+          },
+          "can_buy": {
+            "type": "boolean"
+          },
+          "reason": {
+            "description": "Why the caller can't buy. Blank when they can.\n\n* `not_for_sale` - The app doesn't sell licenses at the moment.\n* `has_license` - You already have a license for this app.\n* `license_disabled` - Your license was disabled. Contact support.\n* `not_a_customer` - This app doesn't sell licenses to everyone yet.\n* `confirming` - Your last payment is being confirmed. Wait a moment, then look at your payments.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/CannotBuyReasonEnum"
+              },
+              {
+                "$ref": "#/components/schemas/BlankEnum"
+              }
+            ]
+          }
+        },
+        "required": [
+          "can_buy",
+          "products",
+          "reason"
+        ]
+      },
+      "PortalTest": {
+        "type": "object",
+        "properties": {
+          "available": {
+            "type": "boolean",
+            "description": "False while the server has no Stripe test keys."
+          },
+          "real_payments": {
+            "type": "boolean",
+            "description": "Whether customers can buy a license now."
+          },
+          "portal_url": {
+            "type": "string",
+            "description": "Blank when the app has no portal, or it is turned off."
+          },
+          "cases": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PortalTestCase"
+            }
+          }
+        },
+        "required": [
+          "available",
+          "cases",
+          "portal_url",
+          "real_payments"
+        ]
+      },
+      "PortalTestCase": {
+        "type": "object",
+        "properties": {
+          "case": {
+            "$ref": "#/components/schemas/PortalTestStepEnum"
+          },
+          "result": {
+            "$ref": "#/components/schemas/PortalTestResultEnum"
+          }
+        },
+        "required": [
+          "case",
+          "result"
+        ]
+      },
+      "PortalTestLeaveCaseEnum": {
+        "enum": [
+          "paid",
+          "canceled",
+          "declined"
+        ],
+        "type": "string",
+        "description": "* `paid` - Payment succeeded\n* `canceled` - Payment canceled\n* `declined` - Card declined"
+      },
+      "PortalTestLeaveRequest": {
+        "type": "object",
+        "properties": {
+          "case": {
+            "$ref": "#/components/schemas/PortalTestLeaveCaseEnum"
+          }
+        },
+        "required": [
+          "case"
+        ]
+      },
+      "PortalTestResultEnum": {
+        "enum": [
+          "not_run",
+          "waiting",
+          "passed",
+          "failed"
+        ],
+        "type": "string",
+        "description": "* `not_run` - Not run yet\n* `waiting` - Waiting for Stripe\n* `passed` - Passed\n* `failed` - Failed"
+      },
+      "PortalTestStartRequest": {
+        "type": "object",
+        "properties": {
+          "case": {
+            "$ref": "#/components/schemas/PortalTestStepEnum"
+          },
+          "return_url": {
+            "type": "string",
+            "format": "uri",
+            "minLength": 1,
+            "description": "A page of the LokStep dashboard to come back to.",
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "case",
+          "return_url"
+        ]
+      },
+      "PortalTestStarted": {
+        "type": "object",
+        "properties": {
+          "checkout_url": {
+            "type": "string",
+            "description": "Send the browser here. Blank for the refund, which has no page."
+          }
+        },
+        "required": [
+          "checkout_url"
+        ]
+      },
+      "PortalTestStepEnum": {
+        "enum": [
+          "paid",
+          "canceled",
+          "declined",
+          "refunded"
+        ],
+        "type": "string",
+        "description": "* `paid` - Payment succeeded\n* `canceled` - Payment canceled\n* `declined` - Card declined\n* `refunded` - Refunded"
       },
       "PortalTokenRequest": {
         "type": "object",
@@ -48233,6 +49651,23 @@
           "slug"
         ]
       },
+      "PublicTerms": {
+        "type": "object",
+        "properties": {
+          "current": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TermsVersion"
+              }
+            ],
+            "nullable": true,
+            "description": "Null until the first version is published."
+          }
+        },
+        "required": [
+          "current"
+        ]
+      },
       "RatingEnum": {
         "enum": [
           1,
@@ -48411,7 +49846,7 @@
       },
       "RegisterUserRequest": {
         "type": "object",
-        "description": "Registration payload. ``app`` and ``invitation_token`` only feed the registration gate and are never stored.",
+        "description": "Registration payload. ``app`` and ``invitation_token`` feed the registration gate; ``terms`` is recorded apart.\n\nNone of the three is stored on the account.",
         "properties": {
           "password": {
             "type": "string",
@@ -48444,6 +49879,16 @@
             "writeOnly": true,
             "description": "Beta invitation token from the invitation email. Required when the application is in beta mode.",
             "maxLength": 512
+          },
+          "terms": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TermsConfirmationRequest"
+              }
+            ],
+            "writeOnly": true,
+            "nullable": true,
+            "description": "Acceptance of the current terms. Without it the account works, but gets no usable license."
           }
         },
         "required": [
@@ -48518,6 +49963,11 @@
             "type": "boolean",
             "readOnly": true
           },
+          "beta_full": {
+            "type": "boolean",
+            "readOnly": true,
+            "description": "The beta is open to everyone but has no free place."
+          },
           "message": {
             "type": "string",
             "readOnly": true
@@ -48526,6 +49976,7 @@
         "required": [
           "accepting_registration",
           "app",
+          "beta_full",
           "message",
           "mode",
           "requires_invitation"
@@ -50208,6 +51659,124 @@
         "type": "string",
         "description": "* `general` - General\n* `feature_testing` - Feature testing\n* `bug_reproduction` - Bug reproduction\n* `performance` - Performance\n* `compatibility` - Compatibility\n* `usability` - Usability\n* `custom` - Custom"
       },
+      "TermsAcceptRequest": {
+        "type": "object",
+        "description": "The two confirmations and the version they are about.",
+        "properties": {
+          "version": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The version the person was shown.",
+            "maxLength": 32
+          },
+          "accept_terms": {
+            "type": "boolean",
+            "description": "Accepts the terms and privacy policy. Must be true."
+          },
+          "confirm_adult_in_us": {
+            "type": "boolean",
+            "description": "Confirms being 18 or over and in the United States. Must be true."
+          },
+          "app": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "The app the person is joining. An unknown one is left out of the record, not refused."
+          }
+        },
+        "required": [
+          "accept_terms",
+          "confirm_adult_in_us",
+          "version"
+        ]
+      },
+      "TermsConfirmationRequest": {
+        "type": "object",
+        "description": "The two confirmations and the version they are about.",
+        "properties": {
+          "version": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The version the person was shown.",
+            "maxLength": 32
+          },
+          "accept_terms": {
+            "type": "boolean",
+            "description": "Accepts the terms and privacy policy. Must be true."
+          },
+          "confirm_adult_in_us": {
+            "type": "boolean",
+            "description": "Confirms being 18 or over and in the United States. Must be true."
+          }
+        },
+        "required": [
+          "accept_terms",
+          "confirm_adult_in_us",
+          "version"
+        ]
+      },
+      "TermsStatus": {
+        "type": "object",
+        "properties": {
+          "current": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TermsVersion"
+              }
+            ],
+            "nullable": true,
+            "description": "Null until the first version is published."
+          },
+          "accepted": {
+            "type": "boolean",
+            "description": "Whether new licenses can be issued to this person."
+          },
+          "accepted_before": {
+            "type": "boolean",
+            "description": "Whether this person ever accepted any version."
+          },
+          "held_licenses": {
+            "type": "integer",
+            "description": "Licenses that wait for this person to accept."
+          }
+        },
+        "required": [
+          "accepted",
+          "accepted_before",
+          "current",
+          "held_licenses"
+        ]
+      },
+      "TermsVersion": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "string",
+            "readOnly": true
+          },
+          "terms_url": {
+            "type": "string",
+            "format": "uri",
+            "readOnly": true
+          },
+          "privacy_url": {
+            "type": "string",
+            "format": "uri",
+            "readOnly": true
+          },
+          "published_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          }
+        },
+        "required": [
+          "privacy_url",
+          "published_at",
+          "terms_url",
+          "version"
+        ]
+      },
       "Testimonial": {
         "type": "object",
         "properties": {
@@ -50773,10 +52342,11 @@
       "VisibilityEnum": {
         "enum": [
           "private",
-          "invitation"
+          "invitation",
+          "open"
         ],
         "type": "string",
-        "description": "* `private` - Private\n* `invitation` - Invitation"
+        "description": "* `private` - Private\n* `invitation` - Invitation\n* `open` - Open"
       }
     },
     "securitySchemes": {

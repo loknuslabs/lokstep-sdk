@@ -1,7 +1,8 @@
 from __future__ import annotations
 
+import json
 from collections.abc import Mapping
-from typing import Any, TypeVar, cast
+from typing import TYPE_CHECKING, Any, TypeVar, cast
 from uuid import UUID
 
 from attrs import define as _attrs_define
@@ -10,22 +11,30 @@ from attrs import field as _attrs_field
 from .. import types
 from ..types import UNSET, Unset
 
+if TYPE_CHECKING:
+    from ..models.terms_confirmation_request import TermsConfirmationRequest
+
+
 T = TypeVar("T", bound="RegisterUserRequest")
 
 
 @_attrs_define
 class RegisterUserRequest:
-    """Registration payload. ``app`` and ``invitation_token`` only feed the registration gate and are never stored.
+    """Registration payload. ``app`` and ``invitation_token`` feed the registration gate; ``terms`` is recorded apart.
 
-    Attributes:
-        password (str):
-        email (str):
-        first_name (str | Unset):
-        last_name (str | Unset):
-        app (None | Unset | UUID): Application the user is registering for. Its registration mode decides if
-            registration is allowed.
-        invitation_token (str | Unset): Beta invitation token from the invitation email. Required when the application
-            is in beta mode.
+    None of the three is stored on the account.
+
+        Attributes:
+            password (str):
+            email (str):
+            first_name (str | Unset):
+            last_name (str | Unset):
+            app (None | Unset | UUID): Application the user is registering for. Its registration mode decides if
+                registration is allowed.
+            invitation_token (str | Unset): Beta invitation token from the invitation email. Required when the application
+                is in beta mode.
+            terms (None | TermsConfirmationRequest | Unset): Acceptance of the current terms. Without it the account works,
+                but gets no usable license.
     """
 
     password: str
@@ -34,9 +43,12 @@ class RegisterUserRequest:
     last_name: str | Unset = UNSET
     app: None | Unset | UUID = UNSET
     invitation_token: str | Unset = UNSET
+    terms: None | TermsConfirmationRequest | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
+        from ..models.terms_confirmation_request import TermsConfirmationRequest  # noqa: PLC0415
+
         password = self.password
 
         email = self.email
@@ -55,6 +67,14 @@ class RegisterUserRequest:
 
         invitation_token = self.invitation_token
 
+        terms: dict[str, Any] | None | Unset
+        if isinstance(self.terms, Unset):
+            terms = UNSET
+        elif isinstance(self.terms, TermsConfirmationRequest):
+            terms = self.terms.to_dict()
+        else:
+            terms = self.terms
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
@@ -71,6 +91,8 @@ class RegisterUserRequest:
             field_dict["app"] = app
         if invitation_token is not UNSET:
             field_dict["invitation_token"] = invitation_token
+        if terms is not UNSET:
+            field_dict["terms"] = terms
 
         return field_dict
 
@@ -98,6 +120,14 @@ class RegisterUserRequest:
                 ("invitation_token", (None, str(self.invitation_token).encode(), "text/plain"))
             )
 
+        if not isinstance(self.terms, Unset):
+            if self.terms is None:
+                files.append(("terms", (None, str(self.terms).encode(), "text/plain")))
+            else:
+                files.append(
+                    ("terms", (None, json.dumps(self.terms.to_dict()).encode(), "application/json"))
+                )
+
         for prop_name, prop in self.additional_properties.items():
             files.append((prop_name, (None, str(prop).encode(), "text/plain")))
 
@@ -105,6 +135,8 @@ class RegisterUserRequest:
 
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
+        from ..models.terms_confirmation_request import TermsConfirmationRequest  # noqa: PLC0415
+
         d = dict(src_dict)
         password = d.pop("password")
 
@@ -133,6 +165,23 @@ class RegisterUserRequest:
 
         invitation_token = d.pop("invitation_token", UNSET)
 
+        def _parse_terms(data: object) -> None | TermsConfirmationRequest | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, dict):
+                    raise TypeError()
+                terms_type_1 = TermsConfirmationRequest.from_dict(data)
+
+                return terms_type_1
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(None | TermsConfirmationRequest | Unset, data)
+
+        terms = _parse_terms(d.pop("terms", UNSET))
+
         register_user_request = cls(
             password=password,
             email=email,
@@ -140,6 +189,7 @@ class RegisterUserRequest:
             last_name=last_name,
             app=app,
             invitation_token=invitation_token,
+            terms=terms,
         )
 
         register_user_request.additional_properties = d

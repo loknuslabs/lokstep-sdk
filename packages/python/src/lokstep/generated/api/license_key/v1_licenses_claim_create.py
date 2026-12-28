@@ -38,6 +38,10 @@ def _parse_response(
 
         return response_200
 
+    if response.status_code == 403:
+        response_403 = cast(Any, None)
+        return response_403
+
     if response.status_code == 404:
         response_404 = cast(Any, None)
         return response_404
@@ -66,8 +70,8 @@ def sync_detailed(
 ) -> Response[Any | LicenseKey]:
     """Claim a license key
 
-     Attach a license that was issued to your email address before you had an account. The key must be
-    unclaimed and issued to the email address of the signed-in user.
+     Attach a license to your account with its key. The key must be unclaimed, and issued either to your
+    email address or to nobody in particular. You must have accepted the current terms.
 
     Args:
         body (LicenseClaimRequest):
@@ -100,8 +104,8 @@ def sync(
 ) -> Any | LicenseKey | None:
     """Claim a license key
 
-     Attach a license that was issued to your email address before you had an account. The key must be
-    unclaimed and issued to the email address of the signed-in user.
+     Attach a license to your account with its key. The key must be unclaimed, and issued either to your
+    email address or to nobody in particular. You must have accepted the current terms.
 
     Args:
         body (LicenseClaimRequest):
@@ -129,8 +133,8 @@ async def asyncio_detailed(
 ) -> Response[Any | LicenseKey]:
     """Claim a license key
 
-     Attach a license that was issued to your email address before you had an account. The key must be
-    unclaimed and issued to the email address of the signed-in user.
+     Attach a license to your account with its key. The key must be unclaimed, and issued either to your
+    email address or to nobody in particular. You must have accepted the current terms.
 
     Args:
         body (LicenseClaimRequest):
@@ -161,8 +165,8 @@ async def asyncio(
 ) -> Any | LicenseKey | None:
     """Claim a license key
 
-     Attach a license that was issued to your email address before you had an account. The key must be
-    unclaimed and issued to the email address of the signed-in user.
+     Attach a license to your account with its key. The key must be unclaimed, and issued either to your
+    email address or to nobody in particular. You must have accepted the current terms.
 
     Args:
         body (LicenseClaimRequest):

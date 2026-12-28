@@ -79,8 +79,8 @@ def sync_detailed(
     """Bulk issue license keys (admin only)
 
      ADMIN ONLY: Issue several licenses without a payment for the selected application, either to a list
-    of email addresses (`recipients`) or as unassigned keys (`count`). Addresses without an account
-    receive an unclaimed key. At most `LICENSE_BULK_MAX` keys per request.
+    of email addresses (`recipients`) or as unassigned keys (`count`). Addresses that no account has
+    verified receive an unclaimed key. At most `LICENSE_BULK_MAX` keys per request.
 
     Args:
         organization_id (UUID):
@@ -126,8 +126,8 @@ def sync(
     """Bulk issue license keys (admin only)
 
      ADMIN ONLY: Issue several licenses without a payment for the selected application, either to a list
-    of email addresses (`recipients`) or as unassigned keys (`count`). Addresses without an account
-    receive an unclaimed key. At most `LICENSE_BULK_MAX` keys per request.
+    of email addresses (`recipients`) or as unassigned keys (`count`). Addresses that no account has
+    verified receive an unclaimed key. At most `LICENSE_BULK_MAX` keys per request.
 
     Args:
         organization_id (UUID):
@@ -168,8 +168,8 @@ async def asyncio_detailed(
     """Bulk issue license keys (admin only)
 
      ADMIN ONLY: Issue several licenses without a payment for the selected application, either to a list
-    of email addresses (`recipients`) or as unassigned keys (`count`). Addresses without an account
-    receive an unclaimed key. At most `LICENSE_BULK_MAX` keys per request.
+    of email addresses (`recipients`) or as unassigned keys (`count`). Addresses that no account has
+    verified receive an unclaimed key. At most `LICENSE_BULK_MAX` keys per request.
 
     Args:
         organization_id (UUID):
@@ -213,8 +213,8 @@ async def asyncio(
     """Bulk issue license keys (admin only)
 
      ADMIN ONLY: Issue several licenses without a payment for the selected application, either to a list
-    of email addresses (`recipients`) or as unassigned keys (`count`). Addresses without an account
-    receive an unclaimed key. At most `LICENSE_BULK_MAX` keys per request.
+    of email addresses (`recipients`) or as unassigned keys (`count`). Addresses that no account has
+    verified receive an unclaimed key. At most `LICENSE_BULK_MAX` keys per request.
 
     Args:
         organization_id (UUID):

@@ -54,7 +54,9 @@ def sync_detailed(
 ) -> Response[Any | PortalMe]:
     """Describe the signed-in customer
 
-     The person behind the portal token and the app it was issued for.
+     The person behind the portal token, the app it was issued for, and whether they accepted the current
+    terms. While `terms.accepted` is false, new licenses can't be used and `terms.current` is what to
+    show.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -79,7 +81,9 @@ def sync(
 ) -> Any | PortalMe | None:
     """Describe the signed-in customer
 
-     The person behind the portal token and the app it was issued for.
+     The person behind the portal token, the app it was issued for, and whether they accepted the current
+    terms. While `terms.accepted` is false, new licenses can't be used and `terms.current` is what to
+    show.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -100,7 +104,9 @@ async def asyncio_detailed(
 ) -> Response[Any | PortalMe]:
     """Describe the signed-in customer
 
-     The person behind the portal token and the app it was issued for.
+     The person behind the portal token, the app it was issued for, and whether they accepted the current
+    terms. While `terms.accepted` is false, new licenses can't be used and `terms.current` is what to
+    show.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -123,7 +129,9 @@ async def asyncio(
 ) -> Any | PortalMe | None:
     """Describe the signed-in customer
 
-     The person behind the portal token and the app it was issued for.
+     The person behind the portal token, the app it was issued for, and whether they accepted the current
+    terms. While `terms.accepted` is false, new licenses can't be used and `terms.current` is what to
+    show.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.

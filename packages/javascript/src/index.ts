@@ -1,7 +1,21 @@
 import { createApiClient, type ApiClient } from "./client/create-api";
 import { resolveConfig, type LokSTEPOptions, type ResolvedConfig } from "./core/config";
 import { LokSTEPError, RegistrationClosedError } from "./core/errors";
-import { PortalModule, type PortalCustomer, type PortalOptions, type PortalStorage } from "./modules/portal";
+import {
+  PortalModule,
+  type PortalBeta,
+  type PortalCheckout,
+  type PortalCustomer,
+  type PortalDownload,
+  type PortalLicense,
+  type PortalOptions,
+  type PortalPage,
+  type PortalPageOptions,
+  type PortalPayment,
+  type PortalShop,
+  type PortalStorage,
+  type PortalTerms,
+} from "./modules/portal";
 import {
   AnalyticsModule,
   AppMembersModule,
@@ -18,7 +32,23 @@ import {
 } from "./modules/resources";
 
 export { LokSTEPError, RegistrationClosedError };
-export type { LokSTEPOptions, PortalCustomer, PortalModule, PortalOptions, PortalStorage, VersionCheckResult };
+export type {
+  LokSTEPOptions,
+  PortalBeta,
+  PortalCheckout,
+  PortalCustomer,
+  PortalDownload,
+  PortalLicense,
+  PortalModule,
+  PortalOptions,
+  PortalPage,
+  PortalPageOptions,
+  PortalPayment,
+  PortalShop,
+  PortalStorage,
+  PortalTerms,
+  VersionCheckResult,
+};
 
 export class LokSTEP {
   readonly public: PublicNamespace;

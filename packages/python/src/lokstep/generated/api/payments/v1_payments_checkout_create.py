@@ -1,5 +1,5 @@
 from http import HTTPStatus
-from typing import Any
+from typing import Any, cast
 
 import httpx2
 
@@ -32,11 +32,19 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx2.Response
-) -> CheckoutSessionResponse | None:
+) -> Any | CheckoutSessionResponse | None:
     if response.status_code == 200:
         response_200 = CheckoutSessionResponse.from_dict(response.json())
 
         return response_200
+
+    if response.status_code == 403:
+        response_403 = cast(Any, None)
+        return response_403
+
+    if response.status_code == 409:
+        response_409 = cast(Any, None)
+        return response_409
 
     if client.raise_on_unexpected_status:
         raise errors.UnexpectedStatus(response.status_code, response.content)
@@ -46,7 +54,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx2.Response
-) -> Response[CheckoutSessionResponse]:
+) -> Response[Any | CheckoutSessionResponse]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -59,7 +67,7 @@ def sync_detailed(
     *,
     client: AuthenticatedClient | Client,
     body: CheckoutSessionRequest | CheckoutSessionRequest | CheckoutSessionRequest | Unset = UNSET,
-) -> Response[CheckoutSessionResponse]:
+) -> Response[Any | CheckoutSessionResponse]:
     """Create Stripe Checkout Session
 
      Create a Stripe Checkout Session for a one-time app purchase.
@@ -74,7 +82,7 @@ def sync_detailed(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[CheckoutSessionResponse]
+        Response[Any | CheckoutSessionResponse]
     """
 
     kwargs = _get_kwargs(
@@ -92,7 +100,7 @@ def sync(
     *,
     client: AuthenticatedClient | Client,
     body: CheckoutSessionRequest | CheckoutSessionRequest | CheckoutSessionRequest | Unset = UNSET,
-) -> CheckoutSessionResponse | None:
+) -> Any | CheckoutSessionResponse | None:
     """Create Stripe Checkout Session
 
      Create a Stripe Checkout Session for a one-time app purchase.
@@ -107,7 +115,7 @@ def sync(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        CheckoutSessionResponse
+        Any | CheckoutSessionResponse
     """
 
     return sync_detailed(
@@ -120,7 +128,7 @@ async def asyncio_detailed(
     *,
     client: AuthenticatedClient | Client,
     body: CheckoutSessionRequest | CheckoutSessionRequest | CheckoutSessionRequest | Unset = UNSET,
-) -> Response[CheckoutSessionResponse]:
+) -> Response[Any | CheckoutSessionResponse]:
     """Create Stripe Checkout Session
 
      Create a Stripe Checkout Session for a one-time app purchase.
@@ -135,7 +143,7 @@ async def asyncio_detailed(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[CheckoutSessionResponse]
+        Response[Any | CheckoutSessionResponse]
     """
 
     kwargs = _get_kwargs(
@@ -151,7 +159,7 @@ async def asyncio(
     *,
     client: AuthenticatedClient | Client,
     body: CheckoutSessionRequest | CheckoutSessionRequest | CheckoutSessionRequest | Unset = UNSET,
-) -> CheckoutSessionResponse | None:
+) -> Any | CheckoutSessionResponse | None:
     """Create Stripe Checkout Session
 
      Create a Stripe Checkout Session for a one-time app purchase.
@@ -166,7 +174,7 @@ async def asyncio(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        CheckoutSessionResponse
+        Any | CheckoutSessionResponse
     """
 
     return (

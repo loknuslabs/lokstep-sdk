@@ -20,7 +20,30 @@ export interface PortalOptions {
   storage?: PortalStorage;
 }
 
-export type PortalCustomer = components["schemas"]["PortalMe"];
+type Schemas = components["schemas"];
+
+export type PortalCustomer = Schemas["PortalMe"];
+export type PortalTerms = Schemas["TermsStatus"];
+export type PortalLicense = Schemas["PortalLicense"];
+export type PortalDownload = Schemas["PortalDownload"];
+export type PortalPayment = Schemas["PortalPayment"];
+export type PortalBeta = Schemas["PortalBeta"];
+export type PortalShop = Schemas["PortalShop"];
+export type PortalCheckout = Schemas["PortalCheckout"];
+
+/** One page of a list. `count` is how many there are on all pages. */
+export interface PortalPage<T> {
+  count: number;
+  next?: string | null;
+  previous?: string | null;
+  results: T[];
+}
+
+/** Which page of a list. Pages start at 1 and have 20 entries unless `pageSize`, at most 100, says otherwise. */
+export interface PortalPageOptions {
+  page?: number;
+  pageSize?: number;
+}
 
 interface PendingSignIn {
   state: string;
@@ -46,6 +69,8 @@ const signInFailed = (status?: number) =>
 
 const hasStatus = (error: unknown, ...statuses: number[]) =>
   error instanceof LokSTEPError && error.status !== undefined && statuses.includes(error.status);
+
+const pageQuery = ({ page, pageSize }: PortalPageOptions) => ({ page, page_size: pageSize });
 
 function base64Url(bytes: Uint8Array): string {
   return btoa(String.fromCharCode(...bytes))
@@ -181,6 +206,86 @@ export class PortalModule {
   }
 
   /**
+   * Records that the customer accepts the terms and privacy policy they were shown, and that they are 18 or over and
+   * in the United States. Ask them for both. Throws status 409 when `version` isn't the current one: load `me()` again.
+   */
+  async acceptTerms(confirmation: {
+    version: string;
+    acceptTerms: boolean;
+    confirmAdultInUs: boolean;
+  }): Promise<PortalTerms> {
+    const body = {
+      version: confirmation.version,
+      accept_terms: confirmation.acceptTerms,
+      confirm_adult_in_us: confirmation.confirmAdultInUs,
+    };
+    const { data } = await this.authorized((client) => client.POST("/api/v1/portal/terms/accept/", { body }));
+    return data!;
+  }
+
+  /** The customer's own licenses for this app, newest first. */
+  async licenses(options: PortalPageOptions = {}): Promise<PortalPage<PortalLicense>> {
+    const params = { query: pageQuery(options) };
+    const { data } = await this.authorized((client) => client.GET("/api/v1/portal/licenses/", { params }));
+    return data!;
+  }
+
+  /** The builds the customer may download, newest first. `latest` keeps the newest one of each kind. */
+  async downloads({
+    latest,
+    ...options
+  }: PortalPageOptions & { latest?: boolean } = {}): Promise<PortalPage<PortalDownload>> {
+    const params = { query: { ...pageQuery(options), latest } };
+    const { data } = await this.authorized((client) => client.GET("/api/v1/portal/downloads/", { params }));
+    return data!;
+  }
+
+  /** The customer's own completed and refunded payments for this app, newest first. */
+  async payments(options: PortalPageOptions = {}): Promise<PortalPage<PortalPayment>> {
+    const params = { query: pageQuery(options) };
+    const { data } = await this.authorized((client) => client.GET("/api/v1/portal/payments/", { params }));
+    return data!;
+  }
+
+  /** The app's beta and where the customer stands in it. */
+  async beta(): Promise<PortalBeta> {
+    const { data } = await this.authorized((client) => client.GET("/api/v1/portal/beta/"));
+    return data!;
+  }
+
+  /**
+   * Joins the app's open beta. Throws code `email_not_verified` or `terms_required` when the customer has to do that
+   * first, and status 409 when the beta doesn't take anyone.
+   */
+  async joinBeta(): Promise<PortalBeta> {
+    const { data } = await this.authorized((client) => client.POST("/api/v1/portal/beta/join/"));
+    return data!;
+  }
+
+  /** What the app sells, and whether the customer can buy it. */
+  async products(): Promise<PortalShop> {
+    const { data } = await this.authorized((client) => client.GET("/api/v1/portal/products/"));
+    return data!;
+  }
+
+  /**
+   * Starts buying a license. Send the browser to `checkout_url`. It comes back to `returnUrl`, a page of this site,
+   * with `checkout=<id>`, plus `canceled=1` when the customer left without paying. Believe only `checkout(id)`.
+   */
+  async startCheckout({ returnUrl }: { returnUrl: string }): Promise<Schemas["PortalCheckoutStarted"]> {
+    const body = { return_url: returnUrl };
+    const { data } = await this.authorized((client) => client.POST("/api/v1/portal/checkout/", { body }));
+    return data!;
+  }
+
+  /** How a purchase of the customer ended. It is `open` until the payment is confirmed, usually within seconds. */
+  async checkout(id: string): Promise<PortalCheckout> {
+    const params = { path: { checkout_id: id } };
+    const { data } = await this.authorized((client) => client.GET("/api/v1/portal/checkout/{checkout_id}/", { params }));
+    return data!;
+  }
+
+  /**
    * Ends this app's sign-in. The person stays signed in to LokSTEP and to other apps. The sign-in is forgotten here
    * at once. If LokSTEP couldn't be told, this throws the reason.
    */
@@ -273,7 +378,7 @@ export class PortalModule {
   }
 
   private async requestTokens(
-    form: Omit<components["schemas"]["PortalTokenRequest"], "client_id">,
+    form: Omit<Schemas["PortalTokenRequest"], "client_id">,
   ): Promise<Tokens> {
     const { data } = await this.clientWith().POST("/api/v1/portal-sign-in/token/", {
       body: { ...form, client_id: this.clientId },

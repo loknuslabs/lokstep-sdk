@@ -1,8 +1,10 @@
 # Changelog
 
-## 1.2.1
+## 1.3.0
 
-- No changes. Version bumped after the 1.2.0 release, as the version check requires.
+- The customer portal can now show licenses, downloads and payments, sell a license, join the beta and accept the terms: `licenses()`, `downloads()`, `payments()`, `products()`, `startCheckout()`, `checkout()`, `beta()`, `joinBeta()` and `acceptTerms()`. `me()` now includes `terms`.
+- Regenerated from LokSTEP API 1.10.0, which adds the customer portal's lists, checkout, beta and terms.
+- The new portal calls need LokSTEP API 1.10.0 or newer.
 
 ## 1.2.0
 
