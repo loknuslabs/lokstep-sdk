@@ -15,7 +15,7 @@ Java 17, Python 3.11, and Node.js 20 are the minimum supported runtimes. The Jav
 
 ```ts
 const lokstep = new LokSTEP({
-  baseUrl: "https://api.lokstep.com",
+  baseUrl: "https://api.lokstep.net",
   applicationId: "your-application-id",
   apiKey: "your-api-key",
   timeout: 10000,
@@ -25,6 +25,10 @@ const testimonials = await lokstep.public.testimonials.list();
 ```
 
 Python and Java expose the same options and the same modules: `public`, `registration`, `licensing`, `builds`, `payments`, `beta`, `feedback`, `analytics`, `audit`, and `appMembers` (`app_members` in Python, `appMembers()` in Java). Java uses `publicApi()` because `public` is a keyword. Application admins read `audit.forApp()`; organization owners and admins read `audit.forOrganization()`; staff read `audit.platform()`. Granting an application role by email with `appMembers.grant` always returns the same acknowledgement, whether the address already has a verified account or receives an invitation.
+
+### Customer portal
+
+The TypeScript SDK can sign customers in to your app's own site through LokSTEP's shared sign-in page: see [packages/javascript](packages/javascript/README.md#customer-portal). It works in the browser, so Python and Java only have the generated operations.
 
 ### Registration gating
 
@@ -53,7 +57,7 @@ PowerShell:
 py scripts/generate_all.py --sdk all
 py scripts/generate_all.py --sdk typescript
 py scripts/generate_all.py --sync-from ..\lokstep-service\documentation\openapi.json
-py scripts/generate_all.py --source remote --schema-url https://api.lokstep.com/api/schema/
+py scripts/generate_all.py --source remote --schema-url https://api.lokstep.net/api/schema/
 py scripts/generate_all.py --check
 ```
 

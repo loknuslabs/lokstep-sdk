@@ -6,6 +6,8 @@ from typing import Any, TypeVar
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
+from ..types import UNSET, Unset
+
 T = TypeVar("T", bound="Pre2FALoginResponse")
 
 
@@ -18,6 +20,10 @@ class Pre2FALoginResponse:
         totp_enabled (bool):
         passkey_enabled (bool):
         backup_codes_available (bool):
+        requires_2fa_setup (bool | Unset):  Default: False.
+        totp_available (bool | Unset):
+        passkey_available (bool | Unset):
+        remember_device_available (bool | Unset):
     """
 
     session_id: str
@@ -25,6 +31,10 @@ class Pre2FALoginResponse:
     totp_enabled: bool
     passkey_enabled: bool
     backup_codes_available: bool
+    requires_2fa_setup: bool | Unset = False
+    totp_available: bool | Unset = UNSET
+    passkey_available: bool | Unset = UNSET
+    remember_device_available: bool | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -38,6 +48,14 @@ class Pre2FALoginResponse:
 
         backup_codes_available = self.backup_codes_available
 
+        requires_2fa_setup = self.requires_2fa_setup
+
+        totp_available = self.totp_available
+
+        passkey_available = self.passkey_available
+
+        remember_device_available = self.remember_device_available
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
@@ -49,6 +67,14 @@ class Pre2FALoginResponse:
                 "backup_codes_available": backup_codes_available,
             }
         )
+        if requires_2fa_setup is not UNSET:
+            field_dict["requires_2fa_setup"] = requires_2fa_setup
+        if totp_available is not UNSET:
+            field_dict["totp_available"] = totp_available
+        if passkey_available is not UNSET:
+            field_dict["passkey_available"] = passkey_available
+        if remember_device_available is not UNSET:
+            field_dict["remember_device_available"] = remember_device_available
 
         return field_dict
 
@@ -65,12 +91,24 @@ class Pre2FALoginResponse:
 
         backup_codes_available = d.pop("backup_codes_available")
 
+        requires_2fa_setup = d.pop("requires_2fa_setup", UNSET)
+
+        totp_available = d.pop("totp_available", UNSET)
+
+        passkey_available = d.pop("passkey_available", UNSET)
+
+        remember_device_available = d.pop("remember_device_available", UNSET)
+
         pre_2fa_login_response = cls(
             session_id=session_id,
             requires_2fa=requires_2fa,
             totp_enabled=totp_enabled,
             passkey_enabled=passkey_enabled,
             backup_codes_available=backup_codes_available,
+            requires_2fa_setup=requires_2fa_setup,
+            totp_available=totp_available,
+            passkey_available=passkey_available,
+            remember_device_available=remember_device_available,
         )
 
         pre_2fa_login_response.additional_properties = d

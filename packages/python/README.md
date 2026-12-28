@@ -32,7 +32,7 @@ from lokstep import LokSTEP
 
 with LokSTEP(
     "your-application-id",
-    base_url="https://api.lokstep.com",
+    base_url="https://api.lokstep.net",
     api_key="your-api-key",
     timeout=10000,
 ) as lokstep:

@@ -5,14 +5,17 @@ import httpx2
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
-from ...models.token_refresh import TokenRefresh
-from ...models.token_refresh_request import TokenRefreshRequest
+from ...models.session_token_refresh import SessionTokenRefresh
+from ...models.session_token_refresh_request import SessionTokenRefreshRequest
 from ...types import UNSET, Response, Unset
 
 
 def _get_kwargs(
     *,
-    body: TokenRefreshRequest | TokenRefreshRequest | TokenRefreshRequest | Unset = UNSET,
+    body: SessionTokenRefreshRequest
+    | SessionTokenRefreshRequest
+    | SessionTokenRefreshRequest
+    | Unset = UNSET,
 ) -> dict[str, Any]:
     headers: dict[str, Any] = {}
 
@@ -21,7 +24,7 @@ def _get_kwargs(
         "url": "/api/auth/token/refresh",
     }
 
-    if isinstance(body, TokenRefreshRequest):
+    if isinstance(body, SessionTokenRefreshRequest):
         _kwargs["json"] = body.to_dict()
 
         headers["Content-Type"] = "application/json"
@@ -32,9 +35,9 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx2.Response
-) -> TokenRefresh | None:
+) -> SessionTokenRefresh | None:
     if response.status_code == 200:
-        response_200 = TokenRefresh.from_dict(response.json())
+        response_200 = SessionTokenRefresh.from_dict(response.json())
 
         return response_200
 
@@ -46,7 +49,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx2.Response
-) -> Response[TokenRefresh]:
+) -> Response[SessionTokenRefresh]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -58,23 +61,30 @@ def _build_response(
 def sync_detailed(
     *,
     client: AuthenticatedClient | Client,
-    body: TokenRefreshRequest | TokenRefreshRequest | TokenRefreshRequest | Unset = UNSET,
-) -> Response[TokenRefresh]:
+    body: SessionTokenRefreshRequest
+    | SessionTokenRefreshRequest
+    | SessionTokenRefreshRequest
+    | Unset = UNSET,
+) -> Response[SessionTokenRefresh]:
     """Refresh JWT token
 
-     Takes a valid refresh token and returns a new access token.
+     Takes a valid refresh token and returns a new access token. Fails with 401 once the token's session
+    has been revoked. When the response includes `refresh`, replace the stored one.
 
     Args:
-        body (TokenRefreshRequest):
-        body (TokenRefreshRequest):
-        body (TokenRefreshRequest):
+        body (SessionTokenRefreshRequest): Refresh only while the token's session is active, and
+            keep the session's expiry in step.
+        body (SessionTokenRefreshRequest): Refresh only while the token's session is active, and
+            keep the session's expiry in step.
+        body (SessionTokenRefreshRequest): Refresh only while the token's session is active, and
+            keep the session's expiry in step.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[TokenRefresh]
+        Response[SessionTokenRefresh]
     """
 
     kwargs = _get_kwargs(
@@ -91,23 +101,30 @@ def sync_detailed(
 def sync(
     *,
     client: AuthenticatedClient | Client,
-    body: TokenRefreshRequest | TokenRefreshRequest | TokenRefreshRequest | Unset = UNSET,
-) -> TokenRefresh | None:
+    body: SessionTokenRefreshRequest
+    | SessionTokenRefreshRequest
+    | SessionTokenRefreshRequest
+    | Unset = UNSET,
+) -> SessionTokenRefresh | None:
     """Refresh JWT token
 
-     Takes a valid refresh token and returns a new access token.
+     Takes a valid refresh token and returns a new access token. Fails with 401 once the token's session
+    has been revoked. When the response includes `refresh`, replace the stored one.
 
     Args:
-        body (TokenRefreshRequest):
-        body (TokenRefreshRequest):
-        body (TokenRefreshRequest):
+        body (SessionTokenRefreshRequest): Refresh only while the token's session is active, and
+            keep the session's expiry in step.
+        body (SessionTokenRefreshRequest): Refresh only while the token's session is active, and
+            keep the session's expiry in step.
+        body (SessionTokenRefreshRequest): Refresh only while the token's session is active, and
+            keep the session's expiry in step.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        TokenRefresh
+        SessionTokenRefresh
     """
 
     return sync_detailed(
@@ -119,23 +136,30 @@ def sync(
 async def asyncio_detailed(
     *,
     client: AuthenticatedClient | Client,
-    body: TokenRefreshRequest | TokenRefreshRequest | TokenRefreshRequest | Unset = UNSET,
-) -> Response[TokenRefresh]:
+    body: SessionTokenRefreshRequest
+    | SessionTokenRefreshRequest
+    | SessionTokenRefreshRequest
+    | Unset = UNSET,
+) -> Response[SessionTokenRefresh]:
     """Refresh JWT token
 
-     Takes a valid refresh token and returns a new access token.
+     Takes a valid refresh token and returns a new access token. Fails with 401 once the token's session
+    has been revoked. When the response includes `refresh`, replace the stored one.
 
     Args:
-        body (TokenRefreshRequest):
-        body (TokenRefreshRequest):
-        body (TokenRefreshRequest):
+        body (SessionTokenRefreshRequest): Refresh only while the token's session is active, and
+            keep the session's expiry in step.
+        body (SessionTokenRefreshRequest): Refresh only while the token's session is active, and
+            keep the session's expiry in step.
+        body (SessionTokenRefreshRequest): Refresh only while the token's session is active, and
+            keep the session's expiry in step.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[TokenRefresh]
+        Response[SessionTokenRefresh]
     """
 
     kwargs = _get_kwargs(
@@ -150,23 +174,30 @@ async def asyncio_detailed(
 async def asyncio(
     *,
     client: AuthenticatedClient | Client,
-    body: TokenRefreshRequest | TokenRefreshRequest | TokenRefreshRequest | Unset = UNSET,
-) -> TokenRefresh | None:
+    body: SessionTokenRefreshRequest
+    | SessionTokenRefreshRequest
+    | SessionTokenRefreshRequest
+    | Unset = UNSET,
+) -> SessionTokenRefresh | None:
     """Refresh JWT token
 
-     Takes a valid refresh token and returns a new access token.
+     Takes a valid refresh token and returns a new access token. Fails with 401 once the token's session
+    has been revoked. When the response includes `refresh`, replace the stored one.
 
     Args:
-        body (TokenRefreshRequest):
-        body (TokenRefreshRequest):
-        body (TokenRefreshRequest):
+        body (SessionTokenRefreshRequest): Refresh only while the token's session is active, and
+            keep the session's expiry in step.
+        body (SessionTokenRefreshRequest): Refresh only while the token's session is active, and
+            keep the session's expiry in step.
+        body (SessionTokenRefreshRequest): Refresh only while the token's session is active, and
+            keep the session's expiry in step.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        TokenRefresh
+        SessionTokenRefresh
     """
 
     return (

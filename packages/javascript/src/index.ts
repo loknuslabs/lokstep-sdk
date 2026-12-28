@@ -1,6 +1,7 @@
 import { createApiClient, type ApiClient } from "./client/create-api";
-import { resolveConfig, type LokSTEPOptions } from "./core/config";
+import { resolveConfig, type LokSTEPOptions, type ResolvedConfig } from "./core/config";
 import { LokSTEPError, RegistrationClosedError } from "./core/errors";
+import { PortalModule, type PortalCustomer, type PortalOptions, type PortalStorage } from "./modules/portal";
 import {
   AnalyticsModule,
   AppMembersModule,
@@ -17,7 +18,7 @@ import {
 } from "./modules/resources";
 
 export { LokSTEPError, RegistrationClosedError };
-export type { LokSTEPOptions, VersionCheckResult };
+export type { LokSTEPOptions, PortalCustomer, PortalModule, PortalOptions, PortalStorage, VersionCheckResult };
 
 export class LokSTEP {
   readonly public: PublicNamespace;
@@ -32,10 +33,12 @@ export class LokSTEP {
   readonly appMembers: AppMembersModule;
   readonly versions: VersionsModule;
   readonly raw: ApiClient;
+  private readonly config: ResolvedConfig;
 
   constructor(options: LokSTEPOptions) {
     const config = resolveConfig(options);
     const client = createApiClient(config);
+    this.config = config;
     const ctx = { config, client };
     this.public = new PublicNamespace(ctx);
     this.registration = new RegistrationModule(ctx);
@@ -49,5 +52,10 @@ export class LokSTEP {
     this.appMembers = new AppMembersModule(ctx);
     this.versions = new VersionsModule(ctx);
     this.raw = client;
+  }
+
+  /** The customer portal of one app, for the app's own site. */
+  portal(options: PortalOptions): PortalModule {
+    return new PortalModule(this.config, options);
   }
 }

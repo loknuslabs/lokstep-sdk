@@ -111,10 +111,20 @@ from .ci_trust_response import CITrustResponse
 from .ci_trust_update_request import CITrustUpdateRequest
 from .compatibility_obj import CompatibilityObj
 from .component_enum import ComponentEnum
+from .confirm_identity_request_request import ConfirmIdentityRequestRequest
+from .confirm_passkey_options_response import ConfirmPasskeyOptionsResponse
 from .create_git_hub_issue_request import CreateGitHubIssueRequest
 from .created_via_enum import CreatedViaEnum
 from .custom_token_obtain_pair_request import CustomTokenObtainPairRequest
 from .deployment_type_enum import DeploymentTypeEnum
+from .device_approval_approve_request_request import DeviceApprovalApproveRequestRequest
+from .device_approval_details_response import DeviceApprovalDetailsResponse
+from .device_approval_lookup_request_request import DeviceApprovalLookupRequestRequest
+from .device_approval_start_request_request import DeviceApprovalStartRequestRequest
+from .device_approval_start_response import DeviceApprovalStartResponse
+from .device_approval_status_request_request import DeviceApprovalStatusRequestRequest
+from .device_approval_status_response import DeviceApprovalStatusResponse
+from .device_approval_status_response_status_enum import DeviceApprovalStatusResponseStatusEnum
 from .disable_two_fa_response import DisableTwoFAResponse
 from .distribution_enum import DistributionEnum
 from .email_verification_confirm_request import EmailVerificationConfirmRequest
@@ -126,6 +136,7 @@ from .embedded_tag import EmbeddedTag
 from .embedded_user import EmbeddedUser
 from .enabled_sources_enum import EnabledSourcesEnum
 from .entitlement_access import EntitlementAccess
+from .error_code_response import ErrorCodeResponse
 from .error_enum import ErrorEnum
 from .error_response import ErrorResponse
 from .event_type_enum import EventTypeEnum
@@ -180,6 +191,8 @@ from .license_validation_event import LicenseValidationEvent
 from .list_filter_item_request import ListFilterItemRequest
 from .list_query_request_request import ListQueryRequestRequest
 from .login_init_request_request import LoginInitRequestRequest
+from .login_session_request_request import LoginSessionRequestRequest
+from .login_totp_verify_setup_request_request import LoginTotpVerifySetupRequestRequest
 from .login_verify_request_request import LoginVerifyRequestRequest
 from .message_mode_enum import MessageModeEnum
 from .message_response import MessageResponse
@@ -392,6 +405,13 @@ from .policy_node_resolved import PolicyNodeResolved
 from .policy_node_settings import PolicyNodeSettings
 from .policy_revision import PolicyRevision
 from .policy_settings_request import PolicySettingsRequest
+from .portal_authorize_request import PortalAuthorizeRequest
+from .portal_authorize_response import PortalAuthorizeResponse
+from .portal_client import PortalClient
+from .portal_me import PortalMe
+from .portal_me_app import PortalMeApp
+from .portal_token_request import PortalTokenRequest
+from .portal_token_response import PortalTokenResponse
 from .pre_2fa_login_response import Pre2FALoginResponse
 from .prepare_build_request_request import PrepareBuildRequestRequest
 from .prepare_build_response import PrepareBuildResponse
@@ -421,12 +441,15 @@ from .registration_accepted import RegistrationAccepted
 from .registration_closed import RegistrationClosed
 from .registration_mode_enum import RegistrationModeEnum
 from .registration_status import RegistrationStatus
+from .remember_device_transport_enum import RememberDeviceTransportEnum
+from .remembered_device import RememberedDevice
 from .request_status_enum import RequestStatusEnum
 from .resolve_contributing import ResolveContributing
 from .resolve_groups import ResolveGroups
 from .resolved_policy_response import ResolvedPolicyResponse
 from .resolved_policy_response_settings import ResolvedPolicyResponseSettings
 from .revoke_build_request_request import RevokeBuildRequestRequest
+from .revoke_other_sessions_response import RevokeOtherSessionsResponse
 from .rich_text_format_enum import RichTextFormatEnum
 from .role_8_ea_enum import Role8EaEnum
 from .runtime_latest_build import RuntimeLatestBuild
@@ -434,17 +457,28 @@ from .runtime_license_envelope import RuntimeLicenseEnvelope
 from .runtime_license_envelope_certificate import RuntimeLicenseEnvelopeCertificate
 from .runtime_license_payload import RuntimeLicensePayload
 from .runtime_license_validate_request_request import RuntimeLicenseValidateRequestRequest
+from .runtime_release import RuntimeRelease
+from .runtime_release_notes_response import RuntimeReleaseNotesResponse
+from .runtime_report_context_request import RuntimeReportContextRequest
+from .runtime_report_kind_enum import RuntimeReportKindEnum
+from .runtime_report_request_request import RuntimeReportRequestRequest
+from .runtime_report_response import RuntimeReportResponse
 from .runtime_version_check_request_request import RuntimeVersionCheckRequestRequest
 from .runtime_version_check_response import RuntimeVersionCheckResponse
 from .scoped_log_entry import ScopedLogEntry
 from .scoped_log_entry_actor import ScopedLogEntryActor
 from .scoped_log_entry_scope_enum import ScopedLogEntryScopeEnum
+from .session_count_response import SessionCountResponse
+from .session_list_response import SessionListResponse
+from .session_token_refresh import SessionTokenRefresh
+from .session_token_refresh_request import SessionTokenRefreshRequest
 from .signature_envelope import SignatureEnvelope
 from .signature_envelope_certificate import SignatureEnvelopeCertificate
 from .signed_media_download import SignedMediaDownload
 from .simple_jwt_token_pair_response import SimpleJwtTokenPairResponse
 from .source_enum import SourceEnum
 from .source_type_enum import SourceTypeEnum
+from .staff_login_setup_complete_response import StaffLoginSetupCompleteResponse
 from .statistics import Statistics
 from .statistics_builds_by_component import StatisticsBuildsByComponent
 from .statistics_builds_by_platform import StatisticsBuildsByPlatform
@@ -474,8 +508,6 @@ from .testimonial_list import TestimonialList
 from .testimonial_request import TestimonialRequest
 from .ticket_status_enum import TicketStatusEnum
 from .token_pair_response import TokenPairResponse
-from .token_refresh import TokenRefresh
-from .token_refresh_request import TokenRefreshRequest
 from .token_verify_2fa_request_request import TokenVerify2FARequestRequest
 from .totp_setup_response import TOTPSetupResponse
 from .totp_verify_setup_request_request import TOTPVerifySetupRequestRequest
@@ -488,6 +520,8 @@ from .user_entitlements import UserEntitlements
 from .user_reference import UserReference
 from .user_reference_request import UserReferenceRequest
 from .user_serializer_admin import UserSerializerAdmin
+from .user_session import UserSession
+from .user_session_kind_enum import UserSessionKindEnum
 from .v1_public_apps_list_category import V1PublicAppsListCategory
 from .verify_payment_request import VerifyPaymentRequest
 from .verify_payment_response import VerifyPaymentResponse
@@ -607,10 +641,20 @@ __all__ = (
     "CITrustUpdateRequest",
     "CompatibilityObj",
     "ComponentEnum",
+    "ConfirmIdentityRequestRequest",
+    "ConfirmPasskeyOptionsResponse",
     "CreatedViaEnum",
     "CreateGitHubIssueRequest",
     "CustomTokenObtainPairRequest",
     "DeploymentTypeEnum",
+    "DeviceApprovalApproveRequestRequest",
+    "DeviceApprovalDetailsResponse",
+    "DeviceApprovalLookupRequestRequest",
+    "DeviceApprovalStartRequestRequest",
+    "DeviceApprovalStartResponse",
+    "DeviceApprovalStatusRequestRequest",
+    "DeviceApprovalStatusResponse",
+    "DeviceApprovalStatusResponseStatusEnum",
     "DisableTwoFAResponse",
     "DistributionEnum",
     "EmailVerificationConfirmRequest",
@@ -622,6 +666,7 @@ __all__ = (
     "EmbeddedUser",
     "EnabledSourcesEnum",
     "EntitlementAccess",
+    "ErrorCodeResponse",
     "ErrorEnum",
     "ErrorResponse",
     "EventTypeEnum",
@@ -676,6 +721,8 @@ __all__ = (
     "ListFilterItemRequest",
     "ListQueryRequestRequest",
     "LoginInitRequestRequest",
+    "LoginSessionRequestRequest",
+    "LoginTotpVerifySetupRequestRequest",
     "LoginVerifyRequestRequest",
     "MessageModeEnum",
     "MessageResponse",
@@ -874,6 +921,13 @@ __all__ = (
     "PolicyNodeSettings",
     "PolicyRevision",
     "PolicySettingsRequest",
+    "PortalAuthorizeRequest",
+    "PortalAuthorizeResponse",
+    "PortalClient",
+    "PortalMe",
+    "PortalMeApp",
+    "PortalTokenRequest",
+    "PortalTokenResponse",
     "Pre2FALoginResponse",
     "PrepareBuildRequestRequest",
     "PrepareBuildResponse",
@@ -903,12 +957,15 @@ __all__ = (
     "RegistrationClosed",
     "RegistrationModeEnum",
     "RegistrationStatus",
+    "RememberDeviceTransportEnum",
+    "RememberedDevice",
     "RequestStatusEnum",
     "ResolveContributing",
     "ResolvedPolicyResponse",
     "ResolvedPolicyResponseSettings",
     "ResolveGroups",
     "RevokeBuildRequestRequest",
+    "RevokeOtherSessionsResponse",
     "RichTextFormatEnum",
     "Role8EaEnum",
     "RuntimeLatestBuild",
@@ -916,17 +973,28 @@ __all__ = (
     "RuntimeLicenseEnvelopeCertificate",
     "RuntimeLicensePayload",
     "RuntimeLicenseValidateRequestRequest",
+    "RuntimeRelease",
+    "RuntimeReleaseNotesResponse",
+    "RuntimeReportContextRequest",
+    "RuntimeReportKindEnum",
+    "RuntimeReportRequestRequest",
+    "RuntimeReportResponse",
     "RuntimeVersionCheckRequestRequest",
     "RuntimeVersionCheckResponse",
     "ScopedLogEntry",
     "ScopedLogEntryActor",
     "ScopedLogEntryScopeEnum",
+    "SessionCountResponse",
+    "SessionListResponse",
+    "SessionTokenRefresh",
+    "SessionTokenRefreshRequest",
     "SignatureEnvelope",
     "SignatureEnvelopeCertificate",
     "SignedMediaDownload",
     "SimpleJwtTokenPairResponse",
     "SourceEnum",
     "SourceTypeEnum",
+    "StaffLoginSetupCompleteResponse",
     "Statistics",
     "StatisticsBuildsByComponent",
     "StatisticsBuildsByPlatform",
@@ -956,8 +1024,6 @@ __all__ = (
     "TestimonialRequest",
     "TicketStatusEnum",
     "TokenPairResponse",
-    "TokenRefresh",
-    "TokenRefreshRequest",
     "TokenVerify2FARequestRequest",
     "TOTPSetupResponse",
     "TOTPVerifySetupRequestRequest",
@@ -970,6 +1036,8 @@ __all__ = (
     "UserReference",
     "UserReferenceRequest",
     "UserSerializerAdmin",
+    "UserSession",
+    "UserSessionKindEnum",
     "V1PublicAppsListCategory",
     "VerifyPaymentRequest",
     "VerifyPaymentResponse",

@@ -8,12 +8,13 @@ from attrs import field as _attrs_field
 
 from .. import types
 
-T = TypeVar("T", bound="TokenRefreshRequest")
+T = TypeVar("T", bound="SessionTokenRefreshRequest")
 
 
 @_attrs_define
-class TokenRefreshRequest:
-    """
+class SessionTokenRefreshRequest:
+    """Refresh only while the token's session is active, and keep the session's expiry in step.
+
     Attributes:
         refresh (str):
     """
@@ -49,12 +50,12 @@ class TokenRefreshRequest:
         d = dict(src_dict)
         refresh = d.pop("refresh")
 
-        token_refresh_request = cls(
+        session_token_refresh_request = cls(
             refresh=refresh,
         )
 
-        token_refresh_request.additional_properties = d
-        return token_refresh_request
+        session_token_refresh_request.additional_properties = d
+        return session_token_refresh_request
 
     @property
     def additional_keys(self) -> list[str]:

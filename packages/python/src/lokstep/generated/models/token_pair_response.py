@@ -6,6 +6,8 @@ from typing import Any, TypeVar
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
+from ..types import UNSET, Unset
+
 T = TypeVar("T", bound="TokenPairResponse")
 
 
@@ -16,11 +18,13 @@ class TokenPairResponse:
         access_token (str):
         refresh_token (str):
         requires_2fa (bool):
+        device_token (str | Unset): Present once, only when `remember_device_transport` is `body`.
     """
 
     access_token: str
     refresh_token: str
     requires_2fa: bool
+    device_token: str | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -29,6 +33,8 @@ class TokenPairResponse:
         refresh_token = self.refresh_token
 
         requires_2fa = self.requires_2fa
+
+        device_token = self.device_token
 
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
@@ -39,6 +45,8 @@ class TokenPairResponse:
                 "requires_2fa": requires_2fa,
             }
         )
+        if device_token is not UNSET:
+            field_dict["device_token"] = device_token
 
         return field_dict
 
@@ -51,10 +59,13 @@ class TokenPairResponse:
 
         requires_2fa = d.pop("requires_2fa")
 
+        device_token = d.pop("device_token", UNSET)
+
         token_pair_response = cls(
             access_token=access_token,
             refresh_token=refresh_token,
             requires_2fa=requires_2fa,
+            device_token=device_token,
         )
 
         token_pair_response.additional_properties = d

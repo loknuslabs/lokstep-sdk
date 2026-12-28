@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.3
+
+- No changes. Version bumped after the 1.0.2 release, as the version check requires.
+
 ## 1.0.2
 
 - No changes. Version bumped after the 1.0.1 release, as the version check requires.

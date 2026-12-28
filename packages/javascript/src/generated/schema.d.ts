@@ -1809,6 +1809,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/runtime/release-notes/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Release notes of a build and of newer ones
+         * @description Called anonymously by apps to show "What's new". Browsers may call it from any origin, without credentials. `newer` holds up to 10 builds, newest first, by the same rules as the update check. An unknown, unregistered, unsigned or revoked `build_id` answers 404 `BUILD_IDENTITY_INVALID`. Notes are plain text or Markdown written by the publisher: escape them before showing them.
+         */
+        post: operations["v1_runtime_release_notes_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/user/build-version-compatibility/": {
         parameters: {
             query?: never;
@@ -4594,6 +4614,26 @@ export interface paths {
          * @description ADMIN ONLY: Retrieve, update, or delete an app subscription.
          */
         patch: operations["v1_admin_organizations_apps_app_subscriptions_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/runtime/reports/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send a report with a license key
+         * @description For an app server whose only credential is the installation's license key. Creates a feedback item, a feature request or an unapproved testimonial for the license's app. Nothing opens a GitHub issue on arrival. An unknown, inactive, expired or revoked key answers 403 `LICENSE_INVALID` (no detail on which).
+         */
+        post: operations["v1_runtime_reports_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/support-attachments/{id}/download/": {
@@ -8380,6 +8420,106 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/public/portal-clients/{client_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Describe the app behind a sign-in link
+         * @description Public. What the shared sign-in page shows. Returns 404 when the app's portal is unknown or closed.
+         */
+        get: operations["v1_public_portal_clients_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/portal-sign-in/authorize/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Finish a shared sign-in
+         * @description Returns the app's registered address with a one-time code. Only a complete sign-in is accepted, not an API key.
+         */
+        post: operations["v1_portal_sign_in_authorize_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/portal-sign-in/token/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Exchange a code or refresh token
+         * @description Standard OAuth 2.0 token endpoint for the `authorization_code` (with PKCE) and `refresh_token` grants. The tokens it returns only work for one app.
+         */
+        post: operations["v1_portal_sign_in_token_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/portal/me/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Describe the signed-in customer
+         * @description The person behind the portal token and the app it was issued for.
+         */
+        get: operations["v1_portal_me_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/portal/sign-out/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Sign out of the app's portal
+         * @description Ends this app's tokens. The person stays signed in to LokStep and to other apps.
+         */
+        post: operations["v1_portal_sign_out_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/user/invite/developer/": {
         parameters: {
             query?: never;
@@ -8740,7 +8880,7 @@ export interface paths {
         put?: never;
         /**
          * Refresh JWT token
-         * @description Takes a valid refresh token and returns a new access token.
+         * @description Takes a valid refresh token and returns a new access token. Fails with 401 once the token's session has been revoked. When the response includes `refresh`, replace the stored one.
          */
         post: operations["auth_token_refresh_create"];
         delete?: never;
@@ -8804,6 +8944,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/auth/login/setup/totp": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Begin TOTP setup during staff first login */
+        post: operations["auth_login_setup_totp_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/login/verify/totp": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Complete TOTP setup during staff first login */
+        post: operations["auth_login_verify_totp_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/login/setup/passkey": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Begin passkey setup during staff first login */
+        post: operations["auth_login_setup_passkey_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/login/verify/passkey": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Complete passkey setup during staff first login */
+        post: operations["auth_login_verify_passkey_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/auth/oauth/providers": {
         parameters: {
             query?: never;
@@ -8833,7 +9041,7 @@ export interface paths {
         };
         /**
          * OAuth redirect metadata for one provider
-         * @description Returns headless redirect metadata to start browser OAuth for Google/GitHub/etc. POST a form to `redirect_url` with `provider`, `callback_url`, `process=login`, and `csrfmiddlewaretoken` (synchronous form submit, not XHR). `callback_url` must pass allauth `is_safe_url` and, when set, `LOKDOWN_SOCIALAUTH_ALLOWED_CALLBACK_ORIGINS`. After OAuth completes, call `POST /api/auth/oauth/callback` from your SPA with session cookie and `X-CSRFToken` to receive JWTs or a pre-2FA `session_id`.
+         * @description Returns headless redirect metadata to start browser OAuth for Google/GitHub/etc. POST a form to `redirect_url` with `provider`, `callback_url`, `process=login`, and `csrfmiddlewaretoken` (synchronous form submit, not XHR). `callback_url` must pass allauth `is_safe_url` and, when set, `LOKDOWN_SOCIALAUTH_ALLOWED_CALLBACK_ORIGINS`. After OAuth completes, call `POST /api/auth/oauth/callback` from your SPA with session cookie and `X-CSRFToken` to receive JWTs. Social login does not require TOTP, backup codes, or passkey (including for staff).
          */
         get: operations["auth_oauth_login_retrieve"];
         put?: never;
@@ -8855,7 +9063,7 @@ export interface paths {
         put?: never;
         /**
          * Complete OAuth login (session to JWT)
-         * @description Primary SPA callback endpoint. Call after OAuth when the browser has a Django session cookie (`sessionid` on the API origin). Returns JSON only — same shape as `POST /api/auth/login` when 2FA is off, or `session_id` + flags for `POST /api/auth/verify` when 2FA is enabled. Authenticates via Django **session cookie** (`sessionid`), not Bearer JWT. Requires **POST** with CSRF protection (`X-CSRFToken` header or `csrfmiddlewaretoken` body field). Same-origin SPAs can proxy `/accounts/*` and `/api/*` through Vite (e.g. `http://localhost:5173`) so the cookie is set on one host. Cross-origin SPAs need `fetch(..., { credentials: 'include' })` plus `CSRF_TRUSTED_ORIGINS` / `CORS_ALLOW_CREDENTIALS`.
+         * @description Primary SPA callback endpoint. Call after OAuth when the browser has a Django session cookie (`sessionid` on the API origin). Returns JSON only — JWT pair with `requires_2fa: false`. Social login does **not** require TOTP, backup codes, or passkey, including for staff when `ADMIN_2FA_REQUIRED` is True. A session that was signed in with a password instead gets the same answer as `POST /api/auth/login`, with a pending `session_id` when a second factor is needed. Authenticates via Django **session cookie** (`sessionid`), not Bearer JWT. Requires **POST** with CSRF protection (`X-CSRFToken` header or `csrfmiddlewaretoken` body field). Same-origin SPAs can proxy `/accounts/*` and `/api/*` through Vite (e.g. `http://localhost:5173`) so the cookie is set on one host. Cross-origin SPAs need `fetch(..., { credentials: 'include' })` plus `CSRF_TRUSTED_ORIGINS` / `CORS_ALLOW_CREDENTIALS`.
          */
         post: operations["auth_oauth_callback_create"];
         delete?: never;
@@ -9026,7 +9234,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Disable 2FA */
+        /**
+         * Disable 2FA
+         * @description Needs a fresh check first (`POST auth/confirm`). Forgets remembered devices and signs out every session except the current one.
+         */
         post: operations["auth_2fa_disable_create"];
         delete?: never;
         options?: never;
@@ -9048,6 +9259,231 @@ export interface paths {
          * @description Generate passkey challenge for admin 2FA verify page (uses Django session cookie).
          */
         post: operations["auth_admin_2fa_passkey_options_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Confirm your identity before a security change
+         * @description Send a TOTP token, backup code, or passkey response. Users without two-factor send their password. The check lasts five minutes and covers one change.
+         */
+        post: operations["auth_confirm_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/confirm/passkey": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Get a passkey challenge for confirming your identity */
+        post: operations["auth_confirm_passkey_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List your signed-in sessions and remembered devices */
+        get: operations["auth_sessions_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/sessions/count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Count your signed-in sessions */
+        get: operations["auth_sessions_count_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/sessions/revoke-others": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sign out every other session */
+        post: operations["auth_sessions_revoke_others_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/sessions/{session_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Sign out one session
+         * @description Also forgets that session's remembered device. Revoking the current session signs you out.
+         */
+        delete: operations["auth_sessions_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/remembered-devices/{device_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Forget a remembered device
+         * @description The device stays signed in but needs two-factor at its next sign-in.
+         */
+        delete: operations["auth_remembered_devices_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/device/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start signing in a new device
+         * @description Called by the new device. Show `code` and `qr_code`, then check `auth/device/status`.
+         */
+        post: operations["auth_device_start_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/device/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Check a new device's request
+         * @description Called by the new device every few seconds. When `claimed`, show `match_number`. Tokens are returned once, the first time the status is `approved`.
+         */
+        post: operations["auth_device_status_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/device/lookup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Look up a new device by its code
+         * @description Called by the signed-in device. The request then belongs to this user only.
+         */
+        post: operations["auth_device_lookup_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/device/{request_id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Approve a new device
+         * @description Send the number shown on the new device. One wrong number ends the request.
+         */
+        post: operations["auth_device_approve_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/device/{request_id}/deny": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Deny a new device */
+        post: operations["auth_device_deny_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -9474,7 +9910,23 @@ export interface components {
          * @enum {string}
          */
         AuthTypeEnum: "token" | "app_installation";
+        /** @description Options for skipping two-factor on this device at later sign-ins. */
         BackupCodeVerifyRequestRequest: {
+            /** @description Name shown in the session list. Defaults to browser and platform. */
+            device_name?: string;
+            /**
+             * @description Skip the two-factor step on this device next time.
+             * @default false
+             */
+            remember_device: boolean;
+            /**
+             * @description `cookie` sets an HTTP-only cookie. `body` returns `device_token` once, for native apps that keep it in secure storage and send it in the `X-Lokdown-Device` header.
+             *
+             *     * `cookie` - cookie
+             *     * `body` - body
+             * @default cookie
+             */
+            remember_device_transport: components["schemas"]["RememberDeviceTransportEnum"];
             session_id: string;
             backup_code: string;
         };
@@ -9482,6 +9934,8 @@ export interface components {
             access_token: string;
             refresh_token: string;
             requires_2fa: boolean;
+            /** @description Present once, only when `remember_device_transport` is `body`. */
+            device_token?: string;
             message: string;
         };
         BetaAnalyticsOverview: {
@@ -10269,6 +10723,22 @@ export interface components {
          * @enum {string}
          */
         ComponentEnum: "server" | "client" | "other";
+        ConfirmIdentityRequestRequest: {
+            totp_token?: string;
+            /** @description From `auth/confirm/passkey`. Passkey only. */
+            session_id?: string;
+            passkey_response?: unknown;
+            backup_code?: string;
+            /** @description Accepted only when the user has no two-factor method. */
+            password?: string;
+        };
+        ConfirmPasskeyOptionsResponse: {
+            session_id: string;
+            challenge: string;
+            rp_id: string;
+            timeout: number;
+            options: unknown;
+        };
         CreateGitHubIssueRequest: {
             /**
              * Format: uuid
@@ -10296,6 +10766,64 @@ export interface components {
          * @enum {string}
          */
         DeploymentTypeEnum: "self_hosted" | "local" | "app_store";
+        DeviceApprovalApproveRequestRequest: {
+            /** @description The number shown on the new device. */
+            match_number: string;
+        };
+        DeviceApprovalDetailsResponse: {
+            /** Format: uuid */
+            readonly id: string;
+            device_name?: string;
+            ip_address?: string | null;
+            user_agent?: string;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            expires_at: string;
+            /** @description Call `auth/confirm` before approving. */
+            requires_verification: boolean;
+        };
+        DeviceApprovalLookupRequestRequest: {
+            code: string;
+        };
+        DeviceApprovalStartRequestRequest: {
+            /** @description Name shown in the session list. Defaults to browser and platform. */
+            device_name?: string;
+        };
+        DeviceApprovalStartResponse: {
+            /** @description Short code to show on the new device. */
+            code: string;
+            /** @description Keep on the new device and never display it. */
+            device_secret: string;
+            /** @description Base64 PNG. */
+            qr_code: string;
+            approval_url: string;
+            /** @description Seconds. */
+            expires_in: number;
+            /** @description Seconds to wait between status checks. */
+            interval: number;
+        };
+        DeviceApprovalStatusRequestRequest: {
+            device_secret: string;
+        };
+        DeviceApprovalStatusResponse: {
+            status: components["schemas"]["DeviceApprovalStatusResponseStatusEnum"];
+            /** @description Show this on the new device once the status is `claimed`. */
+            match_number?: string;
+            /** @description Account the device is now signed in to. */
+            username?: string;
+            access_token?: string;
+            refresh_token?: string;
+        };
+        /**
+         * @description * `pending` - pending
+         *     * `claimed` - claimed
+         *     * `approved` - approved
+         *     * `denied` - denied
+         *     * `expired` - expired
+         * @enum {string}
+         */
+        DeviceApprovalStatusResponseStatusEnum: "pending" | "claimed" | "approved" | "denied" | "expired";
         DisableTwoFAResponse: {
             message: string;
         };
@@ -10372,6 +10900,11 @@ export interface components {
             create: boolean;
             update: boolean;
             delete: boolean;
+        };
+        ErrorCodeResponse: {
+            error: string;
+            /** @description Machine-readable reason, such as `verification_required`. */
+            code: string;
         };
         /**
          * @description * `LICENSE_INVALID` - LICENSE_INVALID
@@ -11040,10 +11573,35 @@ export interface components {
             ordering?: string;
         };
         LoginInitRequestRequest: {
+            /** @description Name shown in the session list. Defaults to browser and platform. */
+            device_name?: string;
             username: string;
             password: string;
         };
+        LoginSessionRequestRequest: {
+            session_id: string;
+        };
+        LoginTotpVerifySetupRequestRequest: {
+            session_id: string;
+            totp_token: string;
+        };
+        /** @description Options for skipping two-factor on this device at later sign-ins. */
         LoginVerifyRequestRequest: {
+            /** @description Name shown in the session list. Defaults to browser and platform. */
+            device_name?: string;
+            /**
+             * @description Skip the two-factor step on this device next time.
+             * @default false
+             */
+            remember_device: boolean;
+            /**
+             * @description `cookie` sets an HTTP-only cookie. `body` returns `device_token` once, for native apps that keep it in secure storage and send it in the `X-Lokdown-Device` header.
+             *
+             *     * `cookie` - cookie
+             *     * `body` - body
+             * @default cookie
+             */
+            remember_device_transport: components["schemas"]["RememberDeviceTransportEnum"];
             session_id: string;
             totp_token?: string;
             passkey_response?: unknown;
@@ -11434,15 +11992,11 @@ export interface components {
         OAuthProvidersResponse: {
             providers: components["schemas"]["OAuthProviderRedirect"][];
         };
-        /** @description JWT pair or pre-2FA session after OAuth (same shape as password login). */
+        /** @description JWT pair after OAuth. Social login never requires a lokdown 2FA step. */
         OAuthSessionBridgeResponse: {
             requires_2fa: boolean;
-            access_token?: string;
-            refresh_token?: string;
-            session_id?: string;
-            totp_enabled?: boolean;
-            passkey_enabled?: boolean;
-            backup_codes_available?: boolean;
+            access_token: string;
+            refresh_token: string;
         };
         Organization: {
             /** Format: uuid */
@@ -13179,12 +13733,84 @@ export interface components {
             require_promotion?: boolean | null;
             max_activations?: number | null;
         };
+        PortalAuthorizeRequest: {
+            client_id: string;
+            redirect_uri: string;
+            state: string;
+            scope: string;
+            response_type: string;
+            code_challenge: string;
+            code_challenge_method: string;
+            /**
+             * @description Sign out of LokStep afterwards, for a sign-in made only for this app.
+             * @default false
+             */
+            end_session: boolean;
+        };
+        PortalAuthorizeResponse: {
+            redirect_to: string;
+        };
+        PortalClient: {
+            /** Format: uuid */
+            readonly app: string;
+            readonly name: string;
+            /** Format: uri */
+            readonly logo_url: string;
+            /**
+             * @description Who can register for this application: nobody (private), invited users (beta), or anyone (public).
+             *
+             *     * `private` - Private (registration closed)
+             *     * `beta` - Beta (invitation required)
+             *     * `public` - Public (open registration)
+             */
+            readonly registration_mode: components["schemas"]["RegistrationModeEnum"];
+        };
+        /** @description The signed-in person. Pass the token's app as ``app`` in the context. */
+        PortalMe: {
+            /**
+             * Email address
+             * Format: email
+             */
+            readonly email: string;
+            readonly first_name: string;
+            readonly last_name: string;
+            readonly email_verified: boolean;
+            readonly app: components["schemas"]["PortalMeApp"];
+        };
+        PortalMeApp: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly name: string;
+        };
+        /** @description Documentation only. The token endpoint reads the form itself. */
+        PortalTokenRequest: {
+            /** @description authorization_code or refresh_token */
+            grant_type: string;
+            client_id: string;
+            code?: string;
+            redirect_uri?: string;
+            code_verifier?: string;
+            refresh_token?: string;
+        };
+        PortalTokenResponse: {
+            access_token: string;
+            token_type: string;
+            expires_in: number;
+            scope: string;
+            refresh_token: string;
+            refresh_expires_in: number;
+        };
         Pre2FALoginResponse: {
             session_id: string;
             requires_2fa: boolean;
+            /** @default false */
+            requires_2fa_setup: boolean;
             totp_enabled: boolean;
             passkey_enabled: boolean;
             backup_codes_available: boolean;
+            totp_available?: boolean;
+            passkey_available?: boolean;
+            remember_device_available?: boolean;
         };
         PrepareBuildRequestRequest: {
             /** Format: uuid */
@@ -13454,6 +14080,24 @@ export interface components {
             readonly message: string;
         };
         /**
+         * @description * `cookie` - cookie
+         *     * `body` - body
+         * @enum {string}
+         */
+        RememberDeviceTransportEnum: "cookie" | "body";
+        RememberedDevice: {
+            readonly id: number;
+            device_name?: string;
+            ip_address?: string | null;
+            user_agent?: string;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            last_used_at?: string | null;
+            /** Format: date-time */
+            expires_at: string;
+        };
+        /**
          * @description * `open` - Open
          *     * `under_review` - Under Review
          *     * `planned` - Planned
@@ -13483,6 +14127,10 @@ export interface components {
         };
         RevokeBuildRequestRequest: {
             reason: string;
+        };
+        RevokeOtherSessionsResponse: {
+            message: string;
+            revoked: number;
         };
         /**
          * @description * `markdown` - Markdown
@@ -13545,6 +14193,63 @@ export interface components {
             nonce: string;
             dev_mode: boolean;
         };
+        RuntimeRelease: {
+            version: string;
+            release_notes: string;
+            /** Format: uri */
+            release_link: string;
+            /** Format: date-time */
+            released_at: string;
+        };
+        RuntimeReleaseNotesResponse: {
+            current: components["schemas"]["RuntimeRelease"];
+            newer: components["schemas"]["RuntimeRelease"][];
+        };
+        /** @description What the report is about. Free text from the app, shown to reviewers as it is. */
+        RuntimeReportContextRequest: {
+            /** @default  */
+            app_version: string;
+            /** @default  */
+            server_version: string;
+            /** @default  */
+            browser: string;
+            /** @default  */
+            platform: string;
+        };
+        /**
+         * @description * `problem` - Problem
+         *     * `feature_request` - Feature request
+         *     * `review` - Review
+         * @enum {string}
+         */
+        RuntimeReportKindEnum: "problem" | "feature_request" | "review";
+        RuntimeReportRequestRequest: {
+            license_key: string;
+            installation_id?: string | null;
+            /** Format: uuid */
+            build_id?: string | null;
+            kind: components["schemas"]["RuntimeReportKindEnum"];
+            title: string;
+            message: string;
+            context?: components["schemas"]["RuntimeReportContextRequest"];
+            /**
+             * @description Problem reports only. Remove personal data before sending.
+             * @default
+             */
+            diagnostics: string;
+            /** @description Reviews only, required */
+            rating?: number;
+            /**
+             * @description Reviews only: the author agrees to have it shown publicly
+             * @default false
+             */
+            publish_allowed: boolean;
+        };
+        RuntimeReportResponse: {
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["RuntimeReportKindEnum"];
+        };
         RuntimeVersionCheckRequestRequest: {
             build_id: string;
         };
@@ -13583,6 +14288,23 @@ export interface components {
          * @enum {string}
          */
         ScopedLogEntryScopeEnum: "platform" | "organization" | "application";
+        SessionCountResponse: {
+            count: number;
+        };
+        SessionListResponse: {
+            count: number;
+            sessions: components["schemas"]["UserSession"][];
+            remembered_devices: components["schemas"]["RememberedDevice"][];
+        };
+        /** @description Refresh only while the token's session is active, and keep the session's expiry in step. */
+        SessionTokenRefresh: {
+            refresh: string;
+            readonly access: string;
+        };
+        /** @description Refresh only while the token's session is active, and keep the session's expiry in step. */
+        SessionTokenRefreshRequest: {
+            refresh: string;
+        };
         /** @description The ``.sig`` file content: signature by the app key, plus the app key certificate signed by the root. */
         SignatureEnvelope: {
             schema_version: number;
@@ -13603,6 +14325,8 @@ export interface components {
             access: string;
             refresh: string;
             requires_2fa: boolean;
+            /** @description Present once, only when `remember_device_transport` is `body`. */
+            device_token?: string;
         };
         /**
          * @description * `manual` - Manual
@@ -13620,6 +14344,16 @@ export interface components {
          * @enum {string}
          */
         SourceTypeEnum: "any" | "feature_request" | "feedback_item" | "beta_feedback";
+        StaffLoginSetupCompleteResponse: {
+            access_token: string;
+            refresh_token: string;
+            requires_2fa: boolean;
+            /** @description Present once, only when `remember_device_transport` is `body`. */
+            device_token?: string;
+            message?: string;
+            /** @description Present only after TOTP setup. Passkey enrollment does not generate backup codes. */
+            backup_codes?: string[];
+        };
         Statistics: {
             scope: string;
             /** Format: date-time */
@@ -13941,6 +14675,7 @@ export interface components {
             readonly updated_at: string;
             is_approved?: boolean;
             is_anonymous?: boolean;
+            readonly publish_allowed: boolean;
         };
         TestimonialList: {
             /** Format: uuid */
@@ -13957,6 +14692,7 @@ export interface components {
             readonly updated_at: string;
             is_approved?: boolean;
             is_anonymous?: boolean;
+            readonly publish_allowed: boolean;
         };
         TestimonialRequest: {
             /** Format: uuid */
@@ -13980,15 +14716,26 @@ export interface components {
             access_token: string;
             refresh_token: string;
             requires_2fa: boolean;
+            /** @description Present once, only when `remember_device_transport` is `body`. */
+            device_token?: string;
         };
-        TokenRefresh: {
-            readonly access: string;
-            refresh: string;
-        };
-        TokenRefreshRequest: {
-            refresh: string;
-        };
+        /** @description Options for skipping two-factor on this device at later sign-ins. */
         TokenVerify2FARequestRequest: {
+            /** @description Name shown in the session list. Defaults to browser and platform. */
+            device_name?: string;
+            /**
+             * @description Skip the two-factor step on this device next time.
+             * @default false
+             */
+            remember_device: boolean;
+            /**
+             * @description `cookie` sets an HTTP-only cookie. `body` returns `device_token` once, for native apps that keep it in secure storage and send it in the `X-Lokdown-Device` header.
+             *
+             *     * `cookie` - cookie
+             *     * `body` - body
+             * @default cookie
+             */
+            remember_device_transport: components["schemas"]["RememberDeviceTransportEnum"];
             session_id: string;
             totp_token?: string;
             passkey_response?: unknown;
@@ -14007,10 +14754,10 @@ export interface components {
          * @enum {string}
          */
         TriggerEnum: "created" | "status_changed";
-        /** @description Returned after successful TOTP or passkey enrollment verification. */
+        /** @description Returned after successful TOTP enrollment verification. */
         TwoFactorSetupCompleteResponse: {
             message: string;
-            /** @description Plaintext backup codes shown once after setup. Empty when passkey enrollment did not generate new codes (user already had codes). */
+            /** @description Plaintext backup codes shown once after TOTP setup. They are not returned again via the API. */
             backup_codes: string[];
         };
         TwoFactorStatusResponse: {
@@ -14087,6 +14834,28 @@ export interface components {
             readonly date_joined: string;
             groups: components["schemas"]["Group"][];
         };
+        UserSession: {
+            /** Format: uuid */
+            readonly id: string;
+            kind?: components["schemas"]["UserSessionKindEnum"];
+            device_name?: string;
+            ip_address?: string | null;
+            user_agent?: string;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            last_seen_at?: string;
+            /** Format: date-time */
+            expires_at?: string | null;
+            readonly is_current: boolean;
+        };
+        /**
+         * @description * `api` - API
+         *     * `admin` - Django admin
+         *     * `browser` - Browser
+         * @enum {string}
+         */
+        UserSessionKindEnum: "api" | "admin" | "browser";
         VerifyPaymentRequest: {
             session_id?: string;
             payment_intent_id?: string;
@@ -17522,6 +18291,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RuntimeVersionCheckResponse"];
+                };
+            };
+            /** @description `{error: BUILD_IDENTITY_INVALID}` */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    v1_runtime_release_notes_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RuntimeVersionCheckRequestRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["RuntimeVersionCheckRequestRequest"];
+                "multipart/form-data": components["schemas"]["RuntimeVersionCheckRequestRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RuntimeReleaseNotesResponse"];
                 };
             };
             /** @description `{error: BUILD_IDENTITY_INVALID}` */
@@ -23005,6 +23806,45 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["AppSubscription"];
                 };
+            };
+        };
+    };
+    v1_runtime_reports_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RuntimeReportRequestRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["RuntimeReportRequestRequest"];
+                "multipart/form-data": components["schemas"]["RuntimeReportRequestRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RuntimeReportResponse"];
+                };
+            };
+            /** @description `{error: validation_error, details}` */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `{error: LICENSE_INVALID}` */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -30953,6 +31793,147 @@ export interface operations {
             };
         };
     };
+    v1_public_portal_clients_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                client_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortalClient"];
+                };
+            };
+            /** @description Portal not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    v1_portal_sign_in_authorize_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PortalAuthorizeRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PortalAuthorizeRequest"];
+                "multipart/form-data": components["schemas"]["PortalAuthorizeRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortalAuthorizeResponse"];
+                };
+            };
+            /** @description The sign-in link isn't valid */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    v1_portal_sign_in_token_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/x-www-form-urlencoded": components["schemas"]["PortalTokenRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortalTokenResponse"];
+                };
+            };
+            /** @description Standard OAuth 2.0 error */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    v1_portal_me_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortalMe"];
+                };
+            };
+            /** @description Not signed in to this app's portal */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    v1_portal_sign_out_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Signed out */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in to this app's portal */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     v1_admin_user_invite_developer_partial_update: {
         parameters: {
             query?: never;
@@ -31524,9 +32505,9 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["TokenRefreshRequest"];
-                "application/x-www-form-urlencoded": components["schemas"]["TokenRefreshRequest"];
-                "multipart/form-data": components["schemas"]["TokenRefreshRequest"];
+                "application/json": components["schemas"]["SessionTokenRefreshRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["SessionTokenRefreshRequest"];
+                "multipart/form-data": components["schemas"]["SessionTokenRefreshRequest"];
             };
         };
         responses: {
@@ -31535,7 +32516,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["TokenRefresh"];
+                    "application/json": components["schemas"]["SessionTokenRefresh"];
                 };
             };
         };
@@ -31664,6 +32645,197 @@ export interface operations {
             };
         };
     };
+    auth_login_setup_totp_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoginSessionRequestRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["LoginSessionRequestRequest"];
+                "multipart/form-data": components["schemas"]["LoginSessionRequestRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TOTPSetupResponse"];
+                };
+            };
+            /** @description Invalid session or setup state */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not authorized */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    auth_login_verify_totp_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoginTotpVerifySetupRequestRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["LoginTotpVerifySetupRequestRequest"];
+                "multipart/form-data": components["schemas"]["LoginTotpVerifySetupRequestRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffLoginSetupCompleteResponse"];
+                };
+            };
+            /** @description Invalid session or setup state */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid TOTP token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not authorized */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Failed to complete TOTP setup */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    auth_login_setup_passkey_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoginSessionRequestRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["LoginSessionRequestRequest"];
+                "multipart/form-data": components["schemas"]["LoginSessionRequestRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PasskeySetupResponse"];
+                };
+            };
+            /** @description Invalid session or setup state */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not authorized */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Failed to generate passkey options or session */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    auth_login_verify_passkey_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PasskeyVerifySetupRequestRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PasskeyVerifySetupRequestRequest"];
+                "multipart/form-data": components["schemas"]["PasskeyVerifySetupRequestRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffLoginSetupCompleteResponse"];
+                };
+            };
+            /** @description Invalid session or setup state */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid passkey response */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not authorized */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Failed to save passkey credential */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     auth_oauth_providers_retrieve: {
         parameters: {
             query?: {
@@ -31781,7 +32953,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Failed to create lokdown login session */
+            /** @description Failed to issue lokdown tokens */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -31952,7 +33124,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["TwoFactorSetupCompleteResponse"];
+                    "application/json": components["schemas"]["MessageResponse"];
                 };
             };
             401: {
@@ -32074,6 +33246,14 @@ export interface operations {
                     "application/json": components["schemas"]["DisableTwoFAResponse"];
                 };
             };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorCodeResponse"];
+                };
+            };
         };
     };
     auth_admin_2fa_passkey_options_create: {
@@ -32099,6 +33279,448 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    auth_confirm_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ConfirmIdentityRequestRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ConfirmIdentityRequestRequest"];
+                "multipart/form-data": components["schemas"]["ConfirmIdentityRequestRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageResponse"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorCodeResponse"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    auth_confirm_passkey_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConfirmPasskeyOptionsResponse"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    auth_sessions_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionListResponse"];
+                };
+            };
+        };
+    };
+    auth_sessions_count_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionCountResponse"];
+                };
+            };
+        };
+    };
+    auth_sessions_revoke_others_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RevokeOtherSessionsResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorCodeResponse"];
+                };
+            };
+        };
+    };
+    auth_sessions_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorCodeResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    auth_remembered_devices_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                device_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorCodeResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    auth_device_start_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["DeviceApprovalStartRequestRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["DeviceApprovalStartRequestRequest"];
+                "multipart/form-data": components["schemas"]["DeviceApprovalStartRequestRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeviceApprovalStartResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    auth_device_status_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeviceApprovalStatusRequestRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["DeviceApprovalStatusRequestRequest"];
+                "multipart/form-data": components["schemas"]["DeviceApprovalStatusRequestRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeviceApprovalStatusResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    auth_device_lookup_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeviceApprovalLookupRequestRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["DeviceApprovalLookupRequestRequest"];
+                "multipart/form-data": components["schemas"]["DeviceApprovalLookupRequestRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeviceApprovalDetailsResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorCodeResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    auth_device_approve_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeviceApprovalApproveRequestRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["DeviceApprovalApproveRequestRequest"];
+                "multipart/form-data": components["schemas"]["DeviceApprovalApproveRequestRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageResponse"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorCodeResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorCodeResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    auth_device_deny_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorCodeResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
             };
         };
     };
