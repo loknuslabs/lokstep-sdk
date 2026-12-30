@@ -1,5 +1,5 @@
 from http import HTTPStatus
-from typing import Any
+from typing import Any, cast
 
 import httpx2
 
@@ -35,11 +35,19 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx2.Response
-) -> PublicNewsletterMessage | None:
+) -> Any | PublicNewsletterMessage | None:
     if response.status_code == 202:
         response_202 = PublicNewsletterMessage.from_dict(response.json())
 
         return response_202
+
+    if response.status_code == 403:
+        response_403 = cast(Any, None)
+        return response_403
+
+    if response.status_code == 503:
+        response_503 = cast(Any, None)
+        return response_503
 
     if client.raise_on_unexpected_status:
         raise errors.UnexpectedStatus(response.status_code, response.content)
@@ -49,7 +57,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx2.Response
-) -> Response[PublicNewsletterMessage]:
+) -> Response[Any | PublicNewsletterMessage]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -65,27 +73,28 @@ def sync_detailed(
     | PublicNewsletterSubscribeRequest
     | PublicNewsletterSubscribeRequest
     | Unset = UNSET,
-) -> Response[PublicNewsletterMessage]:
+) -> Response[Any | PublicNewsletterMessage]:
     """Request a newsletter subscription (public)
 
      PUBLIC: Starts a double opt-in subscription. A confirmation email is sent to the address and the
     subscription only becomes active once the link in that email is confirmed. The response is identical
-    whether or not the address is already known.
+    whether or not the address is already known. Some apps also need a Cloudflare Turnstile token, given
+    for the action `newsletter`.
 
     Args:
         body (PublicNewsletterSubscribeRequest): Anonymous subscribe request. Only the app and the
-            address are accepted; nothing else can be set.
+            address are kept; nothing else can be set.
         body (PublicNewsletterSubscribeRequest): Anonymous subscribe request. Only the app and the
-            address are accepted; nothing else can be set.
+            address are kept; nothing else can be set.
         body (PublicNewsletterSubscribeRequest): Anonymous subscribe request. Only the app and the
-            address are accepted; nothing else can be set.
+            address are kept; nothing else can be set.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[PublicNewsletterMessage]
+        Response[Any | PublicNewsletterMessage]
     """
 
     kwargs = _get_kwargs(
@@ -106,27 +115,28 @@ def sync(
     | PublicNewsletterSubscribeRequest
     | PublicNewsletterSubscribeRequest
     | Unset = UNSET,
-) -> PublicNewsletterMessage | None:
+) -> Any | PublicNewsletterMessage | None:
     """Request a newsletter subscription (public)
 
      PUBLIC: Starts a double opt-in subscription. A confirmation email is sent to the address and the
     subscription only becomes active once the link in that email is confirmed. The response is identical
-    whether or not the address is already known.
+    whether or not the address is already known. Some apps also need a Cloudflare Turnstile token, given
+    for the action `newsletter`.
 
     Args:
         body (PublicNewsletterSubscribeRequest): Anonymous subscribe request. Only the app and the
-            address are accepted; nothing else can be set.
+            address are kept; nothing else can be set.
         body (PublicNewsletterSubscribeRequest): Anonymous subscribe request. Only the app and the
-            address are accepted; nothing else can be set.
+            address are kept; nothing else can be set.
         body (PublicNewsletterSubscribeRequest): Anonymous subscribe request. Only the app and the
-            address are accepted; nothing else can be set.
+            address are kept; nothing else can be set.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        PublicNewsletterMessage
+        Any | PublicNewsletterMessage
     """
 
     return sync_detailed(
@@ -142,27 +152,28 @@ async def asyncio_detailed(
     | PublicNewsletterSubscribeRequest
     | PublicNewsletterSubscribeRequest
     | Unset = UNSET,
-) -> Response[PublicNewsletterMessage]:
+) -> Response[Any | PublicNewsletterMessage]:
     """Request a newsletter subscription (public)
 
      PUBLIC: Starts a double opt-in subscription. A confirmation email is sent to the address and the
     subscription only becomes active once the link in that email is confirmed. The response is identical
-    whether or not the address is already known.
+    whether or not the address is already known. Some apps also need a Cloudflare Turnstile token, given
+    for the action `newsletter`.
 
     Args:
         body (PublicNewsletterSubscribeRequest): Anonymous subscribe request. Only the app and the
-            address are accepted; nothing else can be set.
+            address are kept; nothing else can be set.
         body (PublicNewsletterSubscribeRequest): Anonymous subscribe request. Only the app and the
-            address are accepted; nothing else can be set.
+            address are kept; nothing else can be set.
         body (PublicNewsletterSubscribeRequest): Anonymous subscribe request. Only the app and the
-            address are accepted; nothing else can be set.
+            address are kept; nothing else can be set.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[PublicNewsletterMessage]
+        Response[Any | PublicNewsletterMessage]
     """
 
     kwargs = _get_kwargs(
@@ -181,27 +192,28 @@ async def asyncio(
     | PublicNewsletterSubscribeRequest
     | PublicNewsletterSubscribeRequest
     | Unset = UNSET,
-) -> PublicNewsletterMessage | None:
+) -> Any | PublicNewsletterMessage | None:
     """Request a newsletter subscription (public)
 
      PUBLIC: Starts a double opt-in subscription. A confirmation email is sent to the address and the
     subscription only becomes active once the link in that email is confirmed. The response is identical
-    whether or not the address is already known.
+    whether or not the address is already known. Some apps also need a Cloudflare Turnstile token, given
+    for the action `newsletter`.
 
     Args:
         body (PublicNewsletterSubscribeRequest): Anonymous subscribe request. Only the app and the
-            address are accepted; nothing else can be set.
+            address are kept; nothing else can be set.
         body (PublicNewsletterSubscribeRequest): Anonymous subscribe request. Only the app and the
-            address are accepted; nothing else can be set.
+            address are kept; nothing else can be set.
         body (PublicNewsletterSubscribeRequest): Anonymous subscribe request. Only the app and the
-            address are accepted; nothing else can be set.
+            address are kept; nothing else can be set.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        PublicNewsletterMessage
+        Any | PublicNewsletterMessage
     """
 
     return (

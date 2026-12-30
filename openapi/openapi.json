@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "LokStep API",
-    "version": "1.11.0",
+    "version": "1.12.0",
     "contact": {
       "name": "Loknus Labs LLC",
       "email": "support@lokstep.net",
@@ -31248,7 +31248,7 @@
     "/api/v1/public/discover/newsletter-subscribers/subscribe/": {
       "post": {
         "operationId": "v1_public_discover_newsletter_subscribers_subscribe_create",
-        "description": "PUBLIC: Starts a double opt-in subscription. A confirmation email is sent to the address and the subscription only becomes active once the link in that email is confirmed. The response is identical whether or not the address is already known.",
+        "description": "PUBLIC: Starts a double opt-in subscription. A confirmation email is sent to the address and the subscription only becomes active once the link in that email is confirmed. The response is identical whether or not the address is already known. Some apps also need a Cloudflare Turnstile token, given for the action `newsletter`.",
         "summary": "Request a newsletter subscription (public)",
         "tags": [
           "Discover Newsletter Subscriber"
@@ -31286,6 +31286,12 @@
               }
             },
             "description": ""
+          },
+          "403": {
+            "description": "The app needs a captcha, and it was missing or not passed."
+          },
+          "503": {
+            "description": "The captcha could not be checked."
           }
         }
       }
@@ -50815,7 +50821,7 @@
       },
       "PublicNewsletterSubscribeRequest": {
         "type": "object",
-        "description": "Anonymous subscribe request. Only the app and the address are accepted; nothing else can be set.",
+        "description": "Anonymous subscribe request. Only the app and the address are kept; nothing else can be set.",
         "properties": {
           "app": {
             "type": "string",
@@ -50826,6 +50832,12 @@
             "format": "email",
             "minLength": 1,
             "maxLength": 254
+          },
+          "captcha_token": {
+            "type": "string",
+            "writeOnly": true,
+            "description": "The answer of Cloudflare Turnstile, for apps that need it.",
+            "maxLength": 2048
           }
         },
         "required": [
