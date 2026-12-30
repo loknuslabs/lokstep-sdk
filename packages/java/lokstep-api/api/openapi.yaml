@@ -7,7 +7,7 @@ info:
   license:
     name: Proprietary
   title: LokStep API
-  version: 1.11.0
+  version: 1.12.0
 servers:
 - url: /
 paths:
@@ -25120,7 +25120,8 @@ paths:
       description: "PUBLIC: Starts a double opt-in subscription. A confirmation email\
         \ is sent to the address and the subscription only becomes active once the\
         \ link in that email is confirmed. The response is identical whether or not\
-        \ the address is already known."
+        \ the address is already known. Some apps also need a Cloudflare Turnstile\
+        \ token, given for the action `newsletter`."
       operationId: v1_public_discover_newsletter_subscribers_subscribe_create
       requestBody:
         content:
@@ -25141,6 +25142,10 @@ paths:
               schema:
                 $ref: "#/components/schemas/PublicNewsletterMessage"
           description: ""
+        "403":
+          description: "The app needs a captcha, and it was missing or not passed."
+        "503":
+          description: The captcha could not be checked.
       security:
       - {}
       summary: Request a newsletter subscription (public)
@@ -45103,11 +45108,12 @@ components:
       - message
       type: object
     PublicNewsletterSubscribeRequest:
-      description: Anonymous subscribe request. Only the app and the address are accepted;
+      description: Anonymous subscribe request. Only the app and the address are kept;
         nothing else can be set.
       example:
         app: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
         email: email
+        captcha_token: captcha_token
       properties:
         app:
           format: uuid
@@ -45117,6 +45123,11 @@ components:
           maxLength: 254
           minLength: 1
           type: string
+        captcha_token:
+          description: "The answer of Cloudflare Turnstile, for apps that need it."
+          maxLength: 2048
+          type: string
+          writeOnly: true
       required:
       - app
       - email

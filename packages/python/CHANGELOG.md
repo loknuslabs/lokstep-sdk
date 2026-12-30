@@ -2,9 +2,10 @@
 
 ## 1.5.0
 
-- Regenerated from LokSTEP API 1.11.0. A license now needs two texts: LokSTEP's own terms and the app's. `current` is the next one to accept, and its new `app_name` says whose it is (empty for LokSTEP's).
+- Regenerated from LokSTEP API 1.12.0. A license now needs two texts: LokSTEP's own terms and the app's. `current` is the next one to accept, and its new `app_name` says whose it is (empty for LokSTEP's).
 - The public terms and your terms status take an optional `app`.
 - `TermsVersion` needs `app_name`, so reading the terms with this version needs LokSTEP API 1.11.0.
+- For apps with a captcha, the newsletter sign-up takes `captcha_token`: the answer of Cloudflare Turnstile. Without a good one LokSTEP answers 403.
 
 ## 1.4.0
 

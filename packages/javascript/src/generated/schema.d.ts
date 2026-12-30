@@ -8101,7 +8101,7 @@ export interface paths {
         put?: never;
         /**
          * Request a newsletter subscription (public)
-         * @description PUBLIC: Starts a double opt-in subscription. A confirmation email is sent to the address and the subscription only becomes active once the link in that email is confirmed. The response is identical whether or not the address is already known.
+         * @description PUBLIC: Starts a double opt-in subscription. A confirmation email is sent to the address and the subscription only becomes active once the link in that email is confirmed. The response is identical whether or not the address is already known. Some apps also need a Cloudflare Turnstile token, given for the action `newsletter`.
          */
         post: operations["v1_public_discover_newsletter_subscribers_subscribe_create"];
         delete?: never;
@@ -14922,12 +14922,14 @@ export interface components {
         PublicNewsletterMessage: {
             message: string;
         };
-        /** @description Anonymous subscribe request. Only the app and the address are accepted; nothing else can be set. */
+        /** @description Anonymous subscribe request. Only the app and the address are kept; nothing else can be set. */
         PublicNewsletterSubscribeRequest: {
             /** Format: uuid */
             app: string;
             /** Format: email */
             email: string;
+            /** @description The answer of Cloudflare Turnstile, for apps that need it. */
+            captcha_token?: string;
         };
         PublicNewsletterTokenRequest: {
             token: string;
@@ -32307,6 +32309,20 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["PublicNewsletterMessage"];
                 };
+            };
+            /** @description The app needs a captcha, and it was missing or not passed. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The captcha could not be checked. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
