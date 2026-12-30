@@ -82,7 +82,8 @@ def sync_detailed(
 ) -> Response[list[BetaTesterAnalytics]]:
     """Beta tester analytics
 
-     At most 500 testers per page.
+     At most 500 testers per page. Counts every beta program of the organization. People who only have a
+    role on some of its apps get the programs of those apps.
 
     Args:
         end (str | Unset):
@@ -125,7 +126,8 @@ def sync(
 ) -> list[BetaTesterAnalytics] | None:
     """Beta tester analytics
 
-     At most 500 testers per page.
+     At most 500 testers per page. Counts every beta program of the organization. People who only have a
+    role on some of its apps get the programs of those apps.
 
     Args:
         end (str | Unset):
@@ -163,7 +165,8 @@ async def asyncio_detailed(
 ) -> Response[list[BetaTesterAnalytics]]:
     """Beta tester analytics
 
-     At most 500 testers per page.
+     At most 500 testers per page. Counts every beta program of the organization. People who only have a
+    role on some of its apps get the programs of those apps.
 
     Args:
         end (str | Unset):
@@ -204,7 +207,8 @@ async def asyncio(
 ) -> list[BetaTesterAnalytics] | None:
     """Beta tester analytics
 
-     At most 500 testers per page.
+     At most 500 testers per page. Counts every beta program of the organization. People who only have a
+    role on some of its apps get the programs of those apps.
 
     Args:
         end (str | Unset):

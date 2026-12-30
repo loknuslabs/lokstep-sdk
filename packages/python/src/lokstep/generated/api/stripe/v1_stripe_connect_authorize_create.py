@@ -68,7 +68,9 @@ def sync_detailed(
 ) -> Response[StripeConnectAuthorizeResponse]:
     """Start Stripe Connect OAuth (non-admin)
 
-     NON-ADMIN: Returns a Stripe OAuth authorize URL. Requires organization owner/admin.
+     NON-ADMIN: Returns a Stripe OAuth authorize URL. Requires organization owner/admin. Stripe sends the
+    person back to the console's `/stripe/connected` page with `code` and `state`, or with `error` when
+    they refuse.
 
     Args:
         body (StripeConnectAuthorizeRequest):
@@ -104,7 +106,9 @@ def sync(
 ) -> StripeConnectAuthorizeResponse | None:
     """Start Stripe Connect OAuth (non-admin)
 
-     NON-ADMIN: Returns a Stripe OAuth authorize URL. Requires organization owner/admin.
+     NON-ADMIN: Returns a Stripe OAuth authorize URL. Requires organization owner/admin. Stripe sends the
+    person back to the console's `/stripe/connected` page with `code` and `state`, or with `error` when
+    they refuse.
 
     Args:
         body (StripeConnectAuthorizeRequest):
@@ -135,7 +139,9 @@ async def asyncio_detailed(
 ) -> Response[StripeConnectAuthorizeResponse]:
     """Start Stripe Connect OAuth (non-admin)
 
-     NON-ADMIN: Returns a Stripe OAuth authorize URL. Requires organization owner/admin.
+     NON-ADMIN: Returns a Stripe OAuth authorize URL. Requires organization owner/admin. Stripe sends the
+    person back to the console's `/stripe/connected` page with `code` and `state`, or with `error` when
+    they refuse.
 
     Args:
         body (StripeConnectAuthorizeRequest):
@@ -169,7 +175,9 @@ async def asyncio(
 ) -> StripeConnectAuthorizeResponse | None:
     """Start Stripe Connect OAuth (non-admin)
 
-     NON-ADMIN: Returns a Stripe OAuth authorize URL. Requires organization owner/admin.
+     NON-ADMIN: Returns a Stripe OAuth authorize URL. Requires organization owner/admin. Stripe sends the
+    person back to the console's `/stripe/connected` page with `code` and `state`, or with `error` when
+    they refuse.
 
     Args:
         body (StripeConnectAuthorizeRequest):

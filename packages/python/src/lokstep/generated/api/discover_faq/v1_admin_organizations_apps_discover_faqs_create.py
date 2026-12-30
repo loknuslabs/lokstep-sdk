@@ -96,9 +96,9 @@ def sync_detailed(
         app (str | Unset):
         organization (str | Unset):
         page (int | Unset):
-        body (FAQRequest): Stores markdown source or sanitized HTML, and exposes rendered HTML.
-        body (FAQRequest): Stores markdown source or sanitized HTML, and exposes rendered HTML.
-        body (FAQRequest): Stores markdown source or sanitized HTML, and exposes rendered HTML.
+        body (FAQRequest): An entry takes only a category of its own app.
+        body (FAQRequest): An entry takes only a category of its own app.
+        body (FAQRequest): An entry takes only a category of its own app.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -144,9 +144,9 @@ def sync(
         app (str | Unset):
         organization (str | Unset):
         page (int | Unset):
-        body (FAQRequest): Stores markdown source or sanitized HTML, and exposes rendered HTML.
-        body (FAQRequest): Stores markdown source or sanitized HTML, and exposes rendered HTML.
-        body (FAQRequest): Stores markdown source or sanitized HTML, and exposes rendered HTML.
+        body (FAQRequest): An entry takes only a category of its own app.
+        body (FAQRequest): An entry takes only a category of its own app.
+        body (FAQRequest): An entry takes only a category of its own app.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -187,9 +187,9 @@ async def asyncio_detailed(
         app (str | Unset):
         organization (str | Unset):
         page (int | Unset):
-        body (FAQRequest): Stores markdown source or sanitized HTML, and exposes rendered HTML.
-        body (FAQRequest): Stores markdown source or sanitized HTML, and exposes rendered HTML.
-        body (FAQRequest): Stores markdown source or sanitized HTML, and exposes rendered HTML.
+        body (FAQRequest): An entry takes only a category of its own app.
+        body (FAQRequest): An entry takes only a category of its own app.
+        body (FAQRequest): An entry takes only a category of its own app.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -233,9 +233,9 @@ async def asyncio(
         app (str | Unset):
         organization (str | Unset):
         page (int | Unset):
-        body (FAQRequest): Stores markdown source or sanitized HTML, and exposes rendered HTML.
-        body (FAQRequest): Stores markdown source or sanitized HTML, and exposes rendered HTML.
-        body (FAQRequest): Stores markdown source or sanitized HTML, and exposes rendered HTML.
+        body (FAQRequest): An entry takes only a category of its own app.
+        body (FAQRequest): An entry takes only a category of its own app.
+        body (FAQRequest): An entry takes only a category of its own app.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.

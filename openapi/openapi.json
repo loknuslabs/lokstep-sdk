@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "LokStep API",
-    "version": "1.12.0",
+    "version": "1.13.0",
     "contact": {
       "name": "Loknus Labs LLC",
       "email": "support@lokstep.net",
@@ -272,6 +272,14 @@
           },
           {
             "in": "query",
+            "name": "details",
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "Add names, slugs, logos and the modules that are on."
+          },
+          {
+            "in": "query",
             "name": "organization",
             "schema": {
               "type": "string",
@@ -289,6 +297,75 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/UserEntitlements"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/user/home/": {
+      "get": {
+        "operationId": "v1_user_home_retrieve",
+        "description": "`attention` counts what waits for you, per kind and app. `apps` are those you have a role on, with the newest build of each track you can see. Staff get every app.",
+        "summary": "Retrieve what the signed-in person's home page shows",
+        "tags": [
+          "User"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Home"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/admin/statistics/": {
+      "get": {
+        "operationId": "v1_admin_statistics_retrieve",
+        "description": "ADMIN ONLY: Totals for the whole platform, and what was added in the last seven days.",
+        "summary": "Retrieve platform statistics (admin only)",
+        "tags": [
+          "Statistics"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformStatistics"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/public/platform/": {
+      "get": {
+        "operationId": "v1_public_platform_retrieve",
+        "description": "For sign-in, invitation and public pages, so they show the same name as the emails.",
+        "summary": "Retrieve the public name of this platform",
+        "tags": [
+          "Platform"
+        ],
+        "security": [
+          {}
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicPlatform"
                 }
               }
             },
@@ -3895,7 +3972,7 @@
     "/api/v1/public/apps/{org_slug}/{app_slug}/": {
       "get": {
         "operationId": "v1_public_apps_retrieve",
-        "description": "Public app profile addressed by organization slug and app slug. Returns 404 when the app is not listed.",
+        "description": "Public app profile addressed by organization slug and app slug. Slugs from before a rename work too; the answer has the current ones. Returns 404 when the app is not listed.",
         "summary": "Retrieve a public app",
         "parameters": [
           {
@@ -4407,7 +4484,7 @@
     "/api/v1/organization-members/{id}/": {
       "get": {
         "operationId": "v1_organization_members_retrieve",
-        "description": "NON-ADMIN: Retrieve a member record for an organization you belong to. Update or delete requires owner/admin access on that organization.",
+        "description": "NON-ADMIN: Retrieve a member record for an organization you belong to. Update or delete requires owner/admin access on that organization. Everyone can delete their own membership to leave, except the founding owner.",
         "summary": "Retrieve, update, or delete an organization member (non-admin)",
         "parameters": [
           {
@@ -4438,7 +4515,7 @@
       },
       "patch": {
         "operationId": "v1_organization_members_partial_update",
-        "description": "NON-ADMIN: Retrieve a member record for an organization you belong to. Update or delete requires owner/admin access on that organization.",
+        "description": "NON-ADMIN: Retrieve a member record for an organization you belong to. Update or delete requires owner/admin access on that organization. Everyone can delete their own membership to leave, except the founding owner.",
         "summary": "Retrieve, update, or delete an organization member (non-admin)",
         "parameters": [
           {
@@ -4488,7 +4565,7 @@
       },
       "put": {
         "operationId": "v1_organization_members_update",
-        "description": "NON-ADMIN: Retrieve a member record for an organization you belong to. Update or delete requires owner/admin access on that organization.",
+        "description": "NON-ADMIN: Retrieve a member record for an organization you belong to. Update or delete requires owner/admin access on that organization. Everyone can delete their own membership to leave, except the founding owner.",
         "summary": "Retrieve, update, or delete an organization member (non-admin)",
         "parameters": [
           {
@@ -4539,7 +4616,7 @@
       },
       "delete": {
         "operationId": "v1_organization_members_destroy",
-        "description": "NON-ADMIN: Retrieve a member record for an organization you belong to. Update or delete requires owner/admin access on that organization.",
+        "description": "NON-ADMIN: Retrieve a member record for an organization you belong to. Update or delete requires owner/admin access on that organization. Everyone can delete their own membership to leave, except the founding owner.",
         "summary": "Retrieve, update, or delete an organization member (non-admin)",
         "parameters": [
           {
@@ -5160,7 +5237,7 @@
     "/api/v1/licenses/query/": {
       "post": {
         "operationId": "v1_licenses_query_create",
-        "description": "Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `created_at` (datetime), `expires_at` (datetime), `is_active` (boolean), `key` (string), `last_validated` (datetime), `license_type` (string), `max_activations` (int), `note` (string), `recipient_email` (string), `user__email` (string). Optional `ordering` is one of `key`, `user__email`, `recipient_email`, `license_type`, `note`, `max_activations`, `is_active`, `created_at`, `expires_at`, `last_validated`, with an optional leading `-`.",
+        "description": "Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `created_at` (datetime), `expires_at` (datetime), `is_active` (boolean), `key` (string), `last_validated` (datetime), `license_type` (string), `max_activations` (int), `note` (string), `recipient_email` (string), `status` (string), `user__email` (string). Optional `ordering` is one of `status`, `key`, `user__email`, `recipient_email`, `license_type`, `note`, `max_activations`, `is_active`, `created_at`, `expires_at`, `last_validated`, with an optional leading `-`.",
         "summary": "Query license keys (non-admin)",
         "parameters": [
           {
@@ -5646,7 +5723,7 @@
     "/api/v1/builds/": {
       "get": {
         "operationId": "v1_builds_list",
-        "description": "NON-ADMIN: List or create builds for apps in organizations you belong to. Creating and mutating builds requires owner or admin membership. Non\u2013beta users only see stable builds; beta users also see beta builds.",
+        "description": "NON-ADMIN: List or create builds for apps in organizations you belong to. Creating and mutating builds requires owner or admin membership. Non\u2013beta users only see stable builds; beta users also see beta builds. Revoked builds only come with `status=revoked`, for owners and admins, and without download links.",
         "summary": "List or create builds (non-admin)",
         "parameters": [
           {
@@ -5673,6 +5750,14 @@
             "schema": {
               "type": "integer"
             }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "schema": {
+              "type": "string"
+            },
+            "description": "registered (default) or revoked"
           }
         ],
         "tags": [
@@ -5693,7 +5778,7 @@
       },
       "post": {
         "operationId": "v1_builds_create",
-        "description": "NON-ADMIN: List or create builds for apps in organizations you belong to. Creating and mutating builds requires owner or admin membership. Non\u2013beta users only see stable builds; beta users also see beta builds.",
+        "description": "NON-ADMIN: List or create builds for apps in organizations you belong to. Creating and mutating builds requires owner or admin membership. Non\u2013beta users only see stable builds; beta users also see beta builds. Revoked builds only come with `status=revoked`, for owners and admins, and without download links.",
         "summary": "List or create builds (non-admin)",
         "parameters": [
           {
@@ -6388,6 +6473,278 @@
         }
       }
     },
+    "/api/v1/apps/{app_id}/compatibility-pairs/": {
+      "get": {
+        "operationId": "v1_apps_compatibility_pairs_list",
+        "description": "Server and client versions of the app that work together. Owners, admins and developers see and create all of them. Everyone else with a role on the app sees the pairs of builds that they can see.",
+        "summary": "List or create compatibility pairs of an app",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "app_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "client_version",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Exact client version"
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "A page number within the paginated result set.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "server_version",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Exact server version"
+          }
+        ],
+        "tags": [
+          "Build Version Compatibility"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedCompatibilityPairList"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "post": {
+        "operationId": "v1_apps_compatibility_pairs_create",
+        "description": "Server and client versions of the app that work together. Owners, admins and developers see and create all of them. Everyone else with a role on the app sees the pairs of builds that they can see.",
+        "summary": "List or create compatibility pairs of an app",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "app_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "client_version",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Exact client version"
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "A page number within the paginated result set.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "server_version",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Exact server version"
+          }
+        ],
+        "tags": [
+          "Build Version Compatibility"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompatibilityPairRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/CompatibilityPairRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/CompatibilityPairRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompatibilityPair"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/apps/{app_id}/compatibility-pairs/{id}/": {
+      "get": {
+        "operationId": "v1_apps_compatibility_pairs_retrieve",
+        "description": "Changing and deleting is for owners, admins and developers of the app.",
+        "summary": "Retrieve, change or delete a compatibility pair",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "app_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "Build Version Compatibility"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompatibilityPair"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "patch": {
+        "operationId": "v1_apps_compatibility_pairs_partial_update",
+        "description": "Changing and deleting is for owners, admins and developers of the app.",
+        "summary": "Retrieve, change or delete a compatibility pair",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "app_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "Build Version Compatibility"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedCompatibilityPairRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedCompatibilityPairRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedCompatibilityPairRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompatibilityPair"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "delete": {
+        "operationId": "v1_apps_compatibility_pairs_destroy",
+        "description": "Changing and deleting is for owners, admins and developers of the app.",
+        "summary": "Retrieve, change or delete a compatibility pair",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "app_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "Build Version Compatibility"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompatibilityPair"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
     "/api/v1/public/builds/": {
       "get": {
         "operationId": "v1_public_builds_list",
@@ -7032,7 +7389,7 @@
     "/api/v1/admin/organizations/{organization_id}/apps/{app_id}/licenses/query/": {
       "post": {
         "operationId": "v1_admin_organizations_apps_licenses_query_create",
-        "description": "Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `created_at` (datetime), `expires_at` (datetime), `is_active` (boolean), `key` (string), `last_validated` (datetime), `license_type` (string), `max_activations` (int), `note` (string), `recipient_email` (string), `user__email` (string). Optional `ordering` is one of `key`, `user__email`, `recipient_email`, `license_type`, `note`, `max_activations`, `is_active`, `created_at`, `expires_at`, `last_validated`, with an optional leading `-`.",
+        "description": "Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `created_at` (datetime), `expires_at` (datetime), `is_active` (boolean), `key` (string), `last_validated` (datetime), `license_type` (string), `max_activations` (int), `note` (string), `recipient_email` (string), `status` (string), `user__email` (string). Optional `ordering` is one of `status`, `key`, `user__email`, `recipient_email`, `license_type`, `note`, `max_activations`, `is_active`, `created_at`, `expires_at`, `last_validated`, with an optional leading `-`.",
         "summary": "Query license keys (admin only)",
         "parameters": [
           {
@@ -7895,7 +8252,7 @@
     "/api/v1/admin/organizations/{organization_id}/apps/{app_id}/build-version-compatibility/": {
       "post": {
         "operationId": "v1_admin_organizations_apps_build_version_compatibility_create",
-        "description": "Create a new BuildVersionCompatibility record.",
+        "description": "Create a new BuildVersionCompatibility record for the selected application.",
         "summary": "[ADMIN] Create Build Version Compatibility Record",
         "parameters": [
           {
@@ -7994,7 +8351,7 @@
       },
       "patch": {
         "operationId": "v1_admin_organizations_apps_build_version_compatibility_partial_update",
-        "description": "Update a BuildVersionCompatibility record.",
+        "description": "Find a BuildVersionCompatibility record of the selected application by both versions. To change its versions, use `/api/v1/apps/{app_id}/compatibility-pairs/{id}/`.",
         "summary": "[ADMIN] Update Build Version Compatibility Record",
         "parameters": [
           {
@@ -8053,7 +8410,7 @@
       },
       "delete": {
         "operationId": "v1_admin_organizations_apps_build_version_compatibility_destroy",
-        "description": "Delete a BuildVersionCompatibility record.",
+        "description": "Delete a BuildVersionCompatibility record of the selected application.",
         "summary": "[ADMIN] Delete Build Version Compatibility Record",
         "parameters": [
           {
@@ -11404,7 +11761,7 @@
     "/api/v1/stripe/connect/authorize/": {
       "post": {
         "operationId": "v1_stripe_connect_authorize_create",
-        "description": "NON-ADMIN: Returns a Stripe OAuth authorize URL. Requires organization owner/admin.",
+        "description": "NON-ADMIN: Returns a Stripe OAuth authorize URL. Requires organization owner/admin. Stripe sends the person back to the console's `/stripe/connected` page with `code` and `state`, or with `error` when they refuse.",
         "summary": "Start Stripe Connect OAuth (non-admin)",
         "tags": [
           "Stripe"
@@ -11446,7 +11803,7 @@
     "/api/v1/stripe/connect/callback/": {
       "get": {
         "operationId": "v1_stripe_connect_callback_retrieve",
-        "description": "NON-ADMIN: Exchange OAuth code for a connected account. Requires authentication.",
+        "description": "NON-ADMIN: Exchange OAuth code for a connected account. The console calls it, signed in as the person who started, with the `code` and `state` that Stripe added to its page. A `state` works once, for 10 minutes. `organization` in the answer is the organization's id.",
         "summary": "Stripe Connect OAuth callback (non-admin)",
         "parameters": [
           {
@@ -17746,7 +18103,7 @@
       "get": {
         "operationId": "v1_feedback_items_retrieve",
         "description": "AUTHENTICATED: Retrieve a feedback item you own or that belongs to your organization. Delete only if you own the feedback item.",
-        "summary": "Retrieve or delete a feedback item",
+        "summary": "Retrieve, manage or delete a feedback item",
         "parameters": [
           {
             "in": "path",
@@ -17774,10 +18131,66 @@
           }
         }
       },
+      "patch": {
+        "operationId": "v1_feedback_items_partial_update",
+        "description": "Change the status, priority, category and assignee. For owners and admins of the app's organization and admins of the app (capability `support.manage`). The customer's own words can't be changed.",
+        "summary": "Manage a feedback item",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "Feedback Item"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedFeedbackItemTriageRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedFeedbackItemTriageRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedFeedbackItemTriageRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeedbackItem"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "description": "Another field was sent, or the assignee doesn't work on this app"
+          },
+          "403": {
+            "description": "You can read this, but not manage it"
+          }
+        }
+      },
       "delete": {
         "operationId": "v1_feedback_items_destroy",
         "description": "AUTHENTICATED: Retrieve a feedback item you own or that belongs to your organization. Delete only if you own the feedback item.",
-        "summary": "Retrieve or delete a feedback item",
+        "summary": "Retrieve, manage or delete a feedback item",
         "parameters": [
           {
             "in": "path",
@@ -18235,7 +18648,7 @@
       "get": {
         "operationId": "v1_support_tickets_retrieve",
         "description": "AUTHENTICATED: Retrieve a support ticket you own or that belongs to your organization. Delete only if you own the ticket.",
-        "summary": "Retrieve or delete a support ticket",
+        "summary": "Retrieve, manage or delete a support ticket",
         "parameters": [
           {
             "in": "path",
@@ -18263,10 +18676,66 @@
           }
         }
       },
+      "patch": {
+        "operationId": "v1_support_tickets_partial_update",
+        "description": "Change the status, priority, category and assignee. For owners and admins of the app's organization and admins of the app (capability `support.manage`). The customer's own words can't be changed.",
+        "summary": "Manage a support ticket",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "Support Ticket"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedSupportTicketTriageRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedSupportTicketTriageRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedSupportTicketTriageRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupportTicket"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "description": "Another field was sent, or the assignee doesn't work on this app"
+          },
+          "403": {
+            "description": "You can read this, but not manage it"
+          }
+        }
+      },
       "delete": {
         "operationId": "v1_support_tickets_destroy",
         "description": "AUTHENTICATED: Retrieve a support ticket you own or that belongs to your organization. Delete only if you own the ticket.",
-        "summary": "Retrieve or delete a support ticket",
+        "summary": "Retrieve, manage or delete a support ticket",
         "parameters": [
           {
             "in": "path",
@@ -18724,7 +19193,7 @@
       "get": {
         "operationId": "v1_feature_requests_retrieve",
         "description": "AUTHENTICATED: Retrieve a feature request you own or that belongs to your organization. Delete only if you own the request.",
-        "summary": "Retrieve or delete a feature request",
+        "summary": "Retrieve, manage or delete a feature request",
         "parameters": [
           {
             "in": "path",
@@ -18752,10 +19221,66 @@
           }
         }
       },
+      "patch": {
+        "operationId": "v1_feature_requests_partial_update",
+        "description": "Change the status, priority, category and assignee. For owners and admins of the app's organization and admins of the app (capability `support.manage`). The customer's own words can't be changed.",
+        "summary": "Manage a feature request",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "Feature Request"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedFeatureRequestTriageRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedFeatureRequestTriageRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedFeatureRequestTriageRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeatureRequest"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "description": "Another field was sent, or the assignee doesn't work on this app"
+          },
+          "403": {
+            "description": "You can read this, but not manage it"
+          }
+        }
+      },
       "delete": {
         "operationId": "v1_feature_requests_destroy",
         "description": "AUTHENTICATED: Retrieve a feature request you own or that belongs to your organization. Delete only if you own the request.",
-        "summary": "Retrieve or delete a feature request",
+        "summary": "Retrieve, manage or delete a feature request",
         "parameters": [
           {
             "in": "path",
@@ -24672,6 +25197,7 @@
     "/api/v1/beta-invitations/bulk/": {
       "post": {
         "operationId": "v1_beta_invitations_bulk_create",
+        "description": "Invite each address on its own. An address that fails doesn't stop the others and is missing from the answer. When all of them fail, the answer is the first error. Use `/api/v1/beta-invitations/bulk/results/` to learn what became of each address.",
         "summary": "Invite multiple beta testers",
         "tags": [
           "Beta Invitation"
@@ -24709,6 +25235,143 @@
               }
             },
             "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/beta-invitations/bulk/results/": {
+      "post": {
+        "operationId": "v1_beta_invitations_bulk_results_create",
+        "description": "The same as `/api/v1/beta-invitations/bulk/`, but the answer says for every address whether it was invited or why not, also for one that isn't an email address. What would stop every address, such as a paused program, is an error for the whole request.",
+        "summary": "Invite multiple beta testers, with a result for each address",
+        "tags": [
+          "Beta Invitation"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BetaInvitationEachRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/BetaInvitationEachRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/BetaInvitationEachRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BetaInvitationResults"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/my/beta-invitations/": {
+      "get": {
+        "operationId": "v1_my_beta_invitations_list",
+        "description": "Open invitations to beta programs for your address. Empty until you confirmed the address.",
+        "summary": "List the beta invitations you can accept",
+        "tags": [
+          "Invitations"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MyBetaInvitation"
+                  }
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/my/beta-invitations/{id}/accept/": {
+      "post": {
+        "operationId": "v1_my_beta_invitations_accept_create",
+        "description": "The same as following the link in the email.",
+        "summary": "Accept your beta invitation",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "Invitations"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyBetaInvitation"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "description": "The current terms aren't accepted (`terms_required`)"
+          },
+          "404": {
+            "description": "No open invitation for you"
+          },
+          "409": {
+            "description": "The program is paused or full"
+          }
+        }
+      }
+    },
+    "/api/v1/my/beta-invitations/{id}/decline/": {
+      "post": {
+        "operationId": "v1_my_beta_invitations_decline_create",
+        "summary": "Decline your beta invitation",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "Invitations"
+        ],
+        "responses": {
+          "204": {
+            "description": "No response body"
+          },
+          "404": {
+            "description": "No open invitation for you"
           }
         }
       }
@@ -26294,6 +26957,7 @@
     "/api/v1/beta-analytics/overview/": {
       "get": {
         "operationId": "v1_beta_analytics_overview_retrieve",
+        "description": "Counts every beta program of the organization. People who only have a role on some of its apps get the programs of those apps.",
         "summary": "Beta analytics overview",
         "parameters": [
           {
@@ -26346,7 +27010,7 @@
     "/api/v1/beta-analytics/testers/": {
       "get": {
         "operationId": "v1_beta_analytics_testers_list",
-        "description": "At most 500 testers per page.",
+        "description": "At most 500 testers per page. Counts every beta program of the organization. People who only have a role on some of its apps get the programs of those apps.",
         "summary": "Beta tester analytics",
         "parameters": [
           {
@@ -26409,6 +27073,7 @@
     "/api/v1/beta-analytics/feedback/": {
       "get": {
         "operationId": "v1_beta_analytics_feedback_retrieve",
+        "description": "Counts every beta program of the organization. People who only have a role on some of its apps get the programs of those apps.",
         "summary": "Beta feedback analytics",
         "parameters": [
           {
@@ -26461,6 +27126,7 @@
     "/api/v1/beta-analytics/tasks/": {
       "get": {
         "operationId": "v1_beta_analytics_tasks_retrieve",
+        "description": "Counts every beta program of the organization. People who only have a role on some of its apps get the programs of those apps.",
         "summary": "Beta task analytics",
         "parameters": [
           {
@@ -27308,7 +27974,7 @@
     "/api/v1/admin/organizations/{organization_id}/apps/{app_id}/discover/blog-posts/query/": {
       "post": {
         "operationId": "v1_admin_organizations_apps_discover_blog_posts_query_create",
-        "description": "Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `author__email` (string), `blog_status` (string), `created_at` (datetime), `tagline` (string), `title` (string), `updated_at` (datetime). Optional `ordering` is one of `title`, `tagline`, `blog_status`, `author__email`, `created_at`, `updated_at`, with an optional leading `-`.",
+        "description": "Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `author__email` (string), `blog_status` (string), `category` (uuid), `created_at` (datetime), `tagline` (string), `title` (string), `updated_at` (datetime). Optional `ordering` is one of `category`, `title`, `tagline`, `blog_status`, `author__email`, `created_at`, `updated_at`, with an optional leading `-`.",
         "summary": "Query blog posts (admin only)",
         "parameters": [
           {
@@ -29128,7 +29794,7 @@
     "/api/v1/admin/organizations/{organization_id}/apps/{app_id}/discover/faqs/query/": {
       "post": {
         "operationId": "v1_admin_organizations_apps_discover_faqs_query_create",
-        "description": "Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `answer` (string), `created_at` (datetime), `is_published` (boolean), `question` (string), `sort_order` (int), `updated_at` (datetime). Optional `ordering` is one of `question`, `answer`, `sort_order`, `is_published`, `created_at`, `updated_at`, with an optional leading `-`.",
+        "description": "Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `answer` (string), `category` (uuid), `created_at` (datetime), `is_published` (boolean), `question` (string), `sort_order` (int), `updated_at` (datetime). Optional `ordering` is one of `category`, `question`, `answer`, `sort_order`, `is_published`, `created_at`, `updated_at`, with an optional leading `-`.",
         "summary": "Query FAQs (admin only)",
         "parameters": [
           {
@@ -29545,7 +30211,7 @@
     "/api/v1/discover/blog-posts/query/": {
       "post": {
         "operationId": "v1_discover_blog_posts_query_create",
-        "description": "Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `blog_status` (string), `created_at` (datetime), `tagline` (string), `title` (string), `updated_at` (datetime). Optional `ordering` is one of `title`, `tagline`, `blog_status`, `created_at`, `updated_at`, with an optional leading `-`.",
+        "description": "Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `blog_status` (string), `category` (uuid), `created_at` (datetime), `tagline` (string), `title` (string), `updated_at` (datetime). Optional `ordering` is one of `category`, `title`, `tagline`, `blog_status`, `created_at`, `updated_at`, with an optional leading `-`.",
         "summary": "Query blog posts (organization)",
         "parameters": [
           {
@@ -29767,6 +30433,15 @@
               "type": "string"
             },
             "required": true
+          },
+          {
+            "in": "query",
+            "name": "category",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Only this category."
           },
           {
             "name": "page",
@@ -31498,7 +32173,7 @@
     "/api/v1/discover/faqs/query/": {
       "post": {
         "operationId": "v1_discover_faqs_query_create",
-        "description": "Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `answer` (string), `created_at` (datetime), `is_published` (boolean), `question` (string), `sort_order` (int), `updated_at` (datetime). Optional `ordering` is one of `question`, `answer`, `sort_order`, `is_published`, `created_at`, `updated_at`, with an optional leading `-`.",
+        "description": "Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `answer` (string), `category` (uuid), `created_at` (datetime), `is_published` (boolean), `question` (string), `sort_order` (int), `updated_at` (datetime). Optional `ordering` is one of `category`, `question`, `answer`, `sort_order`, `is_published`, `created_at`, `updated_at`, with an optional leading `-`.",
         "summary": "Query FAQs (organization)",
         "parameters": [
           {
@@ -31722,6 +32397,15 @@
             "required": true
           },
           {
+            "in": "query",
+            "name": "category",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Only this category."
+          },
+          {
             "name": "page",
             "required": false,
             "in": "query",
@@ -31786,6 +32470,1414 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/FAQ"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/admin/organizations/{organization_id}/apps/{app_id}/discover/blog-categories/": {
+      "get": {
+        "operationId": "v1_admin_organizations_apps_discover_blog_categories_list",
+        "description": "Scope admin views to an organization and application from URL path kwargs.",
+        "summary": "List or create blog categories (admin only)",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "app",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "app_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "organization",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "organization_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "A page number within the paginated result set.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "tags": [
+          "Discover Blog Post"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedBlogCategoryList"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "post": {
+        "operationId": "v1_admin_organizations_apps_discover_blog_categories_create",
+        "description": "Scope admin views to an organization and application from URL path kwargs.",
+        "summary": "List or create blog categories (admin only)",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "app",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "app_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "organization",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "organization_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "A page number within the paginated result set.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "tags": [
+          "Discover Blog Post"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BlogCategoryRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/BlogCategoryRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/BlogCategoryRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BlogCategory"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/admin/organizations/{organization_id}/apps/{app_id}/discover/blog-categories/{id}/": {
+      "get": {
+        "operationId": "v1_admin_organizations_apps_discover_blog_categories_retrieve",
+        "description": "Deleting a category keeps its entries, without a category.",
+        "summary": "Retrieve, update, or delete a blog category (admin only)",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "app_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "organization_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "Discover Blog Post"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BlogCategory"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "patch": {
+        "operationId": "v1_admin_organizations_apps_discover_blog_categories_partial_update",
+        "description": "Deleting a category keeps its entries, without a category.",
+        "summary": "Retrieve, update, or delete a blog category (admin only)",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "app_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "organization_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "Discover Blog Post"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedBlogCategoryRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedBlogCategoryRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedBlogCategoryRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BlogCategory"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "put": {
+        "operationId": "v1_admin_organizations_apps_discover_blog_categories_update",
+        "description": "Deleting a category keeps its entries, without a category.",
+        "summary": "Retrieve, update, or delete a blog category (admin only)",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "app_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "organization_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "Discover Blog Post"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BlogCategoryRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/BlogCategoryRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/BlogCategoryRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BlogCategory"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "delete": {
+        "operationId": "v1_admin_organizations_apps_discover_blog_categories_destroy",
+        "description": "Deleting a category keeps its entries, without a category.",
+        "summary": "Retrieve, update, or delete a blog category (admin only)",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "app_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "organization_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "Discover Blog Post"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BlogCategory"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/discover/blog-categories/": {
+      "get": {
+        "operationId": "v1_discover_blog_categories_list",
+        "summary": "List or create blog categories (organization)",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "app",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "organization",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "A page number within the paginated result set.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "tags": [
+          "Discover Blog Post"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedBlogCategoryList"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "post": {
+        "operationId": "v1_discover_blog_categories_create",
+        "summary": "List or create blog categories (organization)",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "app",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "organization",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "A page number within the paginated result set.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "tags": [
+          "Discover Blog Post"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BlogCategoryRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/BlogCategoryRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/BlogCategoryRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BlogCategory"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/discover/blog-categories/{id}/": {
+      "get": {
+        "operationId": "v1_discover_blog_categories_retrieve",
+        "description": "Deleting a category keeps its entries, without a category.",
+        "summary": "Retrieve, update, or delete a blog category (organization)",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "Discover Blog Post"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BlogCategory"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "patch": {
+        "operationId": "v1_discover_blog_categories_partial_update",
+        "description": "Deleting a category keeps its entries, without a category.",
+        "summary": "Retrieve, update, or delete a blog category (organization)",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "Discover Blog Post"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedBlogCategoryRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedBlogCategoryRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedBlogCategoryRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BlogCategory"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "put": {
+        "operationId": "v1_discover_blog_categories_update",
+        "description": "Deleting a category keeps its entries, without a category.",
+        "summary": "Retrieve, update, or delete a blog category (organization)",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "Discover Blog Post"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BlogCategoryRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/BlogCategoryRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/BlogCategoryRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BlogCategory"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "delete": {
+        "operationId": "v1_discover_blog_categories_destroy",
+        "description": "Deleting a category keeps its entries, without a category.",
+        "summary": "Retrieve, update, or delete a blog category (organization)",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "Discover Blog Post"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BlogCategory"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/public/discover/blog-categories/": {
+      "get": {
+        "operationId": "v1_public_discover_blog_categories_list",
+        "description": "Only categories with at least one published entry are listed.",
+        "summary": "List blog categories (public)",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "app",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "A page number within the paginated result set.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "tags": [
+          "Discover Blog Post"
+        ],
+        "security": [
+          {}
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedPublicCategoryList"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/admin/organizations/{organization_id}/apps/{app_id}/discover/faq-categories/": {
+      "get": {
+        "operationId": "v1_admin_organizations_apps_discover_faq_categories_list",
+        "description": "Scope admin views to an organization and application from URL path kwargs.",
+        "summary": "List or create FAQ categories (admin only)",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "app",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "app_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "organization",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "organization_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "A page number within the paginated result set.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "tags": [
+          "Discover FAQ"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedFAQCategoryList"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "post": {
+        "operationId": "v1_admin_organizations_apps_discover_faq_categories_create",
+        "description": "Scope admin views to an organization and application from URL path kwargs.",
+        "summary": "List or create FAQ categories (admin only)",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "app",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "app_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "organization",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "organization_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "A page number within the paginated result set.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "tags": [
+          "Discover FAQ"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FAQCategoryRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/FAQCategoryRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/FAQCategoryRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FAQCategory"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/admin/organizations/{organization_id}/apps/{app_id}/discover/faq-categories/{id}/": {
+      "get": {
+        "operationId": "v1_admin_organizations_apps_discover_faq_categories_retrieve",
+        "description": "Deleting a category keeps its entries, without a category.",
+        "summary": "Retrieve, update, or delete a FAQ category (admin only)",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "app_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "organization_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "Discover FAQ"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FAQCategory"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "patch": {
+        "operationId": "v1_admin_organizations_apps_discover_faq_categories_partial_update",
+        "description": "Deleting a category keeps its entries, without a category.",
+        "summary": "Retrieve, update, or delete a FAQ category (admin only)",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "app_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "organization_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "Discover FAQ"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedFAQCategoryRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedFAQCategoryRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedFAQCategoryRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FAQCategory"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "put": {
+        "operationId": "v1_admin_organizations_apps_discover_faq_categories_update",
+        "description": "Deleting a category keeps its entries, without a category.",
+        "summary": "Retrieve, update, or delete a FAQ category (admin only)",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "app_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "organization_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "Discover FAQ"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FAQCategoryRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/FAQCategoryRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/FAQCategoryRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FAQCategory"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "delete": {
+        "operationId": "v1_admin_organizations_apps_discover_faq_categories_destroy",
+        "description": "Deleting a category keeps its entries, without a category.",
+        "summary": "Retrieve, update, or delete a FAQ category (admin only)",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "app_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "organization_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "Discover FAQ"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FAQCategory"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/discover/faq-categories/": {
+      "get": {
+        "operationId": "v1_discover_faq_categories_list",
+        "summary": "List or create FAQ categories (organization)",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "app",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "organization",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "A page number within the paginated result set.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "tags": [
+          "Discover FAQ"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedFAQCategoryList"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "post": {
+        "operationId": "v1_discover_faq_categories_create",
+        "summary": "List or create FAQ categories (organization)",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "app",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "organization",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "A page number within the paginated result set.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "tags": [
+          "Discover FAQ"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FAQCategoryRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/FAQCategoryRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/FAQCategoryRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FAQCategory"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/discover/faq-categories/{id}/": {
+      "get": {
+        "operationId": "v1_discover_faq_categories_retrieve",
+        "description": "Deleting a category keeps its entries, without a category.",
+        "summary": "Retrieve, update, or delete a FAQ category (organization)",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "Discover FAQ"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FAQCategory"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "patch": {
+        "operationId": "v1_discover_faq_categories_partial_update",
+        "description": "Deleting a category keeps its entries, without a category.",
+        "summary": "Retrieve, update, or delete a FAQ category (organization)",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "Discover FAQ"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedFAQCategoryRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedFAQCategoryRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedFAQCategoryRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FAQCategory"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "put": {
+        "operationId": "v1_discover_faq_categories_update",
+        "description": "Deleting a category keeps its entries, without a category.",
+        "summary": "Retrieve, update, or delete a FAQ category (organization)",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "Discover FAQ"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FAQCategoryRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/FAQCategoryRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/FAQCategoryRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FAQCategory"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "delete": {
+        "operationId": "v1_discover_faq_categories_destroy",
+        "description": "Deleting a category keeps its entries, without a category.",
+        "summary": "Retrieve, update, or delete a FAQ category (organization)",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "Discover FAQ"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FAQCategory"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/public/discover/faq-categories/": {
+      "get": {
+        "operationId": "v1_public_discover_faq_categories_list",
+        "description": "Only categories with at least one published entry are listed.",
+        "summary": "List FAQ categories (public)",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "app",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "A page number within the paginated result set.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "tags": [
+          "Discover FAQ"
+        ],
+        "security": [
+          {}
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedPublicCategoryList"
                 }
               }
             },
@@ -33558,6 +35650,91 @@
           },
           "401": {
             "description": "Not signed in to this app's portal"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/terms-acceptances/": {
+      "get": {
+        "operationId": "v1_admin_terms_acceptances_list",
+        "description": "ADMIN ONLY: Every acceptance, newest first. Records can't be changed, and outlive the account.",
+        "summary": "List who accepted the terms (admin only)",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "A page number within the paginated result set.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "tags": [
+          "Terms"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedTermsAcceptanceList"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/admin/terms-acceptances/query/": {
+      "post": {
+        "operationId": "v1_admin_terms_acceptances_query_create",
+        "description": "Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `accepted_at` (datetime), `email` (string), `version__app_name` (string), `version__version` (string). Optional `ordering` is one of `email`, `version__version`, `version__app_name`, `accepted_at`, with an optional leading `-`.",
+        "summary": "Query who accepted the terms (admin only)",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "A page number within the paginated result set.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "tags": [
+          "Terms"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ListQueryRequestRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/ListQueryRequestRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/ListQueryRequestRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedTermsAcceptanceList"
+                }
+              }
+            },
+            "description": ""
           }
         }
       }
@@ -36439,9 +38616,10 @@
       }
     },
     "/api/auth/device/offer/{request_id}": {
-      "delete": {
-        "operationId": "auth_device_offer_destroy",
-        "summary": "Refuse the device, or take the offer back",
+      "get": {
+        "operationId": "auth_device_offer_retrieve",
+        "description": "When `claimed`, show `device_name` and ask whether to allow it.",
+        "summary": "Check an offer",
         "parameters": [
           {
             "in": "path",
@@ -36461,7 +38639,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/MessageResponse"
+                  "$ref": "#/components/schemas/DeviceOfferDetailsResponse"
                 }
               }
             },
@@ -36489,10 +38667,9 @@
           }
         }
       },
-      "get": {
-        "operationId": "auth_device_offer_retrieve",
-        "description": "When `claimed`, show `device_name` and ask whether to allow it.",
-        "summary": "Check an offer",
+      "delete": {
+        "operationId": "auth_device_offer_destroy",
+        "summary": "Refuse the device, or take the offer back",
         "parameters": [
           {
             "in": "path",
@@ -36512,7 +38689,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/DeviceOfferDetailsResponse"
+                  "$ref": "#/components/schemas/MessageResponse"
                 }
               }
             },
@@ -36720,6 +38897,35 @@
       }
     },
     "/api/auth/api-keys": {
+      "get": {
+        "operationId": "auth_api_keys_retrieve",
+        "summary": "List API keys for the authenticated user",
+        "tags": [
+          "API Keys"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiKeyListResponse"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
       "post": {
         "operationId": "auth_api_keys_create",
         "summary": "Create an API key",
@@ -36761,35 +38967,6 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": ""
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": ""
-          }
-        }
-      },
-      "get": {
-        "operationId": "auth_api_keys_retrieve",
-        "summary": "List API keys for the authenticated user",
-        "tags": [
-          "API Keys"
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiKeyListResponse"
                 }
               }
             },
@@ -37489,6 +39666,21 @@
           },
           "name": {
             "type": "string"
+          },
+          "slug": {
+            "type": "string",
+            "description": "Only with `details=true`."
+          },
+          "former_slugs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Slugs from before a rename, for old links. Only with `details=true`."
+          },
+          "logo_url": {
+            "type": "string",
+            "description": "Only with `details=true`."
           },
           "role": {
             "nullable": true,
@@ -38742,6 +40934,30 @@
           "emails"
         ]
       },
+      "BetaInvitationEachRequest": {
+        "type": "object",
+        "properties": {
+          "beta_program": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "emails": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 320
+            }
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "beta_program",
+          "emails"
+        ]
+      },
       "BetaInvitationRequest": {
         "type": "object",
         "properties": {
@@ -38769,6 +40985,66 @@
           "beta_program",
           "email",
           "expires_at"
+        ]
+      },
+      "BetaInvitationResult": {
+        "type": "object",
+        "description": "What became of one address.",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "invited": {
+            "type": "boolean",
+            "readOnly": true
+          },
+          "code": {
+            "type": "string",
+            "readOnly": true,
+            "description": "Why it failed: `already_invited`, `beta_full`, `invitation_limit`, `mail_limit`, `invalid` or another one. Empty when invited."
+          },
+          "detail": {
+            "type": "string",
+            "readOnly": true,
+            "description": "The same as a sentence."
+          },
+          "invitation": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BetaInvitation"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "required": [
+          "code",
+          "detail",
+          "email",
+          "invitation",
+          "invited"
+        ]
+      },
+      "BetaInvitationResults": {
+        "type": "object",
+        "properties": {
+          "invited": {
+            "type": "integer"
+          },
+          "failed": {
+            "type": "integer"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BetaInvitationResult"
+            }
+          }
+        },
+        "required": [
+          "failed",
+          "invited",
+          "results"
         ]
       },
       "BetaInvitationStatusEnum": {
@@ -39510,8 +41786,8 @@
           "program": {
             "type": "string",
             "format": "uuid",
-            "readOnly": true,
-            "nullable": true
+            "nullable": true,
+            "description": "The program that this belongs to, such as the one a download was started from. The tester has to be in it, and it has to offer the build. Without it, a program that offers the build is chosen."
           },
           "tester": {
             "type": "string",
@@ -39564,7 +41840,6 @@
           "event_type",
           "id",
           "occurred_at",
-          "program",
           "program_tester",
           "tester"
         ]
@@ -39572,6 +41847,12 @@
       "BetaTesterActivityRequest": {
         "type": "object",
         "properties": {
+          "program": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "The program that this belongs to, such as the one a download was started from. The tester has to be in it, and it has to offer the build. Without it, a program that offers the build is chosen."
+          },
           "tester": {
             "type": "string",
             "format": "uuid"
@@ -39713,9 +41994,8 @@
           ""
         ]
       },
-      "BlogPost": {
+      "BlogCategory": {
         "type": "object",
-        "description": "Stores markdown source or sanitized HTML, and exposes rendered HTML.",
         "properties": {
           "id": {
             "type": "string",
@@ -39725,6 +42005,75 @@
           "app": {
             "type": "string",
             "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "sort_order": {
+            "type": "integer",
+            "maximum": 9223372036854775807,
+            "minimum": 0,
+            "format": "int64"
+          },
+          "entries": {
+            "type": "integer",
+            "readOnly": true,
+            "default": 0,
+            "description": "How many entries use it."
+          }
+        },
+        "required": [
+          "app",
+          "entries",
+          "id",
+          "name"
+        ]
+      },
+      "BlogCategoryRequest": {
+        "type": "object",
+        "properties": {
+          "app": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "sort_order": {
+            "type": "integer",
+            "maximum": 9223372036854775807,
+            "minimum": 0,
+            "format": "int64"
+          }
+        },
+        "required": [
+          "app",
+          "name"
+        ]
+      },
+      "BlogPost": {
+        "type": "object",
+        "description": "An entry takes only a category of its own app.",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "readOnly": true
+          },
+          "app": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "category": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CategoryReference"
+              }
+            ],
+            "nullable": true
           },
           "title": {
             "type": "string",
@@ -39763,7 +42112,13 @@
           },
           "author": {
             "type": "integer",
-            "nullable": true
+            "nullable": true,
+            "description": "The person who creates the post, unless another one is sent."
+          },
+          "author_name": {
+            "type": "string",
+            "readOnly": true,
+            "description": "Their name, or else the email address of a member of the organization."
           },
           "blog_status": {
             "$ref": "#/components/schemas/BlogStatusEnum"
@@ -39793,6 +42148,15 @@
             "format": "uuid",
             "readOnly": true
           },
+          "category": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CategoryReference"
+              }
+            ],
+            "readOnly": true,
+            "nullable": true
+          },
           "title": {
             "type": "string",
             "readOnly": true
@@ -39817,6 +42181,11 @@
             "format": "date-time",
             "readOnly": true
           },
+          "author_name": {
+            "type": "string",
+            "readOnly": true,
+            "description": "Their name, or else the email address of a member of the organization."
+          },
           "blog_status": {
             "allOf": [
               {
@@ -39839,11 +42208,16 @@
       },
       "BlogPostRequest": {
         "type": "object",
-        "description": "Stores markdown source or sanitized HTML, and exposes rendered HTML.",
+        "description": "An entry takes only a category of its own app.",
         "properties": {
           "app": {
             "type": "string",
             "format": "uuid"
+          },
+          "category": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
           },
           "title": {
             "type": "string",
@@ -39871,7 +42245,8 @@
           },
           "author": {
             "type": "integer",
-            "nullable": true
+            "nullable": true,
+            "description": "The person who creates the post, unless another one is sent."
           },
           "blog_status": {
             "$ref": "#/components/schemas/BlogStatusEnum"
@@ -40240,12 +42615,10 @@
         "properties": {
           "server_version": {
             "type": "string",
-            "default": "",
             "maxLength": 64
           },
           "client_version": {
             "type": "string",
-            "default": "",
             "maxLength": 64
           },
           "created_at": {
@@ -40556,6 +42929,23 @@
         "type": "string",
         "description": "* `finance` - Finance\n* `health` - Health\n* `productivity` - Productivity\n* `developer_tools` - Developer tools\n* `education` - Education\n* `communication` - Communication\n* `entertainment` - Entertainment\n* `commerce` - Commerce\n* `security` - Security\n* `business` - Business\n* `other` - Other"
       },
+      "CategoryReference": {
+        "type": "object",
+        "description": "A category inside an entry.",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
       "ChannelEnum": {
         "enum": [
           "stable",
@@ -40628,6 +43018,55 @@
           "client_build",
           "compatible",
           "server_build"
+        ]
+      },
+      "CompatibilityPair": {
+        "type": "object",
+        "description": "The same with its id. Apart, because released SDKs refuse fields they don't know.",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "server_version": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "client_version": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          }
+        },
+        "required": [
+          "client_version",
+          "created_at",
+          "id",
+          "server_version"
+        ]
+      },
+      "CompatibilityPairRequest": {
+        "type": "object",
+        "description": "The same with its id. Apart, because released SDKs refuse fields they don't know.",
+        "properties": {
+          "server_version": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "client_version": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          }
+        },
+        "required": [
+          "client_version",
+          "server_version"
         ]
       },
       "ComponentEnum": {
@@ -41524,7 +43963,7 @@
       },
       "FAQ": {
         "type": "object",
-        "description": "Stores markdown source or sanitized HTML, and exposes rendered HTML.",
+        "description": "An entry takes only a category of its own app.",
         "properties": {
           "id": {
             "type": "string",
@@ -41534,6 +43973,14 @@
           "app": {
             "type": "string",
             "format": "uuid"
+          },
+          "category": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CategoryReference"
+              }
+            ],
+            "nullable": true
           },
           "question": {
             "type": "string",
@@ -41580,13 +44027,78 @@
           "updated_at"
         ]
       },
-      "FAQRequest": {
+      "FAQCategory": {
         "type": "object",
-        "description": "Stores markdown source or sanitized HTML, and exposes rendered HTML.",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "readOnly": true
+          },
+          "app": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "sort_order": {
+            "type": "integer",
+            "maximum": 9223372036854775807,
+            "minimum": 0,
+            "format": "int64"
+          },
+          "entries": {
+            "type": "integer",
+            "readOnly": true,
+            "default": 0,
+            "description": "How many entries use it."
+          }
+        },
+        "required": [
+          "app",
+          "entries",
+          "id",
+          "name"
+        ]
+      },
+      "FAQCategoryRequest": {
+        "type": "object",
         "properties": {
           "app": {
             "type": "string",
             "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "sort_order": {
+            "type": "integer",
+            "maximum": 9223372036854775807,
+            "minimum": 0,
+            "format": "int64"
+          }
+        },
+        "required": [
+          "app",
+          "name"
+        ]
+      },
+      "FAQRequest": {
+        "type": "object",
+        "description": "An entry takes only a category of its own app.",
+        "properties": {
+          "app": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "category": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
           },
           "question": {
             "type": "string",
@@ -43071,6 +45583,207 @@
           "name"
         ]
       },
+      "Home": {
+        "type": "object",
+        "properties": {
+          "attention": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HomeAttention"
+            }
+          },
+          "apps_total": {
+            "type": "integer",
+            "description": "`apps` holds the 50 that changed last."
+          },
+          "apps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HomeApp"
+            }
+          }
+        },
+        "required": [
+          "apps",
+          "apps_total",
+          "attention"
+        ]
+      },
+      "HomeApp": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "organization_name": {
+            "type": "string"
+          },
+          "organization_slug": {
+            "type": "string"
+          },
+          "logo_url": {
+            "type": "string"
+          },
+          "active_licenses": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Null when you can't see the app's licenses."
+          },
+          "releases": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/HomeReleases"
+              }
+            ],
+            "description": "The newest build per track. Null when there is none that you can see."
+          }
+        },
+        "required": [
+          "active_licenses",
+          "id",
+          "logo_url",
+          "name",
+          "organization_name",
+          "organization_slug",
+          "releases",
+          "slug"
+        ]
+      },
+      "HomeAppReference": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "organization_name": {
+            "type": "string"
+          },
+          "organization_slug": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "organization_name",
+          "organization_slug",
+          "slug"
+        ]
+      },
+      "HomeAttention": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/HomeAttentionKindEnum"
+          },
+          "count": {
+            "type": "integer"
+          },
+          "latest_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the newest one arrived. For expiring invitations, when the last of them expires."
+          },
+          "app": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/HomeAppReference"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "required": [
+          "app",
+          "count",
+          "kind",
+          "latest_at"
+        ]
+      },
+      "HomeAttentionKindEnum": {
+        "enum": [
+          "payments_failed",
+          "beta_feedback_new",
+          "tickets_open",
+          "feedback_open",
+          "feature_requests_open",
+          "beta_invitations_expiring",
+          "my_tasks",
+          "my_licenses_need_terms",
+          "my_invitations"
+        ],
+        "type": "string",
+        "description": "* `payments_failed` - payments_failed\n* `beta_feedback_new` - beta_feedback_new\n* `tickets_open` - tickets_open\n* `feedback_open` - feedback_open\n* `feature_requests_open` - feature_requests_open\n* `beta_invitations_expiring` - beta_invitations_expiring\n* `my_tasks` - my_tasks\n* `my_licenses_need_terms` - my_licenses_need_terms\n* `my_invitations` - my_invitations"
+      },
+      "HomeRelease": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version_number": {
+            "type": "string"
+          },
+          "released_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "released_at",
+          "version_number"
+        ]
+      },
+      "HomeReleases": {
+        "type": "object",
+        "properties": {
+          "dev": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/HomeRelease"
+              }
+            ],
+            "nullable": true
+          },
+          "beta": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/HomeRelease"
+              }
+            ],
+            "nullable": true
+          },
+          "stable": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/HomeRelease"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "required": [
+          "beta",
+          "dev",
+          "stable"
+        ]
+      },
       "KeyEnum": {
         "enum": [
           "licensing",
@@ -43637,6 +46350,33 @@
           "session_id"
         ]
       },
+      "MemberUser": {
+        "type": "object",
+        "description": "A member, for people of the same organization. The id is the one to send when naming this person.",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "readOnly": true
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "title": "Email address",
+            "maxLength": 254
+          },
+          "username": {
+            "type": "string",
+            "description": "Required. 150 characters or fewer. Letters, digits and @/./+/-/_ only.",
+            "pattern": "^[\\w.@+-]+$",
+            "maxLength": 150
+          }
+        },
+        "required": [
+          "id",
+          "username"
+        ]
+      },
       "MessageModeEnum": {
         "enum": [
           "inherit",
@@ -43721,6 +46461,57 @@
         "required": [
           "display_name",
           "key"
+        ]
+      },
+      "MyBetaInvitation": {
+        "type": "object",
+        "description": "A beta invitation as the invited person sees it.",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "app": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Accepting needs the current terms of this app."
+          },
+          "app_name": {
+            "type": "string"
+          },
+          "organization_name": {
+            "type": "string"
+          },
+          "program_name": {
+            "type": "string"
+          },
+          "program_description": {
+            "type": "string"
+          },
+          "program_paused": {
+            "type": "boolean",
+            "readOnly": true,
+            "description": "It can be accepted once the program runs again."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "app",
+          "app_name",
+          "created_at",
+          "expires_at",
+          "id",
+          "organization_name",
+          "program_description",
+          "program_name",
+          "program_paused"
         ]
       },
       "MyInvitation": {
@@ -43817,6 +46608,12 @@
           },
           "sent": {
             "type": "boolean"
+          },
+          "sent_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true,
+            "nullable": true
           }
         },
         "required": [
@@ -43865,6 +46662,12 @@
           },
           "sent": {
             "type": "boolean"
+          },
+          "sent_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true,
+            "nullable": true
           }
         },
         "required": [
@@ -44938,6 +47741,28 @@
             "type": "string",
             "format": "uuid"
           },
+          "name": {
+            "type": "string",
+            "description": "Only with `details=true`."
+          },
+          "slug": {
+            "type": "string",
+            "description": "Only with `details=true`."
+          },
+          "former_slugs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Slugs from before a rename, for old links. Only with `details=true`."
+          },
+          "modules": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Keys of the modules that are on. Only with `details=true`."
+          },
           "role": {
             "nullable": true,
             "oneOf": [
@@ -45064,7 +47889,7 @@
             "format": "uuid"
           },
           "user": {
-            "type": "integer"
+            "$ref": "#/components/schemas/MemberUser"
           },
           "role": {
             "$ref": "#/components/schemas/OrganizationMemberRoleEnum"
@@ -45816,6 +48641,37 @@
           }
         }
       },
+      "PaginatedBlogCategoryList": {
+        "type": "object",
+        "required": [
+          "count",
+          "results"
+        ],
+        "properties": {
+          "count": {
+            "type": "integer",
+            "example": 123
+          },
+          "next": {
+            "type": "string",
+            "nullable": true,
+            "format": "uri",
+            "example": "http://api.example.org/accounts/?page=4"
+          },
+          "previous": {
+            "type": "string",
+            "nullable": true,
+            "format": "uri",
+            "example": "http://api.example.org/accounts/?page=2"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BlogCategory"
+            }
+          }
+        }
+      },
       "PaginatedBlogPostList": {
         "type": "object",
         "required": [
@@ -45905,6 +48761,68 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Build"
+            }
+          }
+        }
+      },
+      "PaginatedCompatibilityPairList": {
+        "type": "object",
+        "required": [
+          "count",
+          "results"
+        ],
+        "properties": {
+          "count": {
+            "type": "integer",
+            "example": 123
+          },
+          "next": {
+            "type": "string",
+            "nullable": true,
+            "format": "uri",
+            "example": "http://api.example.org/accounts/?page=4"
+          },
+          "previous": {
+            "type": "string",
+            "nullable": true,
+            "format": "uri",
+            "example": "http://api.example.org/accounts/?page=2"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CompatibilityPair"
+            }
+          }
+        }
+      },
+      "PaginatedFAQCategoryList": {
+        "type": "object",
+        "required": [
+          "count",
+          "results"
+        ],
+        "properties": {
+          "count": {
+            "type": "integer",
+            "example": 123
+          },
+          "next": {
+            "type": "string",
+            "nullable": true,
+            "format": "uri",
+            "example": "http://api.example.org/accounts/?page=4"
+          },
+          "previous": {
+            "type": "string",
+            "nullable": true,
+            "format": "uri",
+            "example": "http://api.example.org/accounts/?page=2"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FAQCategory"
             }
           }
         }
@@ -46839,6 +49757,37 @@
           }
         }
       },
+      "PaginatedPublicCategoryList": {
+        "type": "object",
+        "required": [
+          "count",
+          "results"
+        ],
+        "properties": {
+          "count": {
+            "type": "integer",
+            "example": 123
+          },
+          "next": {
+            "type": "string",
+            "nullable": true,
+            "format": "uri",
+            "example": "http://api.example.org/accounts/?page=4"
+          },
+          "previous": {
+            "type": "string",
+            "nullable": true,
+            "format": "uri",
+            "example": "http://api.example.org/accounts/?page=2"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicCategory"
+            }
+          }
+        }
+      },
       "PaginatedRefundList": {
         "type": "object",
         "required": [
@@ -47021,6 +49970,37 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/SupportTicketList"
+            }
+          }
+        }
+      },
+      "PaginatedTermsAcceptanceList": {
+        "type": "object",
+        "required": [
+          "count",
+          "results"
+        ],
+        "properties": {
+          "count": {
+            "type": "integer",
+            "example": 123
+          },
+          "next": {
+            "type": "string",
+            "nullable": true,
+            "format": "uri",
+            "example": "http://api.example.org/accounts/?page=4"
+          },
+          "previous": {
+            "type": "string",
+            "nullable": true,
+            "format": "uri",
+            "example": "http://api.example.org/accounts/?page=2"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TermsAcceptance"
             }
           }
         }
@@ -47714,13 +50694,38 @@
           "metadata": {}
         }
       },
-      "PatchedBlogPostRequest": {
+      "PatchedBlogCategoryRequest": {
         "type": "object",
-        "description": "Stores markdown source or sanitized HTML, and exposes rendered HTML.",
         "properties": {
           "app": {
             "type": "string",
             "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "sort_order": {
+            "type": "integer",
+            "maximum": 9223372036854775807,
+            "minimum": 0,
+            "format": "int64"
+          }
+        }
+      },
+      "PatchedBlogPostRequest": {
+        "type": "object",
+        "description": "An entry takes only a category of its own app.",
+        "properties": {
+          "app": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "category": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
           },
           "title": {
             "type": "string",
@@ -47748,7 +50753,8 @@
           },
           "author": {
             "type": "integer",
-            "nullable": true
+            "nullable": true,
+            "description": "The person who creates the post, unless another one is sent."
           },
           "blog_status": {
             "$ref": "#/components/schemas/BlogStatusEnum"
@@ -47851,13 +50857,54 @@
           }
         }
       },
-      "PatchedFAQRequest": {
+      "PatchedCompatibilityPairRequest": {
         "type": "object",
-        "description": "Stores markdown source or sanitized HTML, and exposes rendered HTML.",
+        "description": "The same with its id. Apart, because released SDKs refuse fields they don't know.",
+        "properties": {
+          "server_version": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "client_version": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          }
+        }
+      },
+      "PatchedFAQCategoryRequest": {
+        "type": "object",
         "properties": {
           "app": {
             "type": "string",
             "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "sort_order": {
+            "type": "integer",
+            "maximum": 9223372036854775807,
+            "minimum": 0,
+            "format": "int64"
+          }
+        }
+      },
+      "PatchedFAQRequest": {
+        "type": "object",
+        "description": "An entry takes only a category of its own app.",
+        "properties": {
+          "app": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "category": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
           },
           "question": {
             "type": "string",
@@ -47936,6 +50983,26 @@
           }
         }
       },
+      "PatchedFeatureRequestTriageRequest": {
+        "type": "object",
+        "properties": {
+          "request_status": {
+            "$ref": "#/components/schemas/RequestStatusEnum"
+          },
+          "priority": {
+            "$ref": "#/components/schemas/PriorityE88Enum"
+          },
+          "category": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "assigned_to": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Someone with the role developer or admin on the app, also through the organization. Null: nobody."
+          }
+        }
+      },
       "PatchedFeedbackItemRequest": {
         "type": "object",
         "properties": {
@@ -47983,6 +51050,29 @@
             "items": {
               "type": "integer"
             }
+          }
+        }
+      },
+      "PatchedFeedbackItemTriageRequest": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/Status4e4Enum"
+          },
+          "feedback_type": {
+            "$ref": "#/components/schemas/FeedbackTypeCb4Enum"
+          },
+          "priority": {
+            "$ref": "#/components/schemas/PriorityE88Enum"
+          },
+          "category": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "assigned_to": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Someone with the role developer or admin on the app, also through the organization. Null: nobody."
           }
         }
       },
@@ -48615,6 +51705,26 @@
             "format": "uri",
             "nullable": true,
             "maxLength": 200
+          }
+        }
+      },
+      "PatchedSupportTicketTriageRequest": {
+        "type": "object",
+        "properties": {
+          "ticket_status": {
+            "$ref": "#/components/schemas/TicketStatusEnum"
+          },
+          "priority": {
+            "$ref": "#/components/schemas/PriorityE88Enum"
+          },
+          "category": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "assigned_to": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Someone with the role developer or admin on the app, also through the organization. Null: nobody."
           }
         }
       },
@@ -49300,6 +52410,39 @@
         "type": "string",
         "description": "* `incomplete` - Incomplete\n* `trialing` - Trialing\n* `active` - Active\n* `past_due` - Past due\n* `unpaid` - Unpaid\n* `canceled` - Canceled\n* `incomplete_expired` - Incomplete expired\n* `paused` - Paused"
       },
+      "PlatformAmount": {
+        "type": "object",
+        "properties": {
+          "currency": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "string",
+            "format": "decimal",
+            "pattern": "^-?\\d{0,14}(?:\\.\\d{0,2})?$"
+          }
+        },
+        "required": [
+          "amount",
+          "currency"
+        ]
+      },
+      "PlatformCount": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "integer"
+          },
+          "new": {
+            "type": "integer",
+            "description": "Added since `since`."
+          }
+        },
+        "required": [
+          "new",
+          "total"
+        ]
+      },
       "PlatformEnum": {
         "enum": [
           "macos_silicon",
@@ -49315,6 +52458,48 @@
         ],
         "type": "string",
         "description": "* `macos_silicon` - MacOSX Silicon\n* `macos_intel` - MacOSX Intel\n* `windows` - Windows\n* `linux_arch` - Linux Arch\n* `linux_deb` - Linux Debian\n* `web` - Web\n* `android` - Android\n* `ios` - iOS\n* `docker` - Docker\n* `linux` - Linux"
+      },
+      "PlatformStatistics": {
+        "type": "object",
+        "properties": {
+          "since": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Seven days ago."
+          },
+          "organizations": {
+            "$ref": "#/components/schemas/PlatformCount"
+          },
+          "people": {
+            "$ref": "#/components/schemas/PlatformCount"
+          },
+          "apps": {
+            "$ref": "#/components/schemas/PlatformCount"
+          },
+          "active_licenses": {
+            "type": "integer"
+          },
+          "license_checks": {
+            "type": "integer",
+            "description": "License checks by apps since `since`."
+          },
+          "collected": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlatformAmount"
+            },
+            "description": "Paid since `since`, less refunds, per currency."
+          }
+        },
+        "required": [
+          "active_licenses",
+          "apps",
+          "collected",
+          "license_checks",
+          "organizations",
+          "people",
+          "since"
+        ]
       },
       "PolicyNode": {
         "type": "object",
@@ -50727,6 +53912,26 @@
           "version_number"
         ]
       },
+      "PublicCategory": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "sort_order": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "sort_order"
+        ]
+      },
       "PublicGitHubRepository": {
         "type": "object",
         "description": "Repository details that are safe to show on the public catalog.\n\nIt never includes credentials, webhook data, sync errors, issue data or internal ids.",
@@ -50874,6 +54079,26 @@
         "required": [
           "name",
           "slug"
+        ]
+      },
+      "PublicPlatform": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The product name to show people."
+          },
+          "operator_name": {
+            "type": "string"
+          },
+          "operator_url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "operator_name",
+          "operator_url"
         ]
       },
       "PublicTerms": {
@@ -52935,6 +56160,50 @@
         "required": [
           "accept_terms",
           "confirm_adult_in_us",
+          "version"
+        ]
+      },
+      "TermsAcceptance": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "readOnly": true
+          },
+          "version": {
+            "type": "string"
+          },
+          "text_of": {
+            "type": "string",
+            "description": "The app whose text it is. Empty for LokSTEP's."
+          },
+          "app_name": {
+            "type": "string",
+            "readOnly": true
+          },
+          "confirmed_adult_in_us": {
+            "type": "boolean",
+            "readOnly": true,
+            "description": "Confirmed being 18 or over and in the United States."
+          },
+          "accepted_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          }
+        },
+        "required": [
+          "accepted_at",
+          "app_name",
+          "confirmed_adult_in_us",
+          "email",
+          "id",
+          "text_of",
           "version"
         ]
       },

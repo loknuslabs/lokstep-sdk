@@ -117,6 +117,22 @@ describe("public API", () => {
     expect(calls[0]?.url).toContain("page_size=5");
   });
 
+  it("groups questions and posts by category", async () => {
+    const { fetch, calls } = recordedFetch(() => jsonResponse({ count: 0, results: [] }));
+    const lokstep = new LokSTEP({ applicationId: APP_ID, baseUrl: "https://api.example.com", fetch, retries: 0 });
+    await lokstep.public.faq.categories();
+    await lokstep.public.blog.categories();
+    await lokstep.public.faq.list({ category: "c1", page: 2 });
+    await lokstep.public.blog.list();
+    const base = "https://api.example.com/api/v1/public/discover";
+    expect(calls.map((call) => call.url)).toEqual([
+      `${base}/faq-categories/?app=${APP_ID}`,
+      `${base}/blog-categories/?app=${APP_ID}`,
+      `${base}/faqs/?category=c1&page=2&app=${APP_ID}`,
+      `${base}/blog-posts/?app=${APP_ID}`,
+    ]);
+  });
+
   it("reads the app's own terms, or null while there are none", async () => {
     const own = { version: "Acme 1.0", app_name: "Acme", terms_url: "https://a.test/t", privacy_url: "https://a.test/p" };
     const { fetch, calls } = recordedFetch((_, attempt) => jsonResponse({ current: attempt === 1 ? own : null }));

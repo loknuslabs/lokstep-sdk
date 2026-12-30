@@ -80,12 +80,9 @@ def sync_detailed(
         organization_id (UUID):
         app_id (UUID):
         id (UUID):
-        body (BlogPostRequest): Stores markdown source or sanitized HTML, and exposes rendered
-            HTML.
-        body (BlogPostRequest): Stores markdown source or sanitized HTML, and exposes rendered
-            HTML.
-        body (BlogPostRequest): Stores markdown source or sanitized HTML, and exposes rendered
-            HTML.
+        body (BlogPostRequest): An entry takes only a category of its own app.
+        body (BlogPostRequest): An entry takes only a category of its own app.
+        body (BlogPostRequest): An entry takes only a category of its own app.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -125,12 +122,9 @@ def sync(
         organization_id (UUID):
         app_id (UUID):
         id (UUID):
-        body (BlogPostRequest): Stores markdown source or sanitized HTML, and exposes rendered
-            HTML.
-        body (BlogPostRequest): Stores markdown source or sanitized HTML, and exposes rendered
-            HTML.
-        body (BlogPostRequest): Stores markdown source or sanitized HTML, and exposes rendered
-            HTML.
+        body (BlogPostRequest): An entry takes only a category of its own app.
+        body (BlogPostRequest): An entry takes only a category of its own app.
+        body (BlogPostRequest): An entry takes only a category of its own app.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -165,12 +159,9 @@ async def asyncio_detailed(
         organization_id (UUID):
         app_id (UUID):
         id (UUID):
-        body (BlogPostRequest): Stores markdown source or sanitized HTML, and exposes rendered
-            HTML.
-        body (BlogPostRequest): Stores markdown source or sanitized HTML, and exposes rendered
-            HTML.
-        body (BlogPostRequest): Stores markdown source or sanitized HTML, and exposes rendered
-            HTML.
+        body (BlogPostRequest): An entry takes only a category of its own app.
+        body (BlogPostRequest): An entry takes only a category of its own app.
+        body (BlogPostRequest): An entry takes only a category of its own app.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -208,12 +199,9 @@ async def asyncio(
         organization_id (UUID):
         app_id (UUID):
         id (UUID):
-        body (BlogPostRequest): Stores markdown source or sanitized HTML, and exposes rendered
-            HTML.
-        body (BlogPostRequest): Stores markdown source or sanitized HTML, and exposes rendered
-            HTML.
-        body (BlogPostRequest): Stores markdown source or sanitized HTML, and exposes rendered
-            HTML.
+        body (BlogPostRequest): An entry takes only a category of its own app.
+        body (BlogPostRequest): An entry takes only a category of its own app.
+        body (BlogPostRequest): An entry takes only a category of its own app.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.

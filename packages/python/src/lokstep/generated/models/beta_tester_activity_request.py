@@ -19,6 +19,9 @@ class BetaTesterActivityRequest:
     Attributes:
         tester (UUID):
         event_type (str):
+        program (None | Unset | UUID): The program that this belongs to, such as the one a download was started from.
+            The tester has to be in it, and it has to offer the build. Without it, a program that offers the build is
+            chosen.
         build (None | Unset | UUID):
         reference_id (None | Unset | UUID):
         metadata (Any | Unset):
@@ -26,6 +29,7 @@ class BetaTesterActivityRequest:
 
     tester: UUID
     event_type: str
+    program: None | Unset | UUID = UNSET
     build: None | Unset | UUID = UNSET
     reference_id: None | Unset | UUID = UNSET
     metadata: Any | Unset = UNSET
@@ -35,6 +39,14 @@ class BetaTesterActivityRequest:
         tester = str(self.tester)
 
         event_type = self.event_type
+
+        program: None | str | Unset
+        if isinstance(self.program, Unset):
+            program = UNSET
+        elif isinstance(self.program, UUID):
+            program = str(self.program)
+        else:
+            program = self.program
 
         build: None | str | Unset
         if isinstance(self.build, Unset):
@@ -62,6 +74,8 @@ class BetaTesterActivityRequest:
                 "event_type": event_type,
             }
         )
+        if program is not UNSET:
+            field_dict["program"] = program
         if build is not UNSET:
             field_dict["build"] = build
         if reference_id is not UNSET:
@@ -77,6 +91,12 @@ class BetaTesterActivityRequest:
         files.append(("tester", (None, str(self.tester), "text/plain")))
 
         files.append(("event_type", (None, str(self.event_type).encode(), "text/plain")))
+
+        if not isinstance(self.program, Unset):
+            if isinstance(self.program, UUID):
+                files.append(("program", (None, str(self.program), "text/plain")))
+            else:
+                files.append(("program", (None, str(self.program).encode(), "text/plain")))
 
         if not isinstance(self.build, Unset):
             if isinstance(self.build, UUID):
@@ -106,6 +126,23 @@ class BetaTesterActivityRequest:
         tester = UUID(d.pop("tester"))
 
         event_type = d.pop("event_type")
+
+        def _parse_program(data: object) -> None | Unset | UUID:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, str):
+                    raise TypeError()
+                program_type_0 = UUID(data)
+
+                return program_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(None | Unset | UUID, data)
+
+        program = _parse_program(d.pop("program", UNSET))
 
         def _parse_build(data: object) -> None | Unset | UUID:
             if data is None:
@@ -146,6 +183,7 @@ class BetaTesterActivityRequest:
         beta_tester_activity_request = cls(
             tester=tester,
             event_type=event_type,
+            program=program,
             build=build,
             reference_id=reference_id,
             metadata=metadata,

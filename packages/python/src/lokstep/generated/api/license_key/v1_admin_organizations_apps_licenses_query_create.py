@@ -93,9 +93,9 @@ def sync_detailed(
     ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint:
     `created_at` (datetime), `expires_at` (datetime), `is_active` (boolean), `key` (string),
     `last_validated` (datetime), `license_type` (string), `max_activations` (int), `note` (string),
-    `recipient_email` (string), `user__email` (string). Optional `ordering` is one of `key`,
-    `user__email`, `recipient_email`, `license_type`, `note`, `max_activations`, `is_active`,
-    `created_at`, `expires_at`, `last_validated`, with an optional leading `-`.
+    `recipient_email` (string), `status` (string), `user__email` (string). Optional `ordering` is one of
+    `status`, `key`, `user__email`, `recipient_email`, `license_type`, `note`, `max_activations`,
+    `is_active`, `created_at`, `expires_at`, `last_validated`, with an optional leading `-`.
 
     Args:
         organization_id (UUID):
@@ -146,9 +146,9 @@ def sync(
     ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint:
     `created_at` (datetime), `expires_at` (datetime), `is_active` (boolean), `key` (string),
     `last_validated` (datetime), `license_type` (string), `max_activations` (int), `note` (string),
-    `recipient_email` (string), `user__email` (string). Optional `ordering` is one of `key`,
-    `user__email`, `recipient_email`, `license_type`, `note`, `max_activations`, `is_active`,
-    `created_at`, `expires_at`, `last_validated`, with an optional leading `-`.
+    `recipient_email` (string), `status` (string), `user__email` (string). Optional `ordering` is one of
+    `status`, `key`, `user__email`, `recipient_email`, `license_type`, `note`, `max_activations`,
+    `is_active`, `created_at`, `expires_at`, `last_validated`, with an optional leading `-`.
 
     Args:
         organization_id (UUID):
@@ -194,9 +194,9 @@ async def asyncio_detailed(
     ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint:
     `created_at` (datetime), `expires_at` (datetime), `is_active` (boolean), `key` (string),
     `last_validated` (datetime), `license_type` (string), `max_activations` (int), `note` (string),
-    `recipient_email` (string), `user__email` (string). Optional `ordering` is one of `key`,
-    `user__email`, `recipient_email`, `license_type`, `note`, `max_activations`, `is_active`,
-    `created_at`, `expires_at`, `last_validated`, with an optional leading `-`.
+    `recipient_email` (string), `status` (string), `user__email` (string). Optional `ordering` is one of
+    `status`, `key`, `user__email`, `recipient_email`, `license_type`, `note`, `max_activations`,
+    `is_active`, `created_at`, `expires_at`, `last_validated`, with an optional leading `-`.
 
     Args:
         organization_id (UUID):
@@ -245,9 +245,9 @@ async def asyncio(
     ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint:
     `created_at` (datetime), `expires_at` (datetime), `is_active` (boolean), `key` (string),
     `last_validated` (datetime), `license_type` (string), `max_activations` (int), `note` (string),
-    `recipient_email` (string), `user__email` (string). Optional `ordering` is one of `key`,
-    `user__email`, `recipient_email`, `license_type`, `note`, `max_activations`, `is_active`,
-    `created_at`, `expires_at`, `last_validated`, with an optional leading `-`.
+    `recipient_email` (string), `status` (string), `user__email` (string). Optional `ordering` is one of
+    `status`, `key`, `user__email`, `recipient_email`, `license_type`, `note`, `max_activations`,
+    `is_active`, `created_at`, `expires_at`, `last_validated`, with an optional leading `-`.
 
     Args:
         organization_id (UUID):

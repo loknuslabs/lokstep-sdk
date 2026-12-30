@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import datetime
 from collections.abc import Mapping
-from typing import Any, TypeVar
+from typing import TYPE_CHECKING, Any, TypeVar, cast
 from uuid import UUID
 
 from attrs import define as _attrs_define
@@ -11,12 +11,16 @@ from attrs import field as _attrs_field
 from ..models.rich_text_format_enum import RichTextFormatEnum, check_rich_text_format_enum
 from ..types import UNSET, Unset
 
+if TYPE_CHECKING:
+    from ..models.category_reference import CategoryReference
+
+
 T = TypeVar("T", bound="FAQ")
 
 
 @_attrs_define
 class FAQ:
-    """Stores markdown source or sanitized HTML, and exposes rendered HTML.
+    """An entry takes only a category of its own app.
 
     Attributes:
         id (UUID):
@@ -26,6 +30,7 @@ class FAQ:
         rendered_html (str):
         created_at (datetime.datetime):
         updated_at (datetime.datetime):
+        category (CategoryReference | None | Unset):
         answer_format (RichTextFormatEnum | Unset): * `markdown` - Markdown
             * `html` - HTML
         sort_order (int | Unset):
@@ -39,12 +44,15 @@ class FAQ:
     rendered_html: str
     created_at: datetime.datetime
     updated_at: datetime.datetime
+    category: CategoryReference | None | Unset = UNSET
     answer_format: RichTextFormatEnum | Unset = UNSET
     sort_order: int | Unset = UNSET
     is_published: bool | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
+        from ..models.category_reference import CategoryReference  # noqa: PLC0415
+
         id = str(self.id)
 
         app = str(self.app)
@@ -58,6 +66,14 @@ class FAQ:
         created_at = self.created_at.isoformat()
 
         updated_at = self.updated_at.isoformat()
+
+        category: dict[str, Any] | None | Unset
+        if isinstance(self.category, Unset):
+            category = UNSET
+        elif isinstance(self.category, CategoryReference):
+            category = self.category.to_dict()
+        else:
+            category = self.category
 
         answer_format: str | Unset = UNSET
         if not isinstance(self.answer_format, Unset):
@@ -80,6 +96,8 @@ class FAQ:
                 "updated_at": updated_at,
             }
         )
+        if category is not UNSET:
+            field_dict["category"] = category
         if answer_format is not UNSET:
             field_dict["answer_format"] = answer_format
         if sort_order is not UNSET:
@@ -91,6 +109,8 @@ class FAQ:
 
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
+        from ..models.category_reference import CategoryReference  # noqa: PLC0415
+
         d = dict(src_dict)
         id = UUID(d.pop("id"))
 
@@ -105,6 +125,23 @@ class FAQ:
         created_at = datetime.datetime.fromisoformat(d.pop("created_at"))
 
         updated_at = datetime.datetime.fromisoformat(d.pop("updated_at"))
+
+        def _parse_category(data: object) -> CategoryReference | None | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, dict):
+                    raise TypeError()
+                category_type_1 = CategoryReference.from_dict(data)
+
+                return category_type_1
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(CategoryReference | None | Unset, data)
+
+        category = _parse_category(d.pop("category", UNSET))
 
         _answer_format = d.pop("answer_format", UNSET)
         answer_format: RichTextFormatEnum | Unset
@@ -125,6 +162,7 @@ class FAQ:
             rendered_html=rendered_html,
             created_at=created_at,
             updated_at=updated_at,
+            category=category,
             answer_format=answer_format,
             sort_order=sort_order,
             is_published=is_published,

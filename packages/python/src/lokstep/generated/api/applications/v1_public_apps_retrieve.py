@@ -59,8 +59,8 @@ def sync_detailed(
 ) -> Response[PublicApp]:
     """Retrieve a public app
 
-     Public app profile addressed by organization slug and app slug. Returns 404 when the app is not
-    listed.
+     Public app profile addressed by organization slug and app slug. Slugs from before a rename work too;
+    the answer has the current ones. Returns 404 when the app is not listed.
 
     Args:
         org_slug (str):
@@ -94,8 +94,8 @@ def sync(
 ) -> PublicApp | None:
     """Retrieve a public app
 
-     Public app profile addressed by organization slug and app slug. Returns 404 when the app is not
-    listed.
+     Public app profile addressed by organization slug and app slug. Slugs from before a rename work too;
+    the answer has the current ones. Returns 404 when the app is not listed.
 
     Args:
         org_slug (str):
@@ -124,8 +124,8 @@ async def asyncio_detailed(
 ) -> Response[PublicApp]:
     """Retrieve a public app
 
-     Public app profile addressed by organization slug and app slug. Returns 404 when the app is not
-    listed.
+     Public app profile addressed by organization slug and app slug. Slugs from before a rename work too;
+    the answer has the current ones. Returns 404 when the app is not listed.
 
     Args:
         org_slug (str):
@@ -157,8 +157,8 @@ async def asyncio(
 ) -> PublicApp | None:
     """Retrieve a public app
 
-     Public app profile addressed by organization slug and app slug. Returns 404 when the app is not
-    listed.
+     Public app profile addressed by organization slug and app slug. Slugs from before a rename work too;
+    the answer has the current ones. Returns 404 when the app is not listed.
 
     Args:
         org_slug (str):

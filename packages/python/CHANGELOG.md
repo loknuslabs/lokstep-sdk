@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.6.0
+
+- New `public.blog.categories()` and `public.faq.categories()`, and `list(category=...)` for one of them, so your site can group posts and questions. Needs LokSTEP API 1.13.0.
+- Regenerated from LokSTEP API 1.13.0, which adds:
+  - categories for blog posts and FAQs
+  - what waits for you and where your releases stand (`/user/home/`)
+  - names, slugs, earlier slugs and modules in the entitlements (`details`)
+  - changing the status, priority and assignee of tickets, requests and feedback
+  - your own beta invitations, and inviting several testers with a result for each
+  - compatibility pairs per app, and revoked builds with `status=revoked`
+  - for staff the platform's totals and who accepted the terms
+- Deleting something that others still need, such as an app with payments, now answers 409 (`still_in_use`).
+- Beta invitations last 14 days instead of 7.
+- A blog post or FAQ with a category has `category` with its id and name. Without one the field is missing.
+
 ## 1.5.0
 
 - Regenerated from LokSTEP API 1.12.0. A license now needs two texts: LokSTEP's own terms and the app's. `current` is the next one to accept, and its new `app_name` says whose it is (empty for LokSTEP's).

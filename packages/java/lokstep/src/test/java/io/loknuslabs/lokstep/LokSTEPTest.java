@@ -82,7 +82,7 @@ class LokSTEPTest {
       RecordedRequest request = server.takeRequest();
       assertNull(request.getHeader("Authorization"));
       assertTrue(request.getPath().contains("app=" + APP_ID));
-      assertEquals("lokstep-sdk-java/1.5.0", request.getHeader("User-Agent"));
+      assertEquals("lokstep-sdk-java/1.6.0", request.getHeader("User-Agent"));
     }
   }
 
@@ -241,6 +241,26 @@ class LokSTEPTest {
       assertTrue(!changelog.getPath().contains("latest"));
       assertTrue(changelog.getPath().contains("component=client"));
       assertTrue(changelog.getPath().contains("page_size=5"));
+    }
+  }
+
+  @Test
+  void questionsAndPostsByCategory() throws Exception {
+    String category = "11111111-1111-4111-8111-111111111111";
+    try (MockWebServer server = new MockWebServer()) {
+      for (int i = 0; i < 3; i++) {
+        server.enqueue(json("{\"count\":0,\"results\":[]}"));
+      }
+      server.start();
+      try (LokSTEP lokstep = client(server, LokSTEPConfig.builder(APP_ID).accessToken("jwt"))) {
+        lokstep.publicApi().faq().categories(null);
+        lokstep.publicApi().faq().listByCategory(category, null);
+        lokstep.publicApi().blog().list(null);
+      }
+      String base = "/api/v1/public/discover/";
+      assertEquals(base + "faq-categories/?app=" + APP_ID, server.takeRequest().getPath());
+      assertTrue(server.takeRequest().getPath().contains("category=" + category));
+      assertEquals(base + "blog-posts/?app=" + APP_ID, server.takeRequest().getPath());
     }
   }
 

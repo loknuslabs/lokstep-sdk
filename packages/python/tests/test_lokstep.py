@@ -59,7 +59,7 @@ def test_public_testimonials_omit_credentials() -> None:
     assert calls[0].url.path == "/api/v1/public/discover/testimonials/"
     assert calls[0].url.params["app"] == APP_ID
     assert "authorization" not in calls[0].headers
-    assert calls[0].headers["user-agent"] == "lokstep-sdk-python/1.5.0"
+    assert calls[0].headers["user-agent"] == "lokstep-sdk-python/1.6.0"
 
 
 def test_public_apps_search() -> None:
@@ -128,6 +128,25 @@ def test_public_changelog_requests_full_history() -> None:
     assert "latest" not in calls[0].url.params
     assert calls[0].url.params["component"] == "client"
     assert calls[0].url.params["page_size"] == "5"
+
+
+def test_public_questions_and_posts_by_category() -> None:
+    client, calls = _recording_client({"count": 0, "results": []})
+    category = "11111111-1111-4111-8111-111111111111"
+    with client:
+        client.public.faq.categories()
+        client.public.blog.categories()
+        client.public.faq.list(category=category, page=2)
+        client.public.blog.list()
+    base = "/api/v1/public/discover"
+    assert [call.url.path for call in calls] == [
+        f"{base}/faq-categories/",
+        f"{base}/blog-categories/",
+        f"{base}/faqs/",
+        f"{base}/blog-posts/",
+    ]
+    assert calls[2].url.params["category"] == category
+    assert "category" not in calls[3].url.params
 
 
 def test_start_trial_posts_the_configured_app() -> None:

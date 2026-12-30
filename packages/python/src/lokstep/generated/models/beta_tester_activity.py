@@ -19,7 +19,6 @@ class BetaTesterActivity:
     """
     Attributes:
         id (UUID):
-        program (None | UUID):
         tester (UUID):
         program_tester (None | UUID):
         activity_type (ActivityTypeEnum): * `invitation_accepted` - Invitation accepted
@@ -35,19 +34,22 @@ class BetaTesterActivity:
         event_type (str):
         occurred_at (datetime.datetime | None):
         created_at (datetime.datetime):
+        program (None | Unset | UUID): The program that this belongs to, such as the one a download was started from.
+            The tester has to be in it, and it has to offer the build. Without it, a program that offers the build is
+            chosen.
         build (None | Unset | UUID):
         reference_id (None | Unset | UUID):
         metadata (Any | Unset):
     """
 
     id: UUID
-    program: None | UUID
     tester: UUID
     program_tester: None | UUID
     activity_type: ActivityTypeEnum
     event_type: str
     occurred_at: datetime.datetime | None
     created_at: datetime.datetime
+    program: None | Unset | UUID = UNSET
     build: None | Unset | UUID = UNSET
     reference_id: None | Unset | UUID = UNSET
     metadata: Any | Unset = UNSET
@@ -55,12 +57,6 @@ class BetaTesterActivity:
 
     def to_dict(self) -> dict[str, Any]:
         id = str(self.id)
-
-        program: None | str
-        if isinstance(self.program, UUID):
-            program = str(self.program)
-        else:
-            program = self.program
 
         tester = str(self.tester)
 
@@ -81,6 +77,14 @@ class BetaTesterActivity:
             occurred_at = self.occurred_at
 
         created_at = self.created_at.isoformat()
+
+        program: None | str | Unset
+        if isinstance(self.program, Unset):
+            program = UNSET
+        elif isinstance(self.program, UUID):
+            program = str(self.program)
+        else:
+            program = self.program
 
         build: None | str | Unset
         if isinstance(self.build, Unset):
@@ -105,7 +109,6 @@ class BetaTesterActivity:
         field_dict.update(
             {
                 "id": id,
-                "program": program,
                 "tester": tester,
                 "program_tester": program_tester,
                 "activity_type": activity_type,
@@ -114,6 +117,8 @@ class BetaTesterActivity:
                 "created_at": created_at,
             }
         )
+        if program is not UNSET:
+            field_dict["program"] = program
         if build is not UNSET:
             field_dict["build"] = build
         if reference_id is not UNSET:
@@ -127,21 +132,6 @@ class BetaTesterActivity:
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         d = dict(src_dict)
         id = UUID(d.pop("id"))
-
-        def _parse_program(data: object) -> None | UUID:
-            if data is None:
-                return data
-            try:
-                if not isinstance(data, str):
-                    raise TypeError()
-                program_type_0 = UUID(data)
-
-                return program_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(None | UUID, data)
-
-        program = _parse_program(d.pop("program"))
 
         tester = UUID(d.pop("tester"))
 
@@ -181,6 +171,23 @@ class BetaTesterActivity:
 
         created_at = datetime.datetime.fromisoformat(d.pop("created_at"))
 
+        def _parse_program(data: object) -> None | Unset | UUID:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, str):
+                    raise TypeError()
+                program_type_0 = UUID(data)
+
+                return program_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(None | Unset | UUID, data)
+
+        program = _parse_program(d.pop("program", UNSET))
+
         def _parse_build(data: object) -> None | Unset | UUID:
             if data is None:
                 return data
@@ -219,13 +226,13 @@ class BetaTesterActivity:
 
         beta_tester_activity = cls(
             id=id,
-            program=program,
             tester=tester,
             program_tester=program_tester,
             activity_type=activity_type,
             event_type=event_type,
             occurred_at=occurred_at,
             created_at=created_at,
+            program=program,
             build=build,
             reference_id=reference_id,
             metadata=metadata,

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1
+
+- No changes. Version bumped after the 0.3.0 release, as the version check requires.
+
 ## 0.3.0
 
 - The portal says whose terms it asks for: LokSTEP's own first, then your app's. 0.2.1 asks for both too, but the second looks like the first again.

@@ -55,7 +55,7 @@ def sync_detailed(
     *,
     client: AuthenticatedClient | Client,
 ) -> Response[SupportTicket]:
-    """Retrieve or delete a support ticket
+    """Retrieve, manage or delete a support ticket
 
      AUTHENTICATED: Retrieve a support ticket you own or that belongs to your organization. Delete only
     if you own the ticket.
@@ -87,7 +87,7 @@ def sync(
     *,
     client: AuthenticatedClient | Client,
 ) -> SupportTicket | None:
-    """Retrieve or delete a support ticket
+    """Retrieve, manage or delete a support ticket
 
      AUTHENTICATED: Retrieve a support ticket you own or that belongs to your organization. Delete only
     if you own the ticket.
@@ -114,7 +114,7 @@ async def asyncio_detailed(
     *,
     client: AuthenticatedClient | Client,
 ) -> Response[SupportTicket]:
-    """Retrieve or delete a support ticket
+    """Retrieve, manage or delete a support ticket
 
      AUTHENTICATED: Retrieve a support ticket you own or that belongs to your organization. Delete only
     if you own the ticket.
@@ -144,7 +144,7 @@ async def asyncio(
     *,
     client: AuthenticatedClient | Client,
 ) -> SupportTicket | None:
-    """Retrieve or delete a support ticket
+    """Retrieve, manage or delete a support ticket
 
      AUTHENTICATED: Retrieve a support ticket you own or that belongs to your organization. Delete only
     if you own the ticket.

@@ -80,7 +80,8 @@ def sync_detailed(
 ) -> Response[BuildVersionCompatibility]:
     """[ADMIN] Update Build Version Compatibility Record
 
-     Update a BuildVersionCompatibility record.
+     Find a BuildVersionCompatibility record of the selected application by both versions. To change its
+    versions, use `/api/v1/apps/{app_id}/compatibility-pairs/{id}/`.
 
     Args:
         organization_id (UUID):
@@ -122,7 +123,8 @@ def sync(
 ) -> BuildVersionCompatibility | None:
     """[ADMIN] Update Build Version Compatibility Record
 
-     Update a BuildVersionCompatibility record.
+     Find a BuildVersionCompatibility record of the selected application by both versions. To change its
+    versions, use `/api/v1/apps/{app_id}/compatibility-pairs/{id}/`.
 
     Args:
         organization_id (UUID):
@@ -159,7 +161,8 @@ async def asyncio_detailed(
 ) -> Response[BuildVersionCompatibility]:
     """[ADMIN] Update Build Version Compatibility Record
 
-     Update a BuildVersionCompatibility record.
+     Find a BuildVersionCompatibility record of the selected application by both versions. To change its
+    versions, use `/api/v1/apps/{app_id}/compatibility-pairs/{id}/`.
 
     Args:
         organization_id (UUID):
@@ -199,7 +202,8 @@ async def asyncio(
 ) -> BuildVersionCompatibility | None:
     """[ADMIN] Update Build Version Compatibility Record
 
-     Update a BuildVersionCompatibility record.
+     Find a BuildVersionCompatibility record of the selected application by both versions. To change its
+    versions, use `/api/v1/apps/{app_id}/compatibility-pairs/{id}/`.
 
     Args:
         organization_id (UUID):

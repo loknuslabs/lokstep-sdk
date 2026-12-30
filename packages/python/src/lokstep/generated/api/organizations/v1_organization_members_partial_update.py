@@ -76,7 +76,8 @@ def sync_detailed(
     """Retrieve, update, or delete an organization member (non-admin)
 
      NON-ADMIN: Retrieve a member record for an organization you belong to. Update or delete requires
-    owner/admin access on that organization.
+    owner/admin access on that organization. Everyone can delete their own membership to leave, except
+    the founding owner.
 
     Args:
         id (UUID):
@@ -116,7 +117,8 @@ def sync(
     """Retrieve, update, or delete an organization member (non-admin)
 
      NON-ADMIN: Retrieve a member record for an organization you belong to. Update or delete requires
-    owner/admin access on that organization.
+    owner/admin access on that organization. Everyone can delete their own membership to leave, except
+    the founding owner.
 
     Args:
         id (UUID):
@@ -151,7 +153,8 @@ async def asyncio_detailed(
     """Retrieve, update, or delete an organization member (non-admin)
 
      NON-ADMIN: Retrieve a member record for an organization you belong to. Update or delete requires
-    owner/admin access on that organization.
+    owner/admin access on that organization. Everyone can delete their own membership to leave, except
+    the founding owner.
 
     Args:
         id (UUID):
@@ -189,7 +192,8 @@ async def asyncio(
     """Retrieve, update, or delete an organization member (non-admin)
 
      NON-ADMIN: Retrieve a member record for an organization you belong to. Update or delete requires
-    owner/admin access on that organization.
+    owner/admin access on that organization. Everyone can delete their own membership to leave, except
+    the founding owner.
 
     Args:
         id (UUID):

@@ -33,10 +33,12 @@ from lokstep.generated.api.builds import (
     v1_public_builds_retrieve,
 )
 from lokstep.generated.api.discover_blog_post import (
+    v1_public_discover_blog_categories_list,
     v1_public_discover_blog_posts_list,
     v1_public_discover_blog_posts_retrieve,
 )
 from lokstep.generated.api.discover_faq import (
+    v1_public_discover_faq_categories_list,
     v1_public_discover_faqs_list,
     v1_public_discover_faqs_retrieve,
 )
@@ -123,6 +125,41 @@ class _Resource:
         )
 
 
+class _CategorizedResource(_Resource):
+    """Blog posts and FAQs, which can be grouped into categories."""
+
+    def __init__(
+        self,
+        client: AuthenticatedClient,
+        config: LokSTEPConfig,
+        list_fn,
+        get_fn,
+        categories_fn,
+    ) -> None:
+        super().__init__(client, config, list_fn, get_fn)
+        self._categories = categories_fn
+
+    def list(self, *, app: str | None = None, page: int | None = None, category: str | None = None):
+        return _parsed(
+            self._list.sync_detailed(
+                client=self._client,
+                app=app or self._config.application_id,
+                category=UUID(category) if category else UNSET,
+                page=_optional_int(page),
+            )
+        )
+
+    def categories(self, *, app: str | None = None, page: int | None = None):
+        """The categories with at least one published entry, in their order. Needs API 1.13.0."""
+        return _parsed(
+            self._categories.sync_detailed(
+                client=self._client,
+                app=app or self._config.application_id,
+                page=_optional_int(page),
+            )
+        )
+
+
 class PublicBuilds:
     """Stable builds of a public app.
 
@@ -185,14 +222,19 @@ class PublicNamespace:
             v1_public_discover_testimonials_list,
             v1_public_discover_testimonials_retrieve,
         )
-        self.blog = _Resource(
+        self.blog = _CategorizedResource(
             client,
             config,
             v1_public_discover_blog_posts_list,
             v1_public_discover_blog_posts_retrieve,
+            v1_public_discover_blog_categories_list,
         )
-        self.faq = _Resource(
-            client, config, v1_public_discover_faqs_list, v1_public_discover_faqs_retrieve
+        self.faq = _CategorizedResource(
+            client,
+            config,
+            v1_public_discover_faqs_list,
+            v1_public_discover_faqs_retrieve,
+            v1_public_discover_faq_categories_list,
         )
         self.newsletters = _Resource(
             client,

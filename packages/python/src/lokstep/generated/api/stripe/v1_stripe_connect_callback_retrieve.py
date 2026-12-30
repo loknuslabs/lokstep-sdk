@@ -65,7 +65,9 @@ def sync_detailed(
 ) -> Response[StripeAccount]:
     """Stripe Connect OAuth callback (non-admin)
 
-     NON-ADMIN: Exchange OAuth code for a connected account. Requires authentication.
+     NON-ADMIN: Exchange OAuth code for a connected account. The console calls it, signed in as the
+    person who started, with the `code` and `state` that Stripe added to its page. A `state` works once,
+    for 10 minutes. `organization` in the answer is the organization's id.
 
     Args:
         code (str):
@@ -99,7 +101,9 @@ def sync(
 ) -> StripeAccount | None:
     """Stripe Connect OAuth callback (non-admin)
 
-     NON-ADMIN: Exchange OAuth code for a connected account. Requires authentication.
+     NON-ADMIN: Exchange OAuth code for a connected account. The console calls it, signed in as the
+    person who started, with the `code` and `state` that Stripe added to its page. A `state` works once,
+    for 10 minutes. `organization` in the answer is the organization's id.
 
     Args:
         code (str):
@@ -128,7 +132,9 @@ async def asyncio_detailed(
 ) -> Response[StripeAccount]:
     """Stripe Connect OAuth callback (non-admin)
 
-     NON-ADMIN: Exchange OAuth code for a connected account. Requires authentication.
+     NON-ADMIN: Exchange OAuth code for a connected account. The console calls it, signed in as the
+    person who started, with the `code` and `state` that Stripe added to its page. A `state` works once,
+    for 10 minutes. `organization` in the answer is the organization's id.
 
     Args:
         code (str):
@@ -160,7 +166,9 @@ async def asyncio(
 ) -> StripeAccount | None:
     """Stripe Connect OAuth callback (non-admin)
 
-     NON-ADMIN: Exchange OAuth code for a connected account. Requires authentication.
+     NON-ADMIN: Exchange OAuth code for a connected account. The console calls it, signed in as the
+    person who started, with the `code` and `state` that Stripe added to its page. A `state` works once,
+    for 10 minutes. `organization` in the answer is the organization's id.
 
     Args:
         code (str):

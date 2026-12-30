@@ -73,6 +73,9 @@ def sync_detailed(
 ) -> Response[BetaTaskAnalytics]:
     """Beta task analytics
 
+     Counts every beta program of the organization. People who only have a role on some of its apps get
+    the programs of those apps.
+
     Args:
         end (str | Unset):
         include_archived (bool | Unset):
@@ -111,6 +114,9 @@ def sync(
 ) -> BetaTaskAnalytics | None:
     """Beta task analytics
 
+     Counts every beta program of the organization. People who only have a role on some of its apps get
+    the programs of those apps.
+
     Args:
         end (str | Unset):
         include_archived (bool | Unset):
@@ -143,6 +149,9 @@ async def asyncio_detailed(
     start: str | Unset = UNSET,
 ) -> Response[BetaTaskAnalytics]:
     """Beta task analytics
+
+     Counts every beta program of the organization. People who only have a role on some of its apps get
+    the programs of those apps.
 
     Args:
         end (str | Unset):
@@ -179,6 +188,9 @@ async def asyncio(
     start: str | Unset = UNSET,
 ) -> BetaTaskAnalytics | None:
     """Beta task analytics
+
+     Counts every beta program of the organization. People who only have a role on some of its apps get
+    the programs of those apps.
 
     Args:
         end (str | Unset):

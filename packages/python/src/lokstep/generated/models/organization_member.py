@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import datetime
 from collections.abc import Mapping
-from typing import Any, TypeVar, cast
+from typing import TYPE_CHECKING, Any, TypeVar, cast
 from uuid import UUID
 
 from attrs import define as _attrs_define
@@ -14,6 +14,10 @@ from ..models.organization_member_role_enum import (
 )
 from ..types import UNSET, Unset
 
+if TYPE_CHECKING:
+    from ..models.member_user import MemberUser
+
+
 T = TypeVar("T", bound="OrganizationMember")
 
 
@@ -23,7 +27,8 @@ class OrganizationMember:
     Attributes:
         id (UUID):
         organization (UUID):
-        user (int):
+        user (MemberUser): A member, for people of the same organization. The id is the one to send when naming this
+            person.
         invited_at (datetime.datetime):
         role (OrganizationMemberRoleEnum | Unset): * `owner` - Owner
             * `admin` - Admin
@@ -34,7 +39,7 @@ class OrganizationMember:
 
     id: UUID
     organization: UUID
-    user: int
+    user: MemberUser
     invited_at: datetime.datetime
     role: OrganizationMemberRoleEnum | Unset = UNSET
     joined_at: datetime.datetime | None | Unset = UNSET
@@ -45,7 +50,7 @@ class OrganizationMember:
 
         organization = str(self.organization)
 
-        user = self.user
+        user = self.user.to_dict()
 
         invited_at = self.invited_at.isoformat()
 
@@ -80,12 +85,14 @@ class OrganizationMember:
 
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
+        from ..models.member_user import MemberUser  # noqa: PLC0415
+
         d = dict(src_dict)
         id = UUID(d.pop("id"))
 
         organization = UUID(d.pop("organization"))
 
-        user = d.pop("user")
+        user = MemberUser.from_dict(d.pop("user"))
 
         invited_at = datetime.datetime.fromisoformat(d.pop("invited_at"))
 

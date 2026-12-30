@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import Any, TypeVar
+from typing import Any, TypeVar, cast
 from uuid import UUID
 
 from attrs import define as _attrs_define
@@ -16,12 +16,13 @@ T = TypeVar("T", bound="FAQRequest")
 
 @_attrs_define
 class FAQRequest:
-    """Stores markdown source or sanitized HTML, and exposes rendered HTML.
+    """An entry takes only a category of its own app.
 
     Attributes:
         app (UUID):
         question (str):
         answer (str):
+        category (None | Unset | UUID):
         answer_format (RichTextFormatEnum | Unset): * `markdown` - Markdown
             * `html` - HTML
         sort_order (int | Unset):
@@ -31,6 +32,7 @@ class FAQRequest:
     app: UUID
     question: str
     answer: str
+    category: None | Unset | UUID = UNSET
     answer_format: RichTextFormatEnum | Unset = UNSET
     sort_order: int | Unset = UNSET
     is_published: bool | Unset = UNSET
@@ -42,6 +44,14 @@ class FAQRequest:
         question = self.question
 
         answer = self.answer
+
+        category: None | str | Unset
+        if isinstance(self.category, Unset):
+            category = UNSET
+        elif isinstance(self.category, UUID):
+            category = str(self.category)
+        else:
+            category = self.category
 
         answer_format: str | Unset = UNSET
         if not isinstance(self.answer_format, Unset):
@@ -60,6 +70,8 @@ class FAQRequest:
                 "answer": answer,
             }
         )
+        if category is not UNSET:
+            field_dict["category"] = category
         if answer_format is not UNSET:
             field_dict["answer_format"] = answer_format
         if sort_order is not UNSET:
@@ -77,6 +89,12 @@ class FAQRequest:
         files.append(("question", (None, str(self.question).encode(), "text/plain")))
 
         files.append(("answer", (None, str(self.answer).encode(), "text/plain")))
+
+        if not isinstance(self.category, Unset):
+            if isinstance(self.category, UUID):
+                files.append(("category", (None, str(self.category), "text/plain")))
+            else:
+                files.append(("category", (None, str(self.category).encode(), "text/plain")))
 
         if not isinstance(self.answer_format, Unset):
             files.append(("answer_format", (None, str(self.answer_format).encode(), "text/plain")))
@@ -101,6 +119,23 @@ class FAQRequest:
 
         answer = d.pop("answer")
 
+        def _parse_category(data: object) -> None | Unset | UUID:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, str):
+                    raise TypeError()
+                category_type_0 = UUID(data)
+
+                return category_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(None | Unset | UUID, data)
+
+        category = _parse_category(d.pop("category", UNSET))
+
         _answer_format = d.pop("answer_format", UNSET)
         answer_format: RichTextFormatEnum | Unset
         if isinstance(_answer_format, Unset):
@@ -116,6 +151,7 @@ class FAQRequest:
             app=app,
             question=question,
             answer=answer,
+            category=category,
             answer_format=answer_format,
             sort_order=sort_order,
             is_published=is_published,
