@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0
+
+- The portal says whose terms it asks for: LokSTEP's own first, then your app's. 0.2.1 asks for both too, but the second looks like the first again.
+- The focus moves to the next text.
+- Works with LokSTEP API 1.10.0 and newer. Two texts need 1.11.0.
+
 ## 0.2.1
 
 - No changes. Version bumped after the 0.2.0 release, as the version check requires.

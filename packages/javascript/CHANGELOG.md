@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.0
+
+- New `public.terms()`: the addresses of your app's own terms and privacy policy, for your site. Needs LokSTEP API 1.11.0.
+- Regenerated from LokSTEP API 1.11.0. A license now needs two texts: LokSTEP's own terms and the app's. `current` is the next one to accept, and its new `app_name` says whose it is (empty for LokSTEP's).
+- `acceptTerms()` answers with the next text. Go on until `accepted` is true.
+
 ## 1.4.0
 
 - New `versions.releaseNotes(buildId, { licenseKey })` for a "What's new" page. From API 1.10.2, the notes of beta and dev builds need the license key.

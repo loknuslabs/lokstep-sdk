@@ -71,8 +71,8 @@ def sync_detailed(
     """Accept the current terms
 
      Records who accepted which version, when, and for which app. The record can't be changed. Licenses
-    that were waiting for this become usable and their keys are emailed. API keys are refused, because a
-    person has to accept.
+    that waited only for this become usable and their keys are emailed. The answer shows what is left to
+    accept. API keys are refused, because a person has to accept.
 
     Args:
         body (TermsAcceptRequest): The two confirmations and the version they are about.
@@ -106,8 +106,8 @@ def sync(
     """Accept the current terms
 
      Records who accepted which version, when, and for which app. The record can't be changed. Licenses
-    that were waiting for this become usable and their keys are emailed. API keys are refused, because a
-    person has to accept.
+    that waited only for this become usable and their keys are emailed. The answer shows what is left to
+    accept. API keys are refused, because a person has to accept.
 
     Args:
         body (TermsAcceptRequest): The two confirmations and the version they are about.
@@ -136,8 +136,8 @@ async def asyncio_detailed(
     """Accept the current terms
 
      Records who accepted which version, when, and for which app. The record can't be changed. Licenses
-    that were waiting for this become usable and their keys are emailed. API keys are refused, because a
-    person has to accept.
+    that waited only for this become usable and their keys are emailed. The answer shows what is left to
+    accept. API keys are refused, because a person has to accept.
 
     Args:
         body (TermsAcceptRequest): The two confirmations and the version they are about.
@@ -169,8 +169,8 @@ async def asyncio(
     """Accept the current terms
 
      Records who accepted which version, when, and for which app. The record can't be changed. Licenses
-    that were waiting for this become usable and their keys are emailed. API keys are refused, because a
-    person has to accept.
+    that waited only for this become usable and their keys are emailed. The answer shows what is left to
+    accept. API keys are refused, because a person has to accept.
 
     Args:
         body (TermsAcceptRequest): The two confirmations and the version they are about.

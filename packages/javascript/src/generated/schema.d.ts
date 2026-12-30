@@ -8872,7 +8872,7 @@ export interface paths {
         };
         /**
          * Show the current terms to anyone
-         * @description For the sign-up page, where the person has no account yet.
+         * @description LokSTEP's own terms, for the sign-up page. With `app`, that app's own terms, for its site. `current` is null while there are none, also for an unknown app.
          */
         get: operations["v1_public_terms_retrieve"];
         put?: never;
@@ -8890,7 +8890,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Show the current terms and whether you accepted them */
+        /**
+         * Show the terms to accept next
+         * @description `current` is the next text to accept: LokSTEP's own, then the app's. Ask again after each answer until `accepted` is true. Without `app`, the apps are those with a license that waits for you.
+         */
         get: operations["v1_terms_retrieve"];
         put?: never;
         post?: never;
@@ -8911,7 +8914,7 @@ export interface paths {
         put?: never;
         /**
          * Accept the current terms
-         * @description Records who accepted which version, when, and for which app. The record can't be changed. Licenses that were waiting for this become usable and their keys are emailed. API keys are refused, because a person has to accept.
+         * @description Records who accepted which version, when, and for which app. The record can't be changed. Licenses that waited only for this become usable and their keys are emailed. The answer shows what is left to accept. API keys are refused, because a person has to accept.
          */
         post: operations["v1_terms_accept_create"];
         delete?: never;
@@ -15665,17 +15668,19 @@ export interface components {
             confirm_adult_in_us: boolean;
         };
         TermsStatus: {
-            /** @description Null until the first version is published. */
+            /** @description The next text to accept, or the newest one when nothing is left. Null until it is published. */
             current: components["schemas"]["TermsVersion"] | null;
-            /** @description Whether new licenses can be issued to this person. */
+            /** @description Whether everything is accepted, so that new licenses work. */
             accepted: boolean;
-            /** @description Whether this person ever accepted any version. */
+            /** @description Whether this person ever accepted an earlier or current version of the text in `current`. */
             accepted_before: boolean;
             /** @description Licenses that wait for this person to accept. */
             held_licenses: number;
         };
         TermsVersion: {
             readonly version: string;
+            /** @description Empty for LokSTEP's own text. */
+            readonly app_name: string;
             /** Format: uri */
             readonly terms_url: string;
             /** Format: uri */
@@ -33722,7 +33727,10 @@ export interface operations {
     };
     v1_public_terms_retrieve: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Show this app's own terms. */
+                app?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -33741,7 +33749,10 @@ export interface operations {
     };
     v1_terms_retrieve: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description The app you are joining. */
+                app?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;

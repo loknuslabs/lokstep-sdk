@@ -15,12 +15,14 @@ class TermsVersion:
     """
     Attributes:
         version (str):
+        app_name (str): Empty for LokSTEP's own text.
         terms_url (str):
         privacy_url (str):
         published_at (datetime.datetime):
     """
 
     version: str
+    app_name: str
     terms_url: str
     privacy_url: str
     published_at: datetime.datetime
@@ -28,6 +30,8 @@ class TermsVersion:
 
     def to_dict(self) -> dict[str, Any]:
         version = self.version
+
+        app_name = self.app_name
 
         terms_url = self.terms_url
 
@@ -40,6 +44,7 @@ class TermsVersion:
         field_dict.update(
             {
                 "version": version,
+                "app_name": app_name,
                 "terms_url": terms_url,
                 "privacy_url": privacy_url,
                 "published_at": published_at,
@@ -53,6 +58,8 @@ class TermsVersion:
         d = dict(src_dict)
         version = d.pop("version")
 
+        app_name = d.pop("app_name")
+
         terms_url = d.pop("terms_url")
 
         privacy_url = d.pop("privacy_url")
@@ -61,6 +68,7 @@ class TermsVersion:
 
         terms_version = cls(
             version=version,
+            app_name=app_name,
             terms_url=terms_url,
             privacy_url=privacy_url,
             published_at=published_at,
