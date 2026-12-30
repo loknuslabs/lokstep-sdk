@@ -15,6 +15,7 @@ import io.loknuslabs.lokstep.generated.model.PaginatedFAQList;
 import io.loknuslabs.lokstep.generated.model.PaginatedNewsletterListList;
 import io.loknuslabs.lokstep.generated.model.PaginatedPublicAppList;
 import io.loknuslabs.lokstep.generated.model.PaginatedPublicBuildDownloadList;
+import io.loknuslabs.lokstep.generated.model.PaginatedPublicCategoryList;
 import io.loknuslabs.lokstep.generated.model.PaginatedTestimonialListList;
 import io.loknuslabs.lokstep.generated.model.PublicApp;
 import io.loknuslabs.lokstep.generated.model.PublicBuildDownload;
@@ -139,7 +140,18 @@ public final class PublicApi {
 
   public final class Blog {
     public PaginatedBlogPostListList list(Integer page) throws ApiException {
-      return blog.v1PublicDiscoverBlogPostsList(applicationId, page);
+      return blog.v1PublicDiscoverBlogPostsList(applicationId, null, page);
+    }
+
+    /** Only the entries of one category. */
+    public PaginatedBlogPostListList listByCategory(String category, Integer page)
+        throws ApiException {
+      return blog.v1PublicDiscoverBlogPostsList(applicationId, UUID.fromString(category), page);
+    }
+
+    /** The categories with at least one published entry, in their order. Needs API 1.13.0. */
+    public PaginatedPublicCategoryList categories(Integer page) throws ApiException {
+      return blog.v1PublicDiscoverBlogCategoriesList(applicationId, page);
     }
 
     public Object get(String id) throws ApiException {
@@ -149,7 +161,17 @@ public final class PublicApi {
 
   public final class Faqs {
     public PaginatedFAQList list(Integer page) throws ApiException {
-      return faq.v1PublicDiscoverFaqsList(applicationId, page);
+      return faq.v1PublicDiscoverFaqsList(applicationId, null, page);
+    }
+
+    /** Only the entries of one category. */
+    public PaginatedFAQList listByCategory(String category, Integer page) throws ApiException {
+      return faq.v1PublicDiscoverFaqsList(applicationId, UUID.fromString(category), page);
+    }
+
+    /** The categories with at least one published entry, in their order. Needs API 1.13.0. */
+    public PaginatedPublicCategoryList categories(Integer page) throws ApiException {
+      return faq.v1PublicDiscoverFaqCategoriesList(applicationId, page);
     }
 
     public Object get(String id) throws ApiException {

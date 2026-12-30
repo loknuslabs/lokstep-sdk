@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import Any, TypeVar
+from typing import Any, TypeVar, cast
 from uuid import UUID
 
 from attrs import define as _attrs_define
@@ -16,10 +16,11 @@ T = TypeVar("T", bound="PatchedFAQRequest")
 
 @_attrs_define
 class PatchedFAQRequest:
-    """Stores markdown source or sanitized HTML, and exposes rendered HTML.
+    """An entry takes only a category of its own app.
 
     Attributes:
         app (UUID | Unset):
+        category (None | Unset | UUID):
         question (str | Unset):
         answer (str | Unset):
         answer_format (RichTextFormatEnum | Unset): * `markdown` - Markdown
@@ -29,6 +30,7 @@ class PatchedFAQRequest:
     """
 
     app: UUID | Unset = UNSET
+    category: None | Unset | UUID = UNSET
     question: str | Unset = UNSET
     answer: str | Unset = UNSET
     answer_format: RichTextFormatEnum | Unset = UNSET
@@ -40,6 +42,14 @@ class PatchedFAQRequest:
         app: str | Unset = UNSET
         if not isinstance(self.app, Unset):
             app = str(self.app)
+
+        category: None | str | Unset
+        if isinstance(self.category, Unset):
+            category = UNSET
+        elif isinstance(self.category, UUID):
+            category = str(self.category)
+        else:
+            category = self.category
 
         question = self.question
 
@@ -58,6 +68,8 @@ class PatchedFAQRequest:
         field_dict.update({})
         if app is not UNSET:
             field_dict["app"] = app
+        if category is not UNSET:
+            field_dict["category"] = category
         if question is not UNSET:
             field_dict["question"] = question
         if answer is not UNSET:
@@ -76,6 +88,12 @@ class PatchedFAQRequest:
 
         if not isinstance(self.app, Unset):
             files.append(("app", (None, str(self.app), "text/plain")))
+
+        if not isinstance(self.category, Unset):
+            if isinstance(self.category, UUID):
+                files.append(("category", (None, str(self.category), "text/plain")))
+            else:
+                files.append(("category", (None, str(self.category).encode(), "text/plain")))
 
         if not isinstance(self.question, Unset):
             files.append(("question", (None, str(self.question).encode(), "text/plain")))
@@ -107,6 +125,23 @@ class PatchedFAQRequest:
         else:
             app = UUID(_app)
 
+        def _parse_category(data: object) -> None | Unset | UUID:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, str):
+                    raise TypeError()
+                category_type_0 = UUID(data)
+
+                return category_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(None | Unset | UUID, data)
+
+        category = _parse_category(d.pop("category", UNSET))
+
         question = d.pop("question", UNSET)
 
         answer = d.pop("answer", UNSET)
@@ -124,6 +159,7 @@ class PatchedFAQRequest:
 
         patched_faq_request = cls(
             app=app,
+            category=category,
             question=question,
             answer=answer,
             answer_format=answer_format,

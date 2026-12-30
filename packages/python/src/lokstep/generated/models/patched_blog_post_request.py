@@ -17,10 +17,11 @@ T = TypeVar("T", bound="PatchedBlogPostRequest")
 
 @_attrs_define
 class PatchedBlogPostRequest:
-    """Stores markdown source or sanitized HTML, and exposes rendered HTML.
+    """An entry takes only a category of its own app.
 
     Attributes:
         app (UUID | Unset):
+        category (None | Unset | UUID):
         title (str | Unset):
         tagline (str | Unset):
         content (str | Unset):
@@ -34,6 +35,7 @@ class PatchedBlogPostRequest:
     """
 
     app: UUID | Unset = UNSET
+    category: None | Unset | UUID = UNSET
     title: str | Unset = UNSET
     tagline: str | Unset = UNSET
     content: str | Unset = UNSET
@@ -47,6 +49,14 @@ class PatchedBlogPostRequest:
         app: str | Unset = UNSET
         if not isinstance(self.app, Unset):
             app = str(self.app)
+
+        category: None | str | Unset
+        if isinstance(self.category, Unset):
+            category = UNSET
+        elif isinstance(self.category, UUID):
+            category = str(self.category)
+        else:
+            category = self.category
 
         title = self.title
 
@@ -79,6 +89,8 @@ class PatchedBlogPostRequest:
         field_dict.update({})
         if app is not UNSET:
             field_dict["app"] = app
+        if category is not UNSET:
+            field_dict["category"] = category
         if title is not UNSET:
             field_dict["title"] = title
         if tagline is not UNSET:
@@ -101,6 +113,12 @@ class PatchedBlogPostRequest:
 
         if not isinstance(self.app, Unset):
             files.append(("app", (None, str(self.app), "text/plain")))
+
+        if not isinstance(self.category, Unset):
+            if isinstance(self.category, UUID):
+                files.append(("category", (None, str(self.category), "text/plain")))
+            else:
+                files.append(("category", (None, str(self.category).encode(), "text/plain")))
 
         if not isinstance(self.title, Unset):
             files.append(("title", (None, str(self.title).encode(), "text/plain")))
@@ -146,6 +164,23 @@ class PatchedBlogPostRequest:
         else:
             app = UUID(_app)
 
+        def _parse_category(data: object) -> None | Unset | UUID:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, str):
+                    raise TypeError()
+                category_type_0 = UUID(data)
+
+                return category_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(None | Unset | UUID, data)
+
+        category = _parse_category(d.pop("category", UNSET))
+
         title = d.pop("title", UNSET)
 
         tagline = d.pop("tagline", UNSET)
@@ -186,6 +221,7 @@ class PatchedBlogPostRequest:
 
         patched_blog_post_request = cls(
             app=app,
+            category=category,
             title=title,
             tagline=tagline,
             content=content,

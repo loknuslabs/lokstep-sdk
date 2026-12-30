@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.6.0
+
+- New `categories(page)` and `listByCategory(category, page)` on `publicApi().blog()` and `publicApi().faq()`, so your site can group posts and questions. Needs LokSTEP API 1.13.0.
+- Regenerated from LokSTEP API 1.13.0, which adds categories for blog posts and FAQs, what waits for you and where your releases stand (`/user/home/`), names, slugs and modules in the entitlements (`details`), and for staff the platform's totals and who accepted the terms.
+- A blog post or FAQ with a category has `category` with its id and name. Without one the field is missing.
+- **`v1PublicDiscoverBlogPostsList` and `v1PublicDiscoverFaqsList` now take a category's id** after the app, and **`v1UserEntitlementsRetrieve` takes `details`** after it. Pass null for what you had before.
+
 ## 1.5.0
 
 - Regenerated from LokSTEP API 1.12.0. A license now needs two texts: LokSTEP's own terms and the app's. `current` is the next one to accept, and its new `app_name` says whose it is (empty for LokSTEP's).

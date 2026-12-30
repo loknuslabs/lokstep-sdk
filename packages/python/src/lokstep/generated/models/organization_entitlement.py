@@ -11,6 +11,7 @@ from ..models.organization_entitlement_role_enum import (
     OrganizationEntitlementRoleEnum,
     check_organization_entitlement_role_enum,
 )
+from ..types import UNSET, Unset
 
 if TYPE_CHECKING:
     from ..models.app_entitlement import AppEntitlement
@@ -28,12 +29,18 @@ class OrganizationEntitlement:
         role (None | OrganizationEntitlementRoleEnum):
         access (EntitlementAccess):
         apps (list[AppEntitlement]):
+        name (str | Unset): Only with `details=true`.
+        slug (str | Unset): Only with `details=true`.
+        modules (list[str] | Unset): Keys of the modules that are on. Only with `details=true`.
     """
 
     id: UUID
     role: None | OrganizationEntitlementRoleEnum
     access: EntitlementAccess
     apps: list[AppEntitlement]
+    name: str | Unset = UNSET
+    slug: str | Unset = UNSET
+    modules: list[str] | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -52,6 +59,14 @@ class OrganizationEntitlement:
             apps_item = apps_item_data.to_dict()
             apps.append(apps_item)
 
+        name = self.name
+
+        slug = self.slug
+
+        modules: list[str] | Unset = UNSET
+        if not isinstance(self.modules, Unset):
+            modules = self.modules
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
@@ -62,6 +77,12 @@ class OrganizationEntitlement:
                 "apps": apps,
             }
         )
+        if name is not UNSET:
+            field_dict["name"] = name
+        if slug is not UNSET:
+            field_dict["slug"] = slug
+        if modules is not UNSET:
+            field_dict["modules"] = modules
 
         return field_dict
 
@@ -97,11 +118,20 @@ class OrganizationEntitlement:
 
             apps.append(apps_item)
 
+        name = d.pop("name", UNSET)
+
+        slug = d.pop("slug", UNSET)
+
+        modules = cast(list[str], d.pop("modules", UNSET))
+
         organization_entitlement = cls(
             id=id,
             role=role,
             access=access,
             apps=apps,
+            name=name,
+            slug=slug,
+            modules=modules,
         )
 
         organization_entitlement.additional_properties = d

@@ -17,13 +17,14 @@ T = TypeVar("T", bound="BlogPostRequest")
 
 @_attrs_define
 class BlogPostRequest:
-    """Stores markdown source or sanitized HTML, and exposes rendered HTML.
+    """An entry takes only a category of its own app.
 
     Attributes:
         app (UUID):
         title (str):
         tagline (str):
         content (str):
+        category (None | Unset | UUID):
         content_format (RichTextFormatEnum | Unset): * `markdown` - Markdown
             * `html` - HTML
         image_link (None | str | Unset):
@@ -37,6 +38,7 @@ class BlogPostRequest:
     title: str
     tagline: str
     content: str
+    category: None | Unset | UUID = UNSET
     content_format: RichTextFormatEnum | Unset = UNSET
     image_link: None | str | Unset = UNSET
     author: int | None | Unset = UNSET
@@ -51,6 +53,14 @@ class BlogPostRequest:
         tagline = self.tagline
 
         content = self.content
+
+        category: None | str | Unset
+        if isinstance(self.category, Unset):
+            category = UNSET
+        elif isinstance(self.category, UUID):
+            category = str(self.category)
+        else:
+            category = self.category
 
         content_format: str | Unset = UNSET
         if not isinstance(self.content_format, Unset):
@@ -82,6 +92,8 @@ class BlogPostRequest:
                 "content": content,
             }
         )
+        if category is not UNSET:
+            field_dict["category"] = category
         if content_format is not UNSET:
             field_dict["content_format"] = content_format
         if image_link is not UNSET:
@@ -103,6 +115,12 @@ class BlogPostRequest:
         files.append(("tagline", (None, str(self.tagline).encode(), "text/plain")))
 
         files.append(("content", (None, str(self.content).encode(), "text/plain")))
+
+        if not isinstance(self.category, Unset):
+            if isinstance(self.category, UUID):
+                files.append(("category", (None, str(self.category), "text/plain")))
+            else:
+                files.append(("category", (None, str(self.category).encode(), "text/plain")))
 
         if not isinstance(self.content_format, Unset):
             files.append(
@@ -139,6 +157,23 @@ class BlogPostRequest:
         tagline = d.pop("tagline")
 
         content = d.pop("content")
+
+        def _parse_category(data: object) -> None | Unset | UUID:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, str):
+                    raise TypeError()
+                category_type_0 = UUID(data)
+
+                return category_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(None | Unset | UUID, data)
+
+        category = _parse_category(d.pop("category", UNSET))
 
         _content_format = d.pop("content_format", UNSET)
         content_format: RichTextFormatEnum | Unset
@@ -177,6 +212,7 @@ class BlogPostRequest:
             title=title,
             tagline=tagline,
             content=content,
+            category=category,
             content_format=content_format,
             image_link=image_link,
             author=author,

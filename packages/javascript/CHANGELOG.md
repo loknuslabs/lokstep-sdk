@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.6.0
+
+- New `public.blog.categories()` and `public.faq.categories()`, and `list({ category })` for one of them, so your site can group posts and questions. Needs LokSTEP API 1.13.0.
+- Regenerated from LokSTEP API 1.13.0, which adds categories for blog posts and FAQs, what waits for you and where your releases stand (`/user/home/`), names, slugs and modules in the entitlements (`details`), and for staff the platform's totals and who accepted the terms.
+- A blog post or FAQ with a category has `category` with its id and name. Without one the field is missing.
+
 ## 1.5.0
 
 - New `public.terms()`: the addresses of your app's own terms and privacy policy, for your site. Needs LokSTEP API 1.11.0.

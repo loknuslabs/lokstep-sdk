@@ -1,5 +1,6 @@
 from http import HTTPStatus
 from typing import Any
+from uuid import UUID
 
 import httpx2
 
@@ -12,12 +13,18 @@ from ...types import UNSET, Response, Unset
 def _get_kwargs(
     *,
     app: str,
+    category: UUID | Unset = UNSET,
     page: int | Unset = UNSET,
 ) -> dict[str, Any]:
 
     params: dict[str, Any] = {}
 
     params["app"] = app
+
+    json_category: str | Unset = UNSET
+    if not isinstance(category, Unset):
+        json_category = str(category)
+    params["category"] = json_category
 
     params["page"] = page
 
@@ -61,12 +68,14 @@ def sync_detailed(
     *,
     client: AuthenticatedClient,
     app: str,
+    category: UUID | Unset = UNSET,
     page: int | Unset = UNSET,
 ) -> Response[PaginatedBlogPostListList]:
     """List published blog posts (public)
 
     Args:
         app (str):
+        category (UUID | Unset):
         page (int | Unset):
 
     Raises:
@@ -79,6 +88,7 @@ def sync_detailed(
 
     kwargs = _get_kwargs(
         app=app,
+        category=category,
         page=page,
     )
 
@@ -93,12 +103,14 @@ def sync(
     *,
     client: AuthenticatedClient,
     app: str,
+    category: UUID | Unset = UNSET,
     page: int | Unset = UNSET,
 ) -> PaginatedBlogPostListList | None:
     """List published blog posts (public)
 
     Args:
         app (str):
+        category (UUID | Unset):
         page (int | Unset):
 
     Raises:
@@ -112,6 +124,7 @@ def sync(
     return sync_detailed(
         client=client,
         app=app,
+        category=category,
         page=page,
     ).parsed
 
@@ -120,12 +133,14 @@ async def asyncio_detailed(
     *,
     client: AuthenticatedClient,
     app: str,
+    category: UUID | Unset = UNSET,
     page: int | Unset = UNSET,
 ) -> Response[PaginatedBlogPostListList]:
     """List published blog posts (public)
 
     Args:
         app (str):
+        category (UUID | Unset):
         page (int | Unset):
 
     Raises:
@@ -138,6 +153,7 @@ async def asyncio_detailed(
 
     kwargs = _get_kwargs(
         app=app,
+        category=category,
         page=page,
     )
 
@@ -150,12 +166,14 @@ async def asyncio(
     *,
     client: AuthenticatedClient,
     app: str,
+    category: UUID | Unset = UNSET,
     page: int | Unset = UNSET,
 ) -> PaginatedBlogPostListList | None:
     """List published blog posts (public)
 
     Args:
         app (str):
+        category (UUID | Unset):
         page (int | Unset):
 
     Raises:
@@ -170,6 +188,7 @@ async def asyncio(
         await asyncio_detailed(
             client=client,
             app=app,
+            category=category,
             page=page,
         )
     ).parsed

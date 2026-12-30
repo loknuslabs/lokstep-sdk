@@ -145,6 +145,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/user/home/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Retrieve what the signed-in person's home page shows
+         * @description `attention` counts what waits for you, per kind and app. `apps` are those you have a role on, with the newest build of each track you can see. Staff get every app.
+         */
+        get: operations["v1_user_home_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/statistics/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Retrieve platform statistics (admin only)
+         * @description ADMIN ONLY: Totals for the whole platform, and what was added in the last seven days.
+         */
+        get: operations["v1_admin_statistics_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/platform/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Retrieve the public name of this platform
+         * @description For sign-in, invitation and public pages, so they show the same name as the emails.
+         */
+        get: operations["v1_public_platform_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/user/modify/": {
         parameters: {
             query?: never;
@@ -7348,7 +7408,7 @@ export interface paths {
         put?: never;
         /**
          * Query blog posts (admin only)
-         * @description Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `author__email` (string), `blog_status` (string), `created_at` (datetime), `tagline` (string), `title` (string), `updated_at` (datetime). Optional `ordering` is one of `title`, `tagline`, `blog_status`, `author__email`, `created_at`, `updated_at`, with an optional leading `-`.
+         * @description Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `author__email` (string), `blog_status` (string), `category` (uuid), `created_at` (datetime), `tagline` (string), `title` (string), `updated_at` (datetime). Optional `ordering` is one of `category`, `title`, `tagline`, `blog_status`, `author__email`, `created_at`, `updated_at`, with an optional leading `-`.
          */
         post: operations["v1_admin_organizations_apps_discover_blog_posts_query_create"];
         delete?: never;
@@ -7652,7 +7712,7 @@ export interface paths {
         put?: never;
         /**
          * Query FAQs (admin only)
-         * @description Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `answer` (string), `created_at` (datetime), `is_published` (boolean), `question` (string), `sort_order` (int), `updated_at` (datetime). Optional `ordering` is one of `question`, `answer`, `sort_order`, `is_published`, `created_at`, `updated_at`, with an optional leading `-`.
+         * @description Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `answer` (string), `category` (uuid), `created_at` (datetime), `is_published` (boolean), `question` (string), `sort_order` (int), `updated_at` (datetime). Optional `ordering` is one of `category`, `question`, `answer`, `sort_order`, `is_published`, `created_at`, `updated_at`, with an optional leading `-`.
          */
         post: operations["v1_admin_organizations_apps_discover_faqs_query_create"];
         delete?: never;
@@ -7722,7 +7782,7 @@ export interface paths {
         put?: never;
         /**
          * Query blog posts (organization)
-         * @description Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `blog_status` (string), `created_at` (datetime), `tagline` (string), `title` (string), `updated_at` (datetime). Optional `ordering` is one of `title`, `tagline`, `blog_status`, `created_at`, `updated_at`, with an optional leading `-`.
+         * @description Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `blog_status` (string), `category` (uuid), `created_at` (datetime), `tagline` (string), `title` (string), `updated_at` (datetime). Optional `ordering` is one of `category`, `title`, `tagline`, `blog_status`, `created_at`, `updated_at`, with an optional leading `-`.
          */
         post: operations["v1_discover_blog_posts_query_create"];
         delete?: never;
@@ -8179,7 +8239,7 @@ export interface paths {
         put?: never;
         /**
          * Query FAQs (organization)
-         * @description Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `answer` (string), `created_at` (datetime), `is_published` (boolean), `question` (string), `sort_order` (int), `updated_at` (datetime). Optional `ordering` is one of `question`, `answer`, `sort_order`, `is_published`, `created_at`, `updated_at`, with an optional leading `-`.
+         * @description Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `answer` (string), `category` (uuid), `created_at` (datetime), `is_published` (boolean), `question` (string), `sort_order` (int), `updated_at` (datetime). Optional `ordering` is one of `category`, `question`, `answer`, `sort_order`, `is_published`, `created_at`, `updated_at`, with an optional leading `-`.
          */
         post: operations["v1_discover_faqs_query_create"];
         delete?: never;
@@ -8234,6 +8294,258 @@ export interface paths {
         };
         /** Retrieve a published FAQ (public) */
         get: operations["v1_public_discover_faqs_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/organizations/{organization_id}/apps/{app_id}/discover/blog-categories/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List or create blog categories (admin only)
+         * @description Scope admin views to an organization and application from URL path kwargs.
+         */
+        get: operations["v1_admin_organizations_apps_discover_blog_categories_list"];
+        put?: never;
+        /**
+         * List or create blog categories (admin only)
+         * @description Scope admin views to an organization and application from URL path kwargs.
+         */
+        post: operations["v1_admin_organizations_apps_discover_blog_categories_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/organizations/{organization_id}/apps/{app_id}/discover/blog-categories/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Retrieve, update, or delete a blog category (admin only)
+         * @description Deleting a category keeps its entries, without a category.
+         */
+        get: operations["v1_admin_organizations_apps_discover_blog_categories_retrieve"];
+        /**
+         * Retrieve, update, or delete a blog category (admin only)
+         * @description Deleting a category keeps its entries, without a category.
+         */
+        put: operations["v1_admin_organizations_apps_discover_blog_categories_update"];
+        post?: never;
+        /**
+         * Retrieve, update, or delete a blog category (admin only)
+         * @description Deleting a category keeps its entries, without a category.
+         */
+        delete: operations["v1_admin_organizations_apps_discover_blog_categories_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * Retrieve, update, or delete a blog category (admin only)
+         * @description Deleting a category keeps its entries, without a category.
+         */
+        patch: operations["v1_admin_organizations_apps_discover_blog_categories_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/discover/blog-categories/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List or create blog categories (organization) */
+        get: operations["v1_discover_blog_categories_list"];
+        put?: never;
+        /** List or create blog categories (organization) */
+        post: operations["v1_discover_blog_categories_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/discover/blog-categories/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Retrieve, update, or delete a blog category (organization)
+         * @description Deleting a category keeps its entries, without a category.
+         */
+        get: operations["v1_discover_blog_categories_retrieve"];
+        /**
+         * Retrieve, update, or delete a blog category (organization)
+         * @description Deleting a category keeps its entries, without a category.
+         */
+        put: operations["v1_discover_blog_categories_update"];
+        post?: never;
+        /**
+         * Retrieve, update, or delete a blog category (organization)
+         * @description Deleting a category keeps its entries, without a category.
+         */
+        delete: operations["v1_discover_blog_categories_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * Retrieve, update, or delete a blog category (organization)
+         * @description Deleting a category keeps its entries, without a category.
+         */
+        patch: operations["v1_discover_blog_categories_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/public/discover/blog-categories/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List blog categories (public)
+         * @description Only categories with at least one published entry are listed.
+         */
+        get: operations["v1_public_discover_blog_categories_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/organizations/{organization_id}/apps/{app_id}/discover/faq-categories/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List or create FAQ categories (admin only)
+         * @description Scope admin views to an organization and application from URL path kwargs.
+         */
+        get: operations["v1_admin_organizations_apps_discover_faq_categories_list"];
+        put?: never;
+        /**
+         * List or create FAQ categories (admin only)
+         * @description Scope admin views to an organization and application from URL path kwargs.
+         */
+        post: operations["v1_admin_organizations_apps_discover_faq_categories_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/organizations/{organization_id}/apps/{app_id}/discover/faq-categories/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Retrieve, update, or delete a FAQ category (admin only)
+         * @description Deleting a category keeps its entries, without a category.
+         */
+        get: operations["v1_admin_organizations_apps_discover_faq_categories_retrieve"];
+        /**
+         * Retrieve, update, or delete a FAQ category (admin only)
+         * @description Deleting a category keeps its entries, without a category.
+         */
+        put: operations["v1_admin_organizations_apps_discover_faq_categories_update"];
+        post?: never;
+        /**
+         * Retrieve, update, or delete a FAQ category (admin only)
+         * @description Deleting a category keeps its entries, without a category.
+         */
+        delete: operations["v1_admin_organizations_apps_discover_faq_categories_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * Retrieve, update, or delete a FAQ category (admin only)
+         * @description Deleting a category keeps its entries, without a category.
+         */
+        patch: operations["v1_admin_organizations_apps_discover_faq_categories_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/discover/faq-categories/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List or create FAQ categories (organization) */
+        get: operations["v1_discover_faq_categories_list"];
+        put?: never;
+        /** List or create FAQ categories (organization) */
+        post: operations["v1_discover_faq_categories_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/discover/faq-categories/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Retrieve, update, or delete a FAQ category (organization)
+         * @description Deleting a category keeps its entries, without a category.
+         */
+        get: operations["v1_discover_faq_categories_retrieve"];
+        /**
+         * Retrieve, update, or delete a FAQ category (organization)
+         * @description Deleting a category keeps its entries, without a category.
+         */
+        put: operations["v1_discover_faq_categories_update"];
+        post?: never;
+        /**
+         * Retrieve, update, or delete a FAQ category (organization)
+         * @description Deleting a category keeps its entries, without a category.
+         */
+        delete: operations["v1_discover_faq_categories_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * Retrieve, update, or delete a FAQ category (organization)
+         * @description Deleting a category keeps its entries, without a category.
+         */
+        patch: operations["v1_discover_faq_categories_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/public/discover/faq-categories/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List FAQ categories (public)
+         * @description Only categories with at least one published entry are listed.
+         */
+        get: operations["v1_public_discover_faq_categories_list"];
         put?: never;
         post?: never;
         delete?: never;
@@ -8857,6 +9169,46 @@ export interface paths {
          * @description Ends this app's tokens. The person stays signed in to LokStep and to other apps.
          */
         post: operations["v1_portal_sign_out_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/terms-acceptances/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List who accepted the terms (admin only)
+         * @description ADMIN ONLY: Every acceptance, newest first. Records can't be changed, and outlive the account.
+         */
+        get: operations["v1_admin_terms_acceptances_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/terms-acceptances/query/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Query who accepted the terms (admin only)
+         * @description Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `accepted_at` (datetime), `email` (string), `version__app_name` (string), `version__version` (string). Optional `ordering` is one of `email`, `version__version`, `version__app_name`, `accepted_at`, with an optional leading `-`.
+         */
+        post: operations["v1_admin_terms_acceptances_query_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -10257,6 +10609,10 @@ export interface components {
             /** Format: uuid */
             id: string;
             name: string;
+            /** @description Only with `details=true`. */
+            slug?: string;
+            /** @description Only with `details=true`. */
+            logo_url?: string;
             role: (components["schemas"]["AppEntitlementRoleEnum"] | components["schemas"]["NullEnum"]) | null;
             capabilities: string[];
             access: components["schemas"]["EntitlementAccess"];
@@ -11008,12 +11364,34 @@ export interface components {
         BillingTypeEnum: "one_time" | "recurring";
         /** @enum {unknown} */
         BlankEnum: "";
-        /** @description Stores markdown source or sanitized HTML, and exposes rendered HTML. */
+        BlogCategory: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            app: string;
+            name: string;
+            /** Format: int64 */
+            sort_order?: number;
+            /**
+             * @description How many entries use it.
+             * @default 0
+             */
+            readonly entries: number;
+        };
+        BlogCategoryRequest: {
+            /** Format: uuid */
+            app: string;
+            name: string;
+            /** Format: int64 */
+            sort_order?: number;
+        };
+        /** @description An entry takes only a category of its own app. */
         BlogPost: {
             /** Format: uuid */
             readonly id: string;
             /** Format: uuid */
             app: string;
+            category?: components["schemas"]["CategoryReference"] | null;
             title: string;
             tagline: string;
             content: string;
@@ -11033,6 +11411,7 @@ export interface components {
             readonly id: string;
             /** Format: uuid */
             readonly app: string;
+            readonly category?: components["schemas"]["CategoryReference"] | null;
             readonly title: string;
             readonly tagline: string;
             /** Format: uri */
@@ -11043,10 +11422,12 @@ export interface components {
             readonly updated_at: string;
             readonly blog_status: components["schemas"]["BlogStatusEnum"];
         };
-        /** @description Stores markdown source or sanitized HTML, and exposes rendered HTML. */
+        /** @description An entry takes only a category of its own app. */
         BlogPostRequest: {
             /** Format: uuid */
             app: string;
+            /** Format: uuid */
+            category?: string | null;
             title: string;
             tagline: string;
             content: string;
@@ -11247,6 +11628,12 @@ export interface components {
          * @enum {string}
          */
         CategoryEnum: "finance" | "health" | "productivity" | "developer_tools" | "education" | "communication" | "entertainment" | "commerce" | "security" | "business" | "other";
+        /** @description A category inside an entry. */
+        CategoryReference: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+        };
         /**
          * @description * `stable` - stable
          *     * `beta` - beta
@@ -11619,12 +12006,13 @@ export interface components {
             last_synced_at?: string | null;
             last_sync_error?: string;
         };
-        /** @description Stores markdown source or sanitized HTML, and exposes rendered HTML. */
+        /** @description An entry takes only a category of its own app. */
         FAQ: {
             /** Format: uuid */
             readonly id: string;
             /** Format: uuid */
             app: string;
+            category?: components["schemas"]["CategoryReference"] | null;
             question: string;
             answer: string;
             answer_format?: components["schemas"]["RichTextFormatEnum"];
@@ -11637,10 +12025,33 @@ export interface components {
             /** Format: date-time */
             readonly updated_at: string;
         };
-        /** @description Stores markdown source or sanitized HTML, and exposes rendered HTML. */
+        FAQCategory: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            app: string;
+            name: string;
+            /** Format: int64 */
+            sort_order?: number;
+            /**
+             * @description How many entries use it.
+             * @default 0
+             */
+            readonly entries: number;
+        };
+        FAQCategoryRequest: {
+            /** Format: uuid */
+            app: string;
+            name: string;
+            /** Format: int64 */
+            sort_order?: number;
+        };
+        /** @description An entry takes only a category of its own app. */
         FAQRequest: {
             /** Format: uuid */
             app: string;
+            /** Format: uuid */
+            category?: string | null;
             question: string;
             answer: string;
             answer_format?: components["schemas"]["RichTextFormatEnum"];
@@ -12043,6 +12454,68 @@ export interface components {
         GroupRequest: {
             name: string;
         };
+        Home: {
+            attention: components["schemas"]["HomeAttention"][];
+            /** @description `apps` holds the 50 that changed last. */
+            apps_total: number;
+            apps: components["schemas"]["HomeApp"][];
+        };
+        HomeApp: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            slug: string;
+            organization_name: string;
+            organization_slug: string;
+            logo_url: string;
+            /** @description Null when you can't see the app's licenses. */
+            active_licenses: number | null;
+            /** @description The newest build per track. Null when there is none that you can see. */
+            releases: components["schemas"]["HomeReleases"];
+        };
+        HomeAppReference: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            slug: string;
+            organization_name: string;
+            organization_slug: string;
+        };
+        HomeAttention: {
+            kind: components["schemas"]["HomeAttentionKindEnum"];
+            count: number;
+            /**
+             * Format: date-time
+             * @description When the newest one arrived. For expiring invitations, when the last of them expires.
+             */
+            latest_at: string;
+            app: components["schemas"]["HomeAppReference"] | null;
+        };
+        /**
+         * @description * `payments_failed` - payments_failed
+         *     * `beta_feedback_new` - beta_feedback_new
+         *     * `tickets_open` - tickets_open
+         *     * `feedback_open` - feedback_open
+         *     * `feature_requests_open` - feature_requests_open
+         *     * `beta_invitations_expiring` - beta_invitations_expiring
+         *     * `my_tasks` - my_tasks
+         *     * `my_licenses_need_terms` - my_licenses_need_terms
+         *     * `my_invitations` - my_invitations
+         * @enum {string}
+         */
+        HomeAttentionKindEnum: "payments_failed" | "beta_feedback_new" | "tickets_open" | "feedback_open" | "feature_requests_open" | "beta_invitations_expiring" | "my_tasks" | "my_licenses_need_terms" | "my_invitations";
+        HomeRelease: {
+            /** Format: uuid */
+            id: string;
+            version_number: string;
+            /** Format: date-time */
+            released_at: string;
+        };
+        HomeReleases: {
+            dev: components["schemas"]["HomeRelease"] | null;
+            beta: components["schemas"]["HomeRelease"] | null;
+            stable: components["schemas"]["HomeRelease"] | null;
+        };
         /**
          * @description * `licensing` - Licensing
          *     * `builds` - Build Tracking
@@ -12248,6 +12721,18 @@ export interface components {
             totp_token?: string;
             passkey_response?: unknown;
             backup_code?: string;
+        };
+        /** @description A member, for people of the same organization. The id is the one to send when naming this person. */
+        MemberUser: {
+            /** Format: uuid */
+            readonly id: string;
+            /**
+             * Email address
+             * Format: email
+             */
+            email?: string;
+            /** @description Required. 150 characters or fewer. Letters, digits and @/./+/-/_ only. */
+            username: string;
         };
         /**
          * @description * `inherit` - inherit
@@ -12677,6 +13162,12 @@ export interface components {
         OrganizationEntitlement: {
             /** Format: uuid */
             id: string;
+            /** @description Only with `details=true`. */
+            name?: string;
+            /** @description Only with `details=true`. */
+            slug?: string;
+            /** @description Keys of the modules that are on. Only with `details=true`. */
+            modules?: string[];
             role: (components["schemas"]["OrganizationEntitlementRoleEnum"] | components["schemas"]["NullEnum"]) | null;
             access: components["schemas"]["EntitlementAccess"];
             apps: components["schemas"]["AppEntitlement"][];
@@ -12714,7 +13205,7 @@ export interface components {
             readonly id: string;
             /** Format: uuid */
             organization: string;
-            user: number;
+            user: components["schemas"]["MemberUser"];
             role?: components["schemas"]["OrganizationMemberRoleEnum"];
             /** Format: date-time */
             readonly invited_at: string;
@@ -13052,6 +13543,21 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["BetaTester"][];
         };
+        PaginatedBlogCategoryList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["BlogCategory"][];
+        };
         PaginatedBlogPostList: {
             /** @example 123 */
             count: number;
@@ -13096,6 +13602,21 @@ export interface components {
              */
             previous?: string | null;
             results: components["schemas"]["Build"][];
+        };
+        PaginatedFAQCategoryList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["FAQCategory"][];
         };
         PaginatedFAQList: {
             /** @example 123 */
@@ -13547,6 +14068,21 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["PublicBuildDownload"][];
         };
+        PaginatedPublicCategoryList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["PublicCategory"][];
+        };
         PaginatedRefundList: {
             /** @example 123 */
             count: number;
@@ -13636,6 +14172,21 @@ export interface components {
              */
             previous?: string | null;
             results: components["schemas"]["SupportTicketList"][];
+        };
+        PaginatedTermsAcceptanceList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["TermsAcceptance"][];
         };
         PaginatedTestimonialList: {
             /** @example 123 */
@@ -13893,10 +14444,19 @@ export interface components {
             is_active?: boolean;
             metadata?: unknown;
         };
-        /** @description Stores markdown source or sanitized HTML, and exposes rendered HTML. */
+        PatchedBlogCategoryRequest: {
+            /** Format: uuid */
+            app?: string;
+            name?: string;
+            /** Format: int64 */
+            sort_order?: number;
+        };
+        /** @description An entry takes only a category of its own app. */
         PatchedBlogPostRequest: {
             /** Format: uuid */
             app?: string;
+            /** Format: uuid */
+            category?: string | null;
             title?: string;
             tagline?: string;
             content?: string;
@@ -13935,10 +14495,19 @@ export interface components {
             server_version?: string;
             client_version?: string;
         };
-        /** @description Stores markdown source or sanitized HTML, and exposes rendered HTML. */
+        PatchedFAQCategoryRequest: {
+            /** Format: uuid */
+            app?: string;
+            name?: string;
+            /** Format: int64 */
+            sort_order?: number;
+        };
+        /** @description An entry takes only a category of its own app. */
         PatchedFAQRequest: {
             /** Format: uuid */
             app?: string;
+            /** Format: uuid */
+            category?: string | null;
             question?: string;
             answer?: string;
             answer_format?: components["schemas"]["RichTextFormatEnum"];
@@ -14432,6 +15001,16 @@ export interface components {
          * @enum {string}
          */
         PaymentSubscriptionStatusEnum: "incomplete" | "trialing" | "active" | "past_due" | "unpaid" | "canceled" | "incomplete_expired" | "paused";
+        PlatformAmount: {
+            currency: string;
+            /** Format: decimal */
+            amount: string;
+        };
+        PlatformCount: {
+            total: number;
+            /** @description Added since `since`. */
+            new: number;
+        };
         /**
          * @description * `macos_silicon` - MacOSX Silicon
          *     * `macos_intel` - MacOSX Intel
@@ -14446,6 +15025,21 @@ export interface components {
          * @enum {string}
          */
         PlatformEnum: "macos_silicon" | "macos_intel" | "windows" | "linux_arch" | "linux_deb" | "web" | "android" | "ios" | "docker" | "linux";
+        PlatformStatistics: {
+            /**
+             * Format: date-time
+             * @description Seven days ago.
+             */
+            since: string;
+            organizations: components["schemas"]["PlatformCount"];
+            people: components["schemas"]["PlatformCount"];
+            apps: components["schemas"]["PlatformCount"];
+            active_licenses: number;
+            /** @description License checks by apps since `since`. */
+            license_checks: number;
+            /** @description Paid since `since`, less refunds, per currency. */
+            collected: components["schemas"]["PlatformAmount"][];
+        };
         PolicyNode: {
             /** Format: uuid */
             readonly id: string;
@@ -14895,6 +15489,12 @@ export interface components {
             readonly download_links: unknown;
             readonly checksum: string;
         };
+        PublicCategory: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            sort_order: number;
+        };
         /**
          * @description Repository details that are safe to show on the public catalog.
          *
@@ -14937,6 +15537,12 @@ export interface components {
         PublicOrganization: {
             name: string;
             slug: string;
+        };
+        PublicPlatform: {
+            /** @description The product name to show people. */
+            name: string;
+            operator_name: string;
+            operator_url: string;
         };
         PublicTerms: {
             /** @description Null until the first version is published. */
@@ -15660,6 +16266,19 @@ export interface components {
              */
             app?: string | null;
         };
+        TermsAcceptance: {
+            readonly id: number;
+            /** Format: email */
+            readonly email: string;
+            version: string;
+            /** @description The app whose text it is. Empty for LokSTEP's. */
+            text_of: string;
+            readonly app_name: string;
+            /** @description Confirmed being 18 or over and in the United States. */
+            readonly confirmed_adult_in_us: boolean;
+            /** Format: date-time */
+            readonly accepted_at: string;
+        };
         /** @description The two confirmations and the version they are about. */
         TermsConfirmationRequest: {
             /** @description The version the person was shown. */
@@ -16091,6 +16710,8 @@ export interface operations {
             query?: {
                 /** @description Limit the result to the organization that owns this application. */
                 app?: string;
+                /** @description Add names, slugs, logos and the modules that are on. */
+                details?: boolean;
                 /** @description Limit the result to this organization. */
                 organization?: string;
             };
@@ -16106,6 +16727,63 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["UserEntitlements"];
+                };
+            };
+        };
+    };
+    v1_user_home_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Home"];
+                };
+            };
+        };
+    };
+    v1_admin_statistics_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlatformStatistics"];
+                };
+            };
+        };
+    };
+    v1_public_platform_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicPlatform"];
                 };
             };
         };
@@ -31470,6 +32148,8 @@ export interface operations {
         parameters: {
             query: {
                 app: string;
+                /** @description Only this category. */
+                category?: string;
                 /** @description A page number within the paginated result set. */
                 page?: number;
             };
@@ -32558,6 +33238,8 @@ export interface operations {
         parameters: {
             query: {
                 app: string;
+                /** @description Only this category. */
+                category?: string;
                 /** @description A page number within the paginated result set. */
                 page?: number;
             };
@@ -32596,6 +33278,680 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FAQ"];
+                };
+            };
+        };
+    };
+    v1_admin_organizations_apps_discover_blog_categories_list: {
+        parameters: {
+            query?: {
+                app?: string;
+                organization?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+            };
+            header?: never;
+            path: {
+                app_id: string;
+                organization_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedBlogCategoryList"];
+                };
+            };
+        };
+    };
+    v1_admin_organizations_apps_discover_blog_categories_create: {
+        parameters: {
+            query?: {
+                app?: string;
+                organization?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+            };
+            header?: never;
+            path: {
+                app_id: string;
+                organization_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BlogCategoryRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["BlogCategoryRequest"];
+                "multipart/form-data": components["schemas"]["BlogCategoryRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BlogCategory"];
+                };
+            };
+        };
+    };
+    v1_admin_organizations_apps_discover_blog_categories_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                app_id: string;
+                id: string;
+                organization_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BlogCategory"];
+                };
+            };
+        };
+    };
+    v1_admin_organizations_apps_discover_blog_categories_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                app_id: string;
+                id: string;
+                organization_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BlogCategoryRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["BlogCategoryRequest"];
+                "multipart/form-data": components["schemas"]["BlogCategoryRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BlogCategory"];
+                };
+            };
+        };
+    };
+    v1_admin_organizations_apps_discover_blog_categories_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                app_id: string;
+                id: string;
+                organization_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BlogCategory"];
+                };
+            };
+        };
+    };
+    v1_admin_organizations_apps_discover_blog_categories_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                app_id: string;
+                id: string;
+                organization_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedBlogCategoryRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedBlogCategoryRequest"];
+                "multipart/form-data": components["schemas"]["PatchedBlogCategoryRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BlogCategory"];
+                };
+            };
+        };
+    };
+    v1_discover_blog_categories_list: {
+        parameters: {
+            query?: {
+                app?: string;
+                organization?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedBlogCategoryList"];
+                };
+            };
+        };
+    };
+    v1_discover_blog_categories_create: {
+        parameters: {
+            query?: {
+                app?: string;
+                organization?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BlogCategoryRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["BlogCategoryRequest"];
+                "multipart/form-data": components["schemas"]["BlogCategoryRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BlogCategory"];
+                };
+            };
+        };
+    };
+    v1_discover_blog_categories_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BlogCategory"];
+                };
+            };
+        };
+    };
+    v1_discover_blog_categories_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BlogCategoryRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["BlogCategoryRequest"];
+                "multipart/form-data": components["schemas"]["BlogCategoryRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BlogCategory"];
+                };
+            };
+        };
+    };
+    v1_discover_blog_categories_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BlogCategory"];
+                };
+            };
+        };
+    };
+    v1_discover_blog_categories_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedBlogCategoryRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedBlogCategoryRequest"];
+                "multipart/form-data": components["schemas"]["PatchedBlogCategoryRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BlogCategory"];
+                };
+            };
+        };
+    };
+    v1_public_discover_blog_categories_list: {
+        parameters: {
+            query: {
+                app: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedPublicCategoryList"];
+                };
+            };
+        };
+    };
+    v1_admin_organizations_apps_discover_faq_categories_list: {
+        parameters: {
+            query?: {
+                app?: string;
+                organization?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+            };
+            header?: never;
+            path: {
+                app_id: string;
+                organization_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedFAQCategoryList"];
+                };
+            };
+        };
+    };
+    v1_admin_organizations_apps_discover_faq_categories_create: {
+        parameters: {
+            query?: {
+                app?: string;
+                organization?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+            };
+            header?: never;
+            path: {
+                app_id: string;
+                organization_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FAQCategoryRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["FAQCategoryRequest"];
+                "multipart/form-data": components["schemas"]["FAQCategoryRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FAQCategory"];
+                };
+            };
+        };
+    };
+    v1_admin_organizations_apps_discover_faq_categories_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                app_id: string;
+                id: string;
+                organization_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FAQCategory"];
+                };
+            };
+        };
+    };
+    v1_admin_organizations_apps_discover_faq_categories_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                app_id: string;
+                id: string;
+                organization_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FAQCategoryRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["FAQCategoryRequest"];
+                "multipart/form-data": components["schemas"]["FAQCategoryRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FAQCategory"];
+                };
+            };
+        };
+    };
+    v1_admin_organizations_apps_discover_faq_categories_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                app_id: string;
+                id: string;
+                organization_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FAQCategory"];
+                };
+            };
+        };
+    };
+    v1_admin_organizations_apps_discover_faq_categories_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                app_id: string;
+                id: string;
+                organization_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedFAQCategoryRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedFAQCategoryRequest"];
+                "multipart/form-data": components["schemas"]["PatchedFAQCategoryRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FAQCategory"];
+                };
+            };
+        };
+    };
+    v1_discover_faq_categories_list: {
+        parameters: {
+            query?: {
+                app?: string;
+                organization?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedFAQCategoryList"];
+                };
+            };
+        };
+    };
+    v1_discover_faq_categories_create: {
+        parameters: {
+            query?: {
+                app?: string;
+                organization?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FAQCategoryRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["FAQCategoryRequest"];
+                "multipart/form-data": components["schemas"]["FAQCategoryRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FAQCategory"];
+                };
+            };
+        };
+    };
+    v1_discover_faq_categories_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FAQCategory"];
+                };
+            };
+        };
+    };
+    v1_discover_faq_categories_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FAQCategoryRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["FAQCategoryRequest"];
+                "multipart/form-data": components["schemas"]["FAQCategoryRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FAQCategory"];
+                };
+            };
+        };
+    };
+    v1_discover_faq_categories_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FAQCategory"];
+                };
+            };
+        };
+    };
+    v1_discover_faq_categories_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedFAQCategoryRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedFAQCategoryRequest"];
+                "multipart/form-data": components["schemas"]["PatchedFAQCategoryRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FAQCategory"];
+                };
+            };
+        };
+    };
+    v1_public_discover_faq_categories_list: {
+        parameters: {
+            query: {
+                app: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedPublicCategoryList"];
                 };
             };
         };
@@ -33738,6 +35094,56 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    v1_admin_terms_acceptances_list: {
+        parameters: {
+            query?: {
+                /** @description A page number within the paginated result set. */
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedTermsAcceptanceList"];
+                };
+            };
+        };
+    };
+    v1_admin_terms_acceptances_query_create: {
+        parameters: {
+            query?: {
+                /** @description A page number within the paginated result set. */
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ListQueryRequestRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ListQueryRequestRequest"];
+                "multipart/form-data": components["schemas"]["ListQueryRequestRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedTermsAcceptanceList"];
+                };
             };
         };
     };

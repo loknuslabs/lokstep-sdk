@@ -91,9 +91,10 @@ def sync_detailed(
     `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than,
     greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are
     ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint:
-    `answer` (string), `created_at` (datetime), `is_published` (boolean), `question` (string),
-    `sort_order` (int), `updated_at` (datetime). Optional `ordering` is one of `question`, `answer`,
-    `sort_order`, `is_published`, `created_at`, `updated_at`, with an optional leading `-`.
+    `answer` (string), `category` (uuid), `created_at` (datetime), `is_published` (boolean), `question`
+    (string), `sort_order` (int), `updated_at` (datetime). Optional `ordering` is one of `category`,
+    `question`, `answer`, `sort_order`, `is_published`, `created_at`, `updated_at`, with an optional
+    leading `-`.
 
     Args:
         organization_id (UUID):
@@ -142,9 +143,10 @@ def sync(
     `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than,
     greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are
     ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint:
-    `answer` (string), `created_at` (datetime), `is_published` (boolean), `question` (string),
-    `sort_order` (int), `updated_at` (datetime). Optional `ordering` is one of `question`, `answer`,
-    `sort_order`, `is_published`, `created_at`, `updated_at`, with an optional leading `-`.
+    `answer` (string), `category` (uuid), `created_at` (datetime), `is_published` (boolean), `question`
+    (string), `sort_order` (int), `updated_at` (datetime). Optional `ordering` is one of `category`,
+    `question`, `answer`, `sort_order`, `is_published`, `created_at`, `updated_at`, with an optional
+    leading `-`.
 
     Args:
         organization_id (UUID):
@@ -188,9 +190,10 @@ async def asyncio_detailed(
     `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than,
     greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are
     ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint:
-    `answer` (string), `created_at` (datetime), `is_published` (boolean), `question` (string),
-    `sort_order` (int), `updated_at` (datetime). Optional `ordering` is one of `question`, `answer`,
-    `sort_order`, `is_published`, `created_at`, `updated_at`, with an optional leading `-`.
+    `answer` (string), `category` (uuid), `created_at` (datetime), `is_published` (boolean), `question`
+    (string), `sort_order` (int), `updated_at` (datetime). Optional `ordering` is one of `category`,
+    `question`, `answer`, `sort_order`, `is_published`, `created_at`, `updated_at`, with an optional
+    leading `-`.
 
     Args:
         organization_id (UUID):
@@ -237,9 +240,10 @@ async def asyncio(
     `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than,
     greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are
     ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint:
-    `answer` (string), `created_at` (datetime), `is_published` (boolean), `question` (string),
-    `sort_order` (int), `updated_at` (datetime). Optional `ordering` is one of `question`, `answer`,
-    `sort_order`, `is_published`, `created_at`, `updated_at`, with an optional leading `-`.
+    `answer` (string), `category` (uuid), `created_at` (datetime), `is_published` (boolean), `question`
+    (string), `sort_order` (int), `updated_at` (datetime). Optional `ordering` is one of `category`,
+    `question`, `answer`, `sort_order`, `is_published`, `created_at`, `updated_at`, with an optional
+    leading `-`.
 
     Args:
         organization_id (UUID):

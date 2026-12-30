@@ -25,8 +25,8 @@ async function dataOf<T>(result: { data?: T }): Promise<T> {
 export class ResourceList {
   constructor(
     private readonly ctx: SdkContext,
-    private readonly path: "/api/v1/public/discover/testimonials/" | "/api/v1/public/discover/blog-posts/" | "/api/v1/public/discover/faqs/" | "/api/v1/public/discover/newsletters/",
-    private readonly itemPath: "/api/v1/public/discover/testimonials/{id}/" | "/api/v1/public/discover/blog-posts/{id}/" | "/api/v1/public/discover/faqs/{id}/" | "/api/v1/public/discover/newsletters/{id}/",
+    private readonly path: "/api/v1/public/discover/testimonials/" | "/api/v1/public/discover/newsletters/",
+    private readonly itemPath: "/api/v1/public/discover/testimonials/{id}/" | "/api/v1/public/discover/newsletters/{id}/",
   ) {}
 
   async list(params?: { app?: string; page?: number }) {
@@ -50,6 +50,36 @@ export class ResourceList {
         params: { path: { id }, query: { app } },
       }),
     );
+  }
+}
+
+/** Blog posts and FAQs, which can be grouped into categories. */
+export class CategorizedList {
+  constructor(
+    private readonly ctx: SdkContext,
+    private readonly kind: "blog" | "faq",
+  ) {}
+
+  async list(params?: { app?: string; page?: number; category?: string }) {
+    const query = { ...params, app: params?.app ?? this.ctx.config.applicationId };
+    return this.kind === "blog"
+      ? dataOf(await this.ctx.client.GET("/api/v1/public/discover/blog-posts/", { params: { query } }))
+      : dataOf(await this.ctx.client.GET("/api/v1/public/discover/faqs/", { params: { query } }));
+  }
+
+  async get(id: string, params?: { app?: string }) {
+    const query = { app: params?.app ?? this.ctx.config.applicationId };
+    return this.kind === "blog"
+      ? dataOf(await this.ctx.client.GET("/api/v1/public/discover/blog-posts/{id}/", { params: { path: { id }, query } }))
+      : dataOf(await this.ctx.client.GET("/api/v1/public/discover/faqs/{id}/", { params: { path: { id }, query } }));
+  }
+
+  /** The categories with at least one published entry, in their order. Needs LokSTEP API 1.13.0. */
+  async categories(params?: { app?: string; page?: number }) {
+    const query = { ...params, app: params?.app ?? this.ctx.config.applicationId };
+    return this.kind === "blog"
+      ? dataOf(await this.ctx.client.GET("/api/v1/public/discover/blog-categories/", { params: { query } }))
+      : dataOf(await this.ctx.client.GET("/api/v1/public/discover/faq-categories/", { params: { query } }));
   }
 }
 
@@ -136,8 +166,8 @@ export class PublicNamespace {
   readonly pricing: UnsupportedResource;
   readonly products: Products;
   readonly features: UnsupportedResource;
-  readonly blog: ResourceList;
-  readonly faq: ResourceList;
+  readonly blog: CategorizedList;
+  readonly faq: CategorizedList;
   readonly changelog: PublicBuilds;
   readonly announcements: UnsupportedResource;
   readonly downloads: PublicBuilds;
@@ -149,12 +179,8 @@ export class PublicNamespace {
       "/api/v1/public/discover/testimonials/",
       "/api/v1/public/discover/testimonials/{id}/",
     );
-    this.blog = new ResourceList(
-      ctx,
-      "/api/v1/public/discover/blog-posts/",
-      "/api/v1/public/discover/blog-posts/{id}/",
-    );
-    this.faq = new ResourceList(ctx, "/api/v1/public/discover/faqs/", "/api/v1/public/discover/faqs/{id}/");
+    this.blog = new CategorizedList(ctx, "blog");
+    this.faq = new CategorizedList(ctx, "faq");
     this.newsletters = new ResourceList(
       ctx,
       "/api/v1/public/discover/newsletters/",

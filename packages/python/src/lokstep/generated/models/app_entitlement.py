@@ -11,6 +11,7 @@ from ..models.app_entitlement_role_enum import (
     AppEntitlementRoleEnum,
     check_app_entitlement_role_enum,
 )
+from ..types import UNSET, Unset
 
 if TYPE_CHECKING:
     from ..models.entitlement_access import EntitlementAccess
@@ -28,6 +29,8 @@ class AppEntitlement:
         role (AppEntitlementRoleEnum | None):
         capabilities (list[str]):
         access (EntitlementAccess):
+        slug (str | Unset): Only with `details=true`.
+        logo_url (str | Unset): Only with `details=true`.
     """
 
     id: UUID
@@ -35,6 +38,8 @@ class AppEntitlement:
     role: AppEntitlementRoleEnum | None
     capabilities: list[str]
     access: EntitlementAccess
+    slug: str | Unset = UNSET
+    logo_url: str | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -52,6 +57,10 @@ class AppEntitlement:
 
         access = self.access.to_dict()
 
+        slug = self.slug
+
+        logo_url = self.logo_url
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
@@ -63,6 +72,10 @@ class AppEntitlement:
                 "access": access,
             }
         )
+        if slug is not UNSET:
+            field_dict["slug"] = slug
+        if logo_url is not UNSET:
+            field_dict["logo_url"] = logo_url
 
         return field_dict
 
@@ -94,12 +107,18 @@ class AppEntitlement:
 
         access = EntitlementAccess.from_dict(d.pop("access"))
 
+        slug = d.pop("slug", UNSET)
+
+        logo_url = d.pop("logo_url", UNSET)
+
         app_entitlement = cls(
             id=id,
             name=name,
             role=role,
             capabilities=capabilities,
             access=access,
+            slug=slug,
+            logo_url=logo_url,
         )
 
         app_entitlement.additional_properties = d

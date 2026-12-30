@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import datetime
 from collections.abc import Mapping
-from typing import Any, TypeVar, cast
+from typing import TYPE_CHECKING, Any, TypeVar, cast
 from uuid import UUID
 
 from attrs import define as _attrs_define
@@ -12,12 +12,16 @@ from ..models.blog_status_enum import BlogStatusEnum, check_blog_status_enum
 from ..models.rich_text_format_enum import RichTextFormatEnum, check_rich_text_format_enum
 from ..types import UNSET, Unset
 
+if TYPE_CHECKING:
+    from ..models.category_reference import CategoryReference
+
+
 T = TypeVar("T", bound="BlogPost")
 
 
 @_attrs_define
 class BlogPost:
-    """Stores markdown source or sanitized HTML, and exposes rendered HTML.
+    """An entry takes only a category of its own app.
 
     Attributes:
         id (UUID):
@@ -28,6 +32,7 @@ class BlogPost:
         rendered_html (str):
         created_at (datetime.datetime):
         updated_at (datetime.datetime):
+        category (CategoryReference | None | Unset):
         content_format (RichTextFormatEnum | Unset): * `markdown` - Markdown
             * `html` - HTML
         image_link (None | str | Unset):
@@ -45,6 +50,7 @@ class BlogPost:
     rendered_html: str
     created_at: datetime.datetime
     updated_at: datetime.datetime
+    category: CategoryReference | None | Unset = UNSET
     content_format: RichTextFormatEnum | Unset = UNSET
     image_link: None | str | Unset = UNSET
     author: int | None | Unset = UNSET
@@ -52,6 +58,8 @@ class BlogPost:
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
+        from ..models.category_reference import CategoryReference  # noqa: PLC0415
+
         id = str(self.id)
 
         app = str(self.app)
@@ -67,6 +75,14 @@ class BlogPost:
         created_at = self.created_at.isoformat()
 
         updated_at = self.updated_at.isoformat()
+
+        category: dict[str, Any] | None | Unset
+        if isinstance(self.category, Unset):
+            category = UNSET
+        elif isinstance(self.category, CategoryReference):
+            category = self.category.to_dict()
+        else:
+            category = self.category
 
         content_format: str | Unset = UNSET
         if not isinstance(self.content_format, Unset):
@@ -102,6 +118,8 @@ class BlogPost:
                 "updated_at": updated_at,
             }
         )
+        if category is not UNSET:
+            field_dict["category"] = category
         if content_format is not UNSET:
             field_dict["content_format"] = content_format
         if image_link is not UNSET:
@@ -115,6 +133,8 @@ class BlogPost:
 
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
+        from ..models.category_reference import CategoryReference  # noqa: PLC0415
+
         d = dict(src_dict)
         id = UUID(d.pop("id"))
 
@@ -131,6 +151,23 @@ class BlogPost:
         created_at = datetime.datetime.fromisoformat(d.pop("created_at"))
 
         updated_at = datetime.datetime.fromisoformat(d.pop("updated_at"))
+
+        def _parse_category(data: object) -> CategoryReference | None | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, dict):
+                    raise TypeError()
+                category_type_1 = CategoryReference.from_dict(data)
+
+                return category_type_1
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(CategoryReference | None | Unset, data)
+
+        category = _parse_category(d.pop("category", UNSET))
 
         _content_format = d.pop("content_format", UNSET)
         content_format: RichTextFormatEnum | Unset
@@ -173,6 +210,7 @@ class BlogPost:
             rendered_html=rendered_html,
             created_at=created_at,
             updated_at=updated_at,
+            category=category,
             content_format=content_format,
             image_link=image_link,
             author=author,

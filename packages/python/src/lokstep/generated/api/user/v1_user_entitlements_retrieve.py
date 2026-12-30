@@ -13,6 +13,7 @@ from ...types import UNSET, Response, Unset
 def _get_kwargs(
     *,
     app: UUID | Unset = UNSET,
+    details: bool | Unset = UNSET,
     organization: UUID | Unset = UNSET,
 ) -> dict[str, Any]:
 
@@ -22,6 +23,8 @@ def _get_kwargs(
     if not isinstance(app, Unset):
         json_app = str(app)
     params["app"] = json_app
+
+    params["details"] = details
 
     json_organization: str | Unset = UNSET
     if not isinstance(organization, Unset):
@@ -68,6 +71,7 @@ def sync_detailed(
     *,
     client: AuthenticatedClient | Client,
     app: UUID | Unset = UNSET,
+    details: bool | Unset = UNSET,
     organization: UUID | Unset = UNSET,
 ) -> Response[UserEntitlements]:
     """Retrieve entitlements for the signed-in user
@@ -78,6 +82,7 @@ def sync_detailed(
 
     Args:
         app (UUID | Unset):
+        details (bool | Unset):
         organization (UUID | Unset):
 
     Raises:
@@ -90,6 +95,7 @@ def sync_detailed(
 
     kwargs = _get_kwargs(
         app=app,
+        details=details,
         organization=organization,
     )
 
@@ -104,6 +110,7 @@ def sync(
     *,
     client: AuthenticatedClient | Client,
     app: UUID | Unset = UNSET,
+    details: bool | Unset = UNSET,
     organization: UUID | Unset = UNSET,
 ) -> UserEntitlements | None:
     """Retrieve entitlements for the signed-in user
@@ -114,6 +121,7 @@ def sync(
 
     Args:
         app (UUID | Unset):
+        details (bool | Unset):
         organization (UUID | Unset):
 
     Raises:
@@ -127,6 +135,7 @@ def sync(
     return sync_detailed(
         client=client,
         app=app,
+        details=details,
         organization=organization,
     ).parsed
 
@@ -135,6 +144,7 @@ async def asyncio_detailed(
     *,
     client: AuthenticatedClient | Client,
     app: UUID | Unset = UNSET,
+    details: bool | Unset = UNSET,
     organization: UUID | Unset = UNSET,
 ) -> Response[UserEntitlements]:
     """Retrieve entitlements for the signed-in user
@@ -145,6 +155,7 @@ async def asyncio_detailed(
 
     Args:
         app (UUID | Unset):
+        details (bool | Unset):
         organization (UUID | Unset):
 
     Raises:
@@ -157,6 +168,7 @@ async def asyncio_detailed(
 
     kwargs = _get_kwargs(
         app=app,
+        details=details,
         organization=organization,
     )
 
@@ -169,6 +181,7 @@ async def asyncio(
     *,
     client: AuthenticatedClient | Client,
     app: UUID | Unset = UNSET,
+    details: bool | Unset = UNSET,
     organization: UUID | Unset = UNSET,
 ) -> UserEntitlements | None:
     """Retrieve entitlements for the signed-in user
@@ -179,6 +192,7 @@ async def asyncio(
 
     Args:
         app (UUID | Unset):
+        details (bool | Unset):
         organization (UUID | Unset):
 
     Raises:
@@ -193,6 +207,7 @@ async def asyncio(
         await asyncio_detailed(
             client=client,
             app=app,
+            details=details,
             organization=organization,
         )
     ).parsed

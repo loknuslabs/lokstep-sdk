@@ -67,6 +67,7 @@ public final class AppMembersModule {
   public UserEntitlements entitlements(String organization, String app) throws ApiException {
     return users.v1UserEntitlementsRetrieve(
         app == null ? null : UUID.fromString(app),
+        null,
         organization == null ? null : UUID.fromString(organization));
   }
 }

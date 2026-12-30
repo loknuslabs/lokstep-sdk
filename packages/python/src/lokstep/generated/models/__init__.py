@@ -89,6 +89,8 @@ from .beta_tester_status_enum import BetaTesterStatusEnum
 from .billing_interval_enum import BillingIntervalEnum
 from .billing_type_enum import BillingTypeEnum
 from .blank_enum import BlankEnum
+from .blog_category import BlogCategory
+from .blog_category_request import BlogCategoryRequest
 from .blog_post import BlogPost
 from .blog_post_list import BlogPostList
 from .blog_post_request import BlogPostRequest
@@ -103,6 +105,7 @@ from .build_version_compatibility_request import BuildVersionCompatibilityReques
 from .build_version_compatibility_response import BuildVersionCompatibilityResponse
 from .cannot_buy_reason_enum import CannotBuyReasonEnum
 from .category_enum import CategoryEnum
+from .category_reference import CategoryReference
 from .channel_enum import ChannelEnum
 from .channel_type_enum import ChannelTypeEnum
 from .checkout_session_request import CheckoutSessionRequest
@@ -158,6 +161,8 @@ from .expiration_policy_enum import ExpirationPolicyEnum
 from .external_system_link import ExternalSystemLink
 from .external_system_link_request import ExternalSystemLinkRequest
 from .faq import FAQ
+from .faq_category import FAQCategory
+from .faq_category_request import FAQCategoryRequest
 from .faq_request import FAQRequest
 from .feature_request import FeatureRequest
 from .feature_request_list import FeatureRequestList
@@ -188,6 +193,13 @@ from .git_hub_rule_reorder_request import GitHubRuleReorderRequest
 from .git_hub_sync_event import GitHubSyncEvent
 from .group import Group
 from .group_request import GroupRequest
+from .home import Home
+from .home_app import HomeApp
+from .home_app_reference import HomeAppReference
+from .home_attention import HomeAttention
+from .home_attention_kind_enum import HomeAttentionKindEnum
+from .home_release import HomeRelease
+from .home_releases import HomeReleases
 from .key_enum import KeyEnum
 from .kind_enum import KindEnum
 from .license_activation import LicenseActivation
@@ -208,6 +220,7 @@ from .login_init_request_request import LoginInitRequestRequest
 from .login_session_request_request import LoginSessionRequestRequest
 from .login_totp_verify_setup_request_request import LoginTotpVerifySetupRequestRequest
 from .login_verify_request_request import LoginVerifyRequestRequest
+from .member_user import MemberUser
 from .message_mode_enum import MessageModeEnum
 from .message_response import MessageResponse
 from .mode_enum import ModeEnum
@@ -296,9 +309,11 @@ from .paginated_beta_task_assignment_list import PaginatedBetaTaskAssignmentList
 from .paginated_beta_task_list import PaginatedBetaTaskList
 from .paginated_beta_tester_activity_list import PaginatedBetaTesterActivityList
 from .paginated_beta_tester_list import PaginatedBetaTesterList
+from .paginated_blog_category_list import PaginatedBlogCategoryList
 from .paginated_blog_post_list import PaginatedBlogPostList
 from .paginated_blog_post_list_list import PaginatedBlogPostListList
 from .paginated_build_list import PaginatedBuildList
+from .paginated_faq_category_list import PaginatedFAQCategoryList
 from .paginated_faq_list import PaginatedFAQList
 from .paginated_feature_request_list import PaginatedFeatureRequestList
 from .paginated_feature_request_list_list import PaginatedFeatureRequestListList
@@ -329,12 +344,14 @@ from .paginated_portal_license_list import PaginatedPortalLicenseList
 from .paginated_portal_payment_list import PaginatedPortalPaymentList
 from .paginated_public_app_list import PaginatedPublicAppList
 from .paginated_public_build_download_list import PaginatedPublicBuildDownloadList
+from .paginated_public_category_list import PaginatedPublicCategoryList
 from .paginated_refund_list import PaginatedRefundList
 from .paginated_scoped_log_entry_list import PaginatedScopedLogEntryList
 from .paginated_stripe_account_list import PaginatedStripeAccountList
 from .paginated_subscription_plan_list import PaginatedSubscriptionPlanList
 from .paginated_support_ticket_list import PaginatedSupportTicketList
 from .paginated_support_ticket_list_list import PaginatedSupportTicketListList
+from .paginated_terms_acceptance_list import PaginatedTermsAcceptanceList
 from .paginated_testimonial_list import PaginatedTestimonialList
 from .paginated_testimonial_list_list import PaginatedTestimonialListList
 from .paginated_user_serializer_admin_list import PaginatedUserSerializerAdminList
@@ -359,10 +376,12 @@ from .patched_beta_program_request import PatchedBetaProgramRequest
 from .patched_beta_task_assignment_request import PatchedBetaTaskAssignmentRequest
 from .patched_beta_task_request import PatchedBetaTaskRequest
 from .patched_beta_tester_request import PatchedBetaTesterRequest
+from .patched_blog_category_request import PatchedBlogCategoryRequest
 from .patched_blog_post_request import PatchedBlogPostRequest
 from .patched_build_release_notes_update_request import PatchedBuildReleaseNotesUpdateRequest
 from .patched_build_request import PatchedBuildRequest
 from .patched_build_version_compatibility_request import PatchedBuildVersionCompatibilityRequest
+from .patched_faq_category_request import PatchedFAQCategoryRequest
 from .patched_faq_request import PatchedFAQRequest
 from .patched_feature_request_request import PatchedFeatureRequestRequest
 from .patched_feedback_item_request import PatchedFeedbackItemRequest
@@ -420,7 +439,10 @@ from .payment_request import PaymentRequest
 from .payment_status_enum import PaymentStatusEnum
 from .payment_subscription import PaymentSubscription
 from .payment_subscription_status_enum import PaymentSubscriptionStatusEnum
+from .platform_amount import PlatformAmount
+from .platform_count import PlatformCount
 from .platform_enum import PlatformEnum
+from .platform_statistics import PlatformStatistics
 from .policy_node import PolicyNode
 from .policy_node_create_request import PolicyNodeCreateRequest
 from .policy_node_list_response import PolicyNodeListResponse
@@ -471,11 +493,13 @@ from .promotion_inputs import PromotionInputs
 from .provider_enum import ProviderEnum
 from .public_app import PublicApp
 from .public_build_download import PublicBuildDownload
+from .public_category import PublicCategory
 from .public_git_hub_repository import PublicGitHubRepository
 from .public_newsletter_message import PublicNewsletterMessage
 from .public_newsletter_subscribe_request import PublicNewsletterSubscribeRequest
 from .public_newsletter_token_request import PublicNewsletterTokenRequest
 from .public_organization import PublicOrganization
+from .public_platform import PublicPlatform
 from .public_terms import PublicTerms
 from .rating_enum import RatingEnum
 from .refund import Refund
@@ -551,6 +575,7 @@ from .support_ticket_request import SupportTicketRequest
 from .sync_direction_enum import SyncDirectionEnum
 from .task_type_enum import TaskTypeEnum
 from .terms_accept_request import TermsAcceptRequest
+from .terms_acceptance import TermsAcceptance
 from .terms_confirmation_request import TermsConfirmationRequest
 from .terms_status import TermsStatus
 from .terms_version import TermsVersion
@@ -670,6 +695,8 @@ __all__ = (
     "BillingIntervalEnum",
     "BillingTypeEnum",
     "BlankEnum",
+    "BlogCategory",
+    "BlogCategoryRequest",
     "BlogPost",
     "BlogPostList",
     "BlogPostRequest",
@@ -684,6 +711,7 @@ __all__ = (
     "BuildVersionCompatibilityResponse",
     "CannotBuyReasonEnum",
     "CategoryEnum",
+    "CategoryReference",
     "ChannelEnum",
     "ChannelTypeEnum",
     "CheckoutSessionRequest",
@@ -739,6 +767,8 @@ __all__ = (
     "ExternalSystemLink",
     "ExternalSystemLinkRequest",
     "FAQ",
+    "FAQCategory",
+    "FAQCategoryRequest",
     "FAQRequest",
     "FeatureRequest",
     "FeatureRequestList",
@@ -769,6 +799,13 @@ __all__ = (
     "GitHubSyncEvent",
     "Group",
     "GroupRequest",
+    "Home",
+    "HomeApp",
+    "HomeAppReference",
+    "HomeAttention",
+    "HomeAttentionKindEnum",
+    "HomeRelease",
+    "HomeReleases",
     "KeyEnum",
     "KindEnum",
     "LicenseActivation",
@@ -789,6 +826,7 @@ __all__ = (
     "LoginSessionRequestRequest",
     "LoginTotpVerifySetupRequestRequest",
     "LoginVerifyRequestRequest",
+    "MemberUser",
     "MessageModeEnum",
     "MessageResponse",
     "ModeEnum",
@@ -875,9 +913,11 @@ __all__ = (
     "PaginatedBetaTaskList",
     "PaginatedBetaTesterActivityList",
     "PaginatedBetaTesterList",
+    "PaginatedBlogCategoryList",
     "PaginatedBlogPostList",
     "PaginatedBlogPostListList",
     "PaginatedBuildList",
+    "PaginatedFAQCategoryList",
     "PaginatedFAQList",
     "PaginatedFeatureRequestList",
     "PaginatedFeatureRequestListList",
@@ -908,12 +948,14 @@ __all__ = (
     "PaginatedPortalPaymentList",
     "PaginatedPublicAppList",
     "PaginatedPublicBuildDownloadList",
+    "PaginatedPublicCategoryList",
     "PaginatedRefundList",
     "PaginatedScopedLogEntryList",
     "PaginatedStripeAccountList",
     "PaginatedSubscriptionPlanList",
     "PaginatedSupportTicketList",
     "PaginatedSupportTicketListList",
+    "PaginatedTermsAcceptanceList",
     "PaginatedTestimonialList",
     "PaginatedTestimonialListList",
     "PaginatedUserSerializerAdminList",
@@ -938,10 +980,12 @@ __all__ = (
     "PatchedBetaTaskAssignmentRequest",
     "PatchedBetaTaskRequest",
     "PatchedBetaTesterRequest",
+    "PatchedBlogCategoryRequest",
     "PatchedBlogPostRequest",
     "PatchedBuildReleaseNotesUpdateRequest",
     "PatchedBuildRequest",
     "PatchedBuildVersionCompatibilityRequest",
+    "PatchedFAQCategoryRequest",
     "PatchedFAQRequest",
     "PatchedFeatureRequestRequest",
     "PatchedFeedbackItemRequest",
@@ -987,7 +1031,10 @@ __all__ = (
     "PaymentStatusEnum",
     "PaymentSubscription",
     "PaymentSubscriptionStatusEnum",
+    "PlatformAmount",
+    "PlatformCount",
     "PlatformEnum",
+    "PlatformStatistics",
     "PolicyNode",
     "PolicyNodeCreateRequest",
     "PolicyNodeListResponse",
@@ -1038,11 +1085,13 @@ __all__ = (
     "ProviderEnum",
     "PublicApp",
     "PublicBuildDownload",
+    "PublicCategory",
     "PublicGitHubRepository",
     "PublicNewsletterMessage",
     "PublicNewsletterSubscribeRequest",
     "PublicNewsletterTokenRequest",
     "PublicOrganization",
+    "PublicPlatform",
     "PublicTerms",
     "RatingEnum",
     "Refund",
@@ -1117,6 +1166,7 @@ __all__ = (
     "SupportTicketRequest",
     "SyncDirectionEnum",
     "TaskTypeEnum",
+    "TermsAcceptance",
     "TermsAcceptRequest",
     "TermsConfirmationRequest",
     "TermsStatus",
