@@ -74,7 +74,7 @@ def sync_detailed(
 ) -> Response[AppMemberAccepted]:
     """Add several application members
 
-     Grant one role to up to 50 emails. The response is the same whichever addresses have accounts.
+     Invite up to 50 emails to one role. The response is the same whichever addresses have accounts.
     Allowed for app admins, organization owners and admins, and staff.
 
     Args:
@@ -114,7 +114,7 @@ def sync(
 ) -> AppMemberAccepted | None:
     """Add several application members
 
-     Grant one role to up to 50 emails. The response is the same whichever addresses have accounts.
+     Invite up to 50 emails to one role. The response is the same whichever addresses have accounts.
     Allowed for app admins, organization owners and admins, and staff.
 
     Args:
@@ -149,7 +149,7 @@ async def asyncio_detailed(
 ) -> Response[AppMemberAccepted]:
     """Add several application members
 
-     Grant one role to up to 50 emails. The response is the same whichever addresses have accounts.
+     Invite up to 50 emails to one role. The response is the same whichever addresses have accounts.
     Allowed for app admins, organization owners and admins, and staff.
 
     Args:
@@ -187,7 +187,7 @@ async def asyncio(
 ) -> AppMemberAccepted | None:
     """Add several application members
 
-     Grant one role to up to 50 emails. The response is the same whichever addresses have accounts.
+     Invite up to 50 emails to one role. The response is the same whichever addresses have accounts.
     Allowed for app admins, organization owners and admins, and staff.
 
     Args:

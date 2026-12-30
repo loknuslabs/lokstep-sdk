@@ -5,8 +5,8 @@ import httpx2
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
+from ...models.email_confirmed import EmailConfirmed
 from ...models.email_verification_confirm_request import EmailVerificationConfirmRequest
-from ...models.email_verification_status import EmailVerificationStatus
 from ...types import UNSET, Response, Unset
 
 
@@ -35,15 +35,23 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx2.Response
-) -> Any | EmailVerificationStatus | None:
+) -> Any | EmailConfirmed | None:
     if response.status_code == 200:
-        response_200 = EmailVerificationStatus.from_dict(response.json())
+        response_200 = EmailConfirmed.from_dict(response.json())
 
         return response_200
 
     if response.status_code == 400:
         response_400 = cast(Any, None)
         return response_400
+
+    if response.status_code == 401:
+        response_401 = cast(Any, None)
+        return response_401
+
+    if response.status_code == 403:
+        response_403 = cast(Any, None)
+        return response_403
 
     if client.raise_on_unexpected_status:
         raise errors.UnexpectedStatus(response.status_code, response.content)
@@ -53,7 +61,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx2.Response
-) -> Response[Any | EmailVerificationStatus]:
+) -> Response[Any | EmailConfirmed]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -64,16 +72,19 @@ def _build_response(
 
 def sync_detailed(
     *,
-    client: AuthenticatedClient,
+    client: AuthenticatedClient | Client,
     body: EmailVerificationConfirmRequest
     | EmailVerificationConfirmRequest
     | EmailVerificationConfirmRequest
     | Unset = UNSET,
-) -> Response[Any | EmailVerificationStatus]:
+) -> Response[Any | EmailConfirmed]:
     """Confirm an email address
 
-     Confirm the address from the link in the verification email. Pending application invitations for the
-    address are applied once it is verified.
+     Confirm the address from the link in the verification email, or in the email about a new address,
+    which then replaces the current one. The person has to be signed in to the account the link was made
+    for, because anyone can sign up with someone else's address. Pending application invitations and
+    licenses for the address are handed over once it is verified. Someone who doesn't know the password
+    can reset it instead, which confirms the address too.
 
     Args:
         body (EmailVerificationConfirmRequest):
@@ -85,7 +96,7 @@ def sync_detailed(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Any | EmailVerificationStatus]
+        Response[Any | EmailConfirmed]
     """
 
     kwargs = _get_kwargs(
@@ -101,16 +112,19 @@ def sync_detailed(
 
 def sync(
     *,
-    client: AuthenticatedClient,
+    client: AuthenticatedClient | Client,
     body: EmailVerificationConfirmRequest
     | EmailVerificationConfirmRequest
     | EmailVerificationConfirmRequest
     | Unset = UNSET,
-) -> Any | EmailVerificationStatus | None:
+) -> Any | EmailConfirmed | None:
     """Confirm an email address
 
-     Confirm the address from the link in the verification email. Pending application invitations for the
-    address are applied once it is verified.
+     Confirm the address from the link in the verification email, or in the email about a new address,
+    which then replaces the current one. The person has to be signed in to the account the link was made
+    for, because anyone can sign up with someone else's address. Pending application invitations and
+    licenses for the address are handed over once it is verified. Someone who doesn't know the password
+    can reset it instead, which confirms the address too.
 
     Args:
         body (EmailVerificationConfirmRequest):
@@ -122,7 +136,7 @@ def sync(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Any | EmailVerificationStatus
+        Any | EmailConfirmed
     """
 
     return sync_detailed(
@@ -133,16 +147,19 @@ def sync(
 
 async def asyncio_detailed(
     *,
-    client: AuthenticatedClient,
+    client: AuthenticatedClient | Client,
     body: EmailVerificationConfirmRequest
     | EmailVerificationConfirmRequest
     | EmailVerificationConfirmRequest
     | Unset = UNSET,
-) -> Response[Any | EmailVerificationStatus]:
+) -> Response[Any | EmailConfirmed]:
     """Confirm an email address
 
-     Confirm the address from the link in the verification email. Pending application invitations for the
-    address are applied once it is verified.
+     Confirm the address from the link in the verification email, or in the email about a new address,
+    which then replaces the current one. The person has to be signed in to the account the link was made
+    for, because anyone can sign up with someone else's address. Pending application invitations and
+    licenses for the address are handed over once it is verified. Someone who doesn't know the password
+    can reset it instead, which confirms the address too.
 
     Args:
         body (EmailVerificationConfirmRequest):
@@ -154,7 +171,7 @@ async def asyncio_detailed(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Any | EmailVerificationStatus]
+        Response[Any | EmailConfirmed]
     """
 
     kwargs = _get_kwargs(
@@ -168,16 +185,19 @@ async def asyncio_detailed(
 
 async def asyncio(
     *,
-    client: AuthenticatedClient,
+    client: AuthenticatedClient | Client,
     body: EmailVerificationConfirmRequest
     | EmailVerificationConfirmRequest
     | EmailVerificationConfirmRequest
     | Unset = UNSET,
-) -> Any | EmailVerificationStatus | None:
+) -> Any | EmailConfirmed | None:
     """Confirm an email address
 
-     Confirm the address from the link in the verification email. Pending application invitations for the
-    address are applied once it is verified.
+     Confirm the address from the link in the verification email, or in the email about a new address,
+    which then replaces the current one. The person has to be signed in to the account the link was made
+    for, because anyone can sign up with someone else's address. Pending application invitations and
+    licenses for the address are handed over once it is verified. Someone who doesn't know the password
+    can reset it instead, which confirms the address too.
 
     Args:
         body (EmailVerificationConfirmRequest):
@@ -189,7 +209,7 @@ async def asyncio(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Any | EmailVerificationStatus
+        Any | EmailConfirmed
     """
 
     return (

@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import Any, TypeVar, cast
+from typing import Any, TypeVar
 from uuid import UUID
 
 from attrs import define as _attrs_define
@@ -19,13 +19,12 @@ class NewsletterSubscriberRequest:
     Attributes:
         app (UUID):
         email (str):
-        user (int | None | Unset):
-        subscribed (bool | Unset):
+        subscribed (bool | Unset): Only the person can subscribe, with the link in the confirmation email. Send `false`
+            to unsubscribe them.
     """
 
     app: UUID
     email: str
-    user: int | None | Unset = UNSET
     subscribed: bool | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
@@ -33,12 +32,6 @@ class NewsletterSubscriberRequest:
         app = str(self.app)
 
         email = self.email
-
-        user: int | None | Unset
-        if isinstance(self.user, Unset):
-            user = UNSET
-        else:
-            user = self.user
 
         subscribed = self.subscribed
 
@@ -50,8 +43,6 @@ class NewsletterSubscriberRequest:
                 "email": email,
             }
         )
-        if user is not UNSET:
-            field_dict["user"] = user
         if subscribed is not UNSET:
             field_dict["subscribed"] = subscribed
 
@@ -63,12 +54,6 @@ class NewsletterSubscriberRequest:
         files.append(("app", (None, str(self.app), "text/plain")))
 
         files.append(("email", (None, str(self.email).encode(), "text/plain")))
-
-        if not isinstance(self.user, Unset):
-            if isinstance(self.user, int):
-                files.append(("user", (None, str(self.user).encode(), "text/plain")))
-            else:
-                files.append(("user", (None, str(self.user).encode(), "text/plain")))
 
         if not isinstance(self.subscribed, Unset):
             files.append(("subscribed", (None, str(self.subscribed).encode(), "text/plain")))
@@ -85,21 +70,11 @@ class NewsletterSubscriberRequest:
 
         email = d.pop("email")
 
-        def _parse_user(data: object) -> int | None | Unset:
-            if data is None:
-                return data
-            if isinstance(data, Unset):
-                return data
-            return cast(int | None | Unset, data)
-
-        user = _parse_user(d.pop("user", UNSET))
-
         subscribed = d.pop("subscribed", UNSET)
 
         newsletter_subscriber_request = cls(
             app=app,
             email=email,
-            user=user,
             subscribed=subscribed,
         )
 

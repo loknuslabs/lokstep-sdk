@@ -69,8 +69,9 @@ def sync_detailed(
     """Connect a GitHub App installation
 
      Called after GitHub redirects back from the installation. The signed `state` must have been issued
-    to this user, and the GitHub authorization `code` proves the user can access the installation.
-    Returns the connection id and the repositories it can see; link one with the repositories endpoint.
+    to this user, and the GitHub authorization `code` proves the user owns the GitHub account (for an
+    organization, is one of its owners). Returns the connection id and the repositories it can see; link
+    one with the repositories endpoint.
 
     Args:
         body (GitHubAppInstallationRequestRequest):
@@ -107,8 +108,9 @@ def sync(
     """Connect a GitHub App installation
 
      Called after GitHub redirects back from the installation. The signed `state` must have been issued
-    to this user, and the GitHub authorization `code` proves the user can access the installation.
-    Returns the connection id and the repositories it can see; link one with the repositories endpoint.
+    to this user, and the GitHub authorization `code` proves the user owns the GitHub account (for an
+    organization, is one of its owners). Returns the connection id and the repositories it can see; link
+    one with the repositories endpoint.
 
     Args:
         body (GitHubAppInstallationRequestRequest):
@@ -140,8 +142,9 @@ async def asyncio_detailed(
     """Connect a GitHub App installation
 
      Called after GitHub redirects back from the installation. The signed `state` must have been issued
-    to this user, and the GitHub authorization `code` proves the user can access the installation.
-    Returns the connection id and the repositories it can see; link one with the repositories endpoint.
+    to this user, and the GitHub authorization `code` proves the user owns the GitHub account (for an
+    organization, is one of its owners). Returns the connection id and the repositories it can see; link
+    one with the repositories endpoint.
 
     Args:
         body (GitHubAppInstallationRequestRequest):
@@ -176,8 +179,9 @@ async def asyncio(
     """Connect a GitHub App installation
 
      Called after GitHub redirects back from the installation. The signed `state` must have been issued
-    to this user, and the GitHub authorization `code` proves the user can access the installation.
-    Returns the connection id and the repositories it can see; link one with the repositories endpoint.
+    to this user, and the GitHub authorization `code` proves the user owns the GitHub account (for an
+    organization, is one of its owners). Returns the connection id and the repositories it can see; link
+    one with the repositories endpoint.
 
     Args:
         body (GitHubAppInstallationRequestRequest):

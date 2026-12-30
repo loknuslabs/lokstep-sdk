@@ -42,6 +42,7 @@ class Payment:
         total_refunded (str):
         refunds (list[Refund]):
         user (int | None | Unset):
+        payer_email (str | Unset):
         currency (str | Unset):
         payment_status (PaymentStatusEnum | Unset): * `pending` - Pending
             * `processing` - Processing
@@ -72,6 +73,7 @@ class Payment:
     total_refunded: str
     refunds: list[Refund]
     user: int | None | Unset = UNSET
+    payer_email: str | Unset = UNSET
     currency: str | Unset = UNSET
     payment_status: PaymentStatusEnum | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
@@ -142,6 +144,8 @@ class Payment:
         else:
             user = self.user
 
+        payer_email = self.payer_email
+
         currency = self.currency
 
         payment_status: str | Unset = UNSET
@@ -175,6 +179,8 @@ class Payment:
         )
         if user is not UNSET:
             field_dict["user"] = user
+        if payer_email is not UNSET:
+            field_dict["payer_email"] = payer_email
         if currency is not UNSET:
             field_dict["currency"] = currency
         if payment_status is not UNSET:
@@ -301,6 +307,8 @@ class Payment:
 
         user = _parse_user(d.pop("user", UNSET))
 
+        payer_email = d.pop("payer_email", UNSET)
+
         currency = d.pop("currency", UNSET)
 
         _payment_status = d.pop("payment_status", UNSET)
@@ -331,6 +339,7 @@ class Payment:
             total_refunded=total_refunded,
             refunds=refunds,
             user=user,
+            payer_email=payer_email,
             currency=currency,
             payment_status=payment_status,
         )

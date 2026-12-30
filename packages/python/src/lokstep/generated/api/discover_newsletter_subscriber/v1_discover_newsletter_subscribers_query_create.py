@@ -82,8 +82,8 @@ def sync_detailed(
     `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than,
     greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are
     ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `email`
-    (string), `subscribed` (boolean), `user__email` (string). Optional `ordering` is one of `email`,
-    `subscribed`, `user__email`, with an optional leading `-`.
+    (string), `subscribed` (boolean). Optional `ordering` is one of `email`, `subscribed`, with an
+    optional leading `-`.
 
     Args:
         page (int | Unset):
@@ -126,8 +126,8 @@ def sync(
     `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than,
     greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are
     ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `email`
-    (string), `subscribed` (boolean), `user__email` (string). Optional `ordering` is one of `email`,
-    `subscribed`, `user__email`, with an optional leading `-`.
+    (string), `subscribed` (boolean). Optional `ordering` is one of `email`, `subscribed`, with an
+    optional leading `-`.
 
     Args:
         page (int | Unset):
@@ -165,8 +165,8 @@ async def asyncio_detailed(
     `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than,
     greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are
     ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `email`
-    (string), `subscribed` (boolean), `user__email` (string). Optional `ordering` is one of `email`,
-    `subscribed`, `user__email`, with an optional leading `-`.
+    (string), `subscribed` (boolean). Optional `ordering` is one of `email`, `subscribed`, with an
+    optional leading `-`.
 
     Args:
         page (int | Unset):
@@ -207,8 +207,8 @@ async def asyncio(
     `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than,
     greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are
     ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `email`
-    (string), `subscribed` (boolean), `user__email` (string). Optional `ordering` is one of `email`,
-    `subscribed`, `user__email`, with an optional leading `-`.
+    (string), `subscribed` (boolean). Optional `ordering` is one of `email`, `subscribed`, with an
+    optional leading `-`.
 
     Args:
         page (int | Unset):

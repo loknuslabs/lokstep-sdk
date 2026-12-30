@@ -14,6 +14,8 @@ additionalProperties:
   openApiNullable: "false"
   annotationLibrary: none
   serializationLibrary: gson
+  # Accept fields that a newer API adds to an answer. The generator's default refuses the whole answer.
+  disallowAdditionalPropertiesIfNotPresent: "false"
 globalProperties:
   apiTests: "false"
   modelTests: "false"

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.4.0
+
+- Regenerated from LokSTEP API 1.10.2, which adds organization invitations, your own invitations and changing your email address.
+- Granting a role by email now always sends an invitation. The person gets the role when they accept.
+- For the release notes of beta and dev builds, send `license_key` with the generated `v1_runtime_release_notes_create`. From API 1.10.2 they are empty without it.
+- `token` of a beta invitation is always `None`. It is only in the invitation email.
+
 ## 1.3.0
 
 - Regenerated from LokSTEP API 1.10.0, which adds the customer portal's lists, checkout, beta and terms.

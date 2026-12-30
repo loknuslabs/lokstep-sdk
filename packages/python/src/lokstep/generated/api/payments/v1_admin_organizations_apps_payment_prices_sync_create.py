@@ -1,5 +1,5 @@
 from http import HTTPStatus
-from typing import Any
+from typing import Any, cast
 from urllib.parse import quote
 from uuid import UUID
 
@@ -42,7 +42,7 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx2.Response
-) -> list[PaymentPrice] | None:
+) -> Any | list[PaymentPrice] | None:
     if response.status_code == 200:
         response_200 = []
         _response_200 = response.json()
@@ -53,6 +53,20 @@ def _parse_response(
 
         return response_200
 
+    if response.status_code == 202:
+        response_202 = []
+        _response_202 = response.json()
+        for response_202_item_data in _response_202:
+            response_202_item = PaymentPrice.from_dict(response_202_item_data)
+
+            response_202.append(response_202_item)
+
+        return response_202
+
+    if response.status_code == 409:
+        response_409 = cast(Any, None)
+        return response_409
+
     if client.raise_on_unexpected_status:
         raise errors.UnexpectedStatus(response.status_code, response.content)
     else:
@@ -61,7 +75,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx2.Response
-) -> Response[list[PaymentPrice]]:
+) -> Response[Any | list[PaymentPrice]]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -79,10 +93,12 @@ def sync_detailed(
     | PaymentPriceSyncRequest
     | PaymentPriceSyncRequest
     | Unset = UNSET,
-) -> Response[list[PaymentPrice]]:
+) -> Response[Any | list[PaymentPrice]]:
     """Synchronize payment prices from Stripe (admin only)
 
-     Scope admin views to an organization and application from URL path kwargs.
+     With `stripe_price_id` that price is read at once. Without it all products are read in the
+    background: the answer is 202 with the prices as they are now, so load them again a little later.
+    One such sync runs per application.
 
     Args:
         organization_id (UUID):
@@ -96,7 +112,7 @@ def sync_detailed(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[list[PaymentPrice]]
+        Response[Any | list[PaymentPrice]]
     """
 
     kwargs = _get_kwargs(
@@ -121,10 +137,12 @@ def sync(
     | PaymentPriceSyncRequest
     | PaymentPriceSyncRequest
     | Unset = UNSET,
-) -> list[PaymentPrice] | None:
+) -> Any | list[PaymentPrice] | None:
     """Synchronize payment prices from Stripe (admin only)
 
-     Scope admin views to an organization and application from URL path kwargs.
+     With `stripe_price_id` that price is read at once. Without it all products are read in the
+    background: the answer is 202 with the prices as they are now, so load them again a little later.
+    One such sync runs per application.
 
     Args:
         organization_id (UUID):
@@ -138,7 +156,7 @@ def sync(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        list[PaymentPrice]
+        Any | list[PaymentPrice]
     """
 
     return sync_detailed(
@@ -158,10 +176,12 @@ async def asyncio_detailed(
     | PaymentPriceSyncRequest
     | PaymentPriceSyncRequest
     | Unset = UNSET,
-) -> Response[list[PaymentPrice]]:
+) -> Response[Any | list[PaymentPrice]]:
     """Synchronize payment prices from Stripe (admin only)
 
-     Scope admin views to an organization and application from URL path kwargs.
+     With `stripe_price_id` that price is read at once. Without it all products are read in the
+    background: the answer is 202 with the prices as they are now, so load them again a little later.
+    One such sync runs per application.
 
     Args:
         organization_id (UUID):
@@ -175,7 +195,7 @@ async def asyncio_detailed(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[list[PaymentPrice]]
+        Response[Any | list[PaymentPrice]]
     """
 
     kwargs = _get_kwargs(
@@ -198,10 +218,12 @@ async def asyncio(
     | PaymentPriceSyncRequest
     | PaymentPriceSyncRequest
     | Unset = UNSET,
-) -> list[PaymentPrice] | None:
+) -> Any | list[PaymentPrice] | None:
     """Synchronize payment prices from Stripe (admin only)
 
-     Scope admin views to an organization and application from URL path kwargs.
+     With `stripe_price_id` that price is read at once. Without it all products are read in the
+    background: the answer is 202 with the prices as they are now, so load them again a little later.
+    One such sync runs per application.
 
     Args:
         organization_id (UUID):
@@ -215,7 +237,7 @@ async def asyncio(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        list[PaymentPrice]
+        Any | list[PaymentPrice]
     """
 
     return (

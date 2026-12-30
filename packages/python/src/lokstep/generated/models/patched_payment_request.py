@@ -20,6 +20,7 @@ class PatchedPaymentRequest:
     Attributes:
         app (UUID | Unset):
         user (int | None | Unset):
+        payer_email (str | Unset):
         stripe_payment_id (str | Unset):
         amount (str | Unset):
         currency (str | Unset):
@@ -34,6 +35,7 @@ class PatchedPaymentRequest:
 
     app: UUID | Unset = UNSET
     user: int | None | Unset = UNSET
+    payer_email: str | Unset = UNSET
     stripe_payment_id: str | Unset = UNSET
     amount: str | Unset = UNSET
     currency: str | Unset = UNSET
@@ -50,6 +52,8 @@ class PatchedPaymentRequest:
             user = UNSET
         else:
             user = self.user
+
+        payer_email = self.payer_email
 
         stripe_payment_id = self.stripe_payment_id
 
@@ -68,6 +72,8 @@ class PatchedPaymentRequest:
             field_dict["app"] = app
         if user is not UNSET:
             field_dict["user"] = user
+        if payer_email is not UNSET:
+            field_dict["payer_email"] = payer_email
         if stripe_payment_id is not UNSET:
             field_dict["stripe_payment_id"] = stripe_payment_id
         if amount is not UNSET:
@@ -90,6 +96,9 @@ class PatchedPaymentRequest:
                 files.append(("user", (None, str(self.user).encode(), "text/plain")))
             else:
                 files.append(("user", (None, str(self.user).encode(), "text/plain")))
+
+        if not isinstance(self.payer_email, Unset):
+            files.append(("payer_email", (None, str(self.payer_email).encode(), "text/plain")))
 
         if not isinstance(self.stripe_payment_id, Unset):
             files.append(
@@ -131,6 +140,8 @@ class PatchedPaymentRequest:
 
         user = _parse_user(d.pop("user", UNSET))
 
+        payer_email = d.pop("payer_email", UNSET)
+
         stripe_payment_id = d.pop("stripe_payment_id", UNSET)
 
         amount = d.pop("amount", UNSET)
@@ -147,6 +158,7 @@ class PatchedPaymentRequest:
         patched_payment_request = cls(
             app=app,
             user=user,
+            payer_email=payer_email,
             stripe_payment_id=stripe_payment_id,
             amount=amount,
             currency=currency,

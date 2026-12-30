@@ -24,7 +24,7 @@ class BetaInvitation:
         id (UUID):
         beta_program (UUID):
         email (str):
-        token (None | str):
+        token (None | str): Always null. The token is only in the invitation email. Published SDKs need the field.
         status (BetaInvitationStatusEnum): * `pending` - Pending
             * `accepted` - Accepted
             * `expired` - Expired

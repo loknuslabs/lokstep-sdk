@@ -13,7 +13,7 @@ Official LokSTEP SDK for Java 17+. The artifact does not depend on Spring or Qua
 <dependency>
   <groupId>io.loknuslabs</groupId>
   <artifactId>lokstep-sdk-java</artifactId>
-  <version>1.3.0</version>
+  <version>1.4.0</version>
 </dependency>
 ```
 
@@ -37,7 +37,7 @@ Per-application registration: the application administrator sets registration to
 
 Public calls do not send credentials. `apiKey` is sent as `Authorization: Api-Key ...` and is preferred over `accessToken`. Authenticated modules are `licensing()`, `builds()`, `payments()`, `beta()`, `feedback()`, `analytics()`, `audit()`, and `appMembers()`. `registration()` is anonymous. `raw()` is the generated `ApiClient`. Pass `httpClient` to start from your own `OkHttpClient`; the SDK still adds its interceptor.
 
-Application admins read `audit().forApp(null, null)`; organization owners and admins read `audit().forOrganization(...)`; staff read `audit().platform(...)`. `appMembers().grant(...)` always returns the same acknowledgement, whether the address already has a verified account or receives an invitation. `appMembers().entitlements(null, null)` returns the signed-in user's effective application roles and capabilities.
+Application admins read `audit().forApp(null, null)`; organization owners and admins read `audit().forOrganization(...)`; staff read `audit().platform(...)`. `appMembers().grant(...)` sends an invitation, and the person gets the role when they accept. It always returns the same acknowledgement, whether or not the address has an account. `appMembers().entitlements(null, null)` returns the signed-in user's effective application roles and capabilities.
 
 `pricing`, `features`, and `announcements` throw `LokSTEPException` with code `unsupported`. `publicApi().downloads()` returns the newest stable build per component and platform and `publicApi().changelog()` the whole stable release history with release notes.
 

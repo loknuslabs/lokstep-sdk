@@ -73,10 +73,10 @@ def sync_detailed(
 ) -> Response[PaginatedAppMemberAcceptedList | PaginatedAppMemberList]:
     """List or add application members
 
-     List the members of an application, or grant a role by exact email. Adding never reveals whether the
-    email has an account: an address with a verified account is granted the role, any other address
-    receives a pending invitation that is claimed once the address is verified. Allowed for app admins,
-    organization owners and admins, and staff. App admins cannot grant `admin`.
+     List the members of an application, or invite someone by exact email. They get the role after they
+    accept, signed in to an account that verified the address. The answer never says whether the email
+    has an account. Allowed for app admins, organization owners and admins, and staff. App admins cannot
+    grant `admin`.
 
     Args:
         app_id (UUID):
@@ -110,10 +110,10 @@ def sync(
 ) -> PaginatedAppMemberAcceptedList | PaginatedAppMemberList | None:
     """List or add application members
 
-     List the members of an application, or grant a role by exact email. Adding never reveals whether the
-    email has an account: an address with a verified account is granted the role, any other address
-    receives a pending invitation that is claimed once the address is verified. Allowed for app admins,
-    organization owners and admins, and staff. App admins cannot grant `admin`.
+     List the members of an application, or invite someone by exact email. They get the role after they
+    accept, signed in to an account that verified the address. The answer never says whether the email
+    has an account. Allowed for app admins, organization owners and admins, and staff. App admins cannot
+    grant `admin`.
 
     Args:
         app_id (UUID):
@@ -142,10 +142,10 @@ async def asyncio_detailed(
 ) -> Response[PaginatedAppMemberAcceptedList | PaginatedAppMemberList]:
     """List or add application members
 
-     List the members of an application, or grant a role by exact email. Adding never reveals whether the
-    email has an account: an address with a verified account is granted the role, any other address
-    receives a pending invitation that is claimed once the address is verified. Allowed for app admins,
-    organization owners and admins, and staff. App admins cannot grant `admin`.
+     List the members of an application, or invite someone by exact email. They get the role after they
+    accept, signed in to an account that verified the address. The answer never says whether the email
+    has an account. Allowed for app admins, organization owners and admins, and staff. App admins cannot
+    grant `admin`.
 
     Args:
         app_id (UUID):
@@ -177,10 +177,10 @@ async def asyncio(
 ) -> PaginatedAppMemberAcceptedList | PaginatedAppMemberList | None:
     """List or add application members
 
-     List the members of an application, or grant a role by exact email. Adding never reveals whether the
-    email has an account: an address with a verified account is granted the role, any other address
-    receives a pending invitation that is claimed once the address is verified. Allowed for app admins,
-    organization owners and admins, and staff. App admins cannot grant `admin`.
+     List the members of an application, or invite someone by exact email. They get the role after they
+    accept, signed in to an account that verified the address. The answer never says whether the email
+    has an account. Allowed for app admins, organization owners and admins, and staff. App admins cannot
+    grant `admin`.
 
     Args:
         app_id (UUID):

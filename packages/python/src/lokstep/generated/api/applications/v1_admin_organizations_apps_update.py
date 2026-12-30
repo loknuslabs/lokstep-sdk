@@ -71,7 +71,9 @@ def sync_detailed(
 ) -> Response[App]:
     """Retrieve, update, or delete an app (admin only)
 
-     ADMIN ONLY: Retrieve, update, or delete an app within the selected organization.
+     ADMIN ONLY: Retrieve, update, or delete an app within the selected organization. Another
+    `organization` moves the app: its GitHub repositories are unlinked, and the answer is 409 with the
+    `blockers` while beta programs, subscriptions or Stripe records belong to the old one.
 
     Args:
         organization_id (UUID):
@@ -110,7 +112,9 @@ def sync(
 ) -> App | None:
     """Retrieve, update, or delete an app (admin only)
 
-     ADMIN ONLY: Retrieve, update, or delete an app within the selected organization.
+     ADMIN ONLY: Retrieve, update, or delete an app within the selected organization. Another
+    `organization` moves the app: its GitHub repositories are unlinked, and the answer is 409 with the
+    `blockers` while beta programs, subscriptions or Stripe records belong to the old one.
 
     Args:
         organization_id (UUID):
@@ -144,7 +148,9 @@ async def asyncio_detailed(
 ) -> Response[App]:
     """Retrieve, update, or delete an app (admin only)
 
-     ADMIN ONLY: Retrieve, update, or delete an app within the selected organization.
+     ADMIN ONLY: Retrieve, update, or delete an app within the selected organization. Another
+    `organization` moves the app: its GitHub repositories are unlinked, and the answer is 409 with the
+    `blockers` while beta programs, subscriptions or Stripe records belong to the old one.
 
     Args:
         organization_id (UUID):
@@ -181,7 +187,9 @@ async def asyncio(
 ) -> App | None:
     """Retrieve, update, or delete an app (admin only)
 
-     ADMIN ONLY: Retrieve, update, or delete an app within the selected organization.
+     ADMIN ONLY: Retrieve, update, or delete an app within the selected organization. Another
+    `organization` moves the app: its GitHub repositories are unlinked, and the answer is 409 with the
+    `blockers` while beta programs, subscriptions or Stripe records belong to the old one.
 
     Args:
         organization_id (UUID):

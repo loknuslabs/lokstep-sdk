@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "LokStep API",
-    "version": "1.10.0",
+    "version": "1.10.2",
     "contact": {
       "name": "Loknus Labs LLC",
       "email": "support@lokstep.net",
@@ -246,7 +246,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/User"
+                  "$ref": "#/components/schemas/Account"
                 }
               }
             },
@@ -300,7 +300,7 @@
     "/api/v1/user/modify/": {
       "patch": {
         "operationId": "v1_user_modify_partial_update",
-        "description": "Modify user information",
+        "description": "Modify your own information. The address is changed with `POST /api/v1/user/email/change/`.",
         "summary": "Modify user",
         "tags": [
           "User"
@@ -309,17 +309,17 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/PatchedUserRequest"
+                "$ref": "#/components/schemas/PatchedAccountRequest"
               }
             },
             "application/x-www-form-urlencoded": {
               "schema": {
-                "$ref": "#/components/schemas/PatchedUserRequest"
+                "$ref": "#/components/schemas/PatchedAccountRequest"
               }
             },
             "multipart/form-data": {
               "schema": {
-                "$ref": "#/components/schemas/PatchedUserRequest"
+                "$ref": "#/components/schemas/PatchedAccountRequest"
               }
             }
           }
@@ -329,7 +329,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/User"
+                  "$ref": "#/components/schemas/Account"
                 }
               }
             },
@@ -420,7 +420,7 @@
     "/api/v1/user/password/reset/confirm/": {
       "post": {
         "operationId": "v1_user_password_reset_confirm_create",
-        "description": "Confirm password reset with token and set new password. The token is time-limited (default 7 days) and single-use.",
+        "description": "Confirm password reset with token and set new password. The token is time-limited (default 7 days) and single-use. It also confirms the account's email address, because the link was sent there. Two-factor stays on, except on an account that never confirmed any address, unless it is a staff account.",
         "summary": "Confirm password reset",
         "tags": [
           "User"
@@ -461,7 +461,7 @@
     "/api/v1/apps/{app_id}/members/": {
       "get": {
         "operationId": "v1_apps_members_list",
-        "description": "List the members of an application, or grant a role by exact email. Adding never reveals whether the email has an account: an address with a verified account is granted the role, any other address receives a pending invitation that is claimed once the address is verified. Allowed for app admins, organization owners and admins, and staff. App admins cannot grant `admin`.",
+        "description": "List the members of an application, or invite someone by exact email. They get the role after they accept, signed in to an account that verified the address. The answer never says whether the email has an account. Allowed for app admins, organization owners and admins, and staff. App admins cannot grant `admin`.",
         "summary": "List or add application members",
         "parameters": [
           {
@@ -511,7 +511,7 @@
       },
       "post": {
         "operationId": "v1_apps_members_create",
-        "description": "List the members of an application, or grant a role by exact email. Adding never reveals whether the email has an account: an address with a verified account is granted the role, any other address receives a pending invitation that is claimed once the address is verified. Allowed for app admins, organization owners and admins, and staff. App admins cannot grant `admin`.",
+        "description": "List the members of an application, or invite someone by exact email. They get the role after they accept, signed in to an account that verified the address. The answer never says whether the email has an account. Allowed for app admins, organization owners and admins, and staff. App admins cannot grant `admin`.",
         "summary": "List or add application members",
         "parameters": [
           {
@@ -644,7 +644,7 @@
     "/api/v1/apps/{app_id}/members/bulk/": {
       "post": {
         "operationId": "v1_apps_members_bulk_create",
-        "description": "Grant one role to up to 50 emails. The response is the same whichever addresses have accounts. Allowed for app admins, organization owners and admins, and staff.",
+        "description": "Invite up to 50 emails to one role. The response is the same whichever addresses have accounts. Allowed for app admins, organization owners and admins, and staff.",
         "summary": "Add several application members",
         "parameters": [
           {
@@ -697,7 +697,7 @@
     "/api/v1/apps/{app_id}/members/invitations/": {
       "get": {
         "operationId": "v1_apps_members_invitations_list",
-        "description": "Invitations for addresses that have not verified an account yet. Open and unexpired only.",
+        "description": "Invitations that nobody accepted yet. Open and unexpired only.",
         "summary": "List pending application invitations",
         "parameters": [
           {
@@ -1014,6 +1014,54 @@
         }
       }
     },
+    "/api/v1/user/email/change/": {
+      "post": {
+        "operationId": "v1_user_email_change_create",
+        "description": "Email a link to the new address. The current one stays, also for signing in, until the link is opened while signed in to this account (`POST /api/v1/user/email/verify/confirm/`). Confirm your identity first with `POST /api/auth/confirm`; each check covers one request. The answer is the same when another account already uses the address. The current address gets a notice. Sending the current address cancels a waiting change.",
+        "summary": "Ask to change your email address",
+        "tags": [
+          "User"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailChangeRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailChangeRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailChangeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmailChangeAccepted"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "description": "Not a usable address"
+          },
+          "403": {
+            "description": "Identity not confirmed (`verification_required`), or an API key"
+          }
+        }
+      }
+    },
     "/api/v1/user/email/verify/request/": {
       "post": {
         "operationId": "v1_user_email_verify_request_create",
@@ -1039,7 +1087,7 @@
     "/api/v1/user/email/verify/confirm/": {
       "post": {
         "operationId": "v1_user_email_verify_confirm_create",
-        "description": "Confirm the address from the link in the verification email. Pending application invitations for the address are applied once it is verified.",
+        "description": "Confirm the address from the link in the verification email, or in the email about a new address, which then replaces the current one. The person has to be signed in to the account the link was made for, because anyone can sign up with someone else's address. Pending application invitations and licenses for the address are handed over once it is verified. Someone who doesn't know the password can reset it instead, which confirms the address too.",
         "summary": "Confirm an email address",
         "tags": [
           "User"
@@ -1064,15 +1112,12 @@
           },
           "required": true
         },
-        "security": [
-          {}
-        ],
         "responses": {
           "200": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/EmailVerificationStatus"
+                  "$ref": "#/components/schemas/EmailConfirmed"
                 }
               }
             },
@@ -1080,6 +1125,12 @@
           },
           "400": {
             "description": "Invalid or expired token"
+          },
+          "401": {
+            "description": "Not signed in. The answer says nothing about the token."
+          },
+          "403": {
+            "description": "Signed in to another account (`other_account`), or with an API key"
           }
         }
       }
@@ -2250,7 +2301,7 @@
     "/api/v1/admin/organizations/{organization_id}/apps/{app_id}/": {
       "get": {
         "operationId": "v1_admin_organizations_apps_retrieve",
-        "description": "ADMIN ONLY: Retrieve, update, or delete an app within the selected organization.",
+        "description": "ADMIN ONLY: Retrieve, update, or delete an app within the selected organization. Another `organization` moves the app: its GitHub repositories are unlinked, and the answer is 409 with the `blockers` while beta programs, subscriptions or Stripe records belong to the old one.",
         "summary": "Retrieve, update, or delete an app (admin only)",
         "parameters": [
           {
@@ -2290,7 +2341,7 @@
       },
       "patch": {
         "operationId": "v1_admin_organizations_apps_partial_update",
-        "description": "ADMIN ONLY: Retrieve, update, or delete an app within the selected organization.",
+        "description": "ADMIN ONLY: Retrieve, update, or delete an app within the selected organization. Another `organization` moves the app: its GitHub repositories are unlinked, and the answer is 409 with the `blockers` while beta programs, subscriptions or Stripe records belong to the old one.",
         "summary": "Retrieve, update, or delete an app (admin only)",
         "parameters": [
           {
@@ -2349,7 +2400,7 @@
       },
       "put": {
         "operationId": "v1_admin_organizations_apps_update",
-        "description": "ADMIN ONLY: Retrieve, update, or delete an app within the selected organization.",
+        "description": "ADMIN ONLY: Retrieve, update, or delete an app within the selected organization. Another `organization` moves the app: its GitHub repositories are unlinked, and the answer is 409 with the `blockers` while beta programs, subscriptions or Stripe records belong to the old one.",
         "summary": "Retrieve, update, or delete an app (admin only)",
         "parameters": [
           {
@@ -2409,7 +2460,7 @@
       },
       "delete": {
         "operationId": "v1_admin_organizations_apps_destroy",
-        "description": "ADMIN ONLY: Retrieve, update, or delete an app within the selected organization.",
+        "description": "ADMIN ONLY: Retrieve, update, or delete an app within the selected organization. Another `organization` moves the app: its GitHub repositories are unlinked, and the answer is 409 with the `blockers` while beta programs, subscriptions or Stripe records belong to the old one.",
         "summary": "Retrieve, update, or delete an app (admin only)",
         "parameters": [
           {
@@ -3510,10 +3561,240 @@
         }
       }
     },
+    "/api/v1/organizations/{organization_id}/invitations/": {
+      "get": {
+        "operationId": "v1_organizations_invitations_list",
+        "summary": "List pending organization invitations",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organization_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "A page number within the paginated result set.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "tags": [
+          "Organizations"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedOrganizationInvitationList"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "post": {
+        "operationId": "v1_organizations_invitations_create",
+        "description": "Invite someone by email address. They join after they accept, signed in to an account that confirmed this address. The answer never says whether the address has an account. Organization owners, admins and staff only; only the owner can invite another owner.",
+        "summary": "Invite someone to the organization",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organization_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "Organizations"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrganizationInvitationCreateRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/OrganizationInvitationCreateRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/OrganizationInvitationCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppMemberAccepted"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/organizations/{organization_id}/invitations/{id}/": {
+      "delete": {
+        "operationId": "v1_organizations_invitations_destroy",
+        "summary": "Cancel a pending organization invitation",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "organization_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "Organizations"
+        ],
+        "responses": {
+          "204": {
+            "description": "No response body"
+          }
+        }
+      }
+    },
+    "/api/v1/my/invitations/": {
+      "get": {
+        "operationId": "v1_my_invitations_list",
+        "description": "Open invitations to organizations and apps for your address. Empty until you confirmed the address.",
+        "summary": "List the invitations you can accept",
+        "tags": [
+          "Invitations"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MyInvitation"
+                  }
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/my/invitations/{kind}/{id}/accept/": {
+      "post": {
+        "operationId": "v1_my_invitations_accept_create",
+        "summary": "Accept an invitation",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "kind",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "Invitations"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyInvitation"
+                }
+              }
+            },
+            "description": ""
+          },
+          "404": {
+            "description": "No open invitation for you"
+          }
+        }
+      }
+    },
+    "/api/v1/my/invitations/{kind}/{id}/decline/": {
+      "post": {
+        "operationId": "v1_my_invitations_decline_create",
+        "summary": "Decline an invitation",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "kind",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "Invitations"
+        ],
+        "responses": {
+          "204": {
+            "description": "No response body"
+          },
+          "404": {
+            "description": "No open invitation for you"
+          }
+        }
+      }
+    },
     "/api/v1/public/apps/": {
       "get": {
         "operationId": "v1_public_apps_list",
-        "description": "Public catalog of apps an organization has chosen to list. An app is included only when it is public, active, and its organization is active.",
+        "description": "Public catalog of apps an organization has chosen to list. An app is included only when it is public, active, and its organization is active. `description` holds the first 500 characters.",
         "summary": "List public apps",
         "parameters": [
           {
@@ -3974,7 +4255,7 @@
     "/api/v1/organization-members/": {
       "get": {
         "operationId": "v1_organization_members_list",
-        "description": "NON-ADMIN: List organization members for organizations you belong to. Create a member where you have owner/admin access.",
+        "description": "NON-ADMIN: List organization members for organizations you belong to. Only platform staff can add a member directly; everyone else sends an invitation.",
         "summary": "List or create organization members (non-admin)",
         "parameters": [
           {
@@ -4013,7 +4294,7 @@
       },
       "post": {
         "operationId": "v1_organization_members_create",
-        "description": "NON-ADMIN: List organization members for organizations you belong to. Create a member where you have owner/admin access.",
+        "description": "NON-ADMIN: List organization members for organizations you belong to. Only platform staff can add a member directly; everyone else sends an invitation.",
         "summary": "List or create organization members (non-admin)",
         "parameters": [
           {
@@ -5009,7 +5290,7 @@
             "description": ""
           },
           "403": {
-            "description": "The current terms aren't accepted (`terms_required`)"
+            "description": "The current terms aren't accepted (`terms_required`), or the key was issued to an address and yours isn't confirmed (`email_unverified`)"
           },
           "404": {
             "description": "No claimable license for this key"
@@ -5060,7 +5341,7 @@
             "description": "Free trials are not offered for this application"
           },
           "403": {
-            "description": "The current terms aren't accepted (`terms_required`)"
+            "description": "The current terms aren't accepted (`terms_required`), or your address isn't confirmed (`email_unverified`)"
           },
           "409": {
             "description": "The user already has a license for this application"
@@ -6040,7 +6321,7 @@
     "/api/v1/runtime/release-notes/": {
       "post": {
         "operationId": "v1_runtime_release_notes_create",
-        "description": "Called anonymously by apps to show \"What's new\". Browsers may call it from any origin, without credentials. `newer` holds up to 10 builds, newest first, by the same rules as the update check. An unknown, unregistered, unsigned or revoked `build_id` answers 404 `BUILD_IDENTITY_INVALID`. Notes are plain text or Markdown written by the publisher: escape them before showing them.",
+        "description": "Called anonymously by apps to show \"What's new\". Browsers may call it from any origin, without credentials. `newer` holds up to 10 builds, newest first, by the same rules as the update check. An unknown, unregistered, unsigned or revoked `build_id` answers 404 `BUILD_IDENTITY_INVALID`. Notes of beta and dev builds are empty unless `license_key` is a working key of the app that opens the track. Notes are plain text or Markdown written by the publisher: escape them before showing them.",
         "summary": "Release notes of a build and of newer ones",
         "tags": [
           "Runtime"
@@ -6049,17 +6330,17 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/RuntimeVersionCheckRequestRequest"
+                "$ref": "#/components/schemas/RuntimeReleaseNotesRequestRequest"
               }
             },
             "application/x-www-form-urlencoded": {
               "schema": {
-                "$ref": "#/components/schemas/RuntimeVersionCheckRequestRequest"
+                "$ref": "#/components/schemas/RuntimeReleaseNotesRequestRequest"
               }
             },
             "multipart/form-data": {
               "schema": {
-                "$ref": "#/components/schemas/RuntimeVersionCheckRequestRequest"
+                "$ref": "#/components/schemas/RuntimeReleaseNotesRequestRequest"
               }
             }
           },
@@ -6230,7 +6511,7 @@
     "/api/v1/public/build-version-compatibility/": {
       "post": {
         "operationId": "v1_public_build_version_compatibility_create",
-        "description": "Retrieve compatibility data filtered by client platform and application. Provide a license_key (scoped to its app) or an explicit app id.",
+        "description": "Retrieve compatibility data filtered by client platform and application. Provide a license_key (scoped to its app) or the id of a publicly listed app. A key that doesn't work, for whatever reason, answers 400.",
         "summary": "[PUBLIC] Get Build Version Compatibility System",
         "tags": [
           "Build Version Compatibility"
@@ -9319,7 +9600,7 @@
     "/api/v1/admin/organizations/{organization_id}/apps/{app_id}/enforcement/ci/trust/{id}/reset-pin/": {
       "post": {
         "operationId": "v1_admin_organizations_apps_enforcement_ci_trust_reset_pin_create",
-        "description": "Scope admin views to an organization and application from URL path kwargs.",
+        "description": "Reads the repository's ids from GitHub again, for example after a transfer to a new owner.",
         "summary": "Reset a CI trust's pinned GitHub repository ids (admin only)",
         "parameters": [
           {
@@ -9370,7 +9651,7 @@
     "/api/v1/apps/{app_id}/enforcement/ci/trust/{id}/reset-pin/": {
       "post": {
         "operationId": "v1_apps_enforcement_ci_trust_reset_pin_create",
-        "description": "CI credentials can sign builds, so reads need ``ci.manage`` too.",
+        "description": "Reads the repository's ids from GitHub again, for example after a transfer to a new owner.",
         "summary": "Reset a CI trust's pinned GitHub repository ids",
         "parameters": [
           {
@@ -11593,6 +11874,7 @@
     "/api/v1/payment-prices/sync/": {
       "post": {
         "operationId": "v1_payment_prices_sync_create",
+        "description": "With `stripe_price_id` that price is read at once. Without it all products are read in the background: the answer is 202 with the prices as they are now, so load them again a little later. One such sync runs per application.",
         "summary": "Synchronize payment prices from Stripe (non-admin)",
         "tags": [
           "Payments"
@@ -11630,6 +11912,22 @@
               }
             },
             "description": ""
+          },
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PaymentPrice"
+                  }
+                }
+              }
+            },
+            "description": "The sync of all prices started."
+          },
+          "409": {
+            "description": "A sync of this application is already running."
           }
         }
       }
@@ -15380,7 +15678,7 @@
     "/api/v1/admin/organizations/{organization_id}/apps/{app_id}/payment-prices/sync/": {
       "post": {
         "operationId": "v1_admin_organizations_apps_payment_prices_sync_create",
-        "description": "Scope admin views to an organization and application from URL path kwargs.",
+        "description": "With `stripe_price_id` that price is read at once. Without it all products are read in the background: the answer is 202 with the prices as they are now, so load them again a little later. One such sync runs per application.",
         "summary": "Synchronize payment prices from Stripe (admin only)",
         "parameters": [
           {
@@ -15438,6 +15736,22 @@
               }
             },
             "description": ""
+          },
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PaymentPrice"
+                  }
+                }
+              }
+            },
+            "description": "The sync of all prices started."
+          },
+          "409": {
+            "description": "A sync of this application is already running."
           }
         }
       }
@@ -17379,7 +17693,7 @@
     "/api/v1/feedback-items/query/": {
       "post": {
         "operationId": "v1_feedback_items_query_create",
-        "description": "Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `anonymous` (boolean), `app` (uuid), `assigned_to__email` (string), `category` (string), `created_at` (datetime), `feedback_type` (string), `priority` (string), `status` (string), `title` (string), `updated_at` (datetime), `user__email` (string). Optional `ordering` is one of `app`, `title`, `feedback_type`, `status`, `priority`, `category`, `anonymous`, `user__email`, `assigned_to__email`, `created_at`, `updated_at`, with an optional leading `-`.",
+        "description": "Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `anonymous` (boolean), `app` (uuid), `category` (string), `created_at` (datetime), `feedback_type` (string), `priority` (string), `status` (string), `title` (string), `updated_at` (datetime). Optional `ordering` is one of `app`, `title`, `feedback_type`, `status`, `priority`, `category`, `anonymous`, `created_at`, `updated_at`, with an optional leading `-`.",
         "summary": "Query feedback items",
         "parameters": [
           {
@@ -17868,7 +18182,7 @@
     "/api/v1/support-tickets/query/": {
       "post": {
         "operationId": "v1_support_tickets_query_create",
-        "description": "Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `app` (uuid), `assigned_to__email` (string), `category` (string), `created_at` (datetime), `priority` (string), `ticket_status` (string), `title` (string), `updated_at` (datetime), `user__email` (string). Optional `ordering` is one of `app`, `title`, `ticket_status`, `priority`, `category`, `user__email`, `assigned_to__email`, `created_at`, `updated_at`, with an optional leading `-`.",
+        "description": "Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `app` (uuid), `category` (string), `created_at` (datetime), `priority` (string), `ticket_status` (string), `title` (string), `updated_at` (datetime). Optional `ordering` is one of `app`, `title`, `ticket_status`, `priority`, `category`, `created_at`, `updated_at`, with an optional leading `-`.",
         "summary": "Query support tickets",
         "parameters": [
           {
@@ -18357,7 +18671,7 @@
     "/api/v1/feature-requests/query/": {
       "post": {
         "operationId": "v1_feature_requests_query_create",
-        "description": "Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `anonymous` (boolean), `app` (uuid), `assigned_to__email` (string), `category` (string), `created_at` (datetime), `priority` (string), `request_status` (string), `title` (string), `updated_at` (datetime), `user__email` (string). Optional `ordering` is one of `app`, `title`, `request_status`, `priority`, `category`, `anonymous`, `user__email`, `assigned_to__email`, `created_at`, `updated_at`, with an optional leading `-`.",
+        "description": "Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `anonymous` (boolean), `app` (uuid), `category` (string), `created_at` (datetime), `priority` (string), `request_status` (string), `title` (string), `updated_at` (datetime). Optional `ordering` is one of `app`, `title`, `request_status`, `priority`, `category`, `anonymous`, `created_at`, `updated_at`, with an optional leading `-`.",
         "summary": "Query feature requests",
         "parameters": [
           {
@@ -26032,6 +26346,7 @@
     "/api/v1/beta-analytics/testers/": {
       "get": {
         "operationId": "v1_beta_analytics_testers_list",
+        "description": "At most 500 testers per page.",
         "summary": "Beta tester analytics",
         "parameters": [
           {
@@ -26055,6 +26370,13 @@
               "type": "string"
             },
             "required": true
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "schema": {
+              "type": "integer"
+            }
           },
           {
             "in": "query",
@@ -29223,7 +29545,7 @@
     "/api/v1/discover/blog-posts/query/": {
       "post": {
         "operationId": "v1_discover_blog_posts_query_create",
-        "description": "Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `author__email` (string), `blog_status` (string), `created_at` (datetime), `tagline` (string), `title` (string), `updated_at` (datetime). Optional `ordering` is one of `title`, `tagline`, `blog_status`, `author__email`, `created_at`, `updated_at`, with an optional leading `-`.",
+        "description": "Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `blog_status` (string), `created_at` (datetime), `tagline` (string), `title` (string), `updated_at` (datetime). Optional `ordering` is one of `title`, `tagline`, `blog_status`, `created_at`, `updated_at`, with an optional leading `-`.",
         "summary": "Query blog posts (organization)",
         "parameters": [
           {
@@ -29632,7 +29954,7 @@
     "/api/v1/discover/testimonials/query/": {
       "post": {
         "operationId": "v1_discover_testimonials_query_create",
-        "description": "Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `created_at` (datetime), `is_anonymous` (boolean), `is_approved` (boolean), `rating` (int), `title` (string), `updated_at` (datetime), `user__email` (string). Optional `ordering` is one of `title`, `rating`, `is_approved`, `is_anonymous`, `user__email`, `created_at`, `updated_at`, with an optional leading `-`.",
+        "description": "Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `created_at` (datetime), `is_anonymous` (boolean), `is_approved` (boolean), `rating` (int), `title` (string), `updated_at` (datetime). Optional `ordering` is one of `title`, `rating`, `is_approved`, `is_anonymous`, `created_at`, `updated_at`, with an optional leading `-`.",
         "summary": "Query testimonials (organization)",
         "parameters": [
           {
@@ -29945,7 +30267,7 @@
     "/api/v1/my/discover/testimonials/query/": {
       "post": {
         "operationId": "v1_my_discover_testimonials_query_create",
-        "description": "Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `created_at` (datetime), `is_anonymous` (boolean), `is_approved` (boolean), `rating` (int), `title` (string), `updated_at` (datetime), `user__email` (string). Optional `ordering` is one of `title`, `rating`, `is_approved`, `is_anonymous`, `user__email`, `created_at`, `updated_at`, with an optional leading `-`.",
+        "description": "Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `created_at` (datetime), `is_anonymous` (boolean), `is_approved` (boolean), `rating` (int), `title` (string), `updated_at` (datetime). Optional `ordering` is one of `title`, `rating`, `is_approved`, `is_anonymous`, `created_at`, `updated_at`, with an optional leading `-`.",
         "summary": "Query testimonials (authenticated user)",
         "parameters": [
           {
@@ -30713,7 +31035,7 @@
     "/api/v1/discover/newsletter-subscribers/query/": {
       "post": {
         "operationId": "v1_discover_newsletter_subscribers_query_create",
-        "description": "Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `email` (string), `subscribed` (boolean), `user__email` (string). Optional `ordering` is one of `email`, `subscribed`, `user__email`, with an optional leading `-`.",
+        "description": "Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `email` (string), `subscribed` (boolean). Optional `ordering` is one of `email`, `subscribed`, with an optional leading `-`.",
         "summary": "Query newsletter subscribers (organization)",
         "parameters": [
           {
@@ -32329,7 +32651,7 @@
     "/api/v1/integrations/github/app/installations/": {
       "post": {
         "operationId": "v1_integrations_github_app_installations_create",
-        "description": "Called after GitHub redirects back from the installation. The signed `state` must have been issued to this user, and the GitHub authorization `code` proves the user can access the installation. Returns the connection id and the repositories it can see; link one with the repositories endpoint.",
+        "description": "Called after GitHub redirects back from the installation. The signed `state` must have been issued to this user, and the GitHub authorization `code` proves the user owns the GitHub account (for an organization, is one of its owners). Returns the connection id and the repositories it can see; link one with the repositories endpoint.",
         "summary": "Connect a GitHub App installation",
         "tags": [
           "GitHub"
@@ -33331,8 +33653,8 @@
     "/api/v1/admin/user/invite/developer/": {
       "patch": {
         "operationId": "v1_admin_user_invite_developer_partial_update",
-        "description": "Invite User to Developer Group, as well as send them a link to the Discord channel",
-        "summary": "Invite User To Developer Group",
+        "description": "Email the user an invitation to become a developer of one application. They get the role when they accept.",
+        "summary": "Invite a user as a developer of an application",
         "tags": [
           "Automaton"
         ],
@@ -33340,17 +33662,17 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/PatchedUserSerializerAdminRequest"
+                "$ref": "#/components/schemas/PatchedAppInviteRequest"
               }
             },
             "application/x-www-form-urlencoded": {
               "schema": {
-                "$ref": "#/components/schemas/PatchedUserSerializerAdminRequest"
+                "$ref": "#/components/schemas/PatchedAppInviteRequest"
               }
             },
             "multipart/form-data": {
               "schema": {
-                "$ref": "#/components/schemas/PatchedUserSerializerAdminRequest"
+                "$ref": "#/components/schemas/PatchedAppInviteRequest"
               }
             }
           }
@@ -33372,8 +33694,8 @@
     "/api/v1/admin/user/invite/beta_tester/": {
       "patch": {
         "operationId": "v1_admin_user_invite_beta_tester_partial_update",
-        "description": "Invite User to Beta Tester list, as well as send them a link to the Discord channel",
-        "summary": "Invite User To Beta Testers",
+        "description": "Email the user an invitation to become a beta tester of one application. They get the role when they accept.",
+        "summary": "Invite a user to test an application",
         "tags": [
           "Automaton"
         ],
@@ -33381,17 +33703,17 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/PatchedUserSerializerAdminRequest"
+                "$ref": "#/components/schemas/PatchedAppInviteRequest"
               }
             },
             "application/x-www-form-urlencoded": {
               "schema": {
-                "$ref": "#/components/schemas/PatchedUserSerializerAdminRequest"
+                "$ref": "#/components/schemas/PatchedAppInviteRequest"
               }
             },
             "multipart/form-data": {
               "schema": {
-                "$ref": "#/components/schemas/PatchedUserSerializerAdminRequest"
+                "$ref": "#/components/schemas/PatchedAppInviteRequest"
               }
             }
           }
@@ -35585,7 +35907,7 @@
     "/api/auth/remembered-devices/{device_id}": {
       "delete": {
         "operationId": "auth_remembered_devices_destroy",
-        "description": "The device stays signed in but needs two-factor at its next sign-in.",
+        "description": "The device stays signed in but needs two-factor at its next sign-in. One that `signs_in` with a key is signed out as well, unless it is the device making this request.",
         "summary": "Forget a remembered device",
         "parameters": [
           {
@@ -35970,6 +36292,404 @@
         }
       }
     },
+    "/api/auth/device/offer": {
+      "post": {
+        "operationId": "auth_device_offer_create",
+        "description": "Called by a signed-in session. Show `code` as a QR code together with your server's address, then check `auth/device/offer/{id}`. Takes back the session's previous offer.",
+        "summary": "Offer to sign in a new device",
+        "tags": [
+          "Device approval"
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceOfferResponse"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description": ""
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/auth/device/offer/accept": {
+      "post": {
+        "operationId": "auth_device_offer_accept_create",
+        "description": "Trades the scanned code for a secret, once. Then check `auth/device/status` with it.",
+        "summary": "Accept an offer on the new device",
+        "tags": [
+          "Device approval"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeviceOfferAcceptRequestRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/DeviceOfferAcceptRequestRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/DeviceOfferAcceptRequestRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {}
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceOfferAcceptResponse"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": ""
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": ""
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/auth/device/offer/{request_id}": {
+      "get": {
+        "operationId": "auth_device_offer_retrieve",
+        "description": "When `claimed`, show `device_name` and ask whether to allow it.",
+        "summary": "Check an offer",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "request_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "Device approval"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceOfferDetailsResponse"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description": ""
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "delete": {
+        "operationId": "auth_device_offer_destroy",
+        "summary": "Refuse the device, or take the offer back",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "request_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "Device approval"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description": ""
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/auth/device/offer/{request_id}/allow": {
+      "post": {
+        "operationId": "auth_device_offer_allow_create",
+        "summary": "Allow the device that used the offer",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "request_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "Device approval"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description": ""
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/auth/device-key": {
+      "post": {
+        "operationId": "auth_device_key_create",
+        "description": "Gives the current session's device a key that signs it in without the password or second factor. Needs a sign-in from the last 10 minutes, or a fresh check (`POST auth/confirm`).",
+        "summary": "Save this device",
+        "tags": [
+          "Saved devices"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeviceKeySaveRequestRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/DeviceKeySaveRequestRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/DeviceKeySaveRequestRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceKeyResponse"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/auth/device-key/sign-in": {
+      "post": {
+        "operationId": "auth_device_key_sign_in_create",
+        "description": "Returns tokens and the next key. The key that was sent stops working, apart from a minute for a retry when the answer did not arrive. Using an older key cancels the device and signs it out.",
+        "summary": "Sign in with a saved device's key",
+        "tags": [
+          "Saved devices"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeviceKeySignInRequestRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/DeviceKeySignInRequestRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/DeviceKeySignInRequestRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {}
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceKeySignInResponse"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description": ""
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
     "/api/auth/api-keys": {
       "get": {
         "operationId": "auth_api_keys_retrieve",
@@ -36122,6 +36842,66 @@
             "maxLength": 500
           }
         }
+      },
+      "Account": {
+        "type": "object",
+        "description": "The signed-in person's own account.",
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "email_verified": {
+            "type": "boolean",
+            "readOnly": true
+          },
+          "first_name": {
+            "type": "string",
+            "maxLength": 150
+          },
+          "last_name": {
+            "type": "string",
+            "maxLength": 150
+          },
+          "is_staff": {
+            "type": "boolean",
+            "readOnly": true,
+            "title": "Staff status",
+            "description": "Designates whether the user can log into this admin site."
+          },
+          "is_active": {
+            "type": "boolean",
+            "readOnly": true,
+            "title": "Active",
+            "description": "Designates whether this user should be treated as active. Unselect this instead of deleting accounts."
+          },
+          "date_joined": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "groups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Group"
+            },
+            "readOnly": true
+          },
+          "pending_email": {
+            "type": "string",
+            "format": "email",
+            "readOnly": true,
+            "description": "The address they asked to change to, until they confirm it."
+          }
+        },
+        "required": [
+          "date_joined",
+          "email",
+          "email_verified",
+          "groups",
+          "is_active",
+          "is_staff"
+        ]
       },
       "AccountTypeEnum": {
         "enum": [
@@ -37850,7 +38630,8 @@
           "token": {
             "type": "string",
             "nullable": true,
-            "readOnly": true
+            "readOnly": true,
+            "description": "Always null. The token is only in the invitation email. Published SDKs need the field."
           },
           "status": {
             "allOf": [
@@ -38925,7 +39706,8 @@
             "maxLength": 255
           },
           "content": {
-            "type": "string"
+            "type": "string",
+            "maxLength": 100000
           },
           "content_format": {
             "$ref": "#/components/schemas/RichTextFormatEnum"
@@ -39046,7 +39828,8 @@
           },
           "content": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "maxLength": 100000
           },
           "content_format": {
             "$ref": "#/components/schemas/RichTextFormatEnum"
@@ -40101,6 +40884,177 @@
         "type": "string",
         "description": "* `pending` - pending\n* `claimed` - claimed\n* `approved` - approved\n* `denied` - denied\n* `expired` - expired"
       },
+      "DeviceKeyResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "For `auth/remembered-devices/{id}`."
+          },
+          "device_key": {
+            "type": "string",
+            "description": "Keep behind the device's own lock. Not shown again."
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "device_key",
+          "expires_at",
+          "id"
+        ]
+      },
+      "DeviceKeySaveRequestRequest": {
+        "type": "object",
+        "properties": {
+          "device_name": {
+            "type": "string",
+            "description": "Name shown in the session list. Defaults to browser and platform."
+          }
+        }
+      },
+      "DeviceKeySignInRequestRequest": {
+        "type": "object",
+        "properties": {
+          "device_key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "device_key"
+        ]
+      },
+      "DeviceKeySignInResponse": {
+        "type": "object",
+        "properties": {
+          "access_token": {
+            "type": "string"
+          },
+          "refresh_token": {
+            "type": "string"
+          },
+          "requires_2fa": {
+            "type": "boolean"
+          },
+          "device_key": {
+            "type": "string",
+            "description": "Replaces the key that was sent. Save it before anything else."
+          },
+          "username": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "access_token",
+          "device_key",
+          "refresh_token",
+          "requires_2fa",
+          "username"
+        ]
+      },
+      "DeviceOfferAcceptRequestRequest": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "device_name": {
+            "type": "string",
+            "description": "Name shown in the session list. Defaults to browser and platform."
+          }
+        },
+        "required": [
+          "code"
+        ]
+      },
+      "DeviceOfferAcceptResponse": {
+        "type": "object",
+        "properties": {
+          "device_secret": {
+            "type": "string",
+            "description": "Keep on the new device, and send it to `auth/device/status`."
+          },
+          "expires_in": {
+            "type": "integer",
+            "description": "Seconds."
+          },
+          "interval": {
+            "type": "integer",
+            "description": "Seconds to wait between status checks."
+          }
+        },
+        "required": [
+          "device_secret",
+          "expires_in",
+          "interval"
+        ]
+      },
+      "DeviceOfferDetailsResponse": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/DeviceOfferDetailsResponseStatusEnum"
+          },
+          "device_name": {
+            "type": "string",
+            "description": "Empty until a device used the code."
+          },
+          "ip_address": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "device_name",
+          "ip_address",
+          "status"
+        ]
+      },
+      "DeviceOfferDetailsResponseStatusEnum": {
+        "enum": [
+          "offered",
+          "claimed",
+          "approved",
+          "collected",
+          "denied",
+          "expired"
+        ],
+        "type": "string",
+        "description": "* `offered` - offered\n* `claimed` - claimed\n* `approved` - approved\n* `collected` - collected\n* `denied` - denied\n* `expired` - expired"
+      },
+      "DeviceOfferResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string",
+            "description": "Works once. Show it as a QR code, with your server's address."
+          },
+          "expires_in": {
+            "type": "integer",
+            "description": "Seconds."
+          },
+          "interval": {
+            "type": "integer",
+            "description": "Seconds to wait between checks."
+          }
+        },
+        "required": [
+          "code",
+          "expires_in",
+          "id",
+          "interval"
+        ]
+      },
       "DisableTwoFAResponse": {
         "type": "object",
         "properties": {
@@ -40120,6 +41074,48 @@
         ],
         "type": "string",
         "description": "* `docker` - docker\n* `electron` - electron\n* `play` - play"
+      },
+      "EmailChangeAccepted": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "message"
+        ]
+      },
+      "EmailChangeRequest": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "minLength": 1,
+            "maxLength": 150
+          }
+        },
+        "required": [
+          "email"
+        ]
+      },
+      "EmailConfirmed": {
+        "type": "object",
+        "properties": {
+          "email_verified": {
+            "type": "boolean"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "description": "The account's address now. The link may have been for a new one."
+          }
+        },
+        "required": [
+          "email",
+          "email_verified"
+        ]
       },
       "EmailVerificationConfirmRequest": {
         "type": "object",
@@ -40515,7 +41511,8 @@
             "maxLength": 500
           },
           "answer": {
-            "type": "string"
+            "type": "string",
+            "maxLength": 100000
           },
           "answer_format": {
             "$ref": "#/components/schemas/RichTextFormatEnum"
@@ -40569,7 +41566,8 @@
           },
           "answer": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "maxLength": 100000
           },
           "answer_format": {
             "$ref": "#/components/schemas/RichTextFormatEnum"
@@ -42696,6 +43694,53 @@
           "key"
         ]
       },
+      "MyInvitation": {
+        "type": "object",
+        "description": "An invitation as the invited person sees it. ``name`` is the organization or the app.",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/MyInvitationKindEnum"
+          },
+          "name": {
+            "type": "string"
+          },
+          "organization_name": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "created_at",
+          "expires_at",
+          "id",
+          "kind",
+          "name",
+          "organization_name",
+          "role"
+        ]
+      },
+      "MyInvitationKindEnum": {
+        "enum": [
+          "organization",
+          "app"
+        ],
+        "type": "string",
+        "description": "* `organization` - organization\n* `app` - app"
+      },
       "Newsletter": {
         "type": "object",
         "description": "Stores markdown source or sanitized HTML, and exposes rendered HTML.",
@@ -42718,7 +43763,8 @@
             "maxLength": 200
           },
           "content": {
-            "type": "string"
+            "type": "string",
+            "maxLength": 100000
           },
           "content_format": {
             "$ref": "#/components/schemas/RichTextFormatEnum"
@@ -42821,7 +43867,8 @@
           },
           "content": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "maxLength": 100000
           },
           "content_format": {
             "$ref": "#/components/schemas/RichTextFormatEnum"
@@ -42854,6 +43901,7 @@
           },
           "user": {
             "type": "integer",
+            "readOnly": true,
             "nullable": true
           },
           "email": {
@@ -42862,13 +43910,21 @@
             "maxLength": 254
           },
           "subscribed": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Only the person can subscribe, with the link in the confirmation email. Send `false` to unsubscribe them."
+          },
+          "confirmed_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true,
+            "nullable": true
           }
         },
         "required": [
           "app",
           "email",
-          "id"
+          "id",
+          "user"
         ]
       },
       "NewsletterSubscriberRequest": {
@@ -42878,10 +43934,6 @@
             "type": "string",
             "format": "uuid"
           },
-          "user": {
-            "type": "integer",
-            "nullable": true
-          },
           "email": {
             "type": "string",
             "format": "email",
@@ -42889,7 +43941,8 @@
             "maxLength": 254
           },
           "subscribed": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Only the person can subscribe, with the link in the confirmation email. Send `false` to unsubscribe them."
           }
         },
         "required": [
@@ -43893,6 +44946,81 @@
         ],
         "type": "string",
         "description": "* `owner` - owner\n* `admin` - admin\n* `developer` - developer\n* `viewer` - viewer"
+      },
+      "OrganizationInvitation": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "readOnly": true
+          },
+          "organization": {
+            "type": "string",
+            "format": "uuid",
+            "readOnly": true
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "readOnly": true
+          },
+          "role": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OrganizationMemberRoleEnum"
+              }
+            ],
+            "readOnly": true
+          },
+          "status": {
+            "type": "string",
+            "readOnly": true
+          },
+          "invited_by": {
+            "type": "string",
+            "nullable": true,
+            "readOnly": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          }
+        },
+        "required": [
+          "created_at",
+          "email",
+          "expires_at",
+          "id",
+          "invited_by",
+          "organization",
+          "role",
+          "status"
+        ]
+      },
+      "OrganizationInvitationCreateRequest": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "minLength": 1,
+            "maxLength": 254
+          },
+          "role": {
+            "$ref": "#/components/schemas/OrganizationMemberRoleEnum"
+          }
+        },
+        "required": [
+          "email",
+          "role"
+        ]
       },
       "OrganizationMember": {
         "type": "object",
@@ -45155,6 +46283,37 @@
           }
         }
       },
+      "PaginatedOrganizationInvitationList": {
+        "type": "object",
+        "required": [
+          "count",
+          "results"
+        ],
+        "properties": {
+          "count": {
+            "type": "integer",
+            "example": 123
+          },
+          "next": {
+            "type": "string",
+            "nullable": true,
+            "format": "uri",
+            "example": "http://api.example.org/accounts/?page=4"
+          },
+          "previous": {
+            "type": "string",
+            "nullable": true,
+            "format": "uri",
+            "example": "http://api.example.org/accounts/?page=2"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrganizationInvitation"
+            }
+          }
+        }
+      },
       "PaginatedOrganizationList": {
         "type": "object",
         "required": [
@@ -46090,6 +47249,45 @@
           "uid"
         ]
       },
+      "PatchedAccountRequest": {
+        "type": "object",
+        "description": "The signed-in person's own account.",
+        "properties": {
+          "password": {
+            "type": "string",
+            "writeOnly": true,
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "minLength": 1
+          },
+          "first_name": {
+            "type": "string",
+            "maxLength": 150
+          },
+          "last_name": {
+            "type": "string",
+            "maxLength": 150
+          }
+        }
+      },
+      "PatchedAppInviteRequest": {
+        "type": "object",
+        "description": "Whom to invite to which application.",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "The user."
+          },
+          "app": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
       "PatchedAppMemberUpdateRequest": {
         "type": "object",
         "properties": {
@@ -46507,7 +47705,8 @@
           },
           "content": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "maxLength": 100000
           },
           "content_format": {
             "$ref": "#/components/schemas/RichTextFormatEnum"
@@ -46547,7 +47746,8 @@
             "$ref": "#/components/schemas/TrackEnum"
           },
           "release_notes": {
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           }
         }
       },
@@ -46637,7 +47837,8 @@
           },
           "answer": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "maxLength": 100000
           },
           "answer_format": {
             "$ref": "#/components/schemas/RichTextFormatEnum"
@@ -46990,7 +48191,8 @@
           },
           "content": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "maxLength": 100000
           },
           "content_format": {
             "$ref": "#/components/schemas/RichTextFormatEnum"
@@ -47010,10 +48212,6 @@
             "type": "string",
             "format": "uuid"
           },
-          "user": {
-            "type": "integer",
-            "nullable": true
-          },
           "email": {
             "type": "string",
             "format": "email",
@@ -47021,7 +48219,8 @@
             "maxLength": 254
           },
           "subscribed": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Only the person can subscribe, with the link in the confirmation email. Send `false` to unsubscribe them."
           }
         }
       },
@@ -47195,6 +48394,11 @@
           "user": {
             "type": "integer",
             "nullable": true
+          },
+          "payer_email": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 254
           },
           "stripe_payment_id": {
             "type": "string",
@@ -47422,30 +48626,6 @@
           }
         }
       },
-      "PatchedUserRequest": {
-        "type": "object",
-        "properties": {
-          "password": {
-            "type": "string",
-            "writeOnly": true,
-            "minLength": 1,
-            "maxLength": 128
-          },
-          "email": {
-            "type": "string",
-            "format": "email",
-            "minLength": 1
-          },
-          "first_name": {
-            "type": "string",
-            "maxLength": 150
-          },
-          "last_name": {
-            "type": "string",
-            "maxLength": 150
-          }
-        }
-      },
       "PatchedUserSerializerAdminRequest": {
         "type": "object",
         "properties": {
@@ -47496,6 +48676,11 @@
           "user": {
             "type": "integer",
             "nullable": true
+          },
+          "payer_email": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 254
           },
           "stripe_payment_id": {
             "type": "string",
@@ -47912,6 +49097,11 @@
           "user": {
             "type": "integer",
             "nullable": true
+          },
+          "payer_email": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 254
           },
           "stripe_payment_id": {
             "type": "string",
@@ -50001,6 +51191,10 @@
             "type": "string",
             "maxLength": 100
           },
+          "signs_in": {
+            "type": "boolean",
+            "description": "True: signs in with its own key. False: only skips two-factor at password sign-in."
+          },
           "ip_address": {
             "type": "string",
             "nullable": true
@@ -50325,6 +51519,25 @@
           "release_notes",
           "released_at",
           "version"
+        ]
+      },
+      "RuntimeReleaseNotesRequestRequest": {
+        "type": "object",
+        "properties": {
+          "build_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 36
+          },
+          "license_key": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Needed for the notes of beta and dev builds. Without a working one they come back empty.",
+            "maxLength": 64
+          }
+        },
+        "required": [
+          "build_id"
         ]
       },
       "RuntimeReleaseNotesResponse": {

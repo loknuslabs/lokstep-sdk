@@ -77,7 +77,7 @@ def sync_detailed(
     """List public apps
 
      Public catalog of apps an organization has chosen to list. An app is included only when it is
-    public, active, and its organization is active.
+    public, active, and its organization is active. `description` holds the first 500 characters.
 
     Args:
         category (V1PublicAppsListCategory | Unset):
@@ -115,7 +115,7 @@ def sync(
     """List public apps
 
      Public catalog of apps an organization has chosen to list. An app is included only when it is
-    public, active, and its organization is active.
+    public, active, and its organization is active. `description` holds the first 500 characters.
 
     Args:
         category (V1PublicAppsListCategory | Unset):
@@ -148,7 +148,7 @@ async def asyncio_detailed(
     """List public apps
 
      Public catalog of apps an organization has chosen to list. An app is included only when it is
-    public, active, and its organization is active.
+    public, active, and its organization is active. `description` holds the first 500 characters.
 
     Args:
         category (V1PublicAppsListCategory | Unset):
@@ -184,7 +184,7 @@ async def asyncio(
     """List public apps
 
      Public catalog of apps an organization has chosen to list. An app is included only when it is
-    public, active, and its organization is active.
+    public, active, and its organization is active. `description` holds the first 500 characters.
 
     Args:
         category (V1PublicAppsListCategory | Unset):

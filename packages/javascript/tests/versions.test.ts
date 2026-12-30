@@ -159,3 +159,38 @@ describe("isRuntimeUrl", () => {
     expect(isRuntimeUrl(url)).toBe(expected);
   });
 });
+
+describe("versions.releaseNotes", () => {
+  const release = (version: string, notes = `Notes ${version}`) => ({
+    version,
+    release_notes: notes,
+    release_link: `https://example.com/${version}`,
+    released_at: "2026-12-22T10:00:00Z",
+  });
+
+  it("returns camelCased releases and sends the license key only when there is one", async () => {
+    const { lokstep, calls } = client(() => json({ current: release("1.0.0"), newer: [release("1.1.0")] }));
+    const result = await lokstep.versions.releaseNotes(BUILD_ID, { licenseKey: "key-1" });
+    expect(result.newer.map((item) => item.version)).toEqual(["1.1.0"]);
+    expect(result.current).toEqual({
+      version: "1.0.0",
+      releaseNotes: "Notes 1.0.0",
+      releaseLink: "https://example.com/1.0.0",
+      releasedAt: "2026-12-22T10:00:00Z",
+    });
+    await lokstep.versions.releaseNotes(BUILD_ID);
+    expect(calls[0]?.url).toBe("https://api.example.com/api/v1/runtime/release-notes/");
+    expect(await Promise.all(calls.map((call) => call.json()))).toEqual([
+      { build_id: BUILD_ID, license_key: "key-1" },
+      { build_id: BUILD_ID },
+    ]);
+  });
+
+  it("never sends credentials, and gives up in time", async () => {
+    const { lokstep, calls } = client(() => json({ current: release("1.0.0"), newer: [] }), { apiKey: "lk_a.b" });
+    await lokstep.versions.releaseNotes(BUILD_ID);
+    expect(calls[0]?.headers.get("authorization")).toBeNull();
+    const slow = client(hang).lokstep;
+    await expect(slow.versions.releaseNotes(BUILD_ID, { timeoutMs: 20 })).rejects.toMatchObject({ code: "timeout" });
+  });
+});

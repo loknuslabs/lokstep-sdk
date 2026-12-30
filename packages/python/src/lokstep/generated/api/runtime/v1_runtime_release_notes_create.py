@@ -5,16 +5,16 @@ import httpx2
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
+from ...models.runtime_release_notes_request_request import RuntimeReleaseNotesRequestRequest
 from ...models.runtime_release_notes_response import RuntimeReleaseNotesResponse
-from ...models.runtime_version_check_request_request import RuntimeVersionCheckRequestRequest
 from ...types import UNSET, Response, Unset
 
 
 def _get_kwargs(
     *,
-    body: RuntimeVersionCheckRequestRequest
-    | RuntimeVersionCheckRequestRequest
-    | RuntimeVersionCheckRequestRequest
+    body: RuntimeReleaseNotesRequestRequest
+    | RuntimeReleaseNotesRequestRequest
+    | RuntimeReleaseNotesRequestRequest
     | Unset = UNSET,
 ) -> dict[str, Any]:
     headers: dict[str, Any] = {}
@@ -24,7 +24,7 @@ def _get_kwargs(
         "url": "/api/v1/runtime/release-notes/",
     }
 
-    if isinstance(body, RuntimeVersionCheckRequestRequest):
+    if isinstance(body, RuntimeReleaseNotesRequestRequest):
         _kwargs["json"] = body.to_dict()
 
         headers["Content-Type"] = "application/json"
@@ -65,22 +65,23 @@ def _build_response(
 def sync_detailed(
     *,
     client: AuthenticatedClient,
-    body: RuntimeVersionCheckRequestRequest
-    | RuntimeVersionCheckRequestRequest
-    | RuntimeVersionCheckRequestRequest
+    body: RuntimeReleaseNotesRequestRequest
+    | RuntimeReleaseNotesRequestRequest
+    | RuntimeReleaseNotesRequestRequest
     | Unset = UNSET,
 ) -> Response[Any | RuntimeReleaseNotesResponse]:
     """Release notes of a build and of newer ones
 
      Called anonymously by apps to show "What's new". Browsers may call it from any origin, without
     credentials. `newer` holds up to 10 builds, newest first, by the same rules as the update check. An
-    unknown, unregistered, unsigned or revoked `build_id` answers 404 `BUILD_IDENTITY_INVALID`. Notes
-    are plain text or Markdown written by the publisher: escape them before showing them.
+    unknown, unregistered, unsigned or revoked `build_id` answers 404 `BUILD_IDENTITY_INVALID`. Notes of
+    beta and dev builds are empty unless `license_key` is a working key of the app that opens the track.
+    Notes are plain text or Markdown written by the publisher: escape them before showing them.
 
     Args:
-        body (RuntimeVersionCheckRequestRequest):
-        body (RuntimeVersionCheckRequestRequest):
-        body (RuntimeVersionCheckRequestRequest):
+        body (RuntimeReleaseNotesRequestRequest):
+        body (RuntimeReleaseNotesRequestRequest):
+        body (RuntimeReleaseNotesRequestRequest):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -104,22 +105,23 @@ def sync_detailed(
 def sync(
     *,
     client: AuthenticatedClient,
-    body: RuntimeVersionCheckRequestRequest
-    | RuntimeVersionCheckRequestRequest
-    | RuntimeVersionCheckRequestRequest
+    body: RuntimeReleaseNotesRequestRequest
+    | RuntimeReleaseNotesRequestRequest
+    | RuntimeReleaseNotesRequestRequest
     | Unset = UNSET,
 ) -> Any | RuntimeReleaseNotesResponse | None:
     """Release notes of a build and of newer ones
 
      Called anonymously by apps to show "What's new". Browsers may call it from any origin, without
     credentials. `newer` holds up to 10 builds, newest first, by the same rules as the update check. An
-    unknown, unregistered, unsigned or revoked `build_id` answers 404 `BUILD_IDENTITY_INVALID`. Notes
-    are plain text or Markdown written by the publisher: escape them before showing them.
+    unknown, unregistered, unsigned or revoked `build_id` answers 404 `BUILD_IDENTITY_INVALID`. Notes of
+    beta and dev builds are empty unless `license_key` is a working key of the app that opens the track.
+    Notes are plain text or Markdown written by the publisher: escape them before showing them.
 
     Args:
-        body (RuntimeVersionCheckRequestRequest):
-        body (RuntimeVersionCheckRequestRequest):
-        body (RuntimeVersionCheckRequestRequest):
+        body (RuntimeReleaseNotesRequestRequest):
+        body (RuntimeReleaseNotesRequestRequest):
+        body (RuntimeReleaseNotesRequestRequest):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -138,22 +140,23 @@ def sync(
 async def asyncio_detailed(
     *,
     client: AuthenticatedClient,
-    body: RuntimeVersionCheckRequestRequest
-    | RuntimeVersionCheckRequestRequest
-    | RuntimeVersionCheckRequestRequest
+    body: RuntimeReleaseNotesRequestRequest
+    | RuntimeReleaseNotesRequestRequest
+    | RuntimeReleaseNotesRequestRequest
     | Unset = UNSET,
 ) -> Response[Any | RuntimeReleaseNotesResponse]:
     """Release notes of a build and of newer ones
 
      Called anonymously by apps to show "What's new". Browsers may call it from any origin, without
     credentials. `newer` holds up to 10 builds, newest first, by the same rules as the update check. An
-    unknown, unregistered, unsigned or revoked `build_id` answers 404 `BUILD_IDENTITY_INVALID`. Notes
-    are plain text or Markdown written by the publisher: escape them before showing them.
+    unknown, unregistered, unsigned or revoked `build_id` answers 404 `BUILD_IDENTITY_INVALID`. Notes of
+    beta and dev builds are empty unless `license_key` is a working key of the app that opens the track.
+    Notes are plain text or Markdown written by the publisher: escape them before showing them.
 
     Args:
-        body (RuntimeVersionCheckRequestRequest):
-        body (RuntimeVersionCheckRequestRequest):
-        body (RuntimeVersionCheckRequestRequest):
+        body (RuntimeReleaseNotesRequestRequest):
+        body (RuntimeReleaseNotesRequestRequest):
+        body (RuntimeReleaseNotesRequestRequest):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -175,22 +178,23 @@ async def asyncio_detailed(
 async def asyncio(
     *,
     client: AuthenticatedClient,
-    body: RuntimeVersionCheckRequestRequest
-    | RuntimeVersionCheckRequestRequest
-    | RuntimeVersionCheckRequestRequest
+    body: RuntimeReleaseNotesRequestRequest
+    | RuntimeReleaseNotesRequestRequest
+    | RuntimeReleaseNotesRequestRequest
     | Unset = UNSET,
 ) -> Any | RuntimeReleaseNotesResponse | None:
     """Release notes of a build and of newer ones
 
      Called anonymously by apps to show "What's new". Browsers may call it from any origin, without
     credentials. `newer` holds up to 10 builds, newest first, by the same rules as the update check. An
-    unknown, unregistered, unsigned or revoked `build_id` answers 404 `BUILD_IDENTITY_INVALID`. Notes
-    are plain text or Markdown written by the publisher: escape them before showing them.
+    unknown, unregistered, unsigned or revoked `build_id` answers 404 `BUILD_IDENTITY_INVALID`. Notes of
+    beta and dev builds are empty unless `license_key` is a working key of the app that opens the track.
+    Notes are plain text or Markdown written by the publisher: escape them before showing them.
 
     Args:
-        body (RuntimeVersionCheckRequestRequest):
-        body (RuntimeVersionCheckRequestRequest):
-        body (RuntimeVersionCheckRequestRequest):
+        body (RuntimeReleaseNotesRequestRequest):
+        body (RuntimeReleaseNotesRequestRequest):
+        body (RuntimeReleaseNotesRequestRequest):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.

@@ -20,6 +20,7 @@ class RememberedDevice:
         created_at (datetime.datetime):
         expires_at (datetime.datetime):
         device_name (str | Unset):
+        signs_in (bool | Unset): True: signs in with its own key. False: only skips two-factor at password sign-in.
         ip_address (None | str | Unset):
         user_agent (str | Unset):
         last_used_at (datetime.datetime | None | Unset):
@@ -29,6 +30,7 @@ class RememberedDevice:
     created_at: datetime.datetime
     expires_at: datetime.datetime
     device_name: str | Unset = UNSET
+    signs_in: bool | Unset = UNSET
     ip_address: None | str | Unset = UNSET
     user_agent: str | Unset = UNSET
     last_used_at: datetime.datetime | None | Unset = UNSET
@@ -42,6 +44,8 @@ class RememberedDevice:
         expires_at = self.expires_at.isoformat()
 
         device_name = self.device_name
+
+        signs_in = self.signs_in
 
         ip_address: None | str | Unset
         if isinstance(self.ip_address, Unset):
@@ -70,6 +74,8 @@ class RememberedDevice:
         )
         if device_name is not UNSET:
             field_dict["device_name"] = device_name
+        if signs_in is not UNSET:
+            field_dict["signs_in"] = signs_in
         if ip_address is not UNSET:
             field_dict["ip_address"] = ip_address
         if user_agent is not UNSET:
@@ -89,6 +95,8 @@ class RememberedDevice:
         expires_at = datetime.datetime.fromisoformat(d.pop("expires_at"))
 
         device_name = d.pop("device_name", UNSET)
+
+        signs_in = d.pop("signs_in", UNSET)
 
         def _parse_ip_address(data: object) -> None | str | Unset:
             if data is None:
@@ -123,6 +131,7 @@ class RememberedDevice:
             created_at=created_at,
             expires_at=expires_at,
             device_name=device_name,
+            signs_in=signs_in,
             ip_address=ip_address,
             user_agent=user_agent,
             last_used_at=last_used_at,

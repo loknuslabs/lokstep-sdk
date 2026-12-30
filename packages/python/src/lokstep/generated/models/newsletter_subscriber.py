@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import datetime
 from collections.abc import Mapping
 from typing import Any, TypeVar, cast
 from uuid import UUID
@@ -18,16 +19,19 @@ class NewsletterSubscriber:
     Attributes:
         id (UUID):
         app (UUID):
+        user (int | None):
         email (str):
-        user (int | None | Unset):
-        subscribed (bool | Unset):
+        subscribed (bool | Unset): Only the person can subscribe, with the link in the confirmation email. Send `false`
+            to unsubscribe them.
+        confirmed_at (datetime.datetime | None | Unset):
     """
 
     id: UUID
     app: UUID
+    user: int | None
     email: str
-    user: int | None | Unset = UNSET
     subscribed: bool | Unset = UNSET
+    confirmed_at: datetime.datetime | None | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -35,15 +39,20 @@ class NewsletterSubscriber:
 
         app = str(self.app)
 
+        user: int | None
+        user = self.user
+
         email = self.email
 
-        user: int | None | Unset
-        if isinstance(self.user, Unset):
-            user = UNSET
-        else:
-            user = self.user
-
         subscribed = self.subscribed
+
+        confirmed_at: None | str | Unset
+        if isinstance(self.confirmed_at, Unset):
+            confirmed_at = UNSET
+        elif isinstance(self.confirmed_at, datetime.datetime):
+            confirmed_at = self.confirmed_at.isoformat()
+        else:
+            confirmed_at = self.confirmed_at
 
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
@@ -51,13 +60,14 @@ class NewsletterSubscriber:
             {
                 "id": id,
                 "app": app,
+                "user": user,
                 "email": email,
             }
         )
-        if user is not UNSET:
-            field_dict["user"] = user
         if subscribed is not UNSET:
             field_dict["subscribed"] = subscribed
+        if confirmed_at is not UNSET:
+            field_dict["confirmed_at"] = confirmed_at
 
         return field_dict
 
@@ -68,25 +78,41 @@ class NewsletterSubscriber:
 
         app = UUID(d.pop("app"))
 
+        def _parse_user(data: object) -> int | None:
+            if data is None:
+                return data
+            return cast(int | None, data)
+
+        user = _parse_user(d.pop("user"))
+
         email = d.pop("email")
 
-        def _parse_user(data: object) -> int | None | Unset:
+        subscribed = d.pop("subscribed", UNSET)
+
+        def _parse_confirmed_at(data: object) -> datetime.datetime | None | Unset:
             if data is None:
                 return data
             if isinstance(data, Unset):
                 return data
-            return cast(int | None | Unset, data)
+            try:
+                if not isinstance(data, str):
+                    raise TypeError()
+                confirmed_at_type_0 = datetime.datetime.fromisoformat(data)
 
-        user = _parse_user(d.pop("user", UNSET))
+                return confirmed_at_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(datetime.datetime | None | Unset, data)
 
-        subscribed = d.pop("subscribed", UNSET)
+        confirmed_at = _parse_confirmed_at(d.pop("confirmed_at", UNSET))
 
         newsletter_subscriber = cls(
             id=id,
             app=app,
-            email=email,
             user=user,
+            email=email,
             subscribed=subscribed,
+            confirmed_at=confirmed_at,
         )
 
         newsletter_subscriber.additional_properties = d

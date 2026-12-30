@@ -160,7 +160,7 @@ export interface paths {
         head?: never;
         /**
          * Modify user
-         * @description Modify user information
+         * @description Modify your own information. The address is changed with `POST /api/v1/user/email/change/`.
          */
         patch: operations["v1_user_modify_partial_update"];
         trace?: never;
@@ -216,7 +216,7 @@ export interface paths {
         put?: never;
         /**
          * Confirm password reset
-         * @description Confirm password reset with token and set new password. The token is time-limited (default 7 days) and single-use.
+         * @description Confirm password reset with token and set new password. The token is time-limited (default 7 days) and single-use. It also confirms the account's email address, because the link was sent there. Two-factor stays on, except on an account that never confirmed any address, unless it is a staff account.
          */
         post: operations["v1_user_password_reset_confirm_create"];
         delete?: never;
@@ -234,13 +234,13 @@ export interface paths {
         };
         /**
          * List or add application members
-         * @description List the members of an application, or grant a role by exact email. Adding never reveals whether the email has an account: an address with a verified account is granted the role, any other address receives a pending invitation that is claimed once the address is verified. Allowed for app admins, organization owners and admins, and staff. App admins cannot grant `admin`.
+         * @description List the members of an application, or invite someone by exact email. They get the role after they accept, signed in to an account that verified the address. The answer never says whether the email has an account. Allowed for app admins, organization owners and admins, and staff. App admins cannot grant `admin`.
          */
         get: operations["v1_apps_members_list"];
         put?: never;
         /**
          * List or add application members
-         * @description List the members of an application, or grant a role by exact email. Adding never reveals whether the email has an account: an address with a verified account is granted the role, any other address receives a pending invitation that is claimed once the address is verified. Allowed for app admins, organization owners and admins, and staff. App admins cannot grant `admin`.
+         * @description List the members of an application, or invite someone by exact email. They get the role after they accept, signed in to an account that verified the address. The answer never says whether the email has an account. Allowed for app admins, organization owners and admins, and staff. App admins cannot grant `admin`.
          */
         post: operations["v1_apps_members_create"];
         delete?: never;
@@ -280,7 +280,7 @@ export interface paths {
         put?: never;
         /**
          * Add several application members
-         * @description Grant one role to up to 50 emails. The response is the same whichever addresses have accounts. Allowed for app admins, organization owners and admins, and staff.
+         * @description Invite up to 50 emails to one role. The response is the same whichever addresses have accounts. Allowed for app admins, organization owners and admins, and staff.
          */
         post: operations["v1_apps_members_bulk_create"];
         delete?: never;
@@ -298,7 +298,7 @@ export interface paths {
         };
         /**
          * List pending application invitations
-         * @description Invitations for addresses that have not verified an account yet. Open and unexpired only.
+         * @description Invitations that nobody accepted yet. Open and unexpired only.
          */
         get: operations["v1_apps_members_invitations_list"];
         put?: never;
@@ -394,6 +394,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/user/email/change/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ask to change your email address
+         * @description Email a link to the new address. The current one stays, also for signing in, until the link is opened while signed in to this account (`POST /api/v1/user/email/verify/confirm/`). Confirm your identity first with `POST /api/auth/confirm`; each check covers one request. The answer is the same when another account already uses the address. The current address gets a notice. Sending the current address cancels a waiting change.
+         */
+        post: operations["v1_user_email_change_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/user/email/verify/request/": {
         parameters: {
             query?: never;
@@ -425,7 +445,7 @@ export interface paths {
         put?: never;
         /**
          * Confirm an email address
-         * @description Confirm the address from the link in the verification email. Pending application invitations for the address are applied once it is verified.
+         * @description Confirm the address from the link in the verification email, or in the email about a new address, which then replaces the current one. The person has to be signed in to the account the link was made for, because anyone can sign up with someone else's address. Pending application invitations and licenses for the address are handed over once it is verified. Someone who doesn't know the password can reset it instead, which confirms the address too.
          */
         post: operations["v1_user_email_verify_confirm_create"];
         delete?: never;
@@ -755,25 +775,25 @@ export interface paths {
         };
         /**
          * Retrieve, update, or delete an app (admin only)
-         * @description ADMIN ONLY: Retrieve, update, or delete an app within the selected organization.
+         * @description ADMIN ONLY: Retrieve, update, or delete an app within the selected organization. Another `organization` moves the app: its GitHub repositories are unlinked, and the answer is 409 with the `blockers` while beta programs, subscriptions or Stripe records belong to the old one.
          */
         get: operations["v1_admin_organizations_apps_retrieve"];
         /**
          * Retrieve, update, or delete an app (admin only)
-         * @description ADMIN ONLY: Retrieve, update, or delete an app within the selected organization.
+         * @description ADMIN ONLY: Retrieve, update, or delete an app within the selected organization. Another `organization` moves the app: its GitHub repositories are unlinked, and the answer is 409 with the `blockers` while beta programs, subscriptions or Stripe records belong to the old one.
          */
         put: operations["v1_admin_organizations_apps_update"];
         post?: never;
         /**
          * Retrieve, update, or delete an app (admin only)
-         * @description ADMIN ONLY: Retrieve, update, or delete an app within the selected organization.
+         * @description ADMIN ONLY: Retrieve, update, or delete an app within the selected organization. Another `organization` moves the app: its GitHub repositories are unlinked, and the answer is 409 with the `blockers` while beta programs, subscriptions or Stripe records belong to the old one.
          */
         delete: operations["v1_admin_organizations_apps_destroy"];
         options?: never;
         head?: never;
         /**
          * Retrieve, update, or delete an app (admin only)
-         * @description ADMIN ONLY: Retrieve, update, or delete an app within the selected organization.
+         * @description ADMIN ONLY: Retrieve, update, or delete an app within the selected organization. Another `organization` moves the app: its GitHub repositories are unlinked, and the answer is 409 with the `blockers` while beta programs, subscriptions or Stripe records belong to the old one.
          */
         patch: operations["v1_admin_organizations_apps_partial_update"];
         trace?: never;
@@ -1026,6 +1046,98 @@ export interface paths {
         patch: operations["v1_organizations_partial_update"];
         trace?: never;
     };
+    "/api/v1/organizations/{organization_id}/invitations/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List pending organization invitations */
+        get: operations["v1_organizations_invitations_list"];
+        put?: never;
+        /**
+         * Invite someone to the organization
+         * @description Invite someone by email address. They join after they accept, signed in to an account that confirmed this address. The answer never says whether the address has an account. Organization owners, admins and staff only; only the owner can invite another owner.
+         */
+        post: operations["v1_organizations_invitations_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizations/{organization_id}/invitations/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Cancel a pending organization invitation */
+        delete: operations["v1_organizations_invitations_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/my/invitations/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the invitations you can accept
+         * @description Open invitations to organizations and apps for your address. Empty until you confirmed the address.
+         */
+        get: operations["v1_my_invitations_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/my/invitations/{kind}/{id}/accept/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Accept an invitation */
+        post: operations["v1_my_invitations_accept_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/my/invitations/{kind}/{id}/decline/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Decline an invitation */
+        post: operations["v1_my_invitations_decline_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/public/apps/": {
         parameters: {
             query?: never;
@@ -1035,7 +1147,7 @@ export interface paths {
         };
         /**
          * List public apps
-         * @description Public catalog of apps an organization has chosen to list. An app is included only when it is public, active, and its organization is active.
+         * @description Public catalog of apps an organization has chosen to list. An app is included only when it is public, active, and its organization is active. `description` holds the first 500 characters.
          */
         get: operations["v1_public_apps_list"];
         put?: never;
@@ -1171,13 +1283,13 @@ export interface paths {
         };
         /**
          * List or create organization members (non-admin)
-         * @description NON-ADMIN: List organization members for organizations you belong to. Create a member where you have owner/admin access.
+         * @description NON-ADMIN: List organization members for organizations you belong to. Only platform staff can add a member directly; everyone else sends an invitation.
          */
         get: operations["v1_organization_members_list"];
         put?: never;
         /**
          * List or create organization members (non-admin)
-         * @description NON-ADMIN: List organization members for organizations you belong to. Create a member where you have owner/admin access.
+         * @description NON-ADMIN: List organization members for organizations you belong to. Only platform staff can add a member directly; everyone else sends an invitation.
          */
         post: operations["v1_organization_members_create"];
         delete?: never;
@@ -1820,7 +1932,7 @@ export interface paths {
         put?: never;
         /**
          * Release notes of a build and of newer ones
-         * @description Called anonymously by apps to show "What's new". Browsers may call it from any origin, without credentials. `newer` holds up to 10 builds, newest first, by the same rules as the update check. An unknown, unregistered, unsigned or revoked `build_id` answers 404 `BUILD_IDENTITY_INVALID`. Notes are plain text or Markdown written by the publisher: escape them before showing them.
+         * @description Called anonymously by apps to show "What's new". Browsers may call it from any origin, without credentials. `newer` holds up to 10 builds, newest first, by the same rules as the update check. An unknown, unregistered, unsigned or revoked `build_id` answers 404 `BUILD_IDENTITY_INVALID`. Notes of beta and dev builds are empty unless `license_key` is a working key of the app that opens the track. Notes are plain text or Markdown written by the publisher: escape them before showing them.
          */
         post: operations["v1_runtime_release_notes_create"];
         delete?: never;
@@ -1900,7 +2012,7 @@ export interface paths {
         put?: never;
         /**
          * [PUBLIC] Get Build Version Compatibility System
-         * @description Retrieve compatibility data filtered by client platform and application. Provide a license_key (scoped to its app) or an explicit app id.
+         * @description Retrieve compatibility data filtered by client platform and application. Provide a license_key (scoped to its app) or the id of a publicly listed app. A key that doesn't work, for whatever reason, answers 400.
          */
         post: operations["v1_public_build_version_compatibility_create"];
         delete?: never;
@@ -2712,7 +2824,7 @@ export interface paths {
         put?: never;
         /**
          * Reset a CI trust's pinned GitHub repository ids (admin only)
-         * @description Scope admin views to an organization and application from URL path kwargs.
+         * @description Reads the repository's ids from GitHub again, for example after a transfer to a new owner.
          */
         post: operations["v1_admin_organizations_apps_enforcement_ci_trust_reset_pin_create"];
         delete?: never;
@@ -2732,7 +2844,7 @@ export interface paths {
         put?: never;
         /**
          * Reset a CI trust's pinned GitHub repository ids
-         * @description CI credentials can sign builds, so reads need ``ci.manage`` too.
+         * @description Reads the repository's ids from GitHub again, for example after a transfer to a new owner.
          */
         post: operations["v1_apps_enforcement_ci_trust_reset_pin_create"];
         delete?: never;
@@ -3478,7 +3590,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Synchronize payment prices from Stripe (non-admin) */
+        /**
+         * Synchronize payment prices from Stripe (non-admin)
+         * @description With `stripe_price_id` that price is read at once. Without it all products are read in the background: the answer is 202 with the prices as they are now, so load them again a little later. One such sync runs per application.
+         */
         post: operations["v1_payment_prices_sync_create"];
         delete?: never;
         options?: never;
@@ -4318,7 +4433,7 @@ export interface paths {
         put?: never;
         /**
          * Synchronize payment prices from Stripe (admin only)
-         * @description Scope admin views to an organization and application from URL path kwargs.
+         * @description With `stripe_price_id` that price is read at once. Without it all products are read in the background: the answer is 202 with the prices as they are now, so load them again a little later. One such sync runs per application.
          */
         post: operations["v1_admin_organizations_apps_payment_prices_sync_create"];
         delete?: never;
@@ -4804,7 +4919,7 @@ export interface paths {
         put?: never;
         /**
          * Query feedback items
-         * @description Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `anonymous` (boolean), `app` (uuid), `assigned_to__email` (string), `category` (string), `created_at` (datetime), `feedback_type` (string), `priority` (string), `status` (string), `title` (string), `updated_at` (datetime), `user__email` (string). Optional `ordering` is one of `app`, `title`, `feedback_type`, `status`, `priority`, `category`, `anonymous`, `user__email`, `assigned_to__email`, `created_at`, `updated_at`, with an optional leading `-`.
+         * @description Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `anonymous` (boolean), `app` (uuid), `category` (string), `created_at` (datetime), `feedback_type` (string), `priority` (string), `status` (string), `title` (string), `updated_at` (datetime). Optional `ordering` is one of `app`, `title`, `feedback_type`, `status`, `priority`, `category`, `anonymous`, `created_at`, `updated_at`, with an optional leading `-`.
          */
         post: operations["v1_feedback_items_query_create"];
         delete?: never;
@@ -4940,7 +5055,7 @@ export interface paths {
         put?: never;
         /**
          * Query support tickets
-         * @description Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `app` (uuid), `assigned_to__email` (string), `category` (string), `created_at` (datetime), `priority` (string), `ticket_status` (string), `title` (string), `updated_at` (datetime), `user__email` (string). Optional `ordering` is one of `app`, `title`, `ticket_status`, `priority`, `category`, `user__email`, `assigned_to__email`, `created_at`, `updated_at`, with an optional leading `-`.
+         * @description Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `app` (uuid), `category` (string), `created_at` (datetime), `priority` (string), `ticket_status` (string), `title` (string), `updated_at` (datetime). Optional `ordering` is one of `app`, `title`, `ticket_status`, `priority`, `category`, `created_at`, `updated_at`, with an optional leading `-`.
          */
         post: operations["v1_support_tickets_query_create"];
         delete?: never;
@@ -5076,7 +5191,7 @@ export interface paths {
         put?: never;
         /**
          * Query feature requests
-         * @description Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `anonymous` (boolean), `app` (uuid), `assigned_to__email` (string), `category` (string), `created_at` (datetime), `priority` (string), `request_status` (string), `title` (string), `updated_at` (datetime), `user__email` (string). Optional `ordering` is one of `app`, `title`, `request_status`, `priority`, `category`, `anonymous`, `user__email`, `assigned_to__email`, `created_at`, `updated_at`, with an optional leading `-`.
+         * @description Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `anonymous` (boolean), `app` (uuid), `category` (string), `created_at` (datetime), `priority` (string), `request_status` (string), `title` (string), `updated_at` (datetime). Optional `ordering` is one of `app`, `title`, `request_status`, `priority`, `category`, `anonymous`, `created_at`, `updated_at`, with an optional leading `-`.
          */
         post: operations["v1_feature_requests_query_create"];
         delete?: never;
@@ -6946,7 +7061,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Beta tester analytics */
+        /**
+         * Beta tester analytics
+         * @description At most 500 testers per page.
+         */
         get: operations["v1_beta_analytics_testers_list"];
         put?: never;
         post?: never;
@@ -7604,7 +7722,7 @@ export interface paths {
         put?: never;
         /**
          * Query blog posts (organization)
-         * @description Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `author__email` (string), `blog_status` (string), `created_at` (datetime), `tagline` (string), `title` (string), `updated_at` (datetime). Optional `ordering` is one of `title`, `tagline`, `blog_status`, `author__email`, `created_at`, `updated_at`, with an optional leading `-`.
+         * @description Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `blog_status` (string), `created_at` (datetime), `tagline` (string), `title` (string), `updated_at` (datetime). Optional `ordering` is one of `title`, `tagline`, `blog_status`, `created_at`, `updated_at`, with an optional leading `-`.
          */
         post: operations["v1_discover_blog_posts_query_create"];
         delete?: never;
@@ -7696,7 +7814,7 @@ export interface paths {
         put?: never;
         /**
          * Query testimonials (organization)
-         * @description Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `created_at` (datetime), `is_anonymous` (boolean), `is_approved` (boolean), `rating` (int), `title` (string), `updated_at` (datetime), `user__email` (string). Optional `ordering` is one of `title`, `rating`, `is_approved`, `is_anonymous`, `user__email`, `created_at`, `updated_at`, with an optional leading `-`.
+         * @description Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `created_at` (datetime), `is_anonymous` (boolean), `is_approved` (boolean), `rating` (int), `title` (string), `updated_at` (datetime). Optional `ordering` is one of `title`, `rating`, `is_approved`, `is_anonymous`, `created_at`, `updated_at`, with an optional leading `-`.
          */
         post: operations["v1_discover_testimonials_query_create"];
         delete?: never;
@@ -7760,7 +7878,7 @@ export interface paths {
         put?: never;
         /**
          * Query testimonials (authenticated user)
-         * @description Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `created_at` (datetime), `is_anonymous` (boolean), `is_approved` (boolean), `rating` (int), `title` (string), `updated_at` (datetime), `user__email` (string). Optional `ordering` is one of `title`, `rating`, `is_approved`, `is_anonymous`, `user__email`, `created_at`, `updated_at`, with an optional leading `-`.
+         * @description Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `created_at` (datetime), `is_anonymous` (boolean), `is_approved` (boolean), `rating` (int), `title` (string), `updated_at` (datetime). Optional `ordering` is one of `title`, `rating`, `is_approved`, `is_anonymous`, `created_at`, `updated_at`, with an optional leading `-`.
          */
         post: operations["v1_my_discover_testimonials_query_create"];
         delete?: never;
@@ -7943,7 +8061,7 @@ export interface paths {
         put?: never;
         /**
          * Query newsletter subscribers (organization)
-         * @description Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `email` (string), `subscribed` (boolean), `user__email` (string). Optional `ordering` is one of `email`, `subscribed`, `user__email`, with an optional leading `-`.
+         * @description Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `email` (string), `subscribed` (boolean). Optional `ordering` is one of `email`, `subscribed`, with an optional leading `-`.
          */
         post: operations["v1_discover_newsletter_subscribers_query_create"];
         delete?: never;
@@ -8384,7 +8502,7 @@ export interface paths {
         put?: never;
         /**
          * Connect a GitHub App installation
-         * @description Called after GitHub redirects back from the installation. The signed `state` must have been issued to this user, and the GitHub authorization `code` proves the user can access the installation. Returns the connection id and the repositories it can see; link one with the repositories endpoint.
+         * @description Called after GitHub redirects back from the installation. The signed `state` must have been issued to this user, and the GitHub authorization `code` proves the user owns the GitHub account (for an organization, is one of its owners). Returns the connection id and the repositories it can see; link one with the repositories endpoint.
          */
         post: operations["v1_integrations_github_app_installations_create"];
         delete?: never;
@@ -8816,8 +8934,8 @@ export interface paths {
         options?: never;
         head?: never;
         /**
-         * Invite User To Developer Group
-         * @description Invite User to Developer Group, as well as send them a link to the Discord channel
+         * Invite a user as a developer of an application
+         * @description Email the user an invitation to become a developer of one application. They get the role when they accept.
          */
         patch: operations["v1_admin_user_invite_developer_partial_update"];
         trace?: never;
@@ -8836,8 +8954,8 @@ export interface paths {
         options?: never;
         head?: never;
         /**
-         * Invite User To Beta Testers
-         * @description Invite User to Beta Tester list, as well as send them a link to the Discord channel
+         * Invite a user to test an application
+         * @description Email the user an invitation to become a beta tester of one application. They get the role when they accept.
          */
         patch: operations["v1_admin_user_invite_beta_tester_partial_update"];
         trace?: never;
@@ -9667,7 +9785,7 @@ export interface paths {
         post?: never;
         /**
          * Forget a remembered device
-         * @description The device stays signed in but needs two-factor at its next sign-in.
+         * @description The device stays signed in but needs two-factor at its next sign-in. One that `signs_in` with a key is signed out as well, unless it is the device making this request.
          */
         delete: operations["auth_remembered_devices_destroy"];
         options?: never;
@@ -9772,6 +9890,124 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/auth/device/offer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Offer to sign in a new device
+         * @description Called by a signed-in session. Show `code` as a QR code together with your server's address, then check `auth/device/offer/{id}`. Takes back the session's previous offer.
+         */
+        post: operations["auth_device_offer_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/device/offer/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Accept an offer on the new device
+         * @description Trades the scanned code for a secret, once. Then check `auth/device/status` with it.
+         */
+        post: operations["auth_device_offer_accept_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/device/offer/{request_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Check an offer
+         * @description When `claimed`, show `device_name` and ask whether to allow it.
+         */
+        get: operations["auth_device_offer_retrieve"];
+        put?: never;
+        post?: never;
+        /** Refuse the device, or take the offer back */
+        delete: operations["auth_device_offer_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/device/offer/{request_id}/allow": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Allow the device that used the offer */
+        post: operations["auth_device_offer_allow_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/device-key": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Save this device
+         * @description Gives the current session's device a key that signs it in without the password or second factor. Needs a sign-in from the last 10 minutes, or a fresh check (`POST auth/confirm`).
+         */
+        post: operations["auth_device_key_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/device-key/sign-in": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Sign in with a saved device's key
+         * @description Returns tokens and the next key. The key that was sent stops working, apart from a minute for a retry when the answer did not arrive. Using an older key cancels the device and signs it out.
+         */
+        post: operations["auth_device_key_sign_in_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/auth/api-keys": {
         parameters: {
             query?: never;
@@ -9814,6 +10050,32 @@ export interface components {
         AbandonBuildRequestRequest: {
             /** @default  */
             reason: string;
+        };
+        /** @description The signed-in person's own account. */
+        Account: {
+            /** Format: email */
+            email: string;
+            readonly email_verified: boolean;
+            first_name?: string;
+            last_name?: string;
+            /**
+             * Staff status
+             * @description Designates whether the user can log into this admin site.
+             */
+            readonly is_staff: boolean;
+            /**
+             * Active
+             * @description Designates whether this user should be treated as active. Unselect this instead of deleting accounts.
+             */
+            readonly is_active: boolean;
+            /** Format: date-time */
+            readonly date_joined: string;
+            readonly groups: components["schemas"]["Group"][];
+            /**
+             * Format: email
+             * @description The address they asked to change to, until they confirm it.
+             */
+            readonly pending_email?: string;
         };
         /**
          * @description * `standard` - Standard
@@ -10368,6 +10630,7 @@ export interface components {
             tester?: string | null;
             /** Format: email */
             email: string;
+            /** @description Always null. The token is only in the invitation email. Published SDKs need the field. */
             readonly token: string | null;
             /** @default pending */
             readonly status: components["schemas"]["BetaInvitationStatusEnum"];
@@ -11122,6 +11385,68 @@ export interface components {
          * @enum {string}
          */
         DeviceApprovalStatusResponseStatusEnum: "pending" | "claimed" | "approved" | "denied" | "expired";
+        DeviceKeyResponse: {
+            /** @description For `auth/remembered-devices/{id}`. */
+            id: number;
+            /** @description Keep behind the device's own lock. Not shown again. */
+            device_key: string;
+            /** Format: date-time */
+            expires_at: string;
+        };
+        DeviceKeySaveRequestRequest: {
+            /** @description Name shown in the session list. Defaults to browser and platform. */
+            device_name?: string;
+        };
+        DeviceKeySignInRequestRequest: {
+            device_key: string;
+        };
+        DeviceKeySignInResponse: {
+            access_token: string;
+            refresh_token: string;
+            requires_2fa: boolean;
+            /** @description Replaces the key that was sent. Save it before anything else. */
+            device_key: string;
+            username: string;
+        };
+        DeviceOfferAcceptRequestRequest: {
+            code: string;
+            /** @description Name shown in the session list. Defaults to browser and platform. */
+            device_name?: string;
+        };
+        DeviceOfferAcceptResponse: {
+            /** @description Keep on the new device, and send it to `auth/device/status`. */
+            device_secret: string;
+            /** @description Seconds. */
+            expires_in: number;
+            /** @description Seconds to wait between status checks. */
+            interval: number;
+        };
+        DeviceOfferDetailsResponse: {
+            status: components["schemas"]["DeviceOfferDetailsResponseStatusEnum"];
+            /** @description Empty until a device used the code. */
+            device_name: string;
+            ip_address: string | null;
+        };
+        /**
+         * @description * `offered` - offered
+         *     * `claimed` - claimed
+         *     * `approved` - approved
+         *     * `collected` - collected
+         *     * `denied` - denied
+         *     * `expired` - expired
+         * @enum {string}
+         */
+        DeviceOfferDetailsResponseStatusEnum: "offered" | "claimed" | "approved" | "collected" | "denied" | "expired";
+        DeviceOfferResponse: {
+            /** Format: uuid */
+            id: string;
+            /** @description Works once. Show it as a QR code, with your server's address. */
+            code: string;
+            /** @description Seconds. */
+            expires_in: number;
+            /** @description Seconds to wait between checks. */
+            interval: number;
+        };
         DisableTwoFAResponse: {
             message: string;
         };
@@ -11132,6 +11457,21 @@ export interface components {
          * @enum {string}
          */
         DistributionEnum: "docker" | "electron" | "play";
+        EmailChangeAccepted: {
+            message: string;
+        };
+        EmailChangeRequest: {
+            /** Format: email */
+            email: string;
+        };
+        EmailConfirmed: {
+            email_verified: boolean;
+            /**
+             * Format: email
+             * @description The account's address now. The link may have been for a new one.
+             */
+            email: string;
+        };
         EmailVerificationConfirmRequest: {
             token: string;
         };
@@ -11939,6 +12279,25 @@ export interface components {
             description?: string;
             is_active?: boolean;
         };
+        /** @description An invitation as the invited person sees it. ``name`` is the organization or the app. */
+        MyInvitation: {
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["MyInvitationKindEnum"];
+            name: string;
+            organization_name: string;
+            role: string;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            expires_at: string;
+        };
+        /**
+         * @description * `organization` - organization
+         *     * `app` - app
+         * @enum {string}
+         */
+        MyInvitationKindEnum: "organization" | "app";
         /** @description Stores markdown source or sanitized HTML, and exposes rendered HTML. */
         Newsletter: {
             /** Format: uuid */
@@ -11987,17 +12346,20 @@ export interface components {
             readonly id: string;
             /** Format: uuid */
             app: string;
-            user?: number | null;
+            readonly user: number | null;
             /** Format: email */
             email: string;
+            /** @description Only the person can subscribe, with the link in the confirmation email. Send `false` to unsubscribe them. */
             subscribed?: boolean;
+            /** Format: date-time */
+            readonly confirmed_at?: string | null;
         };
         NewsletterSubscriberRequest: {
             /** Format: uuid */
             app: string;
-            user?: number | null;
             /** Format: email */
             email: string;
+            /** @description Only the person can subscribe, with the link in the confirmation email. Send `false` to unsubscribe them. */
             subscribed?: boolean;
         };
         NotificationChannel: {
@@ -12324,6 +12686,26 @@ export interface components {
          * @enum {string}
          */
         OrganizationEntitlementRoleEnum: "owner" | "admin" | "developer" | "viewer";
+        OrganizationInvitation: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            readonly organization: string;
+            /** Format: email */
+            readonly email: string;
+            readonly role: components["schemas"]["OrganizationMemberRoleEnum"];
+            readonly status: string;
+            readonly invited_by: string | null;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly expires_at: string;
+        };
+        OrganizationInvitationCreateRequest: {
+            /** Format: email */
+            email: string;
+            role: components["schemas"]["OrganizationMemberRoleEnum"];
+        };
         OrganizationMember: {
             /** Format: uuid */
             readonly id: string;
@@ -12907,6 +13289,21 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["NewsletterSubscriber"][];
         };
+        PaginatedOrganizationInvitationList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["OrganizationInvitation"][];
+        };
         PaginatedOrganizationList: {
             /** @example 123 */
             count: number;
@@ -13327,6 +13724,21 @@ export interface components {
             uid: string;
             token: string;
         };
+        /** @description The signed-in person's own account. */
+        PatchedAccountRequest: {
+            password?: string;
+            /** Format: email */
+            email?: string;
+            first_name?: string;
+            last_name?: string;
+        };
+        /** @description Whom to invite to which application. */
+        PatchedAppInviteRequest: {
+            /** @description The user. */
+            id?: number;
+            /** Format: uuid */
+            app?: string;
+        };
         PatchedAppMemberUpdateRequest: {
             role?: components["schemas"]["Role8eaEnum"];
             status?: components["schemas"]["StatusE75Enum"];
@@ -13648,9 +14060,9 @@ export interface components {
         PatchedNewsletterSubscriberRequest: {
             /** Format: uuid */
             app?: string;
-            user?: number | null;
             /** Format: email */
             email?: string;
+            /** @description Only the person can subscribe, with the link in the confirmation email. Send `false` to unsubscribe them. */
             subscribed?: boolean;
         };
         PatchedNotificationChannelUpdateRequest: {
@@ -13728,6 +14140,8 @@ export interface components {
             /** Format: uuid */
             app?: string;
             user?: number | null;
+            /** Format: email */
+            payer_email?: string;
             stripe_payment_id?: string;
             /** Format: decimal */
             amount?: string;
@@ -13807,13 +14221,6 @@ export interface components {
             is_approved?: boolean;
             is_anonymous?: boolean;
         };
-        PatchedUserRequest: {
-            password?: string;
-            /** Format: email */
-            email?: string;
-            first_name?: string;
-            last_name?: string;
-        };
         PatchedUserSerializerAdminRequest: {
             /**
              * Email address
@@ -13840,6 +14247,8 @@ export interface components {
             /** Format: uuid */
             app: string;
             user?: number | null;
+            /** Format: email */
+            payer_email?: string;
             stripe_payment_id: string;
             /** Format: uuid */
             readonly checkout_session: string | null;
@@ -13957,6 +14366,8 @@ export interface components {
             /** Format: uuid */
             app: string;
             user?: number | null;
+            /** Format: email */
+            payer_email?: string;
             stripe_payment_id: string;
             /** Format: decimal */
             amount: string;
@@ -14651,6 +15062,8 @@ export interface components {
         RememberedDevice: {
             readonly id: number;
             device_name?: string;
+            /** @description True: signs in with its own key. False: only skips two-factor at password sign-in. */
+            signs_in?: boolean;
             ip_address?: string | null;
             user_agent?: string;
             /** Format: date-time */
@@ -14763,6 +15176,11 @@ export interface components {
             release_link: string;
             /** Format: date-time */
             released_at: string;
+        };
+        RuntimeReleaseNotesRequestRequest: {
+            build_id: string;
+            /** @description Needed for the notes of beta and dev builds. Without a working one they come back empty. */
+            license_key?: string;
         };
         RuntimeReleaseNotesResponse: {
             current: components["schemas"]["RuntimeRelease"];
@@ -15656,7 +16074,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["User"];
+                    "application/json": components["schemas"]["Account"];
                 };
             };
         };
@@ -15694,9 +16112,9 @@ export interface operations {
         };
         requestBody?: {
             content: {
-                "application/json": components["schemas"]["PatchedUserRequest"];
-                "application/x-www-form-urlencoded": components["schemas"]["PatchedUserRequest"];
-                "multipart/form-data": components["schemas"]["PatchedUserRequest"];
+                "application/json": components["schemas"]["PatchedAccountRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedAccountRequest"];
+                "multipart/form-data": components["schemas"]["PatchedAccountRequest"];
             };
         };
         responses: {
@@ -15705,7 +16123,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["User"];
+                    "application/json": components["schemas"]["Account"];
                 };
             };
         };
@@ -16094,6 +16512,45 @@ export interface operations {
             };
         };
     };
+    v1_user_email_change_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EmailChangeRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["EmailChangeRequest"];
+                "multipart/form-data": components["schemas"]["EmailChangeRequest"];
+            };
+        };
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmailChangeAccepted"];
+                };
+            };
+            /** @description Not a usable address */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Identity not confirmed (`verification_required`), or an API key */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     v1_user_email_verify_request_create: {
         parameters: {
             query?: never;
@@ -16133,11 +16590,25 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["EmailVerificationStatus"];
+                    "application/json": components["schemas"]["EmailConfirmed"];
                 };
             };
             /** @description Invalid or expired token */
             400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in. The answer says nothing about the token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Signed in to another account (`other_account`), or with an API key */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -17465,6 +17936,154 @@ export interface operations {
             };
         };
     };
+    v1_organizations_invitations_list: {
+        parameters: {
+            query?: {
+                /** @description A page number within the paginated result set. */
+                page?: number;
+            };
+            header?: never;
+            path: {
+                organization_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedOrganizationInvitationList"];
+                };
+            };
+        };
+    };
+    v1_organizations_invitations_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organization_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrganizationInvitationCreateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["OrganizationInvitationCreateRequest"];
+                "multipart/form-data": components["schemas"]["OrganizationInvitationCreateRequest"];
+            };
+        };
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppMemberAccepted"];
+                };
+            };
+        };
+    };
+    v1_organizations_invitations_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                organization_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    v1_my_invitations_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyInvitation"][];
+                };
+            };
+        };
+    };
+    v1_my_invitations_accept_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                kind: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyInvitation"];
+                };
+            };
+            /** @description No open invitation for you */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    v1_my_invitations_decline_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                kind: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No open invitation for you */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     v1_public_apps_list: {
         parameters: {
             query?: {
@@ -18294,7 +18913,7 @@ export interface operations {
                     "application/json": components["schemas"]["LicenseKey"];
                 };
             };
-            /** @description The current terms aren't accepted (`terms_required`) */
+            /** @description The current terms aren't accepted (`terms_required`), or the key was issued to an address and yours isn't confirmed (`email_unverified`) */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -18340,7 +18959,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description The current terms aren't accepted (`terms_required`) */
+            /** @description The current terms aren't accepted (`terms_required`), or your address isn't confirmed (`email_unverified`) */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -18938,9 +19557,9 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["RuntimeVersionCheckRequestRequest"];
-                "application/x-www-form-urlencoded": components["schemas"]["RuntimeVersionCheckRequestRequest"];
-                "multipart/form-data": components["schemas"]["RuntimeVersionCheckRequestRequest"];
+                "application/json": components["schemas"]["RuntimeReleaseNotesRequestRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["RuntimeReleaseNotesRequestRequest"];
+                "multipart/form-data": components["schemas"]["RuntimeReleaseNotesRequestRequest"];
             };
         };
         responses: {
@@ -22010,6 +22629,22 @@ export interface operations {
                     "application/json": components["schemas"]["PaymentPrice"][];
                 };
             };
+            /** @description The sync of all prices started. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentPrice"][];
+                };
+            };
+            /** @description A sync of this application is already running. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
         };
     };
     v1_payment_prices_retrieve: {
@@ -23947,6 +24582,22 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["PaymentPrice"][];
                 };
+            };
+            /** @description The sync of all prices started. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentPrice"][];
+                };
+            };
+            /** @description A sync of this application is already running. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -29228,6 +29879,7 @@ export interface operations {
                 end?: string;
                 include_archived?: boolean;
                 organization: string;
+                page?: number;
                 start?: string;
             };
             header?: never;
@@ -33154,9 +33806,9 @@ export interface operations {
         };
         requestBody?: {
             content: {
-                "application/json": components["schemas"]["PatchedUserSerializerAdminRequest"];
-                "application/x-www-form-urlencoded": components["schemas"]["PatchedUserSerializerAdminRequest"];
-                "multipart/form-data": components["schemas"]["PatchedUserSerializerAdminRequest"];
+                "application/json": components["schemas"]["PatchedAppInviteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedAppInviteRequest"];
+                "multipart/form-data": components["schemas"]["PatchedAppInviteRequest"];
             };
         };
         responses: {
@@ -33179,9 +33831,9 @@ export interface operations {
         };
         requestBody?: {
             content: {
-                "application/json": components["schemas"]["PatchedUserSerializerAdminRequest"];
-                "application/x-www-form-urlencoded": components["schemas"]["PatchedUserSerializerAdminRequest"];
-                "multipart/form-data": components["schemas"]["PatchedUserSerializerAdminRequest"];
+                "application/json": components["schemas"]["PatchedAppInviteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedAppInviteRequest"];
+                "multipart/form-data": components["schemas"]["PatchedAppInviteRequest"];
             };
         };
         responses: {
@@ -34926,6 +35578,283 @@ export interface operations {
                 };
             };
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    auth_device_offer_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeviceOfferResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorCodeResponse"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    auth_device_offer_accept_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeviceOfferAcceptRequestRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["DeviceOfferAcceptRequestRequest"];
+                "multipart/form-data": components["schemas"]["DeviceOfferAcceptRequestRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeviceOfferAcceptResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    auth_device_offer_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeviceOfferDetailsResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorCodeResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    auth_device_offer_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorCodeResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    auth_device_offer_allow_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorCodeResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    auth_device_key_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["DeviceKeySaveRequestRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["DeviceKeySaveRequestRequest"];
+                "multipart/form-data": components["schemas"]["DeviceKeySaveRequestRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeviceKeyResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorCodeResponse"];
+                };
+            };
+        };
+    };
+    auth_device_key_sign_in_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeviceKeySignInRequestRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["DeviceKeySignInRequestRequest"];
+                "multipart/form-data": components["schemas"]["DeviceKeySignInRequestRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeviceKeySignInResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorCodeResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorCodeResponse"];
+                };
+            };
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.0
+
+- New `versions.releaseNotes(buildId, { licenseKey })` for a "What's new" page. From API 1.10.2, the notes of beta and dev builds need the license key.
+- Regenerated from LokSTEP API 1.10.2, which adds organization invitations, your own invitations and changing your email address.
+- Granting a role by email now always sends an invitation. The person gets the role when they accept.
+
 ## 1.3.1
 
 - No changes. Version bumped after the 1.3.0 release, as the version check requires.

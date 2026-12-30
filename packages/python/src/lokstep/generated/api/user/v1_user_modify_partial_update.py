@@ -5,14 +5,14 @@ import httpx2
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
-from ...models.patched_user_request import PatchedUserRequest
-from ...models.user import User
+from ...models.account import Account
+from ...models.patched_account_request import PatchedAccountRequest
 from ...types import UNSET, Response, Unset
 
 
 def _get_kwargs(
     *,
-    body: PatchedUserRequest | PatchedUserRequest | PatchedUserRequest | Unset = UNSET,
+    body: PatchedAccountRequest | PatchedAccountRequest | PatchedAccountRequest | Unset = UNSET,
 ) -> dict[str, Any]:
     headers: dict[str, Any] = {}
 
@@ -21,7 +21,7 @@ def _get_kwargs(
         "url": "/api/v1/user/modify/",
     }
 
-    if isinstance(body, PatchedUserRequest):
+    if isinstance(body, PatchedAccountRequest):
         if not isinstance(body, Unset):
             _kwargs["json"] = body.to_dict()
 
@@ -33,9 +33,9 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx2.Response
-) -> User | None:
+) -> Account | None:
     if response.status_code == 200:
-        response_200 = User.from_dict(response.json())
+        response_200 = Account.from_dict(response.json())
 
         return response_200
 
@@ -47,7 +47,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx2.Response
-) -> Response[User]:
+) -> Response[Account]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -59,23 +59,23 @@ def _build_response(
 def sync_detailed(
     *,
     client: AuthenticatedClient | Client,
-    body: PatchedUserRequest | PatchedUserRequest | PatchedUserRequest | Unset = UNSET,
-) -> Response[User]:
+    body: PatchedAccountRequest | PatchedAccountRequest | PatchedAccountRequest | Unset = UNSET,
+) -> Response[Account]:
     """Modify user
 
-     Modify user information
+     Modify your own information. The address is changed with `POST /api/v1/user/email/change/`.
 
     Args:
-        body (PatchedUserRequest | Unset):
-        body (PatchedUserRequest | Unset):
-        body (PatchedUserRequest | Unset):
+        body (PatchedAccountRequest | Unset): The signed-in person's own account.
+        body (PatchedAccountRequest | Unset): The signed-in person's own account.
+        body (PatchedAccountRequest | Unset): The signed-in person's own account.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[User]
+        Response[Account]
     """
 
     kwargs = _get_kwargs(
@@ -92,23 +92,23 @@ def sync_detailed(
 def sync(
     *,
     client: AuthenticatedClient | Client,
-    body: PatchedUserRequest | PatchedUserRequest | PatchedUserRequest | Unset = UNSET,
-) -> User | None:
+    body: PatchedAccountRequest | PatchedAccountRequest | PatchedAccountRequest | Unset = UNSET,
+) -> Account | None:
     """Modify user
 
-     Modify user information
+     Modify your own information. The address is changed with `POST /api/v1/user/email/change/`.
 
     Args:
-        body (PatchedUserRequest | Unset):
-        body (PatchedUserRequest | Unset):
-        body (PatchedUserRequest | Unset):
+        body (PatchedAccountRequest | Unset): The signed-in person's own account.
+        body (PatchedAccountRequest | Unset): The signed-in person's own account.
+        body (PatchedAccountRequest | Unset): The signed-in person's own account.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        User
+        Account
     """
 
     return sync_detailed(
@@ -120,23 +120,23 @@ def sync(
 async def asyncio_detailed(
     *,
     client: AuthenticatedClient | Client,
-    body: PatchedUserRequest | PatchedUserRequest | PatchedUserRequest | Unset = UNSET,
-) -> Response[User]:
+    body: PatchedAccountRequest | PatchedAccountRequest | PatchedAccountRequest | Unset = UNSET,
+) -> Response[Account]:
     """Modify user
 
-     Modify user information
+     Modify your own information. The address is changed with `POST /api/v1/user/email/change/`.
 
     Args:
-        body (PatchedUserRequest | Unset):
-        body (PatchedUserRequest | Unset):
-        body (PatchedUserRequest | Unset):
+        body (PatchedAccountRequest | Unset): The signed-in person's own account.
+        body (PatchedAccountRequest | Unset): The signed-in person's own account.
+        body (PatchedAccountRequest | Unset): The signed-in person's own account.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[User]
+        Response[Account]
     """
 
     kwargs = _get_kwargs(
@@ -151,23 +151,23 @@ async def asyncio_detailed(
 async def asyncio(
     *,
     client: AuthenticatedClient | Client,
-    body: PatchedUserRequest | PatchedUserRequest | PatchedUserRequest | Unset = UNSET,
-) -> User | None:
+    body: PatchedAccountRequest | PatchedAccountRequest | PatchedAccountRequest | Unset = UNSET,
+) -> Account | None:
     """Modify user
 
-     Modify user information
+     Modify your own information. The address is changed with `POST /api/v1/user/email/change/`.
 
     Args:
-        body (PatchedUserRequest | Unset):
-        body (PatchedUserRequest | Unset):
-        body (PatchedUserRequest | Unset):
+        body (PatchedAccountRequest | Unset): The signed-in person's own account.
+        body (PatchedAccountRequest | Unset): The signed-in person's own account.
+        body (PatchedAccountRequest | Unset): The signed-in person's own account.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        User
+        Account
     """
 
     return (

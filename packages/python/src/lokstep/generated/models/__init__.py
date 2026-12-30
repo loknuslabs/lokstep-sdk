@@ -1,6 +1,7 @@
 """Contains all the data models used in inputs/outputs"""
 
 from .abandon_build_request_request import AbandonBuildRequestRequest
+from .account import Account
 from .account_type_enum import AccountTypeEnum
 from .action_enum import ActionEnum
 from .activity_type_enum import ActivityTypeEnum
@@ -126,8 +127,20 @@ from .device_approval_start_response import DeviceApprovalStartResponse
 from .device_approval_status_request_request import DeviceApprovalStatusRequestRequest
 from .device_approval_status_response import DeviceApprovalStatusResponse
 from .device_approval_status_response_status_enum import DeviceApprovalStatusResponseStatusEnum
+from .device_key_response import DeviceKeyResponse
+from .device_key_save_request_request import DeviceKeySaveRequestRequest
+from .device_key_sign_in_request_request import DeviceKeySignInRequestRequest
+from .device_key_sign_in_response import DeviceKeySignInResponse
+from .device_offer_accept_request_request import DeviceOfferAcceptRequestRequest
+from .device_offer_accept_response import DeviceOfferAcceptResponse
+from .device_offer_details_response import DeviceOfferDetailsResponse
+from .device_offer_details_response_status_enum import DeviceOfferDetailsResponseStatusEnum
+from .device_offer_response import DeviceOfferResponse
 from .disable_two_fa_response import DisableTwoFAResponse
 from .distribution_enum import DistributionEnum
+from .email_change_accepted import EmailChangeAccepted
+from .email_change_request import EmailChangeRequest
+from .email_confirmed import EmailConfirmed
 from .email_verification_confirm_request import EmailVerificationConfirmRequest
 from .email_verification_status import EmailVerificationStatus
 from .embedded_attachment import EmbeddedAttachment
@@ -200,6 +213,8 @@ from .message_response import MessageResponse
 from .mode_enum import ModeEnum
 from .module import Module
 from .module_request import ModuleRequest
+from .my_invitation import MyInvitation
+from .my_invitation_kind_enum import MyInvitationKindEnum
 from .newsletter import Newsletter
 from .newsletter_list import NewsletterList
 from .newsletter_request import NewsletterRequest
@@ -253,6 +268,8 @@ from .o_auth_session_bridge_response import OAuthSessionBridgeResponse
 from .organization import Organization
 from .organization_entitlement import OrganizationEntitlement
 from .organization_entitlement_role_enum import OrganizationEntitlementRoleEnum
+from .organization_invitation import OrganizationInvitation
+from .organization_invitation_create_request import OrganizationInvitationCreateRequest
 from .organization_member import OrganizationMember
 from .organization_member_request import OrganizationMemberRequest
 from .organization_member_role_enum import OrganizationMemberRoleEnum
@@ -295,6 +312,7 @@ from .paginated_module_list import PaginatedModuleList
 from .paginated_newsletter_list import PaginatedNewsletterList
 from .paginated_newsletter_list_list import PaginatedNewsletterListList
 from .paginated_newsletter_subscriber_list import PaginatedNewsletterSubscriberList
+from .paginated_organization_invitation_list import PaginatedOrganizationInvitationList
 from .paginated_organization_list import PaginatedOrganizationList
 from .paginated_organization_member_list import PaginatedOrganizationMemberList
 from .paginated_organization_module_list import PaginatedOrganizationModuleList
@@ -328,6 +346,8 @@ from .passkey_verify_setup_request_request import PasskeyVerifySetupRequestReque
 from .password_reset_confirm_request import PasswordResetConfirmRequest
 from .password_reset_request_request import PasswordResetRequestRequest
 from .password_reset_validate_request import PasswordResetValidateRequest
+from .patched_account_request import PatchedAccountRequest
+from .patched_app_invite_request import PatchedAppInviteRequest
 from .patched_app_member_update_request import PatchedAppMemberUpdateRequest
 from .patched_app_payment_settings_request import PatchedAppPaymentSettingsRequest
 from .patched_app_request import PatchedAppRequest
@@ -388,7 +408,6 @@ from .patched_stripe_account_request import PatchedStripeAccountRequest
 from .patched_subscription_plan_request import PatchedSubscriptionPlanRequest
 from .patched_support_ticket_request import PatchedSupportTicketRequest
 from .patched_testimonial_request import PatchedTestimonialRequest
-from .patched_user_request import PatchedUserRequest
 from .patched_user_serializer_admin_request import PatchedUserSerializerAdminRequest
 from .payment import Payment
 from .payment_checkout_session import PaymentCheckoutSession
@@ -485,6 +504,7 @@ from .runtime_license_envelope_certificate import RuntimeLicenseEnvelopeCertific
 from .runtime_license_payload import RuntimeLicensePayload
 from .runtime_license_validate_request_request import RuntimeLicenseValidateRequestRequest
 from .runtime_release import RuntimeRelease
+from .runtime_release_notes_request_request import RuntimeReleaseNotesRequestRequest
 from .runtime_release_notes_response import RuntimeReleaseNotesResponse
 from .runtime_report_context_request import RuntimeReportContextRequest
 from .runtime_report_kind_enum import RuntimeReportKindEnum
@@ -562,6 +582,7 @@ from .visibility_enum import VisibilityEnum
 
 __all__ = (
     "AbandonBuildRequestRequest",
+    "Account",
     "AccountTypeEnum",
     "ActionEnum",
     "ActivityTypeEnum",
@@ -687,8 +708,20 @@ __all__ = (
     "DeviceApprovalStatusRequestRequest",
     "DeviceApprovalStatusResponse",
     "DeviceApprovalStatusResponseStatusEnum",
+    "DeviceKeyResponse",
+    "DeviceKeySaveRequestRequest",
+    "DeviceKeySignInRequestRequest",
+    "DeviceKeySignInResponse",
+    "DeviceOfferAcceptRequestRequest",
+    "DeviceOfferAcceptResponse",
+    "DeviceOfferDetailsResponse",
+    "DeviceOfferDetailsResponseStatusEnum",
+    "DeviceOfferResponse",
     "DisableTwoFAResponse",
     "DistributionEnum",
+    "EmailChangeAccepted",
+    "EmailChangeRequest",
+    "EmailConfirmed",
     "EmailVerificationConfirmRequest",
     "EmailVerificationStatus",
     "EmbeddedAttachment",
@@ -761,6 +794,8 @@ __all__ = (
     "ModeEnum",
     "Module",
     "ModuleRequest",
+    "MyInvitation",
+    "MyInvitationKindEnum",
     "Newsletter",
     "NewsletterList",
     "NewsletterRequest",
@@ -812,6 +847,8 @@ __all__ = (
     "Organization",
     "OrganizationEntitlement",
     "OrganizationEntitlementRoleEnum",
+    "OrganizationInvitation",
+    "OrganizationInvitationCreateRequest",
     "OrganizationMember",
     "OrganizationMemberRequest",
     "OrganizationMemberRoleEnum",
@@ -854,6 +891,7 @@ __all__ = (
     "PaginatedNewsletterList",
     "PaginatedNewsletterListList",
     "PaginatedNewsletterSubscriberList",
+    "PaginatedOrganizationInvitationList",
     "PaginatedOrganizationList",
     "PaginatedOrganizationMemberList",
     "PaginatedOrganizationModuleList",
@@ -887,6 +925,8 @@ __all__ = (
     "PasswordResetConfirmRequest",
     "PasswordResetRequestRequest",
     "PasswordResetValidateRequest",
+    "PatchedAccountRequest",
+    "PatchedAppInviteRequest",
     "PatchedAppMemberUpdateRequest",
     "PatchedAppPaymentSettingsRequest",
     "PatchedAppRequest",
@@ -935,7 +975,6 @@ __all__ = (
     "PatchedSubscriptionPlanRequest",
     "PatchedSupportTicketRequest",
     "PatchedTestimonialRequest",
-    "PatchedUserRequest",
     "PatchedUserSerializerAdminRequest",
     "Payment",
     "PaymentCheckoutSession",
@@ -1032,6 +1071,7 @@ __all__ = (
     "RuntimeLicensePayload",
     "RuntimeLicenseValidateRequestRequest",
     "RuntimeRelease",
+    "RuntimeReleaseNotesRequestRequest",
     "RuntimeReleaseNotesResponse",
     "RuntimeReportContextRequest",
     "RuntimeReportKindEnum",

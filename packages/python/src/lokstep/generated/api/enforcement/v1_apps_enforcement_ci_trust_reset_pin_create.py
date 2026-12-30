@@ -60,7 +60,7 @@ def sync_detailed(
 ) -> Response[AppCITrust]:
     """Reset a CI trust's pinned GitHub repository ids
 
-     CI credentials can sign builds, so reads need ``ci.manage`` too.
+     Reads the repository's ids from GitHub again, for example after a transfer to a new owner.
 
     Args:
         app_id (UUID):
@@ -94,7 +94,7 @@ def sync(
 ) -> AppCITrust | None:
     """Reset a CI trust's pinned GitHub repository ids
 
-     CI credentials can sign builds, so reads need ``ci.manage`` too.
+     Reads the repository's ids from GitHub again, for example after a transfer to a new owner.
 
     Args:
         app_id (UUID):
@@ -123,7 +123,7 @@ async def asyncio_detailed(
 ) -> Response[AppCITrust]:
     """Reset a CI trust's pinned GitHub repository ids
 
-     CI credentials can sign builds, so reads need ``ci.manage`` too.
+     Reads the repository's ids from GitHub again, for example after a transfer to a new owner.
 
     Args:
         app_id (UUID):
@@ -155,7 +155,7 @@ async def asyncio(
 ) -> AppCITrust | None:
     """Reset a CI trust's pinned GitHub repository ids
 
-     CI credentials can sign builds, so reads need ``ci.manage`` too.
+     Reads the repository's ids from GitHub again, for example after a transfer to a new owner.
 
     Args:
         app_id (UUID):

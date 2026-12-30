@@ -39,6 +39,15 @@ const { updateAvailable, latest } = await lokstep.versions.check(buildId, { time
 
 It works in browsers, Electron and React Native, and needs no `apiKey`: requests to `/api/v1/runtime/` never send credentials, even when the client has them. It gives up after `timeoutMs` (5000 by default; the client's own `timeout` also applies). An unknown or revoked build throws code `BUILD_IDENTITY_INVALID`. Treat any failure as "no update" so that an update check never gets in your app's way.
 
+For a "What's new" page, `versions.releaseNotes(buildId)` returns the notes of the installed build and of up to 10 newer ones. Pass the installation's license key in beta and dev builds, or their notes come back empty:
+
+```ts
+const { current, newer } = await lokstep.versions.releaseNotes(buildId, { licenseKey });
+// each: { version, releaseNotes, releaseLink, releasedAt }
+```
+
+The notes are plain text or Markdown from the publisher: escape them before you show them.
+
 ## Customer portal
 
 `lokstep.portal()` signs your customers in on your own site. They enter their password on LokSTEP's shared sign-in page, so your site never sees it, and the tokens your site gets back only work for your app. It runs in the browser and needs no `apiKey`.
@@ -78,7 +87,7 @@ await account.signOut();
 
 Public requests do not send `Authorization`. `apiKey` is sent as `Authorization: Api-Key ...` and is preferred over `accessToken` (`Authorization: Bearer ...`). Authenticated modules are `licensing`, `builds`, `payments`, `beta`, `feedback`, `analytics`, `audit`, and `appMembers`. `registration` and `versions` are anonymous. `lokstep.raw` is the `openapi-fetch` client typed by the generated schema.
 
-Application admins read `audit.forApp()`; organization owners and admins read `audit.forOrganization()`; staff read `audit.platform()`. `appMembers.grant({ email, role })` always returns the same acknowledgement, whether the address already has a verified account or receives an invitation. `appMembers.entitlements()` returns the signed-in user's effective application roles and capabilities.
+Application admins read `audit.forApp()`; organization owners and admins read `audit.forOrganization()`; staff read `audit.platform()`. `appMembers.grant({ email, role })` sends an invitation, and the person gets the role when they accept. It always returns the same acknowledgement, whether or not the address has an account. `appMembers.entitlements()` returns the signed-in user's effective application roles and capabilities.
 
 `timeout` and `retryBaseDelayMs` are milliseconds. `retries: 0` disables retries. Only `GET` and `HEAD` are retried. `cache: true` stores `GET` responses that include `Cache-Control: max-age`.
 

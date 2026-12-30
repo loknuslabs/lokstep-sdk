@@ -47,6 +47,19 @@ class LokSTEPTest {
   }
 
   @Test
+  void acceptsFieldsThatANewerApiAdds() throws Exception {
+    try (MockWebServer server = new MockWebServer()) {
+      server.enqueue(json("{\"count\":0,\"results\":[],\"added_later\":\"x\"}"));
+      server.start();
+      try (LokSTEP lokstep = client(server, LokSTEPConfig.builder(APP_ID))) {
+        var page = lokstep.publicApi().testimonials().list(null);
+        assertEquals(0, page.getCount());
+        assertEquals("x", page.getAdditionalProperty("added_later"));
+      }
+    }
+  }
+
+  @Test
   void rejectsInvalidConfiguration() {
     assertThrows(IllegalArgumentException.class, () -> LokSTEPConfig.builder("  ").build());
     assertThrows(
@@ -69,7 +82,7 @@ class LokSTEPTest {
       RecordedRequest request = server.takeRequest();
       assertNull(request.getHeader("Authorization"));
       assertTrue(request.getPath().contains("app=" + APP_ID));
-      assertEquals("lokstep-sdk-java/1.3.0", request.getHeader("User-Agent"));
+      assertEquals("lokstep-sdk-java/1.4.0", request.getHeader("User-Agent"));
     }
   }
 
