@@ -117,6 +117,11 @@ public class BlogPost {
   @javax.annotation.Nullable
   private Integer author;
 
+  public static final String SERIALIZED_NAME_AUTHOR_NAME = "author_name";
+  @SerializedName(SERIALIZED_NAME_AUTHOR_NAME)
+  @javax.annotation.Nullable
+  private String authorName;
+
   public static final String SERIALIZED_NAME_BLOG_STATUS = "blog_status";
   @SerializedName(SERIALIZED_NAME_BLOG_STATUS)
   @javax.annotation.Nullable
@@ -129,13 +134,15 @@ public class BlogPost {
      UUID id, 
      String renderedHtml, 
      OffsetDateTime createdAt, 
-     OffsetDateTime updatedAt
+     OffsetDateTime updatedAt, 
+     String authorName
   ) {
     this();
     this.id = id;
     this.renderedHtml = renderedHtml;
     this.createdAt = createdAt;
     this.updatedAt = updatedAt;
+    this.authorName = authorName;
   }
 
   /**
@@ -321,7 +328,7 @@ public class BlogPost {
   }
 
   /**
-   * Get author
+   * The person who creates the post, unless another one is sent.
    * @return author
    */
   @javax.annotation.Nullable
@@ -332,6 +339,17 @@ public class BlogPost {
   public void setAuthor(@javax.annotation.Nullable Integer author) {
     this.author = author;
   }
+
+
+  /**
+   * Their name, or else the email address of a member of the organization.
+   * @return authorName
+   */
+  @javax.annotation.Nullable
+  public String getAuthorName() {
+    return authorName;
+  }
+
 
 
   public BlogPost blogStatus(@javax.annotation.Nullable BlogStatusEnum blogStatus) {
@@ -419,13 +437,14 @@ public class BlogPost {
         Objects.equals(this.createdAt, blogPost.createdAt) &&
         Objects.equals(this.updatedAt, blogPost.updatedAt) &&
         Objects.equals(this.author, blogPost.author) &&
+        Objects.equals(this.authorName, blogPost.authorName) &&
         Objects.equals(this.blogStatus, blogPost.blogStatus)&&
         Objects.equals(this.additionalProperties, blogPost.additionalProperties);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(id, app, category, title, tagline, content, contentFormat, renderedHtml, imageLink, createdAt, updatedAt, author, blogStatus, additionalProperties);
+    return Objects.hash(id, app, category, title, tagline, content, contentFormat, renderedHtml, imageLink, createdAt, updatedAt, author, authorName, blogStatus, additionalProperties);
   }
 
   @Override
@@ -444,6 +463,7 @@ public class BlogPost {
     sb.append("    createdAt: ").append(toIndentedString(createdAt)).append("\n");
     sb.append("    updatedAt: ").append(toIndentedString(updatedAt)).append("\n");
     sb.append("    author: ").append(toIndentedString(author)).append("\n");
+    sb.append("    authorName: ").append(toIndentedString(authorName)).append("\n");
     sb.append("    blogStatus: ").append(toIndentedString(blogStatus)).append("\n");
     sb.append("    additionalProperties: ").append(toIndentedString(additionalProperties)).append("\n");
     sb.append("}");
@@ -464,7 +484,7 @@ public class BlogPost {
 
   static {
     // a set of all properties/fields (JSON key names)
-    openapiFields = new HashSet<String>(Arrays.asList("id", "app", "category", "title", "tagline", "content", "content_format", "rendered_html", "image_link", "created_at", "updated_at", "author", "blog_status"));
+    openapiFields = new HashSet<String>(Arrays.asList("id", "app", "category", "title", "tagline", "content", "content_format", "rendered_html", "image_link", "created_at", "updated_at", "author", "author_name", "blog_status"));
 
     // a set of required properties/fields (JSON key names)
     openapiRequiredFields = new HashSet<String>(Arrays.asList("id", "app", "title", "tagline", "content", "rendered_html", "created_at", "updated_at"));
@@ -518,6 +538,9 @@ public class BlogPost {
       }
       if ((jsonObj.get("image_link") != null && !jsonObj.get("image_link").isJsonNull()) && !jsonObj.get("image_link").isJsonPrimitive()) {
         throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `image_link` to be a primitive type in the JSON string but got `%s`", jsonObj.get("image_link").toString()));
+      }
+      if ((jsonObj.get("author_name") != null && !jsonObj.get("author_name").isJsonNull()) && !jsonObj.get("author_name").isJsonPrimitive()) {
+        throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `author_name` to be a primitive type in the JSON string but got `%s`", jsonObj.get("author_name").toString()));
       }
       // validate the optional field `blog_status`
       if (jsonObj.get("blog_status") != null && !jsonObj.get("blog_status").isJsonNull()) {

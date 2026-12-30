@@ -2212,7 +2212,7 @@ public class OrganizationsApi {
 
     /**
      * Retrieve, update, or delete an organization member (non-admin)
-     * NON-ADMIN: Retrieve a member record for an organization you belong to. Update or delete requires owner/admin access on that organization.
+     * NON-ADMIN: Retrieve a member record for an organization you belong to. Update or delete requires owner/admin access on that organization. Everyone can delete their own membership to leave, except the founding owner.
      * @param id  (required)
      * @return OrganizationMember
      * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
@@ -2230,7 +2230,7 @@ public class OrganizationsApi {
 
     /**
      * Retrieve, update, or delete an organization member (non-admin)
-     * NON-ADMIN: Retrieve a member record for an organization you belong to. Update or delete requires owner/admin access on that organization.
+     * NON-ADMIN: Retrieve a member record for an organization you belong to. Update or delete requires owner/admin access on that organization. Everyone can delete their own membership to leave, except the founding owner.
      * @param id  (required)
      * @return ApiResponse&lt;OrganizationMember&gt;
      * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
@@ -2249,7 +2249,7 @@ public class OrganizationsApi {
 
     /**
      * Retrieve, update, or delete an organization member (non-admin) (asynchronously)
-     * NON-ADMIN: Retrieve a member record for an organization you belong to. Update or delete requires owner/admin access on that organization.
+     * NON-ADMIN: Retrieve a member record for an organization you belong to. Update or delete requires owner/admin access on that organization. Everyone can delete their own membership to leave, except the founding owner.
      * @param id  (required)
      * @param _callback The callback to be executed when the API call finishes
      * @return The request call
@@ -2476,7 +2476,7 @@ public class OrganizationsApi {
 
     /**
      * Retrieve, update, or delete an organization member (non-admin)
-     * NON-ADMIN: Retrieve a member record for an organization you belong to. Update or delete requires owner/admin access on that organization.
+     * NON-ADMIN: Retrieve a member record for an organization you belong to. Update or delete requires owner/admin access on that organization. Everyone can delete their own membership to leave, except the founding owner.
      * @param id  (required)
      * @param patchedOrganizationMemberRequest  (optional)
      * @return OrganizationMember
@@ -2495,7 +2495,7 @@ public class OrganizationsApi {
 
     /**
      * Retrieve, update, or delete an organization member (non-admin)
-     * NON-ADMIN: Retrieve a member record for an organization you belong to. Update or delete requires owner/admin access on that organization.
+     * NON-ADMIN: Retrieve a member record for an organization you belong to. Update or delete requires owner/admin access on that organization. Everyone can delete their own membership to leave, except the founding owner.
      * @param id  (required)
      * @param patchedOrganizationMemberRequest  (optional)
      * @return ApiResponse&lt;OrganizationMember&gt;
@@ -2515,7 +2515,7 @@ public class OrganizationsApi {
 
     /**
      * Retrieve, update, or delete an organization member (non-admin) (asynchronously)
-     * NON-ADMIN: Retrieve a member record for an organization you belong to. Update or delete requires owner/admin access on that organization.
+     * NON-ADMIN: Retrieve a member record for an organization you belong to. Update or delete requires owner/admin access on that organization. Everyone can delete their own membership to leave, except the founding owner.
      * @param id  (required)
      * @param patchedOrganizationMemberRequest  (optional)
      * @param _callback The callback to be executed when the API call finishes
@@ -2738,7 +2738,7 @@ public class OrganizationsApi {
 
     /**
      * Retrieve, update, or delete an organization member (non-admin)
-     * NON-ADMIN: Retrieve a member record for an organization you belong to. Update or delete requires owner/admin access on that organization.
+     * NON-ADMIN: Retrieve a member record for an organization you belong to. Update or delete requires owner/admin access on that organization. Everyone can delete their own membership to leave, except the founding owner.
      * @param id  (required)
      * @return OrganizationMember
      * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
@@ -2756,7 +2756,7 @@ public class OrganizationsApi {
 
     /**
      * Retrieve, update, or delete an organization member (non-admin)
-     * NON-ADMIN: Retrieve a member record for an organization you belong to. Update or delete requires owner/admin access on that organization.
+     * NON-ADMIN: Retrieve a member record for an organization you belong to. Update or delete requires owner/admin access on that organization. Everyone can delete their own membership to leave, except the founding owner.
      * @param id  (required)
      * @return ApiResponse&lt;OrganizationMember&gt;
      * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
@@ -2775,7 +2775,7 @@ public class OrganizationsApi {
 
     /**
      * Retrieve, update, or delete an organization member (non-admin) (asynchronously)
-     * NON-ADMIN: Retrieve a member record for an organization you belong to. Update or delete requires owner/admin access on that organization.
+     * NON-ADMIN: Retrieve a member record for an organization you belong to. Update or delete requires owner/admin access on that organization. Everyone can delete their own membership to leave, except the founding owner.
      * @param id  (required)
      * @param _callback The callback to be executed when the API call finishes
      * @return The request call
@@ -2874,7 +2874,7 @@ public class OrganizationsApi {
 
     /**
      * Retrieve, update, or delete an organization member (non-admin)
-     * NON-ADMIN: Retrieve a member record for an organization you belong to. Update or delete requires owner/admin access on that organization.
+     * NON-ADMIN: Retrieve a member record for an organization you belong to. Update or delete requires owner/admin access on that organization. Everyone can delete their own membership to leave, except the founding owner.
      * @param id  (required)
      * @param organizationMemberRequest  (required)
      * @return OrganizationMember
@@ -2893,7 +2893,7 @@ public class OrganizationsApi {
 
     /**
      * Retrieve, update, or delete an organization member (non-admin)
-     * NON-ADMIN: Retrieve a member record for an organization you belong to. Update or delete requires owner/admin access on that organization.
+     * NON-ADMIN: Retrieve a member record for an organization you belong to. Update or delete requires owner/admin access on that organization. Everyone can delete their own membership to leave, except the founding owner.
      * @param id  (required)
      * @param organizationMemberRequest  (required)
      * @return ApiResponse&lt;OrganizationMember&gt;
@@ -2913,7 +2913,7 @@ public class OrganizationsApi {
 
     /**
      * Retrieve, update, or delete an organization member (non-admin) (asynchronously)
-     * NON-ADMIN: Retrieve a member record for an organization you belong to. Update or delete requires owner/admin access on that organization.
+     * NON-ADMIN: Retrieve a member record for an organization you belong to. Update or delete requires owner/admin access on that organization. Everyone can delete their own membership to leave, except the founding owner.
      * @param id  (required)
      * @param organizationMemberRequest  (required)
      * @param _callback The callback to be executed when the API call finishes

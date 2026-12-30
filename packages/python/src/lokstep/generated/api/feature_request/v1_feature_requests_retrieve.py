@@ -55,7 +55,7 @@ def sync_detailed(
     *,
     client: AuthenticatedClient | Client,
 ) -> Response[FeatureRequest]:
-    """Retrieve or delete a feature request
+    """Retrieve, manage or delete a feature request
 
      AUTHENTICATED: Retrieve a feature request you own or that belongs to your organization. Delete only
     if you own the request.
@@ -87,7 +87,7 @@ def sync(
     *,
     client: AuthenticatedClient | Client,
 ) -> FeatureRequest | None:
-    """Retrieve or delete a feature request
+    """Retrieve, manage or delete a feature request
 
      AUTHENTICATED: Retrieve a feature request you own or that belongs to your organization. Delete only
     if you own the request.
@@ -114,7 +114,7 @@ async def asyncio_detailed(
     *,
     client: AuthenticatedClient | Client,
 ) -> Response[FeatureRequest]:
-    """Retrieve or delete a feature request
+    """Retrieve, manage or delete a feature request
 
      AUTHENTICATED: Retrieve a feature request you own or that belongs to your organization. Delete only
     if you own the request.
@@ -144,7 +144,7 @@ async def asyncio(
     *,
     client: AuthenticatedClient | Client,
 ) -> FeatureRequest | None:
-    """Retrieve or delete a feature request
+    """Retrieve, manage or delete a feature request
 
      AUTHENTICATED: Retrieve a feature request you own or that belongs to your organization. Delete only
     if you own the request.

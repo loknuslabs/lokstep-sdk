@@ -17,13 +17,13 @@ class BuildVersionCompatibility:
     """
     Attributes:
         created_at (datetime.datetime):
-        server_version (str | Unset):  Default: ''.
-        client_version (str | Unset):  Default: ''.
+        server_version (str | Unset):
+        client_version (str | Unset):
     """
 
     created_at: datetime.datetime
-    server_version: str | Unset = ""
-    client_version: str | Unset = ""
+    server_version: str | Unset = UNSET
+    client_version: str | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:

@@ -31,6 +31,7 @@ class OrganizationEntitlement:
         apps (list[AppEntitlement]):
         name (str | Unset): Only with `details=true`.
         slug (str | Unset): Only with `details=true`.
+        former_slugs (list[str] | Unset): Slugs from before a rename, for old links. Only with `details=true`.
         modules (list[str] | Unset): Keys of the modules that are on. Only with `details=true`.
     """
 
@@ -40,6 +41,7 @@ class OrganizationEntitlement:
     apps: list[AppEntitlement]
     name: str | Unset = UNSET
     slug: str | Unset = UNSET
+    former_slugs: list[str] | Unset = UNSET
     modules: list[str] | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
@@ -63,6 +65,10 @@ class OrganizationEntitlement:
 
         slug = self.slug
 
+        former_slugs: list[str] | Unset = UNSET
+        if not isinstance(self.former_slugs, Unset):
+            former_slugs = self.former_slugs
+
         modules: list[str] | Unset = UNSET
         if not isinstance(self.modules, Unset):
             modules = self.modules
@@ -81,6 +87,8 @@ class OrganizationEntitlement:
             field_dict["name"] = name
         if slug is not UNSET:
             field_dict["slug"] = slug
+        if former_slugs is not UNSET:
+            field_dict["former_slugs"] = former_slugs
         if modules is not UNSET:
             field_dict["modules"] = modules
 
@@ -122,6 +130,8 @@ class OrganizationEntitlement:
 
         slug = d.pop("slug", UNSET)
 
+        former_slugs = cast(list[str], d.pop("former_slugs", UNSET))
+
         modules = cast(list[str], d.pop("modules", UNSET))
 
         organization_entitlement = cls(
@@ -131,6 +141,7 @@ class OrganizationEntitlement:
             apps=apps,
             name=name,
             slug=slug,
+            former_slugs=former_slugs,
             modules=modules,
         )
 

@@ -30,6 +30,7 @@ class AppEntitlement:
         capabilities (list[str]):
         access (EntitlementAccess):
         slug (str | Unset): Only with `details=true`.
+        former_slugs (list[str] | Unset): Slugs from before a rename, for old links. Only with `details=true`.
         logo_url (str | Unset): Only with `details=true`.
     """
 
@@ -39,6 +40,7 @@ class AppEntitlement:
     capabilities: list[str]
     access: EntitlementAccess
     slug: str | Unset = UNSET
+    former_slugs: list[str] | Unset = UNSET
     logo_url: str | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
@@ -59,6 +61,10 @@ class AppEntitlement:
 
         slug = self.slug
 
+        former_slugs: list[str] | Unset = UNSET
+        if not isinstance(self.former_slugs, Unset):
+            former_slugs = self.former_slugs
+
         logo_url = self.logo_url
 
         field_dict: dict[str, Any] = {}
@@ -74,6 +80,8 @@ class AppEntitlement:
         )
         if slug is not UNSET:
             field_dict["slug"] = slug
+        if former_slugs is not UNSET:
+            field_dict["former_slugs"] = former_slugs
         if logo_url is not UNSET:
             field_dict["logo_url"] = logo_url
 
@@ -109,6 +117,8 @@ class AppEntitlement:
 
         slug = d.pop("slug", UNSET)
 
+        former_slugs = cast(list[str], d.pop("former_slugs", UNSET))
+
         logo_url = d.pop("logo_url", UNSET)
 
         app_entitlement = cls(
@@ -118,6 +128,7 @@ class AppEntitlement:
             capabilities=capabilities,
             access=access,
             slug=slug,
+            former_slugs=former_slugs,
             logo_url=logo_url,
         )
 

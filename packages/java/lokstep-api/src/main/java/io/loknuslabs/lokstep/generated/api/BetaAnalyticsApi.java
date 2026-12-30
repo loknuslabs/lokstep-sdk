@@ -166,7 +166,7 @@ public class BetaAnalyticsApi {
 
     /**
      * Beta feedback analytics
-     * 
+     * Counts every beta program of the organization. People who only have a role on some of its apps get the programs of those apps.
      * @param organization  (required)
      * @param end  (optional)
      * @param includeArchived  (optional)
@@ -187,7 +187,7 @@ public class BetaAnalyticsApi {
 
     /**
      * Beta feedback analytics
-     * 
+     * Counts every beta program of the organization. People who only have a role on some of its apps get the programs of those apps.
      * @param organization  (required)
      * @param end  (optional)
      * @param includeArchived  (optional)
@@ -209,7 +209,7 @@ public class BetaAnalyticsApi {
 
     /**
      * Beta feedback analytics (asynchronously)
-     * 
+     * Counts every beta program of the organization. People who only have a role on some of its apps get the programs of those apps.
      * @param organization  (required)
      * @param end  (optional)
      * @param includeArchived  (optional)
@@ -320,7 +320,7 @@ public class BetaAnalyticsApi {
 
     /**
      * Beta analytics overview
-     * 
+     * Counts every beta program of the organization. People who only have a role on some of its apps get the programs of those apps.
      * @param organization  (required)
      * @param end  (optional)
      * @param includeArchived  (optional)
@@ -341,7 +341,7 @@ public class BetaAnalyticsApi {
 
     /**
      * Beta analytics overview
-     * 
+     * Counts every beta program of the organization. People who only have a role on some of its apps get the programs of those apps.
      * @param organization  (required)
      * @param end  (optional)
      * @param includeArchived  (optional)
@@ -363,7 +363,7 @@ public class BetaAnalyticsApi {
 
     /**
      * Beta analytics overview (asynchronously)
-     * 
+     * Counts every beta program of the organization. People who only have a role on some of its apps get the programs of those apps.
      * @param organization  (required)
      * @param end  (optional)
      * @param includeArchived  (optional)
@@ -474,7 +474,7 @@ public class BetaAnalyticsApi {
 
     /**
      * Beta task analytics
-     * 
+     * Counts every beta program of the organization. People who only have a role on some of its apps get the programs of those apps.
      * @param organization  (required)
      * @param end  (optional)
      * @param includeArchived  (optional)
@@ -495,7 +495,7 @@ public class BetaAnalyticsApi {
 
     /**
      * Beta task analytics
-     * 
+     * Counts every beta program of the organization. People who only have a role on some of its apps get the programs of those apps.
      * @param organization  (required)
      * @param end  (optional)
      * @param includeArchived  (optional)
@@ -517,7 +517,7 @@ public class BetaAnalyticsApi {
 
     /**
      * Beta task analytics (asynchronously)
-     * 
+     * Counts every beta program of the organization. People who only have a role on some of its apps get the programs of those apps.
      * @param organization  (required)
      * @param end  (optional)
      * @param includeArchived  (optional)
@@ -633,7 +633,7 @@ public class BetaAnalyticsApi {
 
     /**
      * Beta tester analytics
-     * At most 500 testers per page.
+     * At most 500 testers per page. Counts every beta program of the organization. People who only have a role on some of its apps get the programs of those apps.
      * @param organization  (required)
      * @param end  (optional)
      * @param includeArchived  (optional)
@@ -655,7 +655,7 @@ public class BetaAnalyticsApi {
 
     /**
      * Beta tester analytics
-     * At most 500 testers per page.
+     * At most 500 testers per page. Counts every beta program of the organization. People who only have a role on some of its apps get the programs of those apps.
      * @param organization  (required)
      * @param end  (optional)
      * @param includeArchived  (optional)
@@ -678,7 +678,7 @@ public class BetaAnalyticsApi {
 
     /**
      * Beta tester analytics (asynchronously)
-     * At most 500 testers per page.
+     * At most 500 testers per page. Counts every beta program of the organization. People who only have a role on some of its apps get the programs of those apps.
      * @param organization  (required)
      * @param end  (optional)
      * @param includeArchived  (optional)

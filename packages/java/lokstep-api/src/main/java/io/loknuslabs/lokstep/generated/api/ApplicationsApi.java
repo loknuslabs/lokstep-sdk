@@ -5460,7 +5460,7 @@ public class ApplicationsApi {
 
     /**
      * Retrieve a public app
-     * Public app profile addressed by organization slug and app slug. Returns 404 when the app is not listed.
+     * Public app profile addressed by organization slug and app slug. Slugs from before a rename work too; the answer has the current ones. Returns 404 when the app is not listed.
      * @param appSlug  (required)
      * @param orgSlug  (required)
      * @return PublicApp
@@ -5479,7 +5479,7 @@ public class ApplicationsApi {
 
     /**
      * Retrieve a public app
-     * Public app profile addressed by organization slug and app slug. Returns 404 when the app is not listed.
+     * Public app profile addressed by organization slug and app slug. Slugs from before a rename work too; the answer has the current ones. Returns 404 when the app is not listed.
      * @param appSlug  (required)
      * @param orgSlug  (required)
      * @return ApiResponse&lt;PublicApp&gt;
@@ -5499,7 +5499,7 @@ public class ApplicationsApi {
 
     /**
      * Retrieve a public app (asynchronously)
-     * Public app profile addressed by organization slug and app slug. Returns 404 when the app is not listed.
+     * Public app profile addressed by organization slug and app slug. Slugs from before a rename work too; the answer has the current ones. Returns 404 when the app is not listed.
      * @param appSlug  (required)
      * @param orgSlug  (required)
      * @param _callback The callback to be executed when the API call finishes

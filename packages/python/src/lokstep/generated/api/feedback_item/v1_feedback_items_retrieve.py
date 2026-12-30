@@ -55,7 +55,7 @@ def sync_detailed(
     *,
     client: AuthenticatedClient | Client,
 ) -> Response[FeedbackItem]:
-    """Retrieve or delete a feedback item
+    """Retrieve, manage or delete a feedback item
 
      AUTHENTICATED: Retrieve a feedback item you own or that belongs to your organization. Delete only if
     you own the feedback item.
@@ -87,7 +87,7 @@ def sync(
     *,
     client: AuthenticatedClient | Client,
 ) -> FeedbackItem | None:
-    """Retrieve or delete a feedback item
+    """Retrieve, manage or delete a feedback item
 
      AUTHENTICATED: Retrieve a feedback item you own or that belongs to your organization. Delete only if
     you own the feedback item.
@@ -114,7 +114,7 @@ async def asyncio_detailed(
     *,
     client: AuthenticatedClient | Client,
 ) -> Response[FeedbackItem]:
-    """Retrieve or delete a feedback item
+    """Retrieve, manage or delete a feedback item
 
      AUTHENTICATED: Retrieve a feedback item you own or that belongs to your organization. Delete only if
     you own the feedback item.
@@ -144,7 +144,7 @@ async def asyncio(
     *,
     client: AuthenticatedClient | Client,
 ) -> FeedbackItem | None:
-    """Retrieve or delete a feedback item
+    """Retrieve, manage or delete a feedback item
 
      AUTHENTICATED: Retrieve a feedback item you own or that belongs to your organization. Delete only if
     you own the feedback item.

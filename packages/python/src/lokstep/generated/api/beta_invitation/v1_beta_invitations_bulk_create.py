@@ -73,6 +73,10 @@ def sync_detailed(
 ) -> Response[list[BetaInvitation]]:
     """Invite multiple beta testers
 
+     Invite each address on its own. An address that fails doesn't stop the others and is missing from
+    the answer. When all of them fail, the answer is the first error. Use `/api/v1/beta-
+    invitations/bulk/results/` to learn what became of each address.
+
     Args:
         body (BetaInvitationBulkRequest):
         body (BetaInvitationBulkRequest):
@@ -107,6 +111,10 @@ def sync(
 ) -> list[BetaInvitation] | None:
     """Invite multiple beta testers
 
+     Invite each address on its own. An address that fails doesn't stop the others and is missing from
+    the answer. When all of them fail, the answer is the first error. Use `/api/v1/beta-
+    invitations/bulk/results/` to learn what became of each address.
+
     Args:
         body (BetaInvitationBulkRequest):
         body (BetaInvitationBulkRequest):
@@ -135,6 +143,10 @@ async def asyncio_detailed(
     | Unset = UNSET,
 ) -> Response[list[BetaInvitation]]:
     """Invite multiple beta testers
+
+     Invite each address on its own. An address that fails doesn't stop the others and is missing from
+    the answer. When all of them fail, the answer is the first error. Use `/api/v1/beta-
+    invitations/bulk/results/` to learn what became of each address.
 
     Args:
         body (BetaInvitationBulkRequest):
@@ -167,6 +179,10 @@ async def asyncio(
     | Unset = UNSET,
 ) -> list[BetaInvitation] | None:
     """Invite multiple beta testers
+
+     Invite each address on its own. An address that fails doesn't stop the others and is missing from
+    the answer. When all of them fail, the answer is the first error. Use `/api/v1/beta-
+    invitations/bulk/results/` to learn what became of each address.
 
     Args:
         body (BetaInvitationBulkRequest):

@@ -242,7 +242,7 @@ public class BlogPostRequest {
   }
 
   /**
-   * Get author
+   * The person who creates the post, unless another one is sent.
    * @return author
    */
   @javax.annotation.Nullable

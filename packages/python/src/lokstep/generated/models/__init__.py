@@ -56,7 +56,10 @@ from .beta_feedback_request import BetaFeedbackRequest
 from .beta_feedback_status_request import BetaFeedbackStatusRequest
 from .beta_invitation import BetaInvitation
 from .beta_invitation_bulk_request import BetaInvitationBulkRequest
+from .beta_invitation_each_request import BetaInvitationEachRequest
 from .beta_invitation_request import BetaInvitationRequest
+from .beta_invitation_result import BetaInvitationResult
+from .beta_invitation_results import BetaInvitationResults
 from .beta_invitation_status_enum import BetaInvitationStatusEnum
 from .beta_program import BetaProgram
 from .beta_program_analytics import BetaProgramAnalytics
@@ -115,6 +118,8 @@ from .ci_trust_entry_request import CITrustEntryRequest
 from .ci_trust_response import CITrustResponse
 from .ci_trust_update_request import CITrustUpdateRequest
 from .compatibility_obj import CompatibilityObj
+from .compatibility_pair import CompatibilityPair
+from .compatibility_pair_request import CompatibilityPairRequest
 from .component_enum import ComponentEnum
 from .confirm_identity_request_request import ConfirmIdentityRequestRequest
 from .confirm_passkey_options_response import ConfirmPasskeyOptionsResponse
@@ -226,6 +231,7 @@ from .message_response import MessageResponse
 from .mode_enum import ModeEnum
 from .module import Module
 from .module_request import ModuleRequest
+from .my_beta_invitation import MyBetaInvitation
 from .my_invitation import MyInvitation
 from .my_invitation_kind_enum import MyInvitationKindEnum
 from .newsletter import Newsletter
@@ -313,6 +319,7 @@ from .paginated_blog_category_list import PaginatedBlogCategoryList
 from .paginated_blog_post_list import PaginatedBlogPostList
 from .paginated_blog_post_list_list import PaginatedBlogPostListList
 from .paginated_build_list import PaginatedBuildList
+from .paginated_compatibility_pair_list import PaginatedCompatibilityPairList
 from .paginated_faq_category_list import PaginatedFAQCategoryList
 from .paginated_faq_list import PaginatedFAQList
 from .paginated_feature_request_list import PaginatedFeatureRequestList
@@ -381,10 +388,13 @@ from .patched_blog_post_request import PatchedBlogPostRequest
 from .patched_build_release_notes_update_request import PatchedBuildReleaseNotesUpdateRequest
 from .patched_build_request import PatchedBuildRequest
 from .patched_build_version_compatibility_request import PatchedBuildVersionCompatibilityRequest
+from .patched_compatibility_pair_request import PatchedCompatibilityPairRequest
 from .patched_faq_category_request import PatchedFAQCategoryRequest
 from .patched_faq_request import PatchedFAQRequest
 from .patched_feature_request_request import PatchedFeatureRequestRequest
+from .patched_feature_request_triage_request import PatchedFeatureRequestTriageRequest
 from .patched_feedback_item_request import PatchedFeedbackItemRequest
+from .patched_feedback_item_triage_request import PatchedFeedbackItemTriageRequest
 from .patched_git_hub_issue_rule_request import PatchedGitHubIssueRuleRequest
 from .patched_git_hub_issue_settings_request import PatchedGitHubIssueSettingsRequest
 from .patched_git_hub_repository_update_request import PatchedGitHubRepositoryUpdateRequest
@@ -426,6 +436,7 @@ from .patched_refund_request import PatchedRefundRequest
 from .patched_stripe_account_request import PatchedStripeAccountRequest
 from .patched_subscription_plan_request import PatchedSubscriptionPlanRequest
 from .patched_support_ticket_request import PatchedSupportTicketRequest
+from .patched_support_ticket_triage_request import PatchedSupportTicketTriageRequest
 from .patched_testimonial_request import PatchedTestimonialRequest
 from .patched_user_serializer_admin_request import PatchedUserSerializerAdminRequest
 from .payment import Payment
@@ -662,7 +673,10 @@ __all__ = (
     "BetaFeedbackStatusRequest",
     "BetaInvitation",
     "BetaInvitationBulkRequest",
+    "BetaInvitationEachRequest",
     "BetaInvitationRequest",
+    "BetaInvitationResult",
+    "BetaInvitationResults",
     "BetaInvitationStatusEnum",
     "BetaProgram",
     "BetaProgramAnalytics",
@@ -721,6 +735,8 @@ __all__ = (
     "CITrustResponse",
     "CITrustUpdateRequest",
     "CompatibilityObj",
+    "CompatibilityPair",
+    "CompatibilityPairRequest",
     "ComponentEnum",
     "ConfirmIdentityRequestRequest",
     "ConfirmPasskeyOptionsResponse",
@@ -832,6 +848,7 @@ __all__ = (
     "ModeEnum",
     "Module",
     "ModuleRequest",
+    "MyBetaInvitation",
     "MyInvitation",
     "MyInvitationKindEnum",
     "Newsletter",
@@ -917,6 +934,7 @@ __all__ = (
     "PaginatedBlogPostList",
     "PaginatedBlogPostListList",
     "PaginatedBuildList",
+    "PaginatedCompatibilityPairList",
     "PaginatedFAQCategoryList",
     "PaginatedFAQList",
     "PaginatedFeatureRequestList",
@@ -985,10 +1003,13 @@ __all__ = (
     "PatchedBuildReleaseNotesUpdateRequest",
     "PatchedBuildRequest",
     "PatchedBuildVersionCompatibilityRequest",
+    "PatchedCompatibilityPairRequest",
     "PatchedFAQCategoryRequest",
     "PatchedFAQRequest",
     "PatchedFeatureRequestRequest",
+    "PatchedFeatureRequestTriageRequest",
     "PatchedFeedbackItemRequest",
+    "PatchedFeedbackItemTriageRequest",
     "PatchedGitHubIssueRuleRequest",
     "PatchedGitHubIssueSettingsRequest",
     "PatchedGitHubRepositoryUpdateRequest",
@@ -1018,6 +1039,7 @@ __all__ = (
     "PatchedStripeAccountRequest",
     "PatchedSubscriptionPlanRequest",
     "PatchedSupportTicketRequest",
+    "PatchedSupportTicketTriageRequest",
     "PatchedTestimonialRequest",
     "PatchedUserSerializerAdminRequest",
     "Payment",

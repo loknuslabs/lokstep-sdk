@@ -96,6 +96,11 @@ public class BlogPostList {
   @javax.annotation.Nonnull
   private OffsetDateTime updatedAt;
 
+  public static final String SERIALIZED_NAME_AUTHOR_NAME = "author_name";
+  @SerializedName(SERIALIZED_NAME_AUTHOR_NAME)
+  @javax.annotation.Nullable
+  private String authorName;
+
   public static final String SERIALIZED_NAME_BLOG_STATUS = "blog_status";
   @SerializedName(SERIALIZED_NAME_BLOG_STATUS)
   @javax.annotation.Nonnull
@@ -113,6 +118,7 @@ public class BlogPostList {
      URI imageLink, 
      OffsetDateTime createdAt, 
      OffsetDateTime updatedAt, 
+     String authorName, 
      BlogStatusEnum blogStatus
   ) {
     this();
@@ -124,6 +130,7 @@ public class BlogPostList {
     this.imageLink = imageLink;
     this.createdAt = createdAt;
     this.updatedAt = updatedAt;
+    this.authorName = authorName;
     this.blogStatus = blogStatus;
   }
 
@@ -216,6 +223,17 @@ public class BlogPostList {
 
 
   /**
+   * Their name, or else the email address of a member of the organization.
+   * @return authorName
+   */
+  @javax.annotation.Nullable
+  public String getAuthorName() {
+    return authorName;
+  }
+
+
+
+  /**
    * Get blogStatus
    * @return blogStatus
    */
@@ -288,13 +306,14 @@ public class BlogPostList {
         Objects.equals(this.imageLink, blogPostList.imageLink) &&
         Objects.equals(this.createdAt, blogPostList.createdAt) &&
         Objects.equals(this.updatedAt, blogPostList.updatedAt) &&
+        Objects.equals(this.authorName, blogPostList.authorName) &&
         Objects.equals(this.blogStatus, blogPostList.blogStatus)&&
         Objects.equals(this.additionalProperties, blogPostList.additionalProperties);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(id, app, category, title, tagline, imageLink, createdAt, updatedAt, blogStatus, additionalProperties);
+    return Objects.hash(id, app, category, title, tagline, imageLink, createdAt, updatedAt, authorName, blogStatus, additionalProperties);
   }
 
   @Override
@@ -309,6 +328,7 @@ public class BlogPostList {
     sb.append("    imageLink: ").append(toIndentedString(imageLink)).append("\n");
     sb.append("    createdAt: ").append(toIndentedString(createdAt)).append("\n");
     sb.append("    updatedAt: ").append(toIndentedString(updatedAt)).append("\n");
+    sb.append("    authorName: ").append(toIndentedString(authorName)).append("\n");
     sb.append("    blogStatus: ").append(toIndentedString(blogStatus)).append("\n");
     sb.append("    additionalProperties: ").append(toIndentedString(additionalProperties)).append("\n");
     sb.append("}");
@@ -329,7 +349,7 @@ public class BlogPostList {
 
   static {
     // a set of all properties/fields (JSON key names)
-    openapiFields = new HashSet<String>(Arrays.asList("id", "app", "category", "title", "tagline", "image_link", "created_at", "updated_at", "blog_status"));
+    openapiFields = new HashSet<String>(Arrays.asList("id", "app", "category", "title", "tagline", "image_link", "created_at", "updated_at", "author_name", "blog_status"));
 
     // a set of required properties/fields (JSON key names)
     openapiRequiredFields = new HashSet<String>(Arrays.asList("id", "app", "title", "tagline", "image_link", "created_at", "updated_at", "blog_status"));
@@ -373,6 +393,9 @@ public class BlogPostList {
       }
       if ((jsonObj.get("image_link") != null && !jsonObj.get("image_link").isJsonNull()) && !jsonObj.get("image_link").isJsonPrimitive()) {
         throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `image_link` to be a primitive type in the JSON string but got `%s`", jsonObj.get("image_link").toString()));
+      }
+      if ((jsonObj.get("author_name") != null && !jsonObj.get("author_name").isJsonNull()) && !jsonObj.get("author_name").isJsonPrimitive()) {
+        throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `author_name` to be a primitive type in the JSON string but got `%s`", jsonObj.get("author_name").toString()));
       }
       // validate the required field `blog_status`
       BlogStatusEnum.validateJsonElement(jsonObj.get("blog_status"));

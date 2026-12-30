@@ -32,6 +32,7 @@ import io.loknuslabs.lokstep.generated.model.FeedbackItemRequest;
 import io.loknuslabs.lokstep.generated.model.ListQueryRequestRequest;
 import io.loknuslabs.lokstep.generated.model.PaginatedFeedbackItemListList;
 import io.loknuslabs.lokstep.generated.model.PatchedFeedbackItemRequest;
+import io.loknuslabs.lokstep.generated.model.PatchedFeedbackItemTriageRequest;
 import java.util.UUID;
 
 import java.lang.reflect.Type;
@@ -1029,7 +1030,7 @@ public class FeedbackItemApi {
     }
 
     /**
-     * Retrieve or delete a feedback item
+     * Retrieve, manage or delete a feedback item
      * AUTHENTICATED: Retrieve a feedback item you own or that belongs to your organization. Delete only if you own the feedback item.
      * @param id  (required)
      * @return FeedbackItem
@@ -1047,7 +1048,7 @@ public class FeedbackItemApi {
     }
 
     /**
-     * Retrieve or delete a feedback item
+     * Retrieve, manage or delete a feedback item
      * AUTHENTICATED: Retrieve a feedback item you own or that belongs to your organization. Delete only if you own the feedback item.
      * @param id  (required)
      * @return ApiResponse&lt;FeedbackItem&gt;
@@ -1066,7 +1067,7 @@ public class FeedbackItemApi {
     }
 
     /**
-     * Retrieve or delete a feedback item (asynchronously)
+     * Retrieve, manage or delete a feedback item (asynchronously)
      * AUTHENTICATED: Retrieve a feedback item you own or that belongs to your organization. Delete only if you own the feedback item.
      * @param id  (required)
      * @param _callback The callback to be executed when the API call finishes
@@ -1208,6 +1209,148 @@ public class FeedbackItemApi {
 
         okhttp3.Call localVarCall = v1FeedbackItemsListValidateBeforeCall(page, _callback);
         Type localVarReturnType = new TypeToken<PaginatedFeedbackItemListList>(){}.getType();
+        localVarApiClient.executeAsync(localVarCall, localVarReturnType, _callback);
+        return localVarCall;
+    }
+    /**
+     * Build call for v1FeedbackItemsPartialUpdate
+     * @param id  (required)
+     * @param patchedFeedbackItemTriageRequest  (optional)
+     * @param _callback Callback for upload/download progress
+     * @return Call to execute
+     * @throws ApiException If fail to serialize the request body object
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 200 </td><td>  </td><td>  -  </td></tr>
+        <tr><td> 400 </td><td> Another field was sent, or the assignee doesn&#39;t work on this app </td><td>  -  </td></tr>
+        <tr><td> 403 </td><td> You can read this, but not manage it </td><td>  -  </td></tr>
+     </table>
+     */
+    public okhttp3.Call v1FeedbackItemsPartialUpdateCall(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable PatchedFeedbackItemTriageRequest patchedFeedbackItemTriageRequest, final ApiCallback _callback) throws ApiException {
+        String basePath = null;
+        // Operation Servers
+        String[] localBasePaths = new String[] {  };
+
+        // Determine Base Path to Use
+        if (localCustomBaseUrl != null){
+            basePath = localCustomBaseUrl;
+        } else if ( localBasePaths.length > 0 ) {
+            basePath = localBasePaths[localHostIndex];
+        } else {
+            basePath = null;
+        }
+
+        Object localVarPostBody = patchedFeedbackItemTriageRequest;
+
+        // create path and map variables
+        String localVarPath = "/api/v1/feedback-items/{id}/"
+            .replace("{" + "id" + "}", localVarApiClient.escapeString(id.toString()));
+
+        List<Pair> localVarQueryParams = new ArrayList<Pair>();
+        List<Pair> localVarCollectionQueryParams = new ArrayList<Pair>();
+        Map<String, String> localVarHeaderParams = new HashMap<String, String>();
+        Map<String, String> localVarCookieParams = new HashMap<String, String>();
+        Map<String, Object> localVarFormParams = new HashMap<String, Object>();
+
+        final String[] localVarAccepts = {
+            "application/json"
+        };
+        final String localVarAccept = localVarApiClient.selectHeaderAccept(localVarAccepts);
+        if (localVarAccept != null) {
+            localVarHeaderParams.put("Accept", localVarAccept);
+        }
+
+        final String[] localVarContentTypes = {
+            "application/json",
+            "application/x-www-form-urlencoded",
+            "multipart/form-data"
+        };
+        final String localVarContentType = localVarApiClient.selectHeaderContentType(localVarContentTypes);
+        if (localVarContentType != null) {
+            localVarHeaderParams.put("Content-Type", localVarContentType);
+        }
+
+        String[] localVarAuthNames = new String[] {  };
+        return localVarApiClient.buildCall(basePath, localVarPath, "PATCH", localVarQueryParams, localVarCollectionQueryParams, localVarPostBody, localVarHeaderParams, localVarCookieParams, localVarFormParams, localVarAuthNames, _callback);
+    }
+
+    @SuppressWarnings("rawtypes")
+    private okhttp3.Call v1FeedbackItemsPartialUpdateValidateBeforeCall(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable PatchedFeedbackItemTriageRequest patchedFeedbackItemTriageRequest, final ApiCallback _callback) throws ApiException {
+        // verify the required parameter 'id' is set
+        if (id == null) {
+            throw new ApiException("Missing the required parameter 'id' when calling v1FeedbackItemsPartialUpdate(Async)");
+        }
+
+        return v1FeedbackItemsPartialUpdateCall(id, patchedFeedbackItemTriageRequest, _callback);
+
+    }
+
+    /**
+     * Manage a feedback item
+     * Change the status, priority, category and assignee. For owners and admins of the app&#39;s organization and admins of the app (capability &#x60;support.manage&#x60;). The customer&#39;s own words can&#39;t be changed.
+     * @param id  (required)
+     * @param patchedFeedbackItemTriageRequest  (optional)
+     * @return FeedbackItem
+     * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 200 </td><td>  </td><td>  -  </td></tr>
+        <tr><td> 400 </td><td> Another field was sent, or the assignee doesn&#39;t work on this app </td><td>  -  </td></tr>
+        <tr><td> 403 </td><td> You can read this, but not manage it </td><td>  -  </td></tr>
+     </table>
+     */
+    public FeedbackItem v1FeedbackItemsPartialUpdate(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable PatchedFeedbackItemTriageRequest patchedFeedbackItemTriageRequest) throws ApiException {
+        ApiResponse<FeedbackItem> localVarResp = v1FeedbackItemsPartialUpdateWithHttpInfo(id, patchedFeedbackItemTriageRequest);
+        return localVarResp.getData();
+    }
+
+    /**
+     * Manage a feedback item
+     * Change the status, priority, category and assignee. For owners and admins of the app&#39;s organization and admins of the app (capability &#x60;support.manage&#x60;). The customer&#39;s own words can&#39;t be changed.
+     * @param id  (required)
+     * @param patchedFeedbackItemTriageRequest  (optional)
+     * @return ApiResponse&lt;FeedbackItem&gt;
+     * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 200 </td><td>  </td><td>  -  </td></tr>
+        <tr><td> 400 </td><td> Another field was sent, or the assignee doesn&#39;t work on this app </td><td>  -  </td></tr>
+        <tr><td> 403 </td><td> You can read this, but not manage it </td><td>  -  </td></tr>
+     </table>
+     */
+    public ApiResponse<FeedbackItem> v1FeedbackItemsPartialUpdateWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable PatchedFeedbackItemTriageRequest patchedFeedbackItemTriageRequest) throws ApiException {
+        okhttp3.Call localVarCall = v1FeedbackItemsPartialUpdateValidateBeforeCall(id, patchedFeedbackItemTriageRequest, null);
+        Type localVarReturnType = new TypeToken<FeedbackItem>(){}.getType();
+        return localVarApiClient.execute(localVarCall, localVarReturnType);
+    }
+
+    /**
+     * Manage a feedback item (asynchronously)
+     * Change the status, priority, category and assignee. For owners and admins of the app&#39;s organization and admins of the app (capability &#x60;support.manage&#x60;). The customer&#39;s own words can&#39;t be changed.
+     * @param id  (required)
+     * @param patchedFeedbackItemTriageRequest  (optional)
+     * @param _callback The callback to be executed when the API call finishes
+     * @return The request call
+     * @throws ApiException If fail to process the API call, e.g. serializing the request body object
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 200 </td><td>  </td><td>  -  </td></tr>
+        <tr><td> 400 </td><td> Another field was sent, or the assignee doesn&#39;t work on this app </td><td>  -  </td></tr>
+        <tr><td> 403 </td><td> You can read this, but not manage it </td><td>  -  </td></tr>
+     </table>
+     */
+    public okhttp3.Call v1FeedbackItemsPartialUpdateAsync(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable PatchedFeedbackItemTriageRequest patchedFeedbackItemTriageRequest, final ApiCallback<FeedbackItem> _callback) throws ApiException {
+
+        okhttp3.Call localVarCall = v1FeedbackItemsPartialUpdateValidateBeforeCall(id, patchedFeedbackItemTriageRequest, _callback);
+        Type localVarReturnType = new TypeToken<FeedbackItem>(){}.getType();
         localVarApiClient.executeAsync(localVarCall, localVarReturnType, _callback);
         return localVarCall;
     }
@@ -1413,7 +1556,7 @@ public class FeedbackItemApi {
     }
 
     /**
-     * Retrieve or delete a feedback item
+     * Retrieve, manage or delete a feedback item
      * AUTHENTICATED: Retrieve a feedback item you own or that belongs to your organization. Delete only if you own the feedback item.
      * @param id  (required)
      * @return FeedbackItem
@@ -1431,7 +1574,7 @@ public class FeedbackItemApi {
     }
 
     /**
-     * Retrieve or delete a feedback item
+     * Retrieve, manage or delete a feedback item
      * AUTHENTICATED: Retrieve a feedback item you own or that belongs to your organization. Delete only if you own the feedback item.
      * @param id  (required)
      * @return ApiResponse&lt;FeedbackItem&gt;
@@ -1450,7 +1593,7 @@ public class FeedbackItemApi {
     }
 
     /**
-     * Retrieve or delete a feedback item (asynchronously)
+     * Retrieve, manage or delete a feedback item (asynchronously)
      * AUTHENTICATED: Retrieve a feedback item you own or that belongs to your organization. Delete only if you own the feedback item.
      * @param id  (required)
      * @param _callback The callback to be executed when the API call finishes

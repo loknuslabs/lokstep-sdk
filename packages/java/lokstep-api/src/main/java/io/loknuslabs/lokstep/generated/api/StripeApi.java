@@ -1537,7 +1537,7 @@ public class StripeApi {
 
     /**
      * Start Stripe Connect OAuth (non-admin)
-     * NON-ADMIN: Returns a Stripe OAuth authorize URL. Requires organization owner/admin.
+     * NON-ADMIN: Returns a Stripe OAuth authorize URL. Requires organization owner/admin. Stripe sends the person back to the console&#39;s &#x60;/stripe/connected&#x60; page with &#x60;code&#x60; and &#x60;state&#x60;, or with &#x60;error&#x60; when they refuse.
      * @param stripeConnectAuthorizeRequest  (required)
      * @return StripeConnectAuthorizeResponse
      * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
@@ -1555,7 +1555,7 @@ public class StripeApi {
 
     /**
      * Start Stripe Connect OAuth (non-admin)
-     * NON-ADMIN: Returns a Stripe OAuth authorize URL. Requires organization owner/admin.
+     * NON-ADMIN: Returns a Stripe OAuth authorize URL. Requires organization owner/admin. Stripe sends the person back to the console&#39;s &#x60;/stripe/connected&#x60; page with &#x60;code&#x60; and &#x60;state&#x60;, or with &#x60;error&#x60; when they refuse.
      * @param stripeConnectAuthorizeRequest  (required)
      * @return ApiResponse&lt;StripeConnectAuthorizeResponse&gt;
      * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
@@ -1574,7 +1574,7 @@ public class StripeApi {
 
     /**
      * Start Stripe Connect OAuth (non-admin) (asynchronously)
-     * NON-ADMIN: Returns a Stripe OAuth authorize URL. Requires organization owner/admin.
+     * NON-ADMIN: Returns a Stripe OAuth authorize URL. Requires organization owner/admin. Stripe sends the person back to the console&#39;s &#x60;/stripe/connected&#x60; page with &#x60;code&#x60; and &#x60;state&#x60;, or with &#x60;error&#x60; when they refuse.
      * @param stripeConnectAuthorizeRequest  (required)
      * @param _callback The callback to be executed when the API call finishes
      * @return The request call
@@ -1677,7 +1677,7 @@ public class StripeApi {
 
     /**
      * Stripe Connect OAuth callback (non-admin)
-     * NON-ADMIN: Exchange OAuth code for a connected account. Requires authentication.
+     * NON-ADMIN: Exchange OAuth code for a connected account. The console calls it, signed in as the person who started, with the &#x60;code&#x60; and &#x60;state&#x60; that Stripe added to its page. A &#x60;state&#x60; works once, for 10 minutes. &#x60;organization&#x60; in the answer is the organization&#39;s id.
      * @param code  (required)
      * @param state  (required)
      * @return StripeAccount
@@ -1696,7 +1696,7 @@ public class StripeApi {
 
     /**
      * Stripe Connect OAuth callback (non-admin)
-     * NON-ADMIN: Exchange OAuth code for a connected account. Requires authentication.
+     * NON-ADMIN: Exchange OAuth code for a connected account. The console calls it, signed in as the person who started, with the &#x60;code&#x60; and &#x60;state&#x60; that Stripe added to its page. A &#x60;state&#x60; works once, for 10 minutes. &#x60;organization&#x60; in the answer is the organization&#39;s id.
      * @param code  (required)
      * @param state  (required)
      * @return ApiResponse&lt;StripeAccount&gt;
@@ -1716,7 +1716,7 @@ public class StripeApi {
 
     /**
      * Stripe Connect OAuth callback (non-admin) (asynchronously)
-     * NON-ADMIN: Exchange OAuth code for a connected account. Requires authentication.
+     * NON-ADMIN: Exchange OAuth code for a connected account. The console calls it, signed in as the person who started, with the &#x60;code&#x60; and &#x60;state&#x60; that Stripe added to its page. A &#x60;state&#x60; works once, for 10 minutes. &#x60;organization&#x60; in the answer is the organization&#39;s id.
      * @param code  (required)
      * @param state  (required)
      * @param _callback The callback to be executed when the API call finishes

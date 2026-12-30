@@ -3172,7 +3172,8 @@ paths:
   /api/v1/public/apps/{org_slug}/{app_slug}/:
     get:
       description: Public app profile addressed by organization slug and app slug.
-        Returns 404 when the app is not listed.
+        Slugs from before a rename work too; the answer has the current ones. Returns
+        404 when the app is not listed.
       operationId: v1_public_apps_retrieve
       parameters:
       - explode: false
@@ -3585,7 +3586,8 @@ paths:
   /api/v1/organization-members/{id}/:
     delete:
       description: "NON-ADMIN: Retrieve a member record for an organization you belong\
-        \ to. Update or delete requires owner/admin access on that organization."
+        \ to. Update or delete requires owner/admin access on that organization. Everyone\
+        \ can delete their own membership to leave, except the founding owner."
       operationId: v1_organization_members_destroy
       parameters:
       - explode: false
@@ -3610,7 +3612,8 @@ paths:
       - application/json
     get:
       description: "NON-ADMIN: Retrieve a member record for an organization you belong\
-        \ to. Update or delete requires owner/admin access on that organization."
+        \ to. Update or delete requires owner/admin access on that organization. Everyone\
+        \ can delete their own membership to leave, except the founding owner."
       operationId: v1_organization_members_retrieve
       parameters:
       - explode: false
@@ -3635,7 +3638,8 @@ paths:
       - application/json
     patch:
       description: "NON-ADMIN: Retrieve a member record for an organization you belong\
-        \ to. Update or delete requires owner/admin access on that organization."
+        \ to. Update or delete requires owner/admin access on that organization. Everyone\
+        \ can delete their own membership to leave, except the founding owner."
       operationId: v1_organization_members_partial_update
       parameters:
       - explode: false
@@ -3672,7 +3676,8 @@ paths:
       - application/json
     put:
       description: "NON-ADMIN: Retrieve a member record for an organization you belong\
-        \ to. Update or delete requires owner/admin access on that organization."
+        \ to. Update or delete requires owner/admin access on that organization. Everyone\
+        \ can delete their own membership to leave, except the founding owner."
       operationId: v1_organization_members_update
       parameters:
       - explode: false
@@ -4204,10 +4209,10 @@ paths:
         \ properties within one filter are ORed. Allowed properties for this endpoint:\
         \ `created_at` (datetime), `expires_at` (datetime), `is_active` (boolean),\
         \ `key` (string), `last_validated` (datetime), `license_type` (string), `max_activations`\
-        \ (int), `note` (string), `recipient_email` (string), `user__email` (string).\
-        \ Optional `ordering` is one of `key`, `user__email`, `recipient_email`, `license_type`,\
-        \ `note`, `max_activations`, `is_active`, `created_at`, `expires_at`, `last_validated`,\
-        \ with an optional leading `-`."
+        \ (int), `note` (string), `recipient_email` (string), `status` (string), `user__email`\
+        \ (string). Optional `ordering` is one of `status`, `key`, `user__email`,\
+        \ `recipient_email`, `license_type`, `note`, `max_activations`, `is_active`,\
+        \ `created_at`, `expires_at`, `last_validated`, with an optional leading `-`."
       operationId: v1_licenses_query_create
       parameters:
       - description: A page number within the paginated result set.
@@ -4576,7 +4581,9 @@ paths:
     get:
       description: "NON-ADMIN: List or create builds for apps in organizations you\
         \ belong to. Creating and mutating builds requires owner or admin membership.\
-        \ Non–beta users only see stable builds; beta users also see beta builds."
+        \ Non–beta users only see stable builds; beta users also see beta builds.\
+        \ Revoked builds only come with `status=revoked`, for owners and admins, and\
+        \ without download links."
       operationId: v1_builds_list
       parameters:
       - description: Filter builds by app UUID
@@ -4603,6 +4610,14 @@ paths:
         schema:
           type: integer
         style: form
+      - description: registered (default) or revoked
+        explode: true
+        in: query
+        name: status
+        required: false
+        schema:
+          type: string
+        style: form
       responses:
         "200":
           content:
@@ -4618,7 +4633,9 @@ paths:
     post:
       description: "NON-ADMIN: List or create builds for apps in organizations you\
         \ belong to. Creating and mutating builds requires owner or admin membership.\
-        \ Non–beta users only see stable builds; beta users also see beta builds."
+        \ Non–beta users only see stable builds; beta users also see beta builds.\
+        \ Revoked builds only come with `status=revoked`, for owners and admins, and\
+        \ without download links."
       operationId: v1_builds_create
       parameters:
       - description: Filter builds by app UUID
@@ -5182,6 +5199,229 @@ paths:
       - Build Version Compatibility
       x-accepts:
       - application/json
+  /api/v1/apps/{app_id}/compatibility-pairs/:
+    get:
+      description: "Server and client versions of the app that work together. Owners,\
+        \ admins and developers see and create all of them. Everyone else with a role\
+        \ on the app sees the pairs of builds that they can see."
+      operationId: v1_apps_compatibility_pairs_list
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - description: Exact client version
+        explode: true
+        in: query
+        name: client_version
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: A page number within the paginated result set.
+        explode: true
+        in: query
+        name: page
+        required: false
+        schema:
+          type: integer
+        style: form
+      - description: Exact server version
+        explode: true
+        in: query
+        name: server_version
+        required: false
+        schema:
+          type: string
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedCompatibilityPairList"
+          description: ""
+      summary: List or create compatibility pairs of an app
+      tags:
+      - Build Version Compatibility
+      x-accepts:
+      - application/json
+    post:
+      description: "Server and client versions of the app that work together. Owners,\
+        \ admins and developers see and create all of them. Everyone else with a role\
+        \ on the app sees the pairs of builds that they can see."
+      operationId: v1_apps_compatibility_pairs_create
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - description: Exact client version
+        explode: true
+        in: query
+        name: client_version
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: A page number within the paginated result set.
+        explode: true
+        in: query
+        name: page
+        required: false
+        schema:
+          type: integer
+        style: form
+      - description: Exact server version
+        explode: true
+        in: query
+        name: server_version
+        required: false
+        schema:
+          type: string
+        style: form
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CompatibilityPairRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/CompatibilityPairRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/CompatibilityPairRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CompatibilityPair"
+          description: ""
+      summary: List or create compatibility pairs of an app
+      tags:
+      - Build Version Compatibility
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /api/v1/apps/{app_id}/compatibility-pairs/{id}/:
+    delete:
+      description: "Changing and deleting is for owners, admins and developers of\
+        \ the app."
+      operationId: v1_apps_compatibility_pairs_destroy
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CompatibilityPair"
+          description: ""
+      summary: "Retrieve, change or delete a compatibility pair"
+      tags:
+      - Build Version Compatibility
+      x-accepts:
+      - application/json
+    get:
+      description: "Changing and deleting is for owners, admins and developers of\
+        \ the app."
+      operationId: v1_apps_compatibility_pairs_retrieve
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CompatibilityPair"
+          description: ""
+      summary: "Retrieve, change or delete a compatibility pair"
+      tags:
+      - Build Version Compatibility
+      x-accepts:
+      - application/json
+    patch:
+      description: "Changing and deleting is for owners, admins and developers of\
+        \ the app."
+      operationId: v1_apps_compatibility_pairs_partial_update
+      parameters:
+      - explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PatchedCompatibilityPairRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/PatchedCompatibilityPairRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/PatchedCompatibilityPairRequest"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CompatibilityPair"
+          description: ""
+      summary: "Retrieve, change or delete a compatibility pair"
+      tags:
+      - Build Version Compatibility
+      x-content-type: application/json
+      x-accepts:
+      - application/json
   /api/v1/public/builds/:
     get:
       description: "Stable builds of a publicly listed application, newest first,\
@@ -5710,10 +5950,10 @@ paths:
         \ properties within one filter are ORed. Allowed properties for this endpoint:\
         \ `created_at` (datetime), `expires_at` (datetime), `is_active` (boolean),\
         \ `key` (string), `last_validated` (datetime), `license_type` (string), `max_activations`\
-        \ (int), `note` (string), `recipient_email` (string), `user__email` (string).\
-        \ Optional `ordering` is one of `key`, `user__email`, `recipient_email`, `license_type`,\
-        \ `note`, `max_activations`, `is_active`, `created_at`, `expires_at`, `last_validated`,\
-        \ with an optional leading `-`."
+        \ (int), `note` (string), `recipient_email` (string), `status` (string), `user__email`\
+        \ (string). Optional `ordering` is one of `status`, `key`, `user__email`,\
+        \ `recipient_email`, `license_type`, `note`, `max_activations`, `is_active`,\
+        \ `created_at`, `expires_at`, `last_validated`, with an optional leading `-`."
       operationId: v1_admin_organizations_apps_licenses_query_create
       parameters:
       - explode: false
@@ -6410,7 +6650,7 @@ paths:
       - application/json
   /api/v1/admin/organizations/{organization_id}/apps/{app_id}/build-version-compatibility/:
     delete:
-      description: Delete a BuildVersionCompatibility record.
+      description: Delete a BuildVersionCompatibility record of the selected application.
       operationId: v1_admin_organizations_apps_build_version_compatibility_destroy
       parameters:
       - explode: false
@@ -6471,7 +6711,8 @@ paths:
       x-accepts:
       - application/json
     patch:
-      description: Update a BuildVersionCompatibility record.
+      description: "Find a BuildVersionCompatibility record of the selected application\
+        \ by both versions. To change its versions, use `/api/v1/apps/{app_id}/compatibility-pairs/{id}/`."
       operationId: v1_admin_organizations_apps_build_version_compatibility_partial_update
       parameters:
       - explode: false
@@ -6515,7 +6756,8 @@ paths:
       x-accepts:
       - application/json
     post:
-      description: Create a new BuildVersionCompatibility record.
+      description: Create a new BuildVersionCompatibility record for the selected
+        application.
       operationId: v1_admin_organizations_apps_build_version_compatibility_create
       parameters:
       - explode: false
@@ -9204,7 +9446,8 @@ paths:
   /api/v1/stripe/connect/authorize/:
     post:
       description: "NON-ADMIN: Returns a Stripe OAuth authorize URL. Requires organization\
-        \ owner/admin."
+        \ owner/admin. Stripe sends the person back to the console's `/stripe/connected`\
+        \ page with `code` and `state`, or with `error` when they refuse."
       operationId: v1_stripe_connect_authorize_create
       requestBody:
         content:
@@ -9233,8 +9476,10 @@ paths:
       - application/json
   /api/v1/stripe/connect/callback/:
     get:
-      description: "NON-ADMIN: Exchange OAuth code for a connected account. Requires\
-        \ authentication."
+      description: "NON-ADMIN: Exchange OAuth code for a connected account. The console\
+        \ calls it, signed in as the person who started, with the `code` and `state`\
+        \ that Stripe added to its page. A `state` works once, for 10 minutes. `organization`\
+        \ in the answer is the organization's id."
       operationId: v1_stripe_connect_callback_retrieve
       parameters:
       - explode: true
@@ -14326,7 +14571,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/FeedbackItem"
           description: ""
-      summary: Retrieve or delete a feedback item
+      summary: "Retrieve, manage or delete a feedback item"
       tags:
       - Feedback Item
       x-accepts:
@@ -14351,9 +14596,52 @@ paths:
               schema:
                 $ref: "#/components/schemas/FeedbackItem"
           description: ""
-      summary: Retrieve or delete a feedback item
+      summary: "Retrieve, manage or delete a feedback item"
       tags:
       - Feedback Item
+      x-accepts:
+      - application/json
+    patch:
+      description: "Change the status, priority, category and assignee. For owners\
+        \ and admins of the app's organization and admins of the app (capability `support.manage`).\
+        \ The customer's own words can't be changed."
+      operationId: v1_feedback_items_partial_update
+      parameters:
+      - explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PatchedFeedbackItemTriageRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/PatchedFeedbackItemTriageRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/PatchedFeedbackItemTriageRequest"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FeedbackItem"
+          description: ""
+        "400":
+          description: "Another field was sent, or the assignee doesn't work on this\
+            \ app"
+        "403":
+          description: "You can read this, but not manage it"
+      summary: Manage a feedback item
+      tags:
+      - Feedback Item
+      x-content-type: application/json
       x-accepts:
       - application/json
   /api/v1/admin/organizations/{organization_id}/apps/{app_id}/support-tickets/:
@@ -14728,7 +15016,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/SupportTicket"
           description: ""
-      summary: Retrieve or delete a support ticket
+      summary: "Retrieve, manage or delete a support ticket"
       tags:
       - Support Ticket
       x-accepts:
@@ -14753,9 +15041,52 @@ paths:
               schema:
                 $ref: "#/components/schemas/SupportTicket"
           description: ""
-      summary: Retrieve or delete a support ticket
+      summary: "Retrieve, manage or delete a support ticket"
       tags:
       - Support Ticket
+      x-accepts:
+      - application/json
+    patch:
+      description: "Change the status, priority, category and assignee. For owners\
+        \ and admins of the app's organization and admins of the app (capability `support.manage`).\
+        \ The customer's own words can't be changed."
+      operationId: v1_support_tickets_partial_update
+      parameters:
+      - explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PatchedSupportTicketTriageRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/PatchedSupportTicketTriageRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/PatchedSupportTicketTriageRequest"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SupportTicket"
+          description: ""
+        "400":
+          description: "Another field was sent, or the assignee doesn't work on this\
+            \ app"
+        "403":
+          description: "You can read this, but not manage it"
+      summary: Manage a support ticket
+      tags:
+      - Support Ticket
+      x-content-type: application/json
       x-accepts:
       - application/json
   /api/v1/admin/organizations/{organization_id}/apps/{app_id}/feature-requests/:
@@ -15131,7 +15462,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/FeatureRequest"
           description: ""
-      summary: Retrieve or delete a feature request
+      summary: "Retrieve, manage or delete a feature request"
       tags:
       - Feature Request
       x-accepts:
@@ -15156,9 +15487,52 @@ paths:
               schema:
                 $ref: "#/components/schemas/FeatureRequest"
           description: ""
-      summary: Retrieve or delete a feature request
+      summary: "Retrieve, manage or delete a feature request"
       tags:
       - Feature Request
+      x-accepts:
+      - application/json
+    patch:
+      description: "Change the status, priority, category and assignee. For owners\
+        \ and admins of the app's organization and admins of the app (capability `support.manage`).\
+        \ The customer's own words can't be changed."
+      operationId: v1_feature_requests_partial_update
+      parameters:
+      - explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PatchedFeatureRequestTriageRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/PatchedFeatureRequestTriageRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/PatchedFeatureRequestTriageRequest"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FeatureRequest"
+          description: ""
+        "400":
+          description: "Another field was sent, or the assignee doesn't work on this\
+            \ app"
+        "403":
+          description: "You can read this, but not manage it"
+      summary: Manage a feature request
+      tags:
+      - Feature Request
+      x-content-type: application/json
       x-accepts:
       - application/json
   /api/v1/admin/organizations/{organization_id}/apps/{app_id}/beta-programs/:
@@ -19948,6 +20322,10 @@ paths:
       - application/json
   /api/v1/beta-invitations/bulk/:
     post:
+      description: "Invite each address on its own. An address that fails doesn't\
+        \ stop the others and is missing from the answer. When all of them fail, the\
+        \ answer is the first error. Use `/api/v1/beta-invitations/bulk/results/`\
+        \ to learn what became of each address."
       operationId: v1_beta_invitations_bulk_create
       requestBody:
         content:
@@ -19974,6 +20352,110 @@ paths:
       tags:
       - Beta Invitation
       x-content-type: application/json
+      x-accepts:
+      - application/json
+  /api/v1/beta-invitations/bulk/results/:
+    post:
+      description: "The same as `/api/v1/beta-invitations/bulk/`, but the answer says\
+        \ for every address whether it was invited or why not, also for one that isn't\
+        \ an email address. What would stop every address, such as a paused program,\
+        \ is an error for the whole request."
+      operationId: v1_beta_invitations_bulk_results_create
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BetaInvitationEachRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/BetaInvitationEachRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/BetaInvitationEachRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BetaInvitationResults"
+          description: ""
+      summary: "Invite multiple beta testers, with a result for each address"
+      tags:
+      - Beta Invitation
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /api/v1/my/beta-invitations/:
+    get:
+      description: Open invitations to beta programs for your address. Empty until
+        you confirmed the address.
+      operationId: v1_my_beta_invitations_list
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: "#/components/schemas/MyBetaInvitation"
+                type: array
+          description: ""
+      summary: List the beta invitations you can accept
+      tags:
+      - Invitations
+      x-accepts:
+      - application/json
+  /api/v1/my/beta-invitations/{id}/accept/:
+    post:
+      description: The same as following the link in the email.
+      operationId: v1_my_beta_invitations_accept_create
+      parameters:
+      - explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MyBetaInvitation"
+          description: ""
+        "403":
+          description: The current terms aren't accepted (`terms_required`)
+        "404":
+          description: No open invitation for you
+        "409":
+          description: The program is paused or full
+      summary: Accept your beta invitation
+      tags:
+      - Invitations
+      x-accepts:
+      - application/json
+  /api/v1/my/beta-invitations/{id}/decline/:
+    post:
+      operationId: v1_my_beta_invitations_decline_create
+      parameters:
+      - explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      responses:
+        "204":
+          description: No response body
+        "404":
+          description: No open invitation for you
+      summary: Decline your beta invitation
+      tags:
+      - Invitations
       x-accepts:
       - application/json
   /api/v1/beta-invitations/{id}/resend/:
@@ -21195,6 +21677,8 @@ paths:
       - application/json
   /api/v1/beta-analytics/overview/:
     get:
+      description: Counts every beta program of the organization. People who only
+        have a role on some of its apps get the programs of those apps.
       operationId: v1_beta_analytics_overview_retrieve
       parameters:
       - explode: true
@@ -21239,7 +21723,9 @@ paths:
       - application/json
   /api/v1/beta-analytics/testers/:
     get:
-      description: At most 500 testers per page.
+      description: At most 500 testers per page. Counts every beta program of the
+        organization. People who only have a role on some of its apps get the programs
+        of those apps.
       operationId: v1_beta_analytics_testers_list
       parameters:
       - explode: true
@@ -21293,6 +21779,8 @@ paths:
       - application/json
   /api/v1/beta-analytics/feedback/:
     get:
+      description: Counts every beta program of the organization. People who only
+        have a role on some of its apps get the programs of those apps.
       operationId: v1_beta_analytics_feedback_retrieve
       parameters:
       - explode: true
@@ -21337,6 +21825,8 @@ paths:
       - application/json
   /api/v1/beta-analytics/tasks/:
     get:
+      description: Counts every beta program of the organization. People who only
+        have a role on some of its apps get the programs of those apps.
       operationId: v1_beta_analytics_tasks_retrieve
       parameters:
       - explode: true
@@ -31441,6 +31931,9 @@ components:
         id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
         name: name
         slug: slug
+        former_slugs:
+        - former_slugs
+        - former_slugs
         logo_url: logo_url
         role: admin
         capabilities:
@@ -31460,6 +31953,11 @@ components:
         slug:
           description: Only with `details=true`.
           type: string
+        former_slugs:
+          description: "Slugs from before a rename, for old links. Only with `details=true`."
+          items:
+            type: string
+          type: array
         logo_url:
           description: Only with `details=true`.
           type: string
@@ -32663,6 +33161,29 @@ components:
       - beta_program
       - emails
       type: object
+    BetaInvitationEachRequest:
+      example:
+        beta_program: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        emails:
+        - emails
+        - emails
+        expires_at: 2000-01-23T04:56:07.000+00:00
+      properties:
+        beta_program:
+          format: uuid
+          type: string
+        emails:
+          items:
+            maxLength: 320
+            type: string
+          type: array
+        expires_at:
+          format: date-time
+          type: string
+      required:
+      - beta_program
+      - emails
+      type: object
     BetaInvitationRequest:
       example:
         beta_program: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
@@ -32689,6 +33210,69 @@ components:
       - beta_program
       - email
       - expires_at
+      type: object
+    BetaInvitationResult:
+      description: What became of one address.
+      example:
+        email: email
+        invited: true
+        code: code
+        detail: detail
+        invitation: ""
+      properties:
+        email:
+          type: string
+        invited:
+          readOnly: true
+          type: boolean
+        code:
+          description: "Why it failed: `already_invited`, `beta_full`, `invitation_limit`,\
+            \ `mail_limit`, `invalid` or another one. Empty when invited."
+          readOnly: true
+          type: string
+        detail:
+          description: The same as a sentence.
+          readOnly: true
+          type: string
+        invitation:
+          allOf:
+          - $ref: "#/components/schemas/BetaInvitation"
+          nullable: true
+      required:
+      - code
+      - detail
+      - email
+      - invitation
+      - invited
+      type: object
+    BetaInvitationResults:
+      example:
+        invited: 0
+        failed: 6
+        results:
+        - email: email
+          invited: true
+          code: code
+          detail: detail
+          invitation: ""
+        - email: email
+          invited: true
+          code: code
+          detail: detail
+          invitation: ""
+      properties:
+        invited:
+          type: integer
+        failed:
+          type: integer
+        results:
+          items:
+            $ref: "#/components/schemas/BetaInvitationResult"
+          type: array
+      required:
+      - failed
+      - invited
+      - results
       type: object
     BetaInvitationStatusEnum:
       description: |-
@@ -33428,9 +34012,11 @@ components:
           readOnly: true
           type: string
         program:
+          description: "The program that this belongs to, such as the one a download\
+            \ was started from. The tester has to be in it, and it has to offer the\
+            \ build. Without it, a program that offers the build is chosen."
           format: uuid
           nullable: true
-          readOnly: true
           type: string
         tester:
           format: uuid
@@ -33471,18 +34057,25 @@ components:
       - event_type
       - id
       - occurred_at
-      - program
       - program_tester
       - tester
       type: object
     BetaTesterActivityRequest:
       example:
+        program: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
         tester: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
         build: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
         event_type: event_type
         reference_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
         metadata: ""
       properties:
+        program:
+          description: "The program that this belongs to, such as the one a download\
+            \ was started from. The tester has to be in it, and it has to offer the\
+            \ build. Without it, a program that offers the build is chosen."
+          format: uuid
+          nullable: true
+          type: string
         tester:
           format: uuid
           type: string
@@ -33690,6 +34283,7 @@ components:
         created_at: 2000-01-23T04:56:07.000+00:00
         updated_at: 2000-01-23T04:56:07.000+00:00
         author: 0
+        author_name: author_name
         blog_status: draft
       properties:
         id:
@@ -33731,8 +34325,13 @@ components:
           readOnly: true
           type: string
         author:
+          description: "The person who creates the post, unless another one is sent."
           nullable: true
           type: integer
+        author_name:
+          description: "Their name, or else the email address of a member of the organization."
+          readOnly: true
+          type: string
         blog_status:
           $ref: "#/components/schemas/BlogStatusEnum"
       required:
@@ -33755,6 +34354,7 @@ components:
         image_link: https://openapi-generator.tech
         created_at: 2000-01-23T04:56:07.000+00:00
         updated_at: 2000-01-23T04:56:07.000+00:00
+        author_name: author_name
         blog_status: ""
       properties:
         id:
@@ -33787,6 +34387,10 @@ components:
           type: string
         updated_at:
           format: date-time
+          readOnly: true
+          type: string
+        author_name:
+          description: "Their name, or else the email address of a member of the organization."
           readOnly: true
           type: string
         blog_status:
@@ -33843,6 +34447,7 @@ components:
           nullable: true
           type: string
         author:
+          description: "The person who creates the post, unless another one is sent."
           nullable: true
           type: integer
         blog_status:
@@ -34204,16 +34809,14 @@ components:
       type: string
     BuildVersionCompatibility:
       example:
-        server_version: ""
-        client_version: ""
+        server_version: server_version
+        client_version: client_version
         created_at: 2000-01-23T04:56:07.000+00:00
       properties:
         server_version:
-          default: ""
           maxLength: 64
           type: string
         client_version:
-          default: ""
           maxLength: 64
           type: string
         created_at:
@@ -34722,6 +35325,53 @@ components:
       - client_build
       - compatible
       - server_build
+      type: object
+    CompatibilityPair:
+      description: "The same with its id. Apart, because released SDKs refuse fields\
+        \ they don't know."
+      example:
+        id: 0
+        server_version: server_version
+        client_version: client_version
+        created_at: 2000-01-23T04:56:07.000+00:00
+      properties:
+        id:
+          readOnly: true
+          type: integer
+        server_version:
+          maxLength: 64
+          type: string
+        client_version:
+          maxLength: 64
+          type: string
+        created_at:
+          format: date-time
+          readOnly: true
+          type: string
+      required:
+      - client_version
+      - created_at
+      - id
+      - server_version
+      type: object
+    CompatibilityPairRequest:
+      description: "The same with its id. Apart, because released SDKs refuse fields\
+        \ they don't know."
+      example:
+        server_version: server_version
+        client_version: client_version
+      properties:
+        server_version:
+          maxLength: 64
+          minLength: 1
+          type: string
+        client_version:
+          maxLength: 64
+          minLength: 1
+          type: string
+      required:
+      - client_version
+      - server_version
       type: object
     ComponentEnum:
       description: |-
@@ -38190,6 +38840,55 @@ components:
       - display_name
       - key
       type: object
+    MyBetaInvitation:
+      description: A beta invitation as the invited person sees it.
+      example:
+        id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        app: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        app_name: app_name
+        organization_name: organization_name
+        program_name: program_name
+        program_description: program_description
+        program_paused: true
+        created_at: 2000-01-23T04:56:07.000+00:00
+        expires_at: 2000-01-23T04:56:07.000+00:00
+      properties:
+        id:
+          format: uuid
+          type: string
+        app:
+          description: Accepting needs the current terms of this app.
+          format: uuid
+          type: string
+        app_name:
+          type: string
+        organization_name:
+          type: string
+        program_name:
+          type: string
+        program_description:
+          type: string
+        program_paused:
+          description: It can be accepted once the program runs again.
+          readOnly: true
+          type: boolean
+        created_at:
+          format: date-time
+          type: string
+        expires_at:
+          format: date-time
+          type: string
+      required:
+      - app
+      - app_name
+      - created_at
+      - expires_at
+      - id
+      - organization_name
+      - program_description
+      - program_name
+      - program_paused
+      type: object
     MyInvitation:
       description: An invitation as the invited person sees it. ``name`` is the organization
         or the app.
@@ -38251,6 +38950,7 @@ components:
         updated: 2000-01-23T04:56:07.000+00:00
         draft: true
         sent: true
+        sent_at: 2000-01-23T04:56:07.000+00:00
       properties:
         id:
           format: uuid
@@ -38285,6 +38985,11 @@ components:
           type: boolean
         sent:
           type: boolean
+        sent_at:
+          format: date-time
+          nullable: true
+          readOnly: true
+          type: string
       required:
       - app
       - content
@@ -38305,6 +39010,7 @@ components:
         updated: 2000-01-23T04:56:07.000+00:00
         draft: true
         sent: true
+        sent_at: 2000-01-23T04:56:07.000+00:00
       properties:
         id:
           format: uuid
@@ -38331,6 +39037,11 @@ components:
           type: boolean
         sent:
           type: boolean
+        sent_at:
+          format: date-time
+          nullable: true
+          readOnly: true
+          type: string
       required:
       - app
       - created
@@ -39468,6 +40179,9 @@ components:
         id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
         name: name
         slug: slug
+        former_slugs:
+        - former_slugs
+        - former_slugs
         modules:
         - modules
         - modules
@@ -39481,6 +40195,9 @@ components:
         - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
           name: name
           slug: slug
+          former_slugs:
+          - former_slugs
+          - former_slugs
           logo_url: logo_url
           role: admin
           capabilities:
@@ -39494,6 +40211,9 @@ components:
         - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
           name: name
           slug: slug
+          former_slugs:
+          - former_slugs
+          - former_slugs
           logo_url: logo_url
           role: admin
           capabilities:
@@ -39514,6 +40234,11 @@ components:
         slug:
           description: Only with `details=true`.
           type: string
+        former_slugs:
+          description: "Slugs from before a rename, for old links. Only with `details=true`."
+          items:
+            type: string
+          type: array
         modules:
           description: Keys of the modules that are on. Only with `details=true`.
           items:
@@ -40820,6 +41545,7 @@ components:
           image_link: https://openapi-generator.tech
           created_at: 2000-01-23T04:56:07.000+00:00
           updated_at: 2000-01-23T04:56:07.000+00:00
+          author_name: author_name
           blog_status: ""
         - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
           app: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
@@ -40829,6 +41555,7 @@ components:
           image_link: https://openapi-generator.tech
           created_at: 2000-01-23T04:56:07.000+00:00
           updated_at: 2000-01-23T04:56:07.000+00:00
+          author_name: author_name
           blog_status: ""
       properties:
         count:
@@ -40941,6 +41668,42 @@ components:
         results:
           items:
             $ref: "#/components/schemas/Build"
+          type: array
+      required:
+      - count
+      - results
+      type: object
+    PaginatedCompatibilityPairList:
+      example:
+        count: 123
+        next: http://api.example.org/accounts/?page=4
+        previous: http://api.example.org/accounts/?page=2
+        results:
+        - id: 0
+          server_version: server_version
+          client_version: client_version
+          created_at: 2000-01-23T04:56:07.000+00:00
+        - id: 0
+          server_version: server_version
+          client_version: client_version
+          created_at: 2000-01-23T04:56:07.000+00:00
+      properties:
+        count:
+          example: 123
+          type: integer
+        next:
+          example: http://api.example.org/accounts/?page=4
+          format: uri
+          nullable: true
+          type: string
+        previous:
+          example: http://api.example.org/accounts/?page=2
+          format: uri
+          nullable: true
+          type: string
+        results:
+          items:
+            $ref: "#/components/schemas/CompatibilityPair"
           type: array
       required:
       - count
@@ -41519,6 +42282,7 @@ components:
           updated: 2000-01-23T04:56:07.000+00:00
           draft: true
           sent: true
+          sent_at: 2000-01-23T04:56:07.000+00:00
         - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
           app: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
           title: title
@@ -41527,6 +42291,7 @@ components:
           updated: 2000-01-23T04:56:07.000+00:00
           draft: true
           sent: true
+          sent_at: 2000-01-23T04:56:07.000+00:00
       properties:
         count:
           example: 123
@@ -43795,6 +44560,7 @@ components:
           nullable: true
           type: string
         author:
+          description: "The person who creates the post, unless another one is sent."
           nullable: true
           type: integer
         blog_status:
@@ -43882,6 +44648,22 @@ components:
           writeOnly: true
       type: object
     PatchedBuildVersionCompatibilityRequest:
+      example:
+        server_version: server_version
+        client_version: client_version
+      properties:
+        server_version:
+          maxLength: 64
+          minLength: 1
+          type: string
+        client_version:
+          maxLength: 64
+          minLength: 1
+          type: string
+      type: object
+    PatchedCompatibilityPairRequest:
+      description: "The same with its id. Apart, because released SDKs refuse fields\
+        \ they don't know."
       example:
         server_version: server_version
         client_version: client_version
@@ -44004,6 +44786,26 @@ components:
             type: integer
           type: array
       type: object
+    PatchedFeatureRequestTriageRequest:
+      example:
+        request_status: open
+        priority: low
+        category: category
+        assigned_to: 0
+      properties:
+        request_status:
+          $ref: "#/components/schemas/RequestStatusEnum"
+        priority:
+          $ref: "#/components/schemas/PriorityE88Enum"
+        category:
+          maxLength: 100
+          type: string
+        assigned_to:
+          description: "Someone with the role developer or admin on the app, also\
+            \ through the organization. Null: nobody."
+          nullable: true
+          type: integer
+      type: object
     PatchedFeedbackItemRequest:
       example:
         user: 0
@@ -44054,6 +44856,29 @@ components:
           items:
             type: integer
           type: array
+      type: object
+    PatchedFeedbackItemTriageRequest:
+      example:
+        status: open
+        feedback_type: feedback
+        priority: low
+        category: category
+        assigned_to: 0
+      properties:
+        status:
+          $ref: "#/components/schemas/Status4e4Enum"
+        feedback_type:
+          $ref: "#/components/schemas/FeedbackTypeCb4Enum"
+        priority:
+          $ref: "#/components/schemas/PriorityE88Enum"
+        category:
+          maxLength: 100
+          type: string
+        assigned_to:
+          description: "Someone with the role developer or admin on the app, also\
+            \ through the organization. Null: nobody."
+          nullable: true
+          type: integer
       type: object
     PatchedGitHubIssueRuleRequest:
       example:
@@ -44701,6 +45526,26 @@ components:
           maxLength: 200
           nullable: true
           type: string
+      type: object
+    PatchedSupportTicketTriageRequest:
+      example:
+        ticket_status: open
+        priority: low
+        category: category
+        assigned_to: 0
+      properties:
+        ticket_status:
+          $ref: "#/components/schemas/TicketStatusEnum"
+        priority:
+          $ref: "#/components/schemas/PriorityE88Enum"
+        category:
+          maxLength: 100
+          type: string
+        assigned_to:
+          description: "Someone with the role developer or admin on the app, also\
+            \ through the organization. Null: nobody."
+          nullable: true
+          type: integer
       type: object
     PatchedTestimonialRequest:
       example:
@@ -49712,6 +50557,9 @@ components:
         - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
           name: name
           slug: slug
+          former_slugs:
+          - former_slugs
+          - former_slugs
           modules:
           - modules
           - modules
@@ -49725,6 +50573,9 @@ components:
           - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
             name: name
             slug: slug
+            former_slugs:
+            - former_slugs
+            - former_slugs
             logo_url: logo_url
             role: admin
             capabilities:
@@ -49738,6 +50589,9 @@ components:
           - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
             name: name
             slug: slug
+            former_slugs:
+            - former_slugs
+            - former_slugs
             logo_url: logo_url
             role: admin
             capabilities:
@@ -49751,6 +50605,9 @@ components:
         - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
           name: name
           slug: slug
+          former_slugs:
+          - former_slugs
+          - former_slugs
           modules:
           - modules
           - modules
@@ -49764,6 +50621,9 @@ components:
           - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
             name: name
             slug: slug
+            former_slugs:
+            - former_slugs
+            - former_slugs
             logo_url: logo_url
             role: admin
             capabilities:
@@ -49777,6 +50637,9 @@ components:
           - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
             name: name
             slug: slug
+            former_slugs:
+            - former_slugs
+            - former_slugs
             logo_url: logo_url
             role: admin
             capabilities:

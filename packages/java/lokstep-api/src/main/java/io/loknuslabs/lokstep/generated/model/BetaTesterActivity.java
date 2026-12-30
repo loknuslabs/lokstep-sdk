@@ -114,7 +114,6 @@ public class BetaTesterActivity {
 
   public BetaTesterActivity(
      UUID id, 
-     UUID program, 
      UUID programTester, 
      ActivityTypeEnum activityType, 
      OffsetDateTime occurredAt, 
@@ -122,7 +121,6 @@ public class BetaTesterActivity {
   ) {
     this();
     this.id = id;
-    this.program = program;
     this.programTester = programTester;
     this.activityType = activityType;
     this.occurredAt = occurredAt;
@@ -140,8 +138,13 @@ public class BetaTesterActivity {
 
 
 
+  public BetaTesterActivity program(@javax.annotation.Nullable UUID program) {
+    this.program = program;
+    return this;
+  }
+
   /**
-   * Get program
+   * The program that this belongs to, such as the one a download was started from. The tester has to be in it, and it has to offer the build. Without it, a program that offers the build is chosen.
    * @return program
    */
   @javax.annotation.Nullable
@@ -149,6 +152,9 @@ public class BetaTesterActivity {
     return program;
   }
 
+  public void setProgram(@javax.annotation.Nullable UUID program) {
+    this.program = program;
+  }
 
 
   public BetaTesterActivity tester(@javax.annotation.Nonnull UUID tester) {
@@ -400,7 +406,7 @@ public class BetaTesterActivity {
     openapiFields = new HashSet<String>(Arrays.asList("id", "program", "tester", "program_tester", "build", "activity_type", "event_type", "reference_id", "metadata", "occurred_at", "created_at"));
 
     // a set of required properties/fields (JSON key names)
-    openapiRequiredFields = new HashSet<String>(Arrays.asList("id", "program", "tester", "program_tester", "activity_type", "event_type", "occurred_at", "created_at"));
+    openapiRequiredFields = new HashSet<String>(Arrays.asList("id", "tester", "program_tester", "activity_type", "event_type", "occurred_at", "created_at"));
   }
 
   /**

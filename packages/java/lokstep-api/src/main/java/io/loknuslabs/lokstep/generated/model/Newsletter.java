@@ -109,6 +109,11 @@ public class Newsletter {
   @javax.annotation.Nullable
   private Boolean sent;
 
+  public static final String SERIALIZED_NAME_SENT_AT = "sent_at";
+  @SerializedName(SERIALIZED_NAME_SENT_AT)
+  @javax.annotation.Nullable
+  private OffsetDateTime sentAt;
+
   public Newsletter() {
   }
 
@@ -116,13 +121,15 @@ public class Newsletter {
      UUID id, 
      String renderedHtml, 
      OffsetDateTime created, 
-     OffsetDateTime updated
+     OffsetDateTime updated, 
+     OffsetDateTime sentAt
   ) {
     this();
     this.id = id;
     this.renderedHtml = renderedHtml;
     this.created = created;
     this.updated = updated;
+    this.sentAt = sentAt;
   }
 
   /**
@@ -301,6 +308,17 @@ public class Newsletter {
     this.sent = sent;
   }
 
+
+  /**
+   * Get sentAt
+   * @return sentAt
+   */
+  @javax.annotation.Nullable
+  public OffsetDateTime getSentAt() {
+    return sentAt;
+  }
+
+
   /**
    * A container for additional, undeclared properties.
    * This is a holder for any undeclared properties as specified with
@@ -366,13 +384,14 @@ public class Newsletter {
         Objects.equals(this.created, newsletter.created) &&
         Objects.equals(this.updated, newsletter.updated) &&
         Objects.equals(this.draft, newsletter.draft) &&
-        Objects.equals(this.sent, newsletter.sent)&&
+        Objects.equals(this.sent, newsletter.sent) &&
+        Objects.equals(this.sentAt, newsletter.sentAt)&&
         Objects.equals(this.additionalProperties, newsletter.additionalProperties);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(id, app, title, subtitle, content, contentFormat, renderedHtml, created, updated, draft, sent, additionalProperties);
+    return Objects.hash(id, app, title, subtitle, content, contentFormat, renderedHtml, created, updated, draft, sent, sentAt, additionalProperties);
   }
 
   @Override
@@ -390,6 +409,7 @@ public class Newsletter {
     sb.append("    updated: ").append(toIndentedString(updated)).append("\n");
     sb.append("    draft: ").append(toIndentedString(draft)).append("\n");
     sb.append("    sent: ").append(toIndentedString(sent)).append("\n");
+    sb.append("    sentAt: ").append(toIndentedString(sentAt)).append("\n");
     sb.append("    additionalProperties: ").append(toIndentedString(additionalProperties)).append("\n");
     sb.append("}");
     return sb.toString();
@@ -409,7 +429,7 @@ public class Newsletter {
 
   static {
     // a set of all properties/fields (JSON key names)
-    openapiFields = new HashSet<String>(Arrays.asList("id", "app", "title", "subtitle", "content", "content_format", "rendered_html", "created", "updated", "draft", "sent"));
+    openapiFields = new HashSet<String>(Arrays.asList("id", "app", "title", "subtitle", "content", "content_format", "rendered_html", "created", "updated", "draft", "sent", "sent_at"));
 
     // a set of required properties/fields (JSON key names)
     openapiRequiredFields = new HashSet<String>(Arrays.asList("id", "app", "title", "subtitle", "content", "rendered_html", "created", "updated"));

@@ -71,6 +71,11 @@ public class OrganizationEntitlement {
   @javax.annotation.Nullable
   private String slug;
 
+  public static final String SERIALIZED_NAME_FORMER_SLUGS = "former_slugs";
+  @SerializedName(SERIALIZED_NAME_FORMER_SLUGS)
+  @javax.annotation.Nullable
+  private List<String> formerSlugs = new ArrayList<>();
+
   public static final String SERIALIZED_NAME_MODULES = "modules";
   @SerializedName(SERIALIZED_NAME_MODULES)
   @javax.annotation.Nullable
@@ -204,6 +209,33 @@ public class OrganizationEntitlement {
 
   public void setSlug(@javax.annotation.Nullable String slug) {
     this.slug = slug;
+  }
+
+
+  public OrganizationEntitlement formerSlugs(@javax.annotation.Nullable List<String> formerSlugs) {
+    this.formerSlugs = formerSlugs;
+    return this;
+  }
+
+  public OrganizationEntitlement addFormerSlugsItem(String formerSlugsItem) {
+    if (this.formerSlugs == null) {
+      this.formerSlugs = new ArrayList<>();
+    }
+    this.formerSlugs.add(formerSlugsItem);
+    return this;
+  }
+
+  /**
+   * Slugs from before a rename, for old links. Only with &#x60;details&#x3D;true&#x60;.
+   * @return formerSlugs
+   */
+  @javax.annotation.Nullable
+  public List<String> getFormerSlugs() {
+    return formerSlugs;
+  }
+
+  public void setFormerSlugs(@javax.annotation.Nullable List<String> formerSlugs) {
+    this.formerSlugs = formerSlugs;
   }
 
 
@@ -356,6 +388,7 @@ public class OrganizationEntitlement {
     return Objects.equals(this.id, organizationEntitlement.id) &&
         Objects.equals(this.name, organizationEntitlement.name) &&
         Objects.equals(this.slug, organizationEntitlement.slug) &&
+        Objects.equals(this.formerSlugs, organizationEntitlement.formerSlugs) &&
         Objects.equals(this.modules, organizationEntitlement.modules) &&
         Objects.equals(this.role, organizationEntitlement.role) &&
         Objects.equals(this.access, organizationEntitlement.access) &&
@@ -365,7 +398,7 @@ public class OrganizationEntitlement {
 
   @Override
   public int hashCode() {
-    return Objects.hash(id, name, slug, modules, role, access, apps, additionalProperties);
+    return Objects.hash(id, name, slug, formerSlugs, modules, role, access, apps, additionalProperties);
   }
 
   @Override
@@ -375,6 +408,7 @@ public class OrganizationEntitlement {
     sb.append("    id: ").append(toIndentedString(id)).append("\n");
     sb.append("    name: ").append(toIndentedString(name)).append("\n");
     sb.append("    slug: ").append(toIndentedString(slug)).append("\n");
+    sb.append("    formerSlugs: ").append(toIndentedString(formerSlugs)).append("\n");
     sb.append("    modules: ").append(toIndentedString(modules)).append("\n");
     sb.append("    role: ").append(toIndentedString(role)).append("\n");
     sb.append("    access: ").append(toIndentedString(access)).append("\n");
@@ -398,7 +432,7 @@ public class OrganizationEntitlement {
 
   static {
     // a set of all properties/fields (JSON key names)
-    openapiFields = new HashSet<String>(Arrays.asList("id", "name", "slug", "modules", "role", "access", "apps"));
+    openapiFields = new HashSet<String>(Arrays.asList("id", "name", "slug", "former_slugs", "modules", "role", "access", "apps"));
 
     // a set of required properties/fields (JSON key names)
     openapiRequiredFields = new HashSet<String>(Arrays.asList("id", "role", "access", "apps"));
@@ -432,6 +466,10 @@ public class OrganizationEntitlement {
       }
       if ((jsonObj.get("slug") != null && !jsonObj.get("slug").isJsonNull()) && !jsonObj.get("slug").isJsonPrimitive()) {
         throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `slug` to be a primitive type in the JSON string but got `%s`", jsonObj.get("slug").toString()));
+      }
+      // ensure the optional json data is an array if present
+      if (jsonObj.get("former_slugs") != null && !jsonObj.get("former_slugs").isJsonNull() && !jsonObj.get("former_slugs").isJsonArray()) {
+        throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `former_slugs` to be an array in the JSON string but got `%s`", jsonObj.get("former_slugs").toString()));
       }
       // ensure the optional json data is an array if present
       if (jsonObj.get("modules") != null && !jsonObj.get("modules").isJsonNull() && !jsonObj.get("modules").isJsonArray()) {

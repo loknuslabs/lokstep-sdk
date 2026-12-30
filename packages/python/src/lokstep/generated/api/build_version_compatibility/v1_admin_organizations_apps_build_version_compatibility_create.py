@@ -78,7 +78,7 @@ def sync_detailed(
 ) -> Response[BuildVersionCompatibility]:
     """[ADMIN] Create Build Version Compatibility Record
 
-     Create a new BuildVersionCompatibility record.
+     Create a new BuildVersionCompatibility record for the selected application.
 
     Args:
         organization_id (UUID):
@@ -120,7 +120,7 @@ def sync(
 ) -> BuildVersionCompatibility | None:
     """[ADMIN] Create Build Version Compatibility Record
 
-     Create a new BuildVersionCompatibility record.
+     Create a new BuildVersionCompatibility record for the selected application.
 
     Args:
         organization_id (UUID):
@@ -157,7 +157,7 @@ async def asyncio_detailed(
 ) -> Response[BuildVersionCompatibility]:
     """[ADMIN] Create Build Version Compatibility Record
 
-     Create a new BuildVersionCompatibility record.
+     Create a new BuildVersionCompatibility record for the selected application.
 
     Args:
         organization_id (UUID):
@@ -197,7 +197,7 @@ async def asyncio(
 ) -> BuildVersionCompatibility | None:
     """[ADMIN] Create Build Version Compatibility Record
 
-     Create a new BuildVersionCompatibility record.
+     Create a new BuildVersionCompatibility record for the selected application.
 
     Args:
         organization_id (UUID):

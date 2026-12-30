@@ -1247,7 +1247,7 @@ export interface paths {
         };
         /**
          * Retrieve a public app
-         * @description Public app profile addressed by organization slug and app slug. Returns 404 when the app is not listed.
+         * @description Public app profile addressed by organization slug and app slug. Slugs from before a rename work too; the answer has the current ones. Returns 404 when the app is not listed.
          */
         get: operations["v1_public_apps_retrieve"];
         put?: never;
@@ -1387,25 +1387,25 @@ export interface paths {
         };
         /**
          * Retrieve, update, or delete an organization member (non-admin)
-         * @description NON-ADMIN: Retrieve a member record for an organization you belong to. Update or delete requires owner/admin access on that organization.
+         * @description NON-ADMIN: Retrieve a member record for an organization you belong to. Update or delete requires owner/admin access on that organization. Everyone can delete their own membership to leave, except the founding owner.
          */
         get: operations["v1_organization_members_retrieve"];
         /**
          * Retrieve, update, or delete an organization member (non-admin)
-         * @description NON-ADMIN: Retrieve a member record for an organization you belong to. Update or delete requires owner/admin access on that organization.
+         * @description NON-ADMIN: Retrieve a member record for an organization you belong to. Update or delete requires owner/admin access on that organization. Everyone can delete their own membership to leave, except the founding owner.
          */
         put: operations["v1_organization_members_update"];
         post?: never;
         /**
          * Retrieve, update, or delete an organization member (non-admin)
-         * @description NON-ADMIN: Retrieve a member record for an organization you belong to. Update or delete requires owner/admin access on that organization.
+         * @description NON-ADMIN: Retrieve a member record for an organization you belong to. Update or delete requires owner/admin access on that organization. Everyone can delete their own membership to leave, except the founding owner.
          */
         delete: operations["v1_organization_members_destroy"];
         options?: never;
         head?: never;
         /**
          * Retrieve, update, or delete an organization member (non-admin)
-         * @description NON-ADMIN: Retrieve a member record for an organization you belong to. Update or delete requires owner/admin access on that organization.
+         * @description NON-ADMIN: Retrieve a member record for an organization you belong to. Update or delete requires owner/admin access on that organization. Everyone can delete their own membership to leave, except the founding owner.
          */
         patch: operations["v1_organization_members_partial_update"];
         trace?: never;
@@ -1656,7 +1656,7 @@ export interface paths {
         put?: never;
         /**
          * Query license keys (non-admin)
-         * @description Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `created_at` (datetime), `expires_at` (datetime), `is_active` (boolean), `key` (string), `last_validated` (datetime), `license_type` (string), `max_activations` (int), `note` (string), `recipient_email` (string), `user__email` (string). Optional `ordering` is one of `key`, `user__email`, `recipient_email`, `license_type`, `note`, `max_activations`, `is_active`, `created_at`, `expires_at`, `last_validated`, with an optional leading `-`.
+         * @description Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `created_at` (datetime), `expires_at` (datetime), `is_active` (boolean), `key` (string), `last_validated` (datetime), `license_type` (string), `max_activations` (int), `note` (string), `recipient_email` (string), `status` (string), `user__email` (string). Optional `ordering` is one of `status`, `key`, `user__email`, `recipient_email`, `license_type`, `note`, `max_activations`, `is_active`, `created_at`, `expires_at`, `last_validated`, with an optional leading `-`.
          */
         post: operations["v1_licenses_query_create"];
         delete?: never;
@@ -1794,13 +1794,13 @@ export interface paths {
         };
         /**
          * List or create builds (non-admin)
-         * @description NON-ADMIN: List or create builds for apps in organizations you belong to. Creating and mutating builds requires owner or admin membership. Non–beta users only see stable builds; beta users also see beta builds.
+         * @description NON-ADMIN: List or create builds for apps in organizations you belong to. Creating and mutating builds requires owner or admin membership. Non–beta users only see stable builds; beta users also see beta builds. Revoked builds only come with `status=revoked`, for owners and admins, and without download links.
          */
         get: operations["v1_builds_list"];
         put?: never;
         /**
          * List or create builds (non-admin)
-         * @description NON-ADMIN: List or create builds for apps in organizations you belong to. Creating and mutating builds requires owner or admin membership. Non–beta users only see stable builds; beta users also see beta builds.
+         * @description NON-ADMIN: List or create builds for apps in organizations you belong to. Creating and mutating builds requires owner or admin membership. Non–beta users only see stable builds; beta users also see beta builds. Revoked builds only come with `status=revoked`, for owners and admins, and without download links.
          */
         post: operations["v1_builds_create"];
         delete?: never;
@@ -2021,6 +2021,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/apps/{app_id}/compatibility-pairs/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List or create compatibility pairs of an app
+         * @description Server and client versions of the app that work together. Owners, admins and developers see and create all of them. Everyone else with a role on the app sees the pairs of builds that they can see.
+         */
+        get: operations["v1_apps_compatibility_pairs_list"];
+        put?: never;
+        /**
+         * List or create compatibility pairs of an app
+         * @description Server and client versions of the app that work together. Owners, admins and developers see and create all of them. Everyone else with a role on the app sees the pairs of builds that they can see.
+         */
+        post: operations["v1_apps_compatibility_pairs_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/apps/{app_id}/compatibility-pairs/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Retrieve, change or delete a compatibility pair
+         * @description Changing and deleting is for owners, admins and developers of the app.
+         */
+        get: operations["v1_apps_compatibility_pairs_retrieve"];
+        put?: never;
+        post?: never;
+        /**
+         * Retrieve, change or delete a compatibility pair
+         * @description Changing and deleting is for owners, admins and developers of the app.
+         */
+        delete: operations["v1_apps_compatibility_pairs_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * Retrieve, change or delete a compatibility pair
+         * @description Changing and deleting is for owners, admins and developers of the app.
+         */
+        patch: operations["v1_apps_compatibility_pairs_partial_update"];
+        trace?: never;
+    };
     "/api/v1/public/builds/": {
         parameters: {
             query?: never;
@@ -2204,7 +2256,7 @@ export interface paths {
         put?: never;
         /**
          * Query license keys (admin only)
-         * @description Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `created_at` (datetime), `expires_at` (datetime), `is_active` (boolean), `key` (string), `last_validated` (datetime), `license_type` (string), `max_activations` (int), `note` (string), `recipient_email` (string), `user__email` (string). Optional `ordering` is one of `key`, `user__email`, `recipient_email`, `license_type`, `note`, `max_activations`, `is_active`, `created_at`, `expires_at`, `last_validated`, with an optional leading `-`.
+         * @description Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `created_at` (datetime), `expires_at` (datetime), `is_active` (boolean), `key` (string), `last_validated` (datetime), `license_type` (string), `max_activations` (int), `note` (string), `recipient_email` (string), `status` (string), `user__email` (string). Optional `ordering` is one of `status`, `key`, `user__email`, `recipient_email`, `license_type`, `note`, `max_activations`, `is_active`, `created_at`, `expires_at`, `last_validated`, with an optional leading `-`.
          */
         post: operations["v1_admin_organizations_apps_licenses_query_create"];
         delete?: never;
@@ -2392,19 +2444,19 @@ export interface paths {
         put?: never;
         /**
          * [ADMIN] Create Build Version Compatibility Record
-         * @description Create a new BuildVersionCompatibility record.
+         * @description Create a new BuildVersionCompatibility record for the selected application.
          */
         post: operations["v1_admin_organizations_apps_build_version_compatibility_create"];
         /**
          * [ADMIN] Delete Build Version Compatibility Record
-         * @description Delete a BuildVersionCompatibility record.
+         * @description Delete a BuildVersionCompatibility record of the selected application.
          */
         delete: operations["v1_admin_organizations_apps_build_version_compatibility_destroy"];
         options?: never;
         head?: never;
         /**
          * [ADMIN] Update Build Version Compatibility Record
-         * @description Update a BuildVersionCompatibility record.
+         * @description Find a BuildVersionCompatibility record of the selected application by both versions. To change its versions, use `/api/v1/apps/{app_id}/compatibility-pairs/{id}/`.
          */
         patch: operations["v1_admin_organizations_apps_build_version_compatibility_partial_update"];
         trace?: never;
@@ -3489,7 +3541,7 @@ export interface paths {
         put?: never;
         /**
          * Start Stripe Connect OAuth (non-admin)
-         * @description NON-ADMIN: Returns a Stripe OAuth authorize URL. Requires organization owner/admin.
+         * @description NON-ADMIN: Returns a Stripe OAuth authorize URL. Requires organization owner/admin. Stripe sends the person back to the console's `/stripe/connected` page with `code` and `state`, or with `error` when they refuse.
          */
         post: operations["v1_stripe_connect_authorize_create"];
         delete?: never;
@@ -3507,7 +3559,7 @@ export interface paths {
         };
         /**
          * Stripe Connect OAuth callback (non-admin)
-         * @description NON-ADMIN: Exchange OAuth code for a connected account. Requires authentication.
+         * @description NON-ADMIN: Exchange OAuth code for a connected account. The console calls it, signed in as the person who started, with the `code` and `state` that Stripe added to its page. A `state` works once, for 10 minutes. `organization` in the answer is the organization's id.
          */
         get: operations["v1_stripe_connect_callback_retrieve"];
         put?: never;
@@ -4996,20 +5048,24 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Retrieve or delete a feedback item
+         * Retrieve, manage or delete a feedback item
          * @description AUTHENTICATED: Retrieve a feedback item you own or that belongs to your organization. Delete only if you own the feedback item.
          */
         get: operations["v1_feedback_items_retrieve"];
         put?: never;
         post?: never;
         /**
-         * Retrieve or delete a feedback item
+         * Retrieve, manage or delete a feedback item
          * @description AUTHENTICATED: Retrieve a feedback item you own or that belongs to your organization. Delete only if you own the feedback item.
          */
         delete: operations["v1_feedback_items_destroy"];
         options?: never;
         head?: never;
-        patch?: never;
+        /**
+         * Manage a feedback item
+         * @description Change the status, priority, category and assignee. For owners and admins of the app's organization and admins of the app (capability `support.manage`). The customer's own words can't be changed.
+         */
+        patch: operations["v1_feedback_items_partial_update"];
         trace?: never;
     };
     "/api/v1/admin/organizations/{organization_id}/apps/{app_id}/support-tickets/": {
@@ -5132,20 +5188,24 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Retrieve or delete a support ticket
+         * Retrieve, manage or delete a support ticket
          * @description AUTHENTICATED: Retrieve a support ticket you own or that belongs to your organization. Delete only if you own the ticket.
          */
         get: operations["v1_support_tickets_retrieve"];
         put?: never;
         post?: never;
         /**
-         * Retrieve or delete a support ticket
+         * Retrieve, manage or delete a support ticket
          * @description AUTHENTICATED: Retrieve a support ticket you own or that belongs to your organization. Delete only if you own the ticket.
          */
         delete: operations["v1_support_tickets_destroy"];
         options?: never;
         head?: never;
-        patch?: never;
+        /**
+         * Manage a support ticket
+         * @description Change the status, priority, category and assignee. For owners and admins of the app's organization and admins of the app (capability `support.manage`). The customer's own words can't be changed.
+         */
+        patch: operations["v1_support_tickets_partial_update"];
         trace?: never;
     };
     "/api/v1/admin/organizations/{organization_id}/apps/{app_id}/feature-requests/": {
@@ -5268,20 +5328,24 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Retrieve or delete a feature request
+         * Retrieve, manage or delete a feature request
          * @description AUTHENTICATED: Retrieve a feature request you own or that belongs to your organization. Delete only if you own the request.
          */
         get: operations["v1_feature_requests_retrieve"];
         put?: never;
         post?: never;
         /**
-         * Retrieve or delete a feature request
+         * Retrieve, manage or delete a feature request
          * @description AUTHENTICATED: Retrieve a feature request you own or that belongs to your organization. Delete only if you own the request.
          */
         delete: operations["v1_feature_requests_destroy"];
         options?: never;
         head?: never;
-        patch?: never;
+        /**
+         * Manage a feature request
+         * @description Change the status, priority, category and assignee. For owners and admins of the app's organization and admins of the app (capability `support.manage`). The customer's own words can't be changed.
+         */
+        patch: operations["v1_feature_requests_partial_update"];
         trace?: never;
     };
     "/api/v1/admin/organizations/{organization_id}/apps/{app_id}/beta-programs/": {
@@ -6618,8 +6682,88 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Invite multiple beta testers */
+        /**
+         * Invite multiple beta testers
+         * @description Invite each address on its own. An address that fails doesn't stop the others and is missing from the answer. When all of them fail, the answer is the first error. Use `/api/v1/beta-invitations/bulk/results/` to learn what became of each address.
+         */
         post: operations["v1_beta_invitations_bulk_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/beta-invitations/bulk/results/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Invite multiple beta testers, with a result for each address
+         * @description The same as `/api/v1/beta-invitations/bulk/`, but the answer says for every address whether it was invited or why not, also for one that isn't an email address. What would stop every address, such as a paused program, is an error for the whole request.
+         */
+        post: operations["v1_beta_invitations_bulk_results_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/my/beta-invitations/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the beta invitations you can accept
+         * @description Open invitations to beta programs for your address. Empty until you confirmed the address.
+         */
+        get: operations["v1_my_beta_invitations_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/my/beta-invitations/{id}/accept/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Accept your beta invitation
+         * @description The same as following the link in the email.
+         */
+        post: operations["v1_my_beta_invitations_accept_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/my/beta-invitations/{id}/decline/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Decline your beta invitation */
+        post: operations["v1_my_beta_invitations_decline_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -7104,7 +7248,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Beta analytics overview */
+        /**
+         * Beta analytics overview
+         * @description Counts every beta program of the organization. People who only have a role on some of its apps get the programs of those apps.
+         */
         get: operations["v1_beta_analytics_overview_retrieve"];
         put?: never;
         post?: never;
@@ -7123,7 +7270,7 @@ export interface paths {
         };
         /**
          * Beta tester analytics
-         * @description At most 500 testers per page.
+         * @description At most 500 testers per page. Counts every beta program of the organization. People who only have a role on some of its apps get the programs of those apps.
          */
         get: operations["v1_beta_analytics_testers_list"];
         put?: never;
@@ -7141,7 +7288,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Beta feedback analytics */
+        /**
+         * Beta feedback analytics
+         * @description Counts every beta program of the organization. People who only have a role on some of its apps get the programs of those apps.
+         */
         get: operations["v1_beta_analytics_feedback_retrieve"];
         put?: never;
         post?: never;
@@ -7158,7 +7308,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Beta task analytics */
+        /**
+         * Beta task analytics
+         * @description Counts every beta program of the organization. People who only have a role on some of its apps get the programs of those apps.
+         */
         get: operations["v1_beta_analytics_tasks_retrieve"];
         put?: never;
         post?: never;
@@ -10611,6 +10764,8 @@ export interface components {
             name: string;
             /** @description Only with `details=true`. */
             slug?: string;
+            /** @description Slugs from before a rename, for old links. Only with `details=true`. */
+            former_slugs?: string[];
             /** @description Only with `details=true`. */
             logo_url?: string;
             role: (components["schemas"]["AppEntitlementRoleEnum"] | components["schemas"]["NullEnum"]) | null;
@@ -11012,6 +11167,13 @@ export interface components {
             /** Format: date-time */
             expires_at?: string;
         };
+        BetaInvitationEachRequest: {
+            /** Format: uuid */
+            beta_program: string;
+            emails: string[];
+            /** Format: date-time */
+            expires_at?: string;
+        };
         BetaInvitationRequest: {
             /** Format: uuid */
             beta_program: string;
@@ -11021,6 +11183,21 @@ export interface components {
             email: string;
             /** Format: date-time */
             expires_at: string;
+        };
+        /** @description What became of one address. */
+        BetaInvitationResult: {
+            email: string;
+            readonly invited: boolean;
+            /** @description Why it failed: `already_invited`, `beta_full`, `invitation_limit`, `mail_limit`, `invalid` or another one. Empty when invited. */
+            readonly code: string;
+            /** @description The same as a sentence. */
+            readonly detail: string;
+            invitation: components["schemas"]["BetaInvitation"] | null;
+        };
+        BetaInvitationResults: {
+            invited: number;
+            failed: number;
+            results: components["schemas"]["BetaInvitationResult"][];
         };
         /**
          * @description * `pending` - Pending
@@ -11286,8 +11463,11 @@ export interface components {
         BetaTesterActivity: {
             /** Format: uuid */
             readonly id: string;
-            /** Format: uuid */
-            readonly program: string | null;
+            /**
+             * Format: uuid
+             * @description The program that this belongs to, such as the one a download was started from. The tester has to be in it, and it has to offer the build. Without it, a program that offers the build is chosen.
+             */
+            program?: string | null;
             /** Format: uuid */
             tester: string;
             /** Format: uuid */
@@ -11305,6 +11485,11 @@ export interface components {
             readonly created_at: string;
         };
         BetaTesterActivityRequest: {
+            /**
+             * Format: uuid
+             * @description The program that this belongs to, such as the one a download was started from. The tester has to be in it, and it has to offer the build. Without it, a program that offers the build is chosen.
+             */
+            program?: string | null;
             /** Format: uuid */
             tester: string;
             /** Format: uuid */
@@ -11403,7 +11588,10 @@ export interface components {
             readonly created_at: string;
             /** Format: date-time */
             readonly updated_at: string;
+            /** @description The person who creates the post, unless another one is sent. */
             author?: number | null;
+            /** @description Their name, or else the email address of a member of the organization. */
+            readonly author_name?: string;
             blog_status?: components["schemas"]["BlogStatusEnum"];
         };
         BlogPostList: {
@@ -11420,6 +11608,8 @@ export interface components {
             readonly created_at: string;
             /** Format: date-time */
             readonly updated_at: string;
+            /** @description Their name, or else the email address of a member of the organization. */
+            readonly author_name?: string;
             readonly blog_status: components["schemas"]["BlogStatusEnum"];
         };
         /** @description An entry takes only a category of its own app. */
@@ -11434,6 +11624,7 @@ export interface components {
             content_format?: components["schemas"]["RichTextFormatEnum"];
             /** Format: uri */
             image_link?: string | null;
+            /** @description The person who creates the post, unless another one is sent. */
             author?: number | null;
             blog_status?: components["schemas"]["BlogStatusEnum"];
         };
@@ -11536,10 +11727,8 @@ export interface components {
          */
         BuildStatusEnum: "prepared" | "finalized" | "registered" | "abandoned" | "revoked";
         BuildVersionCompatibility: {
-            /** @default  */
-            server_version: string;
-            /** @default  */
-            client_version: string;
+            server_version?: string;
+            client_version?: string;
             /** Format: date-time */
             readonly created_at: string;
         };
@@ -11666,6 +11855,19 @@ export interface components {
             /** Format: uuid */
             server_build: string;
             compatible: boolean;
+        };
+        /** @description The same with its id. Apart, because released SDKs refuse fields they don't know. */
+        CompatibilityPair: {
+            readonly id: number;
+            server_version: string;
+            client_version: string;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        /** @description The same with its id. Apart, because released SDKs refuse fields they don't know. */
+        CompatibilityPairRequest: {
+            server_version: string;
+            client_version: string;
         };
         /**
          * @description * `server` - Server
@@ -12767,6 +12969,26 @@ export interface components {
             description?: string;
             is_active?: boolean;
         };
+        /** @description A beta invitation as the invited person sees it. */
+        MyBetaInvitation: {
+            /** Format: uuid */
+            id: string;
+            /**
+             * Format: uuid
+             * @description Accepting needs the current terms of this app.
+             */
+            app: string;
+            app_name: string;
+            organization_name: string;
+            program_name: string;
+            program_description: string;
+            /** @description It can be accepted once the program runs again. */
+            readonly program_paused: boolean;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            expires_at: string;
+        };
         /** @description An invitation as the invited person sees it. ``name`` is the organization or the app. */
         MyInvitation: {
             /** Format: uuid */
@@ -12803,6 +13025,8 @@ export interface components {
             readonly updated: string;
             draft?: boolean;
             sent?: boolean;
+            /** Format: date-time */
+            readonly sent_at?: string | null;
         };
         NewsletterList: {
             /** Format: uuid */
@@ -12817,6 +13041,8 @@ export interface components {
             readonly updated: string;
             draft?: boolean;
             sent?: boolean;
+            /** Format: date-time */
+            readonly sent_at?: string | null;
         };
         /** @description Stores markdown source or sanitized HTML, and exposes rendered HTML. */
         NewsletterRequest: {
@@ -13166,6 +13392,8 @@ export interface components {
             name?: string;
             /** @description Only with `details=true`. */
             slug?: string;
+            /** @description Slugs from before a rename, for old links. Only with `details=true`. */
+            former_slugs?: string[];
             /** @description Keys of the modules that are on. Only with `details=true`. */
             modules?: string[];
             role: (components["schemas"]["OrganizationEntitlementRoleEnum"] | components["schemas"]["NullEnum"]) | null;
@@ -13602,6 +13830,21 @@ export interface components {
              */
             previous?: string | null;
             results: components["schemas"]["Build"][];
+        };
+        PaginatedCompatibilityPairList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["CompatibilityPair"][];
         };
         PaginatedFAQCategoryList: {
             /** @example 123 */
@@ -14463,6 +14706,7 @@ export interface components {
             content_format?: components["schemas"]["RichTextFormatEnum"];
             /** Format: uri */
             image_link?: string | null;
+            /** @description The person who creates the post, unless another one is sent. */
             author?: number | null;
             blog_status?: components["schemas"]["BlogStatusEnum"];
         };
@@ -14492,6 +14736,11 @@ export interface components {
             link?: string | null;
         };
         PatchedBuildVersionCompatibilityRequest: {
+            server_version?: string;
+            client_version?: string;
+        };
+        /** @description The same with its id. Apart, because released SDKs refuse fields they don't know. */
+        PatchedCompatibilityPairRequest: {
             server_version?: string;
             client_version?: string;
         };
@@ -14533,6 +14782,13 @@ export interface components {
             anonymous?: boolean;
             tags?: number[];
         };
+        PatchedFeatureRequestTriageRequest: {
+            request_status?: components["schemas"]["RequestStatusEnum"];
+            priority?: components["schemas"]["PriorityE88Enum"];
+            category?: string;
+            /** @description Someone with the role developer or admin on the app, also through the organization. Null: nobody. */
+            assigned_to?: number | null;
+        };
         PatchedFeedbackItemRequest: {
             user?: number | null;
             /**
@@ -14549,6 +14805,14 @@ export interface components {
             category?: string;
             anonymous?: boolean;
             tags?: number[];
+        };
+        PatchedFeedbackItemTriageRequest: {
+            status?: components["schemas"]["Status4e4Enum"];
+            feedback_type?: components["schemas"]["FeedbackTypeCb4Enum"];
+            priority?: components["schemas"]["PriorityE88Enum"];
+            category?: string;
+            /** @description Someone with the role developer or admin on the app, also through the organization. Null: nobody. */
+            assigned_to?: number | null;
         };
         PatchedGitHubIssueRuleRequest: {
             name?: string;
@@ -14782,6 +15046,13 @@ export interface components {
             tags?: number[];
             /** Format: uri */
             ticket_link?: string | null;
+        };
+        PatchedSupportTicketTriageRequest: {
+            ticket_status?: components["schemas"]["TicketStatusEnum"];
+            priority?: components["schemas"]["PriorityE88Enum"];
+            category?: string;
+            /** @description Someone with the role developer or admin on the app, also through the organization. Null: nobody. */
+            assigned_to?: number | null;
         };
         PatchedTestimonialRequest: {
             /** Format: uuid */
@@ -19840,6 +20111,8 @@ export interface operations {
                 organization?: string;
                 /** @description A page number within the paginated result set. */
                 page?: number;
+                /** @description registered (default) or revoked */
+                status?: string;
             };
             header?: never;
             path?: never;
@@ -20280,6 +20553,140 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BuildVersionCompatibilityResponse"];
+                };
+            };
+        };
+    };
+    v1_apps_compatibility_pairs_list: {
+        parameters: {
+            query?: {
+                /** @description Exact client version */
+                client_version?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Exact server version */
+                server_version?: string;
+            };
+            header?: never;
+            path: {
+                app_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedCompatibilityPairList"];
+                };
+            };
+        };
+    };
+    v1_apps_compatibility_pairs_create: {
+        parameters: {
+            query?: {
+                /** @description Exact client version */
+                client_version?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Exact server version */
+                server_version?: string;
+            };
+            header?: never;
+            path: {
+                app_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CompatibilityPairRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CompatibilityPairRequest"];
+                "multipart/form-data": components["schemas"]["CompatibilityPairRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompatibilityPair"];
+                };
+            };
+        };
+    };
+    v1_apps_compatibility_pairs_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                app_id: string;
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompatibilityPair"];
+                };
+            };
+        };
+    };
+    v1_apps_compatibility_pairs_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                app_id: string;
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompatibilityPair"];
+                };
+            };
+        };
+    };
+    v1_apps_compatibility_pairs_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                app_id: string;
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedCompatibilityPairRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedCompatibilityPairRequest"];
+                "multipart/form-data": components["schemas"]["PatchedCompatibilityPairRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompatibilityPair"];
                 };
             };
         };
@@ -26262,6 +26669,47 @@ export interface operations {
             };
         };
     };
+    v1_feedback_items_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedFeedbackItemTriageRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedFeedbackItemTriageRequest"];
+                "multipart/form-data": components["schemas"]["PatchedFeedbackItemTriageRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeedbackItem"];
+                };
+            };
+            /** @description Another field was sent, or the assignee doesn't work on this app */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description You can read this, but not manage it */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     v1_admin_organizations_apps_support_tickets_list: {
         parameters: {
             query?: {
@@ -26513,6 +26961,47 @@ export interface operations {
             };
         };
     };
+    v1_support_tickets_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedSupportTicketTriageRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedSupportTicketTriageRequest"];
+                "multipart/form-data": components["schemas"]["PatchedSupportTicketTriageRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupportTicket"];
+                };
+            };
+            /** @description Another field was sent, or the assignee doesn't work on this app */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description You can read this, but not manage it */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     v1_admin_organizations_apps_feature_requests_list: {
         parameters: {
             query?: {
@@ -26761,6 +27250,47 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["FeatureRequest"];
                 };
+            };
+        };
+    };
+    v1_feature_requests_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedFeatureRequestTriageRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedFeatureRequestTriageRequest"];
+                "multipart/form-data": components["schemas"]["PatchedFeatureRequestTriageRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeatureRequest"];
+                };
+            };
+            /** @description Another field was sent, or the assignee doesn't work on this app */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description You can read this, but not manage it */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -29625,6 +30155,119 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["BetaInvitation"][];
                 };
+            };
+        };
+    };
+    v1_beta_invitations_bulk_results_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BetaInvitationEachRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["BetaInvitationEachRequest"];
+                "multipart/form-data": components["schemas"]["BetaInvitationEachRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BetaInvitationResults"];
+                };
+            };
+        };
+    };
+    v1_my_beta_invitations_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyBetaInvitation"][];
+                };
+            };
+        };
+    };
+    v1_my_beta_invitations_accept_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyBetaInvitation"];
+                };
+            };
+            /** @description The current terms aren't accepted (`terms_required`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No open invitation for you */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The program is paused or full */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    v1_my_beta_invitations_decline_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No open invitation for you */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

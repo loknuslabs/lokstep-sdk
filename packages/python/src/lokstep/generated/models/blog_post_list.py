@@ -33,6 +33,7 @@ class BlogPostList:
             * `published` - Published
             * `archived` - Archived
         category (CategoryReference | None | Unset):
+        author_name (str | Unset): Their name, or else the email address of a member of the organization.
     """
 
     id: UUID
@@ -44,6 +45,7 @@ class BlogPostList:
     updated_at: datetime.datetime
     blog_status: BlogStatusEnum
     category: CategoryReference | None | Unset = UNSET
+    author_name: str | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -74,6 +76,8 @@ class BlogPostList:
         else:
             category = self.category
 
+        author_name = self.author_name
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
@@ -90,6 +94,8 @@ class BlogPostList:
         )
         if category is not UNSET:
             field_dict["category"] = category
+        if author_name is not UNSET:
+            field_dict["author_name"] = author_name
 
         return field_dict
 
@@ -136,6 +142,8 @@ class BlogPostList:
 
         category = _parse_category(d.pop("category", UNSET))
 
+        author_name = d.pop("author_name", UNSET)
+
         blog_post_list = cls(
             id=id,
             app=app,
@@ -146,6 +154,7 @@ class BlogPostList:
             updated_at=updated_at,
             blog_status=blog_status,
             category=category,
+            author_name=author_name,
         )
 
         blog_post_list.additional_properties = d

@@ -3972,7 +3972,7 @@
     "/api/v1/public/apps/{org_slug}/{app_slug}/": {
       "get": {
         "operationId": "v1_public_apps_retrieve",
-        "description": "Public app profile addressed by organization slug and app slug. Returns 404 when the app is not listed.",
+        "description": "Public app profile addressed by organization slug and app slug. Slugs from before a rename work too; the answer has the current ones. Returns 404 when the app is not listed.",
         "summary": "Retrieve a public app",
         "parameters": [
           {
@@ -4484,7 +4484,7 @@
     "/api/v1/organization-members/{id}/": {
       "get": {
         "operationId": "v1_organization_members_retrieve",
-        "description": "NON-ADMIN: Retrieve a member record for an organization you belong to. Update or delete requires owner/admin access on that organization.",
+        "description": "NON-ADMIN: Retrieve a member record for an organization you belong to. Update or delete requires owner/admin access on that organization. Everyone can delete their own membership to leave, except the founding owner.",
         "summary": "Retrieve, update, or delete an organization member (non-admin)",
         "parameters": [
           {
@@ -4515,7 +4515,7 @@
       },
       "patch": {
         "operationId": "v1_organization_members_partial_update",
-        "description": "NON-ADMIN: Retrieve a member record for an organization you belong to. Update or delete requires owner/admin access on that organization.",
+        "description": "NON-ADMIN: Retrieve a member record for an organization you belong to. Update or delete requires owner/admin access on that organization. Everyone can delete their own membership to leave, except the founding owner.",
         "summary": "Retrieve, update, or delete an organization member (non-admin)",
         "parameters": [
           {
@@ -4565,7 +4565,7 @@
       },
       "put": {
         "operationId": "v1_organization_members_update",
-        "description": "NON-ADMIN: Retrieve a member record for an organization you belong to. Update or delete requires owner/admin access on that organization.",
+        "description": "NON-ADMIN: Retrieve a member record for an organization you belong to. Update or delete requires owner/admin access on that organization. Everyone can delete their own membership to leave, except the founding owner.",
         "summary": "Retrieve, update, or delete an organization member (non-admin)",
         "parameters": [
           {
@@ -4616,7 +4616,7 @@
       },
       "delete": {
         "operationId": "v1_organization_members_destroy",
-        "description": "NON-ADMIN: Retrieve a member record for an organization you belong to. Update or delete requires owner/admin access on that organization.",
+        "description": "NON-ADMIN: Retrieve a member record for an organization you belong to. Update or delete requires owner/admin access on that organization. Everyone can delete their own membership to leave, except the founding owner.",
         "summary": "Retrieve, update, or delete an organization member (non-admin)",
         "parameters": [
           {
@@ -5237,7 +5237,7 @@
     "/api/v1/licenses/query/": {
       "post": {
         "operationId": "v1_licenses_query_create",
-        "description": "Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `created_at` (datetime), `expires_at` (datetime), `is_active` (boolean), `key` (string), `last_validated` (datetime), `license_type` (string), `max_activations` (int), `note` (string), `recipient_email` (string), `user__email` (string). Optional `ordering` is one of `key`, `user__email`, `recipient_email`, `license_type`, `note`, `max_activations`, `is_active`, `created_at`, `expires_at`, `last_validated`, with an optional leading `-`.",
+        "description": "Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `created_at` (datetime), `expires_at` (datetime), `is_active` (boolean), `key` (string), `last_validated` (datetime), `license_type` (string), `max_activations` (int), `note` (string), `recipient_email` (string), `status` (string), `user__email` (string). Optional `ordering` is one of `status`, `key`, `user__email`, `recipient_email`, `license_type`, `note`, `max_activations`, `is_active`, `created_at`, `expires_at`, `last_validated`, with an optional leading `-`.",
         "summary": "Query license keys (non-admin)",
         "parameters": [
           {
@@ -5723,7 +5723,7 @@
     "/api/v1/builds/": {
       "get": {
         "operationId": "v1_builds_list",
-        "description": "NON-ADMIN: List or create builds for apps in organizations you belong to. Creating and mutating builds requires owner or admin membership. Non\u2013beta users only see stable builds; beta users also see beta builds.",
+        "description": "NON-ADMIN: List or create builds for apps in organizations you belong to. Creating and mutating builds requires owner or admin membership. Non\u2013beta users only see stable builds; beta users also see beta builds. Revoked builds only come with `status=revoked`, for owners and admins, and without download links.",
         "summary": "List or create builds (non-admin)",
         "parameters": [
           {
@@ -5750,6 +5750,14 @@
             "schema": {
               "type": "integer"
             }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "schema": {
+              "type": "string"
+            },
+            "description": "registered (default) or revoked"
           }
         ],
         "tags": [
@@ -5770,7 +5778,7 @@
       },
       "post": {
         "operationId": "v1_builds_create",
-        "description": "NON-ADMIN: List or create builds for apps in organizations you belong to. Creating and mutating builds requires owner or admin membership. Non\u2013beta users only see stable builds; beta users also see beta builds.",
+        "description": "NON-ADMIN: List or create builds for apps in organizations you belong to. Creating and mutating builds requires owner or admin membership. Non\u2013beta users only see stable builds; beta users also see beta builds. Revoked builds only come with `status=revoked`, for owners and admins, and without download links.",
         "summary": "List or create builds (non-admin)",
         "parameters": [
           {
@@ -6465,6 +6473,278 @@
         }
       }
     },
+    "/api/v1/apps/{app_id}/compatibility-pairs/": {
+      "get": {
+        "operationId": "v1_apps_compatibility_pairs_list",
+        "description": "Server and client versions of the app that work together. Owners, admins and developers see and create all of them. Everyone else with a role on the app sees the pairs of builds that they can see.",
+        "summary": "List or create compatibility pairs of an app",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "app_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "client_version",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Exact client version"
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "A page number within the paginated result set.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "server_version",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Exact server version"
+          }
+        ],
+        "tags": [
+          "Build Version Compatibility"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedCompatibilityPairList"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "post": {
+        "operationId": "v1_apps_compatibility_pairs_create",
+        "description": "Server and client versions of the app that work together. Owners, admins and developers see and create all of them. Everyone else with a role on the app sees the pairs of builds that they can see.",
+        "summary": "List or create compatibility pairs of an app",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "app_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "client_version",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Exact client version"
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "A page number within the paginated result set.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "server_version",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Exact server version"
+          }
+        ],
+        "tags": [
+          "Build Version Compatibility"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompatibilityPairRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/CompatibilityPairRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/CompatibilityPairRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompatibilityPair"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/apps/{app_id}/compatibility-pairs/{id}/": {
+      "get": {
+        "operationId": "v1_apps_compatibility_pairs_retrieve",
+        "description": "Changing and deleting is for owners, admins and developers of the app.",
+        "summary": "Retrieve, change or delete a compatibility pair",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "app_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "Build Version Compatibility"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompatibilityPair"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "patch": {
+        "operationId": "v1_apps_compatibility_pairs_partial_update",
+        "description": "Changing and deleting is for owners, admins and developers of the app.",
+        "summary": "Retrieve, change or delete a compatibility pair",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "app_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "Build Version Compatibility"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedCompatibilityPairRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedCompatibilityPairRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedCompatibilityPairRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompatibilityPair"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "delete": {
+        "operationId": "v1_apps_compatibility_pairs_destroy",
+        "description": "Changing and deleting is for owners, admins and developers of the app.",
+        "summary": "Retrieve, change or delete a compatibility pair",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "app_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "Build Version Compatibility"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompatibilityPair"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
     "/api/v1/public/builds/": {
       "get": {
         "operationId": "v1_public_builds_list",
@@ -7109,7 +7389,7 @@
     "/api/v1/admin/organizations/{organization_id}/apps/{app_id}/licenses/query/": {
       "post": {
         "operationId": "v1_admin_organizations_apps_licenses_query_create",
-        "description": "Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `created_at` (datetime), `expires_at` (datetime), `is_active` (boolean), `key` (string), `last_validated` (datetime), `license_type` (string), `max_activations` (int), `note` (string), `recipient_email` (string), `user__email` (string). Optional `ordering` is one of `key`, `user__email`, `recipient_email`, `license_type`, `note`, `max_activations`, `is_active`, `created_at`, `expires_at`, `last_validated`, with an optional leading `-`.",
+        "description": "Query list records with optional filters and pagination in the request body. Each filter object has `value`, `filter_type` (starts_with, includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than, less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple properties within one filter are ORed. Allowed properties for this endpoint: `created_at` (datetime), `expires_at` (datetime), `is_active` (boolean), `key` (string), `last_validated` (datetime), `license_type` (string), `max_activations` (int), `note` (string), `recipient_email` (string), `status` (string), `user__email` (string). Optional `ordering` is one of `status`, `key`, `user__email`, `recipient_email`, `license_type`, `note`, `max_activations`, `is_active`, `created_at`, `expires_at`, `last_validated`, with an optional leading `-`.",
         "summary": "Query license keys (admin only)",
         "parameters": [
           {
@@ -7972,7 +8252,7 @@
     "/api/v1/admin/organizations/{organization_id}/apps/{app_id}/build-version-compatibility/": {
       "post": {
         "operationId": "v1_admin_organizations_apps_build_version_compatibility_create",
-        "description": "Create a new BuildVersionCompatibility record.",
+        "description": "Create a new BuildVersionCompatibility record for the selected application.",
         "summary": "[ADMIN] Create Build Version Compatibility Record",
         "parameters": [
           {
@@ -8071,7 +8351,7 @@
       },
       "patch": {
         "operationId": "v1_admin_organizations_apps_build_version_compatibility_partial_update",
-        "description": "Update a BuildVersionCompatibility record.",
+        "description": "Find a BuildVersionCompatibility record of the selected application by both versions. To change its versions, use `/api/v1/apps/{app_id}/compatibility-pairs/{id}/`.",
         "summary": "[ADMIN] Update Build Version Compatibility Record",
         "parameters": [
           {
@@ -8130,7 +8410,7 @@
       },
       "delete": {
         "operationId": "v1_admin_organizations_apps_build_version_compatibility_destroy",
-        "description": "Delete a BuildVersionCompatibility record.",
+        "description": "Delete a BuildVersionCompatibility record of the selected application.",
         "summary": "[ADMIN] Delete Build Version Compatibility Record",
         "parameters": [
           {
@@ -11481,7 +11761,7 @@
     "/api/v1/stripe/connect/authorize/": {
       "post": {
         "operationId": "v1_stripe_connect_authorize_create",
-        "description": "NON-ADMIN: Returns a Stripe OAuth authorize URL. Requires organization owner/admin.",
+        "description": "NON-ADMIN: Returns a Stripe OAuth authorize URL. Requires organization owner/admin. Stripe sends the person back to the console's `/stripe/connected` page with `code` and `state`, or with `error` when they refuse.",
         "summary": "Start Stripe Connect OAuth (non-admin)",
         "tags": [
           "Stripe"
@@ -11523,7 +11803,7 @@
     "/api/v1/stripe/connect/callback/": {
       "get": {
         "operationId": "v1_stripe_connect_callback_retrieve",
-        "description": "NON-ADMIN: Exchange OAuth code for a connected account. Requires authentication.",
+        "description": "NON-ADMIN: Exchange OAuth code for a connected account. The console calls it, signed in as the person who started, with the `code` and `state` that Stripe added to its page. A `state` works once, for 10 minutes. `organization` in the answer is the organization's id.",
         "summary": "Stripe Connect OAuth callback (non-admin)",
         "parameters": [
           {
@@ -17823,7 +18103,7 @@
       "get": {
         "operationId": "v1_feedback_items_retrieve",
         "description": "AUTHENTICATED: Retrieve a feedback item you own or that belongs to your organization. Delete only if you own the feedback item.",
-        "summary": "Retrieve or delete a feedback item",
+        "summary": "Retrieve, manage or delete a feedback item",
         "parameters": [
           {
             "in": "path",
@@ -17851,10 +18131,66 @@
           }
         }
       },
+      "patch": {
+        "operationId": "v1_feedback_items_partial_update",
+        "description": "Change the status, priority, category and assignee. For owners and admins of the app's organization and admins of the app (capability `support.manage`). The customer's own words can't be changed.",
+        "summary": "Manage a feedback item",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "Feedback Item"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedFeedbackItemTriageRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedFeedbackItemTriageRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedFeedbackItemTriageRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeedbackItem"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "description": "Another field was sent, or the assignee doesn't work on this app"
+          },
+          "403": {
+            "description": "You can read this, but not manage it"
+          }
+        }
+      },
       "delete": {
         "operationId": "v1_feedback_items_destroy",
         "description": "AUTHENTICATED: Retrieve a feedback item you own or that belongs to your organization. Delete only if you own the feedback item.",
-        "summary": "Retrieve or delete a feedback item",
+        "summary": "Retrieve, manage or delete a feedback item",
         "parameters": [
           {
             "in": "path",
@@ -18312,7 +18648,7 @@
       "get": {
         "operationId": "v1_support_tickets_retrieve",
         "description": "AUTHENTICATED: Retrieve a support ticket you own or that belongs to your organization. Delete only if you own the ticket.",
-        "summary": "Retrieve or delete a support ticket",
+        "summary": "Retrieve, manage or delete a support ticket",
         "parameters": [
           {
             "in": "path",
@@ -18340,10 +18676,66 @@
           }
         }
       },
+      "patch": {
+        "operationId": "v1_support_tickets_partial_update",
+        "description": "Change the status, priority, category and assignee. For owners and admins of the app's organization and admins of the app (capability `support.manage`). The customer's own words can't be changed.",
+        "summary": "Manage a support ticket",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "Support Ticket"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedSupportTicketTriageRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedSupportTicketTriageRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedSupportTicketTriageRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupportTicket"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "description": "Another field was sent, or the assignee doesn't work on this app"
+          },
+          "403": {
+            "description": "You can read this, but not manage it"
+          }
+        }
+      },
       "delete": {
         "operationId": "v1_support_tickets_destroy",
         "description": "AUTHENTICATED: Retrieve a support ticket you own or that belongs to your organization. Delete only if you own the ticket.",
-        "summary": "Retrieve or delete a support ticket",
+        "summary": "Retrieve, manage or delete a support ticket",
         "parameters": [
           {
             "in": "path",
@@ -18801,7 +19193,7 @@
       "get": {
         "operationId": "v1_feature_requests_retrieve",
         "description": "AUTHENTICATED: Retrieve a feature request you own or that belongs to your organization. Delete only if you own the request.",
-        "summary": "Retrieve or delete a feature request",
+        "summary": "Retrieve, manage or delete a feature request",
         "parameters": [
           {
             "in": "path",
@@ -18829,10 +19221,66 @@
           }
         }
       },
+      "patch": {
+        "operationId": "v1_feature_requests_partial_update",
+        "description": "Change the status, priority, category and assignee. For owners and admins of the app's organization and admins of the app (capability `support.manage`). The customer's own words can't be changed.",
+        "summary": "Manage a feature request",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "Feature Request"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedFeatureRequestTriageRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedFeatureRequestTriageRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedFeatureRequestTriageRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeatureRequest"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "description": "Another field was sent, or the assignee doesn't work on this app"
+          },
+          "403": {
+            "description": "You can read this, but not manage it"
+          }
+        }
+      },
       "delete": {
         "operationId": "v1_feature_requests_destroy",
         "description": "AUTHENTICATED: Retrieve a feature request you own or that belongs to your organization. Delete only if you own the request.",
-        "summary": "Retrieve or delete a feature request",
+        "summary": "Retrieve, manage or delete a feature request",
         "parameters": [
           {
             "in": "path",
@@ -24749,6 +25197,7 @@
     "/api/v1/beta-invitations/bulk/": {
       "post": {
         "operationId": "v1_beta_invitations_bulk_create",
+        "description": "Invite each address on its own. An address that fails doesn't stop the others and is missing from the answer. When all of them fail, the answer is the first error. Use `/api/v1/beta-invitations/bulk/results/` to learn what became of each address.",
         "summary": "Invite multiple beta testers",
         "tags": [
           "Beta Invitation"
@@ -24786,6 +25235,143 @@
               }
             },
             "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/beta-invitations/bulk/results/": {
+      "post": {
+        "operationId": "v1_beta_invitations_bulk_results_create",
+        "description": "The same as `/api/v1/beta-invitations/bulk/`, but the answer says for every address whether it was invited or why not, also for one that isn't an email address. What would stop every address, such as a paused program, is an error for the whole request.",
+        "summary": "Invite multiple beta testers, with a result for each address",
+        "tags": [
+          "Beta Invitation"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BetaInvitationEachRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/BetaInvitationEachRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/BetaInvitationEachRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BetaInvitationResults"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/my/beta-invitations/": {
+      "get": {
+        "operationId": "v1_my_beta_invitations_list",
+        "description": "Open invitations to beta programs for your address. Empty until you confirmed the address.",
+        "summary": "List the beta invitations you can accept",
+        "tags": [
+          "Invitations"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MyBetaInvitation"
+                  }
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/my/beta-invitations/{id}/accept/": {
+      "post": {
+        "operationId": "v1_my_beta_invitations_accept_create",
+        "description": "The same as following the link in the email.",
+        "summary": "Accept your beta invitation",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "Invitations"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyBetaInvitation"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "description": "The current terms aren't accepted (`terms_required`)"
+          },
+          "404": {
+            "description": "No open invitation for you"
+          },
+          "409": {
+            "description": "The program is paused or full"
+          }
+        }
+      }
+    },
+    "/api/v1/my/beta-invitations/{id}/decline/": {
+      "post": {
+        "operationId": "v1_my_beta_invitations_decline_create",
+        "summary": "Decline your beta invitation",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "Invitations"
+        ],
+        "responses": {
+          "204": {
+            "description": "No response body"
+          },
+          "404": {
+            "description": "No open invitation for you"
           }
         }
       }
@@ -26371,6 +26957,7 @@
     "/api/v1/beta-analytics/overview/": {
       "get": {
         "operationId": "v1_beta_analytics_overview_retrieve",
+        "description": "Counts every beta program of the organization. People who only have a role on some of its apps get the programs of those apps.",
         "summary": "Beta analytics overview",
         "parameters": [
           {
@@ -26423,7 +27010,7 @@
     "/api/v1/beta-analytics/testers/": {
       "get": {
         "operationId": "v1_beta_analytics_testers_list",
-        "description": "At most 500 testers per page.",
+        "description": "At most 500 testers per page. Counts every beta program of the organization. People who only have a role on some of its apps get the programs of those apps.",
         "summary": "Beta tester analytics",
         "parameters": [
           {
@@ -26486,6 +27073,7 @@
     "/api/v1/beta-analytics/feedback/": {
       "get": {
         "operationId": "v1_beta_analytics_feedback_retrieve",
+        "description": "Counts every beta program of the organization. People who only have a role on some of its apps get the programs of those apps.",
         "summary": "Beta feedback analytics",
         "parameters": [
           {
@@ -26538,6 +27126,7 @@
     "/api/v1/beta-analytics/tasks/": {
       "get": {
         "operationId": "v1_beta_analytics_tasks_retrieve",
+        "description": "Counts every beta program of the organization. People who only have a role on some of its apps get the programs of those apps.",
         "summary": "Beta task analytics",
         "parameters": [
           {
@@ -38027,9 +38616,10 @@
       }
     },
     "/api/auth/device/offer/{request_id}": {
-      "delete": {
-        "operationId": "auth_device_offer_destroy",
-        "summary": "Refuse the device, or take the offer back",
+      "get": {
+        "operationId": "auth_device_offer_retrieve",
+        "description": "When `claimed`, show `device_name` and ask whether to allow it.",
+        "summary": "Check an offer",
         "parameters": [
           {
             "in": "path",
@@ -38049,7 +38639,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/MessageResponse"
+                  "$ref": "#/components/schemas/DeviceOfferDetailsResponse"
                 }
               }
             },
@@ -38077,10 +38667,9 @@
           }
         }
       },
-      "get": {
-        "operationId": "auth_device_offer_retrieve",
-        "description": "When `claimed`, show `device_name` and ask whether to allow it.",
-        "summary": "Check an offer",
+      "delete": {
+        "operationId": "auth_device_offer_destroy",
+        "summary": "Refuse the device, or take the offer back",
         "parameters": [
           {
             "in": "path",
@@ -38100,7 +38689,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/DeviceOfferDetailsResponse"
+                  "$ref": "#/components/schemas/MessageResponse"
                 }
               }
             },
@@ -38308,6 +38897,35 @@
       }
     },
     "/api/auth/api-keys": {
+      "get": {
+        "operationId": "auth_api_keys_retrieve",
+        "summary": "List API keys for the authenticated user",
+        "tags": [
+          "API Keys"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiKeyListResponse"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
       "post": {
         "operationId": "auth_api_keys_create",
         "summary": "Create an API key",
@@ -38349,35 +38967,6 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": ""
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": ""
-          }
-        }
-      },
-      "get": {
-        "operationId": "auth_api_keys_retrieve",
-        "summary": "List API keys for the authenticated user",
-        "tags": [
-          "API Keys"
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiKeyListResponse"
                 }
               }
             },
@@ -39081,6 +39670,13 @@
           "slug": {
             "type": "string",
             "description": "Only with `details=true`."
+          },
+          "former_slugs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Slugs from before a rename, for old links. Only with `details=true`."
           },
           "logo_url": {
             "type": "string",
@@ -40338,6 +40934,30 @@
           "emails"
         ]
       },
+      "BetaInvitationEachRequest": {
+        "type": "object",
+        "properties": {
+          "beta_program": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "emails": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 320
+            }
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "beta_program",
+          "emails"
+        ]
+      },
       "BetaInvitationRequest": {
         "type": "object",
         "properties": {
@@ -40365,6 +40985,66 @@
           "beta_program",
           "email",
           "expires_at"
+        ]
+      },
+      "BetaInvitationResult": {
+        "type": "object",
+        "description": "What became of one address.",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "invited": {
+            "type": "boolean",
+            "readOnly": true
+          },
+          "code": {
+            "type": "string",
+            "readOnly": true,
+            "description": "Why it failed: `already_invited`, `beta_full`, `invitation_limit`, `mail_limit`, `invalid` or another one. Empty when invited."
+          },
+          "detail": {
+            "type": "string",
+            "readOnly": true,
+            "description": "The same as a sentence."
+          },
+          "invitation": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BetaInvitation"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "required": [
+          "code",
+          "detail",
+          "email",
+          "invitation",
+          "invited"
+        ]
+      },
+      "BetaInvitationResults": {
+        "type": "object",
+        "properties": {
+          "invited": {
+            "type": "integer"
+          },
+          "failed": {
+            "type": "integer"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BetaInvitationResult"
+            }
+          }
+        },
+        "required": [
+          "failed",
+          "invited",
+          "results"
         ]
       },
       "BetaInvitationStatusEnum": {
@@ -41106,8 +41786,8 @@
           "program": {
             "type": "string",
             "format": "uuid",
-            "readOnly": true,
-            "nullable": true
+            "nullable": true,
+            "description": "The program that this belongs to, such as the one a download was started from. The tester has to be in it, and it has to offer the build. Without it, a program that offers the build is chosen."
           },
           "tester": {
             "type": "string",
@@ -41160,7 +41840,6 @@
           "event_type",
           "id",
           "occurred_at",
-          "program",
           "program_tester",
           "tester"
         ]
@@ -41168,6 +41847,12 @@
       "BetaTesterActivityRequest": {
         "type": "object",
         "properties": {
+          "program": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "The program that this belongs to, such as the one a download was started from. The tester has to be in it, and it has to offer the build. Without it, a program that offers the build is chosen."
+          },
           "tester": {
             "type": "string",
             "format": "uuid"
@@ -41427,7 +42112,13 @@
           },
           "author": {
             "type": "integer",
-            "nullable": true
+            "nullable": true,
+            "description": "The person who creates the post, unless another one is sent."
+          },
+          "author_name": {
+            "type": "string",
+            "readOnly": true,
+            "description": "Their name, or else the email address of a member of the organization."
           },
           "blog_status": {
             "$ref": "#/components/schemas/BlogStatusEnum"
@@ -41490,6 +42181,11 @@
             "format": "date-time",
             "readOnly": true
           },
+          "author_name": {
+            "type": "string",
+            "readOnly": true,
+            "description": "Their name, or else the email address of a member of the organization."
+          },
           "blog_status": {
             "allOf": [
               {
@@ -41549,7 +42245,8 @@
           },
           "author": {
             "type": "integer",
-            "nullable": true
+            "nullable": true,
+            "description": "The person who creates the post, unless another one is sent."
           },
           "blog_status": {
             "$ref": "#/components/schemas/BlogStatusEnum"
@@ -41918,12 +42615,10 @@
         "properties": {
           "server_version": {
             "type": "string",
-            "default": "",
             "maxLength": 64
           },
           "client_version": {
             "type": "string",
-            "default": "",
             "maxLength": 64
           },
           "created_at": {
@@ -42323,6 +43018,55 @@
           "client_build",
           "compatible",
           "server_build"
+        ]
+      },
+      "CompatibilityPair": {
+        "type": "object",
+        "description": "The same with its id. Apart, because released SDKs refuse fields they don't know.",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "server_version": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "client_version": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          }
+        },
+        "required": [
+          "client_version",
+          "created_at",
+          "id",
+          "server_version"
+        ]
+      },
+      "CompatibilityPairRequest": {
+        "type": "object",
+        "description": "The same with its id. Apart, because released SDKs refuse fields they don't know.",
+        "properties": {
+          "server_version": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "client_version": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          }
+        },
+        "required": [
+          "client_version",
+          "server_version"
         ]
       },
       "ComponentEnum": {
@@ -45719,6 +46463,57 @@
           "key"
         ]
       },
+      "MyBetaInvitation": {
+        "type": "object",
+        "description": "A beta invitation as the invited person sees it.",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "app": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Accepting needs the current terms of this app."
+          },
+          "app_name": {
+            "type": "string"
+          },
+          "organization_name": {
+            "type": "string"
+          },
+          "program_name": {
+            "type": "string"
+          },
+          "program_description": {
+            "type": "string"
+          },
+          "program_paused": {
+            "type": "boolean",
+            "readOnly": true,
+            "description": "It can be accepted once the program runs again."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "app",
+          "app_name",
+          "created_at",
+          "expires_at",
+          "id",
+          "organization_name",
+          "program_description",
+          "program_name",
+          "program_paused"
+        ]
+      },
       "MyInvitation": {
         "type": "object",
         "description": "An invitation as the invited person sees it. ``name`` is the organization or the app.",
@@ -45813,6 +46608,12 @@
           },
           "sent": {
             "type": "boolean"
+          },
+          "sent_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true,
+            "nullable": true
           }
         },
         "required": [
@@ -45861,6 +46662,12 @@
           },
           "sent": {
             "type": "boolean"
+          },
+          "sent_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true,
+            "nullable": true
           }
         },
         "required": [
@@ -46942,6 +47749,13 @@
             "type": "string",
             "description": "Only with `details=true`."
           },
+          "former_slugs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Slugs from before a rename, for old links. Only with `details=true`."
+          },
           "modules": {
             "type": "array",
             "items": {
@@ -47947,6 +48761,37 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Build"
+            }
+          }
+        }
+      },
+      "PaginatedCompatibilityPairList": {
+        "type": "object",
+        "required": [
+          "count",
+          "results"
+        ],
+        "properties": {
+          "count": {
+            "type": "integer",
+            "example": 123
+          },
+          "next": {
+            "type": "string",
+            "nullable": true,
+            "format": "uri",
+            "example": "http://api.example.org/accounts/?page=4"
+          },
+          "previous": {
+            "type": "string",
+            "nullable": true,
+            "format": "uri",
+            "example": "http://api.example.org/accounts/?page=2"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CompatibilityPair"
             }
           }
         }
@@ -49908,7 +50753,8 @@
           },
           "author": {
             "type": "integer",
-            "nullable": true
+            "nullable": true,
+            "description": "The person who creates the post, unless another one is sent."
           },
           "blog_status": {
             "$ref": "#/components/schemas/BlogStatusEnum"
@@ -49998,6 +50844,22 @@
       },
       "PatchedBuildVersionCompatibilityRequest": {
         "type": "object",
+        "properties": {
+          "server_version": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "client_version": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          }
+        }
+      },
+      "PatchedCompatibilityPairRequest": {
+        "type": "object",
+        "description": "The same with its id. Apart, because released SDKs refuse fields they don't know.",
         "properties": {
           "server_version": {
             "type": "string",
@@ -50121,6 +50983,26 @@
           }
         }
       },
+      "PatchedFeatureRequestTriageRequest": {
+        "type": "object",
+        "properties": {
+          "request_status": {
+            "$ref": "#/components/schemas/RequestStatusEnum"
+          },
+          "priority": {
+            "$ref": "#/components/schemas/PriorityE88Enum"
+          },
+          "category": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "assigned_to": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Someone with the role developer or admin on the app, also through the organization. Null: nobody."
+          }
+        }
+      },
       "PatchedFeedbackItemRequest": {
         "type": "object",
         "properties": {
@@ -50168,6 +51050,29 @@
             "items": {
               "type": "integer"
             }
+          }
+        }
+      },
+      "PatchedFeedbackItemTriageRequest": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/Status4e4Enum"
+          },
+          "feedback_type": {
+            "$ref": "#/components/schemas/FeedbackTypeCb4Enum"
+          },
+          "priority": {
+            "$ref": "#/components/schemas/PriorityE88Enum"
+          },
+          "category": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "assigned_to": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Someone with the role developer or admin on the app, also through the organization. Null: nobody."
           }
         }
       },
@@ -50800,6 +51705,26 @@
             "format": "uri",
             "nullable": true,
             "maxLength": 200
+          }
+        }
+      },
+      "PatchedSupportTicketTriageRequest": {
+        "type": "object",
+        "properties": {
+          "ticket_status": {
+            "$ref": "#/components/schemas/TicketStatusEnum"
+          },
+          "priority": {
+            "$ref": "#/components/schemas/PriorityE88Enum"
+          },
+          "category": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "assigned_to": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Someone with the role developer or admin on the app, also through the organization. Null: nobody."
           }
         }
       },

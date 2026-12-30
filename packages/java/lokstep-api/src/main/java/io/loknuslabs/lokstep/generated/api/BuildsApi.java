@@ -1534,7 +1534,7 @@ public class BuildsApi {
 
     /**
      * List or create builds (non-admin)
-     * NON-ADMIN: List or create builds for apps in organizations you belong to. Creating and mutating builds requires owner or admin membership. Non–beta users only see stable builds; beta users also see beta builds.
+     * NON-ADMIN: List or create builds for apps in organizations you belong to. Creating and mutating builds requires owner or admin membership. Non–beta users only see stable builds; beta users also see beta builds. Revoked builds only come with &#x60;status&#x3D;revoked&#x60;, for owners and admins, and without download links.
      * @param buildRequest  (required)
      * @param app Filter builds by app UUID (optional)
      * @param organization Filter builds by organization UUID (optional)
@@ -1555,7 +1555,7 @@ public class BuildsApi {
 
     /**
      * List or create builds (non-admin)
-     * NON-ADMIN: List or create builds for apps in organizations you belong to. Creating and mutating builds requires owner or admin membership. Non–beta users only see stable builds; beta users also see beta builds.
+     * NON-ADMIN: List or create builds for apps in organizations you belong to. Creating and mutating builds requires owner or admin membership. Non–beta users only see stable builds; beta users also see beta builds. Revoked builds only come with &#x60;status&#x3D;revoked&#x60;, for owners and admins, and without download links.
      * @param buildRequest  (required)
      * @param app Filter builds by app UUID (optional)
      * @param organization Filter builds by organization UUID (optional)
@@ -1577,7 +1577,7 @@ public class BuildsApi {
 
     /**
      * List or create builds (non-admin) (asynchronously)
-     * NON-ADMIN: List or create builds for apps in organizations you belong to. Creating and mutating builds requires owner or admin membership. Non–beta users only see stable builds; beta users also see beta builds.
+     * NON-ADMIN: List or create builds for apps in organizations you belong to. Creating and mutating builds requires owner or admin membership. Non–beta users only see stable builds; beta users also see beta builds. Revoked builds only come with &#x60;status&#x3D;revoked&#x60;, for owners and admins, and without download links.
      * @param buildRequest  (required)
      * @param app Filter builds by app UUID (optional)
      * @param organization Filter builds by organization UUID (optional)
@@ -1735,6 +1735,7 @@ public class BuildsApi {
      * @param app Filter builds by app UUID (optional)
      * @param organization Filter builds by organization UUID (optional)
      * @param page A page number within the paginated result set. (optional)
+     * @param status registered (default) or revoked (optional)
      * @param _callback Callback for upload/download progress
      * @return Call to execute
      * @throws ApiException If fail to serialize the request body object
@@ -1745,7 +1746,7 @@ public class BuildsApi {
         <tr><td> 200 </td><td>  </td><td>  -  </td></tr>
      </table>
      */
-    public okhttp3.Call v1BuildsListCall(@javax.annotation.Nullable String app, @javax.annotation.Nullable String organization, @javax.annotation.Nullable Integer page, final ApiCallback _callback) throws ApiException {
+    public okhttp3.Call v1BuildsListCall(@javax.annotation.Nullable String app, @javax.annotation.Nullable String organization, @javax.annotation.Nullable Integer page, @javax.annotation.Nullable String status, final ApiCallback _callback) throws ApiException {
         String basePath = null;
         // Operation Servers
         String[] localBasePaths = new String[] {  };
@@ -1782,6 +1783,10 @@ public class BuildsApi {
             localVarQueryParams.addAll(localVarApiClient.parameterToPair("page", page));
         }
 
+        if (status != null) {
+            localVarQueryParams.addAll(localVarApiClient.parameterToPair("status", status));
+        }
+
         final String[] localVarAccepts = {
             "application/json"
         };
@@ -1802,17 +1807,18 @@ public class BuildsApi {
     }
 
     @SuppressWarnings("rawtypes")
-    private okhttp3.Call v1BuildsListValidateBeforeCall(@javax.annotation.Nullable String app, @javax.annotation.Nullable String organization, @javax.annotation.Nullable Integer page, final ApiCallback _callback) throws ApiException {
-        return v1BuildsListCall(app, organization, page, _callback);
+    private okhttp3.Call v1BuildsListValidateBeforeCall(@javax.annotation.Nullable String app, @javax.annotation.Nullable String organization, @javax.annotation.Nullable Integer page, @javax.annotation.Nullable String status, final ApiCallback _callback) throws ApiException {
+        return v1BuildsListCall(app, organization, page, status, _callback);
 
     }
 
     /**
      * List or create builds (non-admin)
-     * NON-ADMIN: List or create builds for apps in organizations you belong to. Creating and mutating builds requires owner or admin membership. Non–beta users only see stable builds; beta users also see beta builds.
+     * NON-ADMIN: List or create builds for apps in organizations you belong to. Creating and mutating builds requires owner or admin membership. Non–beta users only see stable builds; beta users also see beta builds. Revoked builds only come with &#x60;status&#x3D;revoked&#x60;, for owners and admins, and without download links.
      * @param app Filter builds by app UUID (optional)
      * @param organization Filter builds by organization UUID (optional)
      * @param page A page number within the paginated result set. (optional)
+     * @param status registered (default) or revoked (optional)
      * @return PaginatedBuildList
      * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
      * @http.response.details
@@ -1822,17 +1828,18 @@ public class BuildsApi {
         <tr><td> 200 </td><td>  </td><td>  -  </td></tr>
      </table>
      */
-    public PaginatedBuildList v1BuildsList(@javax.annotation.Nullable String app, @javax.annotation.Nullable String organization, @javax.annotation.Nullable Integer page) throws ApiException {
-        ApiResponse<PaginatedBuildList> localVarResp = v1BuildsListWithHttpInfo(app, organization, page);
+    public PaginatedBuildList v1BuildsList(@javax.annotation.Nullable String app, @javax.annotation.Nullable String organization, @javax.annotation.Nullable Integer page, @javax.annotation.Nullable String status) throws ApiException {
+        ApiResponse<PaginatedBuildList> localVarResp = v1BuildsListWithHttpInfo(app, organization, page, status);
         return localVarResp.getData();
     }
 
     /**
      * List or create builds (non-admin)
-     * NON-ADMIN: List or create builds for apps in organizations you belong to. Creating and mutating builds requires owner or admin membership. Non–beta users only see stable builds; beta users also see beta builds.
+     * NON-ADMIN: List or create builds for apps in organizations you belong to. Creating and mutating builds requires owner or admin membership. Non–beta users only see stable builds; beta users also see beta builds. Revoked builds only come with &#x60;status&#x3D;revoked&#x60;, for owners and admins, and without download links.
      * @param app Filter builds by app UUID (optional)
      * @param organization Filter builds by organization UUID (optional)
      * @param page A page number within the paginated result set. (optional)
+     * @param status registered (default) or revoked (optional)
      * @return ApiResponse&lt;PaginatedBuildList&gt;
      * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
      * @http.response.details
@@ -1842,18 +1849,19 @@ public class BuildsApi {
         <tr><td> 200 </td><td>  </td><td>  -  </td></tr>
      </table>
      */
-    public ApiResponse<PaginatedBuildList> v1BuildsListWithHttpInfo(@javax.annotation.Nullable String app, @javax.annotation.Nullable String organization, @javax.annotation.Nullable Integer page) throws ApiException {
-        okhttp3.Call localVarCall = v1BuildsListValidateBeforeCall(app, organization, page, null);
+    public ApiResponse<PaginatedBuildList> v1BuildsListWithHttpInfo(@javax.annotation.Nullable String app, @javax.annotation.Nullable String organization, @javax.annotation.Nullable Integer page, @javax.annotation.Nullable String status) throws ApiException {
+        okhttp3.Call localVarCall = v1BuildsListValidateBeforeCall(app, organization, page, status, null);
         Type localVarReturnType = new TypeToken<PaginatedBuildList>(){}.getType();
         return localVarApiClient.execute(localVarCall, localVarReturnType);
     }
 
     /**
      * List or create builds (non-admin) (asynchronously)
-     * NON-ADMIN: List or create builds for apps in organizations you belong to. Creating and mutating builds requires owner or admin membership. Non–beta users only see stable builds; beta users also see beta builds.
+     * NON-ADMIN: List or create builds for apps in organizations you belong to. Creating and mutating builds requires owner or admin membership. Non–beta users only see stable builds; beta users also see beta builds. Revoked builds only come with &#x60;status&#x3D;revoked&#x60;, for owners and admins, and without download links.
      * @param app Filter builds by app UUID (optional)
      * @param organization Filter builds by organization UUID (optional)
      * @param page A page number within the paginated result set. (optional)
+     * @param status registered (default) or revoked (optional)
      * @param _callback The callback to be executed when the API call finishes
      * @return The request call
      * @throws ApiException If fail to process the API call, e.g. serializing the request body object
@@ -1864,9 +1872,9 @@ public class BuildsApi {
         <tr><td> 200 </td><td>  </td><td>  -  </td></tr>
      </table>
      */
-    public okhttp3.Call v1BuildsListAsync(@javax.annotation.Nullable String app, @javax.annotation.Nullable String organization, @javax.annotation.Nullable Integer page, final ApiCallback<PaginatedBuildList> _callback) throws ApiException {
+    public okhttp3.Call v1BuildsListAsync(@javax.annotation.Nullable String app, @javax.annotation.Nullable String organization, @javax.annotation.Nullable Integer page, @javax.annotation.Nullable String status, final ApiCallback<PaginatedBuildList> _callback) throws ApiException {
 
-        okhttp3.Call localVarCall = v1BuildsListValidateBeforeCall(app, organization, page, _callback);
+        okhttp3.Call localVarCall = v1BuildsListValidateBeforeCall(app, organization, page, status, _callback);
         Type localVarReturnType = new TypeToken<PaginatedBuildList>(){}.getType();
         localVarApiClient.executeAsync(localVarCall, localVarReturnType, _callback);
         return localVarCall;

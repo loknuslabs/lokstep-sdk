@@ -28,7 +28,7 @@ class BlogPostRequest:
         content_format (RichTextFormatEnum | Unset): * `markdown` - Markdown
             * `html` - HTML
         image_link (None | str | Unset):
-        author (int | None | Unset):
+        author (int | None | Unset): The person who creates the post, unless another one is sent.
         blog_status (BlogStatusEnum | Unset): * `draft` - Draft
             * `published` - Published
             * `archived` - Archived

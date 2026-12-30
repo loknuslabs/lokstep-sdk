@@ -249,6 +249,7 @@ Class | Method | HTTP request | Description
 *BetaInvitationApi* | [**v1AdminOrganizationsAppsBetaInvitationsUpdate**](docs/BetaInvitationApi.md#v1AdminOrganizationsAppsBetaInvitationsUpdate) | **PUT** /api/v1/admin/organizations/{organization_id}/apps/{app_id}/beta-invitations/{id}/ | Retrieve, update, or delete a beta invitation (admin only)
 *BetaInvitationApi* | [**v1BetaInvitationsAcceptCreate**](docs/BetaInvitationApi.md#v1BetaInvitationsAcceptCreate) | **POST** /api/v1/beta-invitations/{token}/accept/ | Accept a beta invitation by token
 *BetaInvitationApi* | [**v1BetaInvitationsBulkCreate**](docs/BetaInvitationApi.md#v1BetaInvitationsBulkCreate) | **POST** /api/v1/beta-invitations/bulk/ | Invite multiple beta testers
+*BetaInvitationApi* | [**v1BetaInvitationsBulkResultsCreate**](docs/BetaInvitationApi.md#v1BetaInvitationsBulkResultsCreate) | **POST** /api/v1/beta-invitations/bulk/results/ | Invite multiple beta testers, with a result for each address
 *BetaInvitationApi* | [**v1BetaInvitationsCreate**](docs/BetaInvitationApi.md#v1BetaInvitationsCreate) | **POST** /api/v1/beta-invitations/ | List or create beta invitations (organization)
 *BetaInvitationApi* | [**v1BetaInvitationsDestroy**](docs/BetaInvitationApi.md#v1BetaInvitationsDestroy) | **DELETE** /api/v1/beta-invitations/{id}/ | Retrieve, update, or delete a beta invitation (organization)
 *BetaInvitationApi* | [**v1BetaInvitationsList**](docs/BetaInvitationApi.md#v1BetaInvitationsList) | **GET** /api/v1/beta-invitations/ | List or create beta invitations (organization)
@@ -360,6 +361,11 @@ Class | Method | HTTP request | Description
 *BuildVersionCompatibilityApi* | [**v1AdminOrganizationsAppsBuildVersionCompatibilityDestroy**](docs/BuildVersionCompatibilityApi.md#v1AdminOrganizationsAppsBuildVersionCompatibilityDestroy) | **DELETE** /api/v1/admin/organizations/{organization_id}/apps/{app_id}/build-version-compatibility/ | [ADMIN] Delete Build Version Compatibility Record
 *BuildVersionCompatibilityApi* | [**v1AdminOrganizationsAppsBuildVersionCompatibilityPartialUpdate**](docs/BuildVersionCompatibilityApi.md#v1AdminOrganizationsAppsBuildVersionCompatibilityPartialUpdate) | **PATCH** /api/v1/admin/organizations/{organization_id}/apps/{app_id}/build-version-compatibility/ | [ADMIN] Update Build Version Compatibility Record
 *BuildVersionCompatibilityApi* | [**v1AdminOrganizationsAppsBuildVersionCompatibilityRetrieve**](docs/BuildVersionCompatibilityApi.md#v1AdminOrganizationsAppsBuildVersionCompatibilityRetrieve) | **GET** /api/v1/admin/organizations/{organization_id}/apps/{app_id}/build-version-compatibility/ | [ADMIN] Get Build Version Compatibility System
+*BuildVersionCompatibilityApi* | [**v1AppsCompatibilityPairsCreate**](docs/BuildVersionCompatibilityApi.md#v1AppsCompatibilityPairsCreate) | **POST** /api/v1/apps/{app_id}/compatibility-pairs/ | List or create compatibility pairs of an app
+*BuildVersionCompatibilityApi* | [**v1AppsCompatibilityPairsDestroy**](docs/BuildVersionCompatibilityApi.md#v1AppsCompatibilityPairsDestroy) | **DELETE** /api/v1/apps/{app_id}/compatibility-pairs/{id}/ | Retrieve, change or delete a compatibility pair
+*BuildVersionCompatibilityApi* | [**v1AppsCompatibilityPairsList**](docs/BuildVersionCompatibilityApi.md#v1AppsCompatibilityPairsList) | **GET** /api/v1/apps/{app_id}/compatibility-pairs/ | List or create compatibility pairs of an app
+*BuildVersionCompatibilityApi* | [**v1AppsCompatibilityPairsPartialUpdate**](docs/BuildVersionCompatibilityApi.md#v1AppsCompatibilityPairsPartialUpdate) | **PATCH** /api/v1/apps/{app_id}/compatibility-pairs/{id}/ | Retrieve, change or delete a compatibility pair
+*BuildVersionCompatibilityApi* | [**v1AppsCompatibilityPairsRetrieve**](docs/BuildVersionCompatibilityApi.md#v1AppsCompatibilityPairsRetrieve) | **GET** /api/v1/apps/{app_id}/compatibility-pairs/{id}/ | Retrieve, change or delete a compatibility pair
 *BuildVersionCompatibilityApi* | [**v1PublicBuildVersionCompatibilityCreate**](docs/BuildVersionCompatibilityApi.md#v1PublicBuildVersionCompatibilityCreate) | **POST** /api/v1/public/build-version-compatibility/ | [PUBLIC] Get Build Version Compatibility System
 *BuildVersionCompatibilityApi* | [**v1UserBuildVersionCompatibilityRetrieve**](docs/BuildVersionCompatibilityApi.md#v1UserBuildVersionCompatibilityRetrieve) | **GET** /api/v1/user/build-version-compatibility/ | [USER] Get Build Version Compatibility System
 *BuildsApi* | [**v1AdminOrganizationsAppsBuildsDestroy**](docs/BuildsApi.md#v1AdminOrganizationsAppsBuildsDestroy) | **DELETE** /api/v1/admin/organizations/{organization_id}/apps/{app_id}/builds/{id}/ | Retrieve, update, or delete a build (admin only)
@@ -569,20 +575,22 @@ Class | Method | HTTP request | Description
 *FeatureRequestApi* | [**v1AdminOrganizationsAppsFeatureRequestsQueryCreate**](docs/FeatureRequestApi.md#v1AdminOrganizationsAppsFeatureRequestsQueryCreate) | **POST** /api/v1/admin/organizations/{organization_id}/apps/{app_id}/feature-requests/query/ | Query feature requests (admin only)
 *FeatureRequestApi* | [**v1AdminOrganizationsAppsFeatureRequestsRetrieve**](docs/FeatureRequestApi.md#v1AdminOrganizationsAppsFeatureRequestsRetrieve) | **GET** /api/v1/admin/organizations/{organization_id}/apps/{app_id}/feature-requests/{id}/ | Retrieve, update, or delete a feature request (admin only)
 *FeatureRequestApi* | [**v1FeatureRequestsCreate**](docs/FeatureRequestApi.md#v1FeatureRequestsCreate) | **POST** /api/v1/feature-requests/ | List or create feature requests
-*FeatureRequestApi* | [**v1FeatureRequestsDestroy**](docs/FeatureRequestApi.md#v1FeatureRequestsDestroy) | **DELETE** /api/v1/feature-requests/{id}/ | Retrieve or delete a feature request
+*FeatureRequestApi* | [**v1FeatureRequestsDestroy**](docs/FeatureRequestApi.md#v1FeatureRequestsDestroy) | **DELETE** /api/v1/feature-requests/{id}/ | Retrieve, manage or delete a feature request
 *FeatureRequestApi* | [**v1FeatureRequestsList**](docs/FeatureRequestApi.md#v1FeatureRequestsList) | **GET** /api/v1/feature-requests/ | List or create feature requests
+*FeatureRequestApi* | [**v1FeatureRequestsPartialUpdate**](docs/FeatureRequestApi.md#v1FeatureRequestsPartialUpdate) | **PATCH** /api/v1/feature-requests/{id}/ | Manage a feature request
 *FeatureRequestApi* | [**v1FeatureRequestsQueryCreate**](docs/FeatureRequestApi.md#v1FeatureRequestsQueryCreate) | **POST** /api/v1/feature-requests/query/ | Query feature requests
-*FeatureRequestApi* | [**v1FeatureRequestsRetrieve**](docs/FeatureRequestApi.md#v1FeatureRequestsRetrieve) | **GET** /api/v1/feature-requests/{id}/ | Retrieve or delete a feature request
+*FeatureRequestApi* | [**v1FeatureRequestsRetrieve**](docs/FeatureRequestApi.md#v1FeatureRequestsRetrieve) | **GET** /api/v1/feature-requests/{id}/ | Retrieve, manage or delete a feature request
 *FeedbackItemApi* | [**v1AdminOrganizationsAppsFeedbackItemsDestroy**](docs/FeedbackItemApi.md#v1AdminOrganizationsAppsFeedbackItemsDestroy) | **DELETE** /api/v1/admin/organizations/{organization_id}/apps/{app_id}/feedback-items/{id}/ | Retrieve, update, or delete a feedback item (admin only)
 *FeedbackItemApi* | [**v1AdminOrganizationsAppsFeedbackItemsList**](docs/FeedbackItemApi.md#v1AdminOrganizationsAppsFeedbackItemsList) | **GET** /api/v1/admin/organizations/{organization_id}/apps/{app_id}/feedback-items/ | List feedback items (admin only)
 *FeedbackItemApi* | [**v1AdminOrganizationsAppsFeedbackItemsPartialUpdate**](docs/FeedbackItemApi.md#v1AdminOrganizationsAppsFeedbackItemsPartialUpdate) | **PATCH** /api/v1/admin/organizations/{organization_id}/apps/{app_id}/feedback-items/{id}/ | Retrieve, update, or delete a feedback item (admin only)
 *FeedbackItemApi* | [**v1AdminOrganizationsAppsFeedbackItemsQueryCreate**](docs/FeedbackItemApi.md#v1AdminOrganizationsAppsFeedbackItemsQueryCreate) | **POST** /api/v1/admin/organizations/{organization_id}/apps/{app_id}/feedback-items/query/ | Query feedback items (admin only)
 *FeedbackItemApi* | [**v1AdminOrganizationsAppsFeedbackItemsRetrieve**](docs/FeedbackItemApi.md#v1AdminOrganizationsAppsFeedbackItemsRetrieve) | **GET** /api/v1/admin/organizations/{organization_id}/apps/{app_id}/feedback-items/{id}/ | Retrieve, update, or delete a feedback item (admin only)
 *FeedbackItemApi* | [**v1FeedbackItemsCreate**](docs/FeedbackItemApi.md#v1FeedbackItemsCreate) | **POST** /api/v1/feedback-items/ | List or create feedback items
-*FeedbackItemApi* | [**v1FeedbackItemsDestroy**](docs/FeedbackItemApi.md#v1FeedbackItemsDestroy) | **DELETE** /api/v1/feedback-items/{id}/ | Retrieve or delete a feedback item
+*FeedbackItemApi* | [**v1FeedbackItemsDestroy**](docs/FeedbackItemApi.md#v1FeedbackItemsDestroy) | **DELETE** /api/v1/feedback-items/{id}/ | Retrieve, manage or delete a feedback item
 *FeedbackItemApi* | [**v1FeedbackItemsList**](docs/FeedbackItemApi.md#v1FeedbackItemsList) | **GET** /api/v1/feedback-items/ | List or create feedback items
+*FeedbackItemApi* | [**v1FeedbackItemsPartialUpdate**](docs/FeedbackItemApi.md#v1FeedbackItemsPartialUpdate) | **PATCH** /api/v1/feedback-items/{id}/ | Manage a feedback item
 *FeedbackItemApi* | [**v1FeedbackItemsQueryCreate**](docs/FeedbackItemApi.md#v1FeedbackItemsQueryCreate) | **POST** /api/v1/feedback-items/query/ | Query feedback items
-*FeedbackItemApi* | [**v1FeedbackItemsRetrieve**](docs/FeedbackItemApi.md#v1FeedbackItemsRetrieve) | **GET** /api/v1/feedback-items/{id}/ | Retrieve or delete a feedback item
+*FeedbackItemApi* | [**v1FeedbackItemsRetrieve**](docs/FeedbackItemApi.md#v1FeedbackItemsRetrieve) | **GET** /api/v1/feedback-items/{id}/ | Retrieve, manage or delete a feedback item
 *GitHubApi* | [**v1AppsGithubAppRetrieve**](docs/GitHubApi.md#v1AppsGithubAppRetrieve) | **GET** /api/v1/apps/{app_id}/github/app/ | GitHub App connection info
 *GitHubApi* | [**v1AppsGithubEventsList**](docs/GitHubApi.md#v1AppsGithubEventsList) | **GET** /api/v1/apps/{app_id}/github/events/ | List GitHub integration activity
 *GitHubApi* | [**v1AppsGithubIssueSettingsPartialUpdate**](docs/GitHubApi.md#v1AppsGithubIssueSettingsPartialUpdate) | **PATCH** /api/v1/apps/{app_id}/github/issue-settings/ | Update GitHub issue settings
@@ -609,6 +617,9 @@ Class | Method | HTTP request | Description
 *GitHubApi* | [**v1FeedbackItemsGithubIssueCreate**](docs/GitHubApi.md#v1FeedbackItemsGithubIssueCreate) | **POST** /api/v1/feedback-items/{id}/github-issue/ | Create a GitHub issue from a feedback item
 *GitHubApi* | [**v1FeedbackItemsGithubIssueList**](docs/GitHubApi.md#v1FeedbackItemsGithubIssueList) | **GET** /api/v1/feedback-items/{id}/github-issue/ | List GitHub issues created from a feedback item
 *GitHubApi* | [**v1IntegrationsGithubAppInstallationsCreate**](docs/GitHubApi.md#v1IntegrationsGithubAppInstallationsCreate) | **POST** /api/v1/integrations/github/app/installations/ | Connect a GitHub App installation
+*InvitationsApi* | [**v1MyBetaInvitationsAcceptCreate**](docs/InvitationsApi.md#v1MyBetaInvitationsAcceptCreate) | **POST** /api/v1/my/beta-invitations/{id}/accept/ | Accept your beta invitation
+*InvitationsApi* | [**v1MyBetaInvitationsDeclineCreate**](docs/InvitationsApi.md#v1MyBetaInvitationsDeclineCreate) | **POST** /api/v1/my/beta-invitations/{id}/decline/ | Decline your beta invitation
+*InvitationsApi* | [**v1MyBetaInvitationsList**](docs/InvitationsApi.md#v1MyBetaInvitationsList) | **GET** /api/v1/my/beta-invitations/ | List the beta invitations you can accept
 *InvitationsApi* | [**v1MyInvitationsAcceptCreate**](docs/InvitationsApi.md#v1MyInvitationsAcceptCreate) | **POST** /api/v1/my/invitations/{kind}/{id}/accept/ | Accept an invitation
 *InvitationsApi* | [**v1MyInvitationsDeclineCreate**](docs/InvitationsApi.md#v1MyInvitationsDeclineCreate) | **POST** /api/v1/my/invitations/{kind}/{id}/decline/ | Decline an invitation
 *InvitationsApi* | [**v1MyInvitationsList**](docs/InvitationsApi.md#v1MyInvitationsList) | **GET** /api/v1/my/invitations/ | List the invitations you can accept
@@ -842,10 +853,11 @@ Class | Method | HTTP request | Description
 *SupportTicketApi* | [**v1AdminOrganizationsAppsSupportTicketsQueryCreate**](docs/SupportTicketApi.md#v1AdminOrganizationsAppsSupportTicketsQueryCreate) | **POST** /api/v1/admin/organizations/{organization_id}/apps/{app_id}/support-tickets/query/ | Query support tickets (admin only)
 *SupportTicketApi* | [**v1AdminOrganizationsAppsSupportTicketsRetrieve**](docs/SupportTicketApi.md#v1AdminOrganizationsAppsSupportTicketsRetrieve) | **GET** /api/v1/admin/organizations/{organization_id}/apps/{app_id}/support-tickets/{id}/ | Retrieve, update, or delete a support ticket (admin only)
 *SupportTicketApi* | [**v1SupportTicketsCreate**](docs/SupportTicketApi.md#v1SupportTicketsCreate) | **POST** /api/v1/support-tickets/ | List or create support tickets
-*SupportTicketApi* | [**v1SupportTicketsDestroy**](docs/SupportTicketApi.md#v1SupportTicketsDestroy) | **DELETE** /api/v1/support-tickets/{id}/ | Retrieve or delete a support ticket
+*SupportTicketApi* | [**v1SupportTicketsDestroy**](docs/SupportTicketApi.md#v1SupportTicketsDestroy) | **DELETE** /api/v1/support-tickets/{id}/ | Retrieve, manage or delete a support ticket
 *SupportTicketApi* | [**v1SupportTicketsList**](docs/SupportTicketApi.md#v1SupportTicketsList) | **GET** /api/v1/support-tickets/ | List or create support tickets
+*SupportTicketApi* | [**v1SupportTicketsPartialUpdate**](docs/SupportTicketApi.md#v1SupportTicketsPartialUpdate) | **PATCH** /api/v1/support-tickets/{id}/ | Manage a support ticket
 *SupportTicketApi* | [**v1SupportTicketsQueryCreate**](docs/SupportTicketApi.md#v1SupportTicketsQueryCreate) | **POST** /api/v1/support-tickets/query/ | Query support tickets
-*SupportTicketApi* | [**v1SupportTicketsRetrieve**](docs/SupportTicketApi.md#v1SupportTicketsRetrieve) | **GET** /api/v1/support-tickets/{id}/ | Retrieve or delete a support ticket
+*SupportTicketApi* | [**v1SupportTicketsRetrieve**](docs/SupportTicketApi.md#v1SupportTicketsRetrieve) | **GET** /api/v1/support-tickets/{id}/ | Retrieve, manage or delete a support ticket
 *TermsApi* | [**v1AdminTermsAcceptancesList**](docs/TermsApi.md#v1AdminTermsAcceptancesList) | **GET** /api/v1/admin/terms-acceptances/ | List who accepted the terms (admin only)
 *TermsApi* | [**v1AdminTermsAcceptancesQueryCreate**](docs/TermsApi.md#v1AdminTermsAcceptancesQueryCreate) | **POST** /api/v1/admin/terms-acceptances/query/ | Query who accepted the terms (admin only)
 *TermsApi* | [**v1PublicTermsRetrieve**](docs/TermsApi.md#v1PublicTermsRetrieve) | **GET** /api/v1/public/terms/ | Show the current terms to anyone
@@ -942,7 +954,10 @@ Class | Method | HTTP request | Description
  - [BetaFeedbackStatusRequest](docs/BetaFeedbackStatusRequest.md)
  - [BetaInvitation](docs/BetaInvitation.md)
  - [BetaInvitationBulkRequest](docs/BetaInvitationBulkRequest.md)
+ - [BetaInvitationEachRequest](docs/BetaInvitationEachRequest.md)
  - [BetaInvitationRequest](docs/BetaInvitationRequest.md)
+ - [BetaInvitationResult](docs/BetaInvitationResult.md)
+ - [BetaInvitationResults](docs/BetaInvitationResults.md)
  - [BetaInvitationStatusEnum](docs/BetaInvitationStatusEnum.md)
  - [BetaProgram](docs/BetaProgram.md)
  - [BetaProgramAnalytics](docs/BetaProgramAnalytics.md)
@@ -994,6 +1009,8 @@ Class | Method | HTTP request | Description
  - [CheckoutSessionRequest](docs/CheckoutSessionRequest.md)
  - [CheckoutSessionResponse](docs/CheckoutSessionResponse.md)
  - [CompatibilityObj](docs/CompatibilityObj.md)
+ - [CompatibilityPair](docs/CompatibilityPair.md)
+ - [CompatibilityPairRequest](docs/CompatibilityPairRequest.md)
  - [ComponentEnum](docs/ComponentEnum.md)
  - [ConfirmIdentityRequestRequest](docs/ConfirmIdentityRequestRequest.md)
  - [ConfirmPasskeyOptionsResponse](docs/ConfirmPasskeyOptionsResponse.md)
@@ -1105,6 +1122,7 @@ Class | Method | HTTP request | Description
  - [ModeEnum](docs/ModeEnum.md)
  - [Module](docs/Module.md)
  - [ModuleRequest](docs/ModuleRequest.md)
+ - [MyBetaInvitation](docs/MyBetaInvitation.md)
  - [MyInvitation](docs/MyInvitation.md)
  - [MyInvitationKindEnum](docs/MyInvitationKindEnum.md)
  - [Newsletter](docs/Newsletter.md)
@@ -1172,6 +1190,7 @@ Class | Method | HTTP request | Description
  - [PaginatedBlogPostList](docs/PaginatedBlogPostList.md)
  - [PaginatedBlogPostListList](docs/PaginatedBlogPostListList.md)
  - [PaginatedBuildList](docs/PaginatedBuildList.md)
+ - [PaginatedCompatibilityPairList](docs/PaginatedCompatibilityPairList.md)
  - [PaginatedFAQCategoryList](docs/PaginatedFAQCategoryList.md)
  - [PaginatedFAQList](docs/PaginatedFAQList.md)
  - [PaginatedFeatureRequestList](docs/PaginatedFeatureRequestList.md)
@@ -1240,10 +1259,13 @@ Class | Method | HTTP request | Description
  - [PatchedBuildReleaseNotesUpdateRequest](docs/PatchedBuildReleaseNotesUpdateRequest.md)
  - [PatchedBuildRequest](docs/PatchedBuildRequest.md)
  - [PatchedBuildVersionCompatibilityRequest](docs/PatchedBuildVersionCompatibilityRequest.md)
+ - [PatchedCompatibilityPairRequest](docs/PatchedCompatibilityPairRequest.md)
  - [PatchedFAQCategoryRequest](docs/PatchedFAQCategoryRequest.md)
  - [PatchedFAQRequest](docs/PatchedFAQRequest.md)
  - [PatchedFeatureRequestRequest](docs/PatchedFeatureRequestRequest.md)
+ - [PatchedFeatureRequestTriageRequest](docs/PatchedFeatureRequestTriageRequest.md)
  - [PatchedFeedbackItemRequest](docs/PatchedFeedbackItemRequest.md)
+ - [PatchedFeedbackItemTriageRequest](docs/PatchedFeedbackItemTriageRequest.md)
  - [PatchedGitHubIssueRuleRequest](docs/PatchedGitHubIssueRuleRequest.md)
  - [PatchedGitHubIssueSettingsRequest](docs/PatchedGitHubIssueSettingsRequest.md)
  - [PatchedGitHubRepositoryUpdateRequest](docs/PatchedGitHubRepositoryUpdateRequest.md)
@@ -1267,6 +1289,7 @@ Class | Method | HTTP request | Description
  - [PatchedStripeAccountRequest](docs/PatchedStripeAccountRequest.md)
  - [PatchedSubscriptionPlanRequest](docs/PatchedSubscriptionPlanRequest.md)
  - [PatchedSupportTicketRequest](docs/PatchedSupportTicketRequest.md)
+ - [PatchedSupportTicketTriageRequest](docs/PatchedSupportTicketTriageRequest.md)
  - [PatchedTestimonialRequest](docs/PatchedTestimonialRequest.md)
  - [PatchedUserSerializerAdminRequest](docs/PatchedUserSerializerAdminRequest.md)
  - [Payment](docs/Payment.md)

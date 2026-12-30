@@ -140,7 +140,10 @@ src/main/java/io/loknuslabs/lokstep/generated/model/BetaFeedbackRequest.java
 src/main/java/io/loknuslabs/lokstep/generated/model/BetaFeedbackStatusRequest.java
 src/main/java/io/loknuslabs/lokstep/generated/model/BetaInvitation.java
 src/main/java/io/loknuslabs/lokstep/generated/model/BetaInvitationBulkRequest.java
+src/main/java/io/loknuslabs/lokstep/generated/model/BetaInvitationEachRequest.java
 src/main/java/io/loknuslabs/lokstep/generated/model/BetaInvitationRequest.java
+src/main/java/io/loknuslabs/lokstep/generated/model/BetaInvitationResult.java
+src/main/java/io/loknuslabs/lokstep/generated/model/BetaInvitationResults.java
 src/main/java/io/loknuslabs/lokstep/generated/model/BetaInvitationStatusEnum.java
 src/main/java/io/loknuslabs/lokstep/generated/model/BetaProgram.java
 src/main/java/io/loknuslabs/lokstep/generated/model/BetaProgramAnalytics.java
@@ -192,6 +195,8 @@ src/main/java/io/loknuslabs/lokstep/generated/model/ChannelTypeEnum.java
 src/main/java/io/loknuslabs/lokstep/generated/model/CheckoutSessionRequest.java
 src/main/java/io/loknuslabs/lokstep/generated/model/CheckoutSessionResponse.java
 src/main/java/io/loknuslabs/lokstep/generated/model/CompatibilityObj.java
+src/main/java/io/loknuslabs/lokstep/generated/model/CompatibilityPair.java
+src/main/java/io/loknuslabs/lokstep/generated/model/CompatibilityPairRequest.java
 src/main/java/io/loknuslabs/lokstep/generated/model/ComponentEnum.java
 src/main/java/io/loknuslabs/lokstep/generated/model/ConfirmIdentityRequestRequest.java
 src/main/java/io/loknuslabs/lokstep/generated/model/ConfirmPasskeyOptionsResponse.java
@@ -303,6 +308,7 @@ src/main/java/io/loknuslabs/lokstep/generated/model/MessageResponse.java
 src/main/java/io/loknuslabs/lokstep/generated/model/ModeEnum.java
 src/main/java/io/loknuslabs/lokstep/generated/model/Module.java
 src/main/java/io/loknuslabs/lokstep/generated/model/ModuleRequest.java
+src/main/java/io/loknuslabs/lokstep/generated/model/MyBetaInvitation.java
 src/main/java/io/loknuslabs/lokstep/generated/model/MyInvitation.java
 src/main/java/io/loknuslabs/lokstep/generated/model/MyInvitationKindEnum.java
 src/main/java/io/loknuslabs/lokstep/generated/model/Newsletter.java
@@ -370,6 +376,7 @@ src/main/java/io/loknuslabs/lokstep/generated/model/PaginatedBlogCategoryList.ja
 src/main/java/io/loknuslabs/lokstep/generated/model/PaginatedBlogPostList.java
 src/main/java/io/loknuslabs/lokstep/generated/model/PaginatedBlogPostListList.java
 src/main/java/io/loknuslabs/lokstep/generated/model/PaginatedBuildList.java
+src/main/java/io/loknuslabs/lokstep/generated/model/PaginatedCompatibilityPairList.java
 src/main/java/io/loknuslabs/lokstep/generated/model/PaginatedFAQCategoryList.java
 src/main/java/io/loknuslabs/lokstep/generated/model/PaginatedFAQList.java
 src/main/java/io/loknuslabs/lokstep/generated/model/PaginatedFeatureRequestList.java
@@ -438,10 +445,13 @@ src/main/java/io/loknuslabs/lokstep/generated/model/PatchedBlogPostRequest.java
 src/main/java/io/loknuslabs/lokstep/generated/model/PatchedBuildReleaseNotesUpdateRequest.java
 src/main/java/io/loknuslabs/lokstep/generated/model/PatchedBuildRequest.java
 src/main/java/io/loknuslabs/lokstep/generated/model/PatchedBuildVersionCompatibilityRequest.java
+src/main/java/io/loknuslabs/lokstep/generated/model/PatchedCompatibilityPairRequest.java
 src/main/java/io/loknuslabs/lokstep/generated/model/PatchedFAQCategoryRequest.java
 src/main/java/io/loknuslabs/lokstep/generated/model/PatchedFAQRequest.java
 src/main/java/io/loknuslabs/lokstep/generated/model/PatchedFeatureRequestRequest.java
+src/main/java/io/loknuslabs/lokstep/generated/model/PatchedFeatureRequestTriageRequest.java
 src/main/java/io/loknuslabs/lokstep/generated/model/PatchedFeedbackItemRequest.java
+src/main/java/io/loknuslabs/lokstep/generated/model/PatchedFeedbackItemTriageRequest.java
 src/main/java/io/loknuslabs/lokstep/generated/model/PatchedGitHubIssueRuleRequest.java
 src/main/java/io/loknuslabs/lokstep/generated/model/PatchedGitHubIssueSettingsRequest.java
 src/main/java/io/loknuslabs/lokstep/generated/model/PatchedGitHubRepositoryUpdateRequest.java
@@ -465,6 +475,7 @@ src/main/java/io/loknuslabs/lokstep/generated/model/PatchedRefundRequest.java
 src/main/java/io/loknuslabs/lokstep/generated/model/PatchedStripeAccountRequest.java
 src/main/java/io/loknuslabs/lokstep/generated/model/PatchedSubscriptionPlanRequest.java
 src/main/java/io/loknuslabs/lokstep/generated/model/PatchedSupportTicketRequest.java
+src/main/java/io/loknuslabs/lokstep/generated/model/PatchedSupportTicketTriageRequest.java
 src/main/java/io/loknuslabs/lokstep/generated/model/PatchedTestimonialRequest.java
 src/main/java/io/loknuslabs/lokstep/generated/model/PatchedUserSerializerAdminRequest.java
 src/main/java/io/loknuslabs/lokstep/generated/model/Payment.java

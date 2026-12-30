@@ -57,7 +57,7 @@ def sync_detailed(
 ) -> Response[Any]:
     """[ADMIN] Delete Build Version Compatibility Record
 
-     Delete a BuildVersionCompatibility record.
+     Delete a BuildVersionCompatibility record of the selected application.
 
     Args:
         organization_id (UUID):
@@ -91,7 +91,7 @@ async def asyncio_detailed(
 ) -> Response[Any]:
     """[ADMIN] Delete Build Version Compatibility Record
 
-     Delete a BuildVersionCompatibility record.
+     Delete a BuildVersionCompatibility record of the selected application.
 
     Args:
         organization_id (UUID):

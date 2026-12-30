@@ -36,7 +36,8 @@ class BlogPost:
         content_format (RichTextFormatEnum | Unset): * `markdown` - Markdown
             * `html` - HTML
         image_link (None | str | Unset):
-        author (int | None | Unset):
+        author (int | None | Unset): The person who creates the post, unless another one is sent.
+        author_name (str | Unset): Their name, or else the email address of a member of the organization.
         blog_status (BlogStatusEnum | Unset): * `draft` - Draft
             * `published` - Published
             * `archived` - Archived
@@ -54,6 +55,7 @@ class BlogPost:
     content_format: RichTextFormatEnum | Unset = UNSET
     image_link: None | str | Unset = UNSET
     author: int | None | Unset = UNSET
+    author_name: str | Unset = UNSET
     blog_status: BlogStatusEnum | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
@@ -100,6 +102,8 @@ class BlogPost:
         else:
             author = self.author
 
+        author_name = self.author_name
+
         blog_status: str | Unset = UNSET
         if not isinstance(self.blog_status, Unset):
             blog_status = self.blog_status
@@ -126,6 +130,8 @@ class BlogPost:
             field_dict["image_link"] = image_link
         if author is not UNSET:
             field_dict["author"] = author
+        if author_name is not UNSET:
+            field_dict["author_name"] = author_name
         if blog_status is not UNSET:
             field_dict["blog_status"] = blog_status
 
@@ -194,6 +200,8 @@ class BlogPost:
 
         author = _parse_author(d.pop("author", UNSET))
 
+        author_name = d.pop("author_name", UNSET)
+
         _blog_status = d.pop("blog_status", UNSET)
         blog_status: BlogStatusEnum | Unset
         if isinstance(_blog_status, Unset):
@@ -214,6 +222,7 @@ class BlogPost:
             content_format=content_format,
             image_link=image_link,
             author=author,
+            author_name=author_name,
             blog_status=blog_status,
         )
 

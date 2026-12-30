@@ -28,7 +28,7 @@ public final class BuildsModule {
 
   public PaginatedBuildList list(String app, String organization, Integer page)
       throws ApiException {
-    return api.v1BuildsList(app, organization, page);
+    return api.v1BuildsList(app, organization, page, null);
   }
 
   /**

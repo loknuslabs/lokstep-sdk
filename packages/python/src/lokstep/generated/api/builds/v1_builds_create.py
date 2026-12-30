@@ -81,7 +81,8 @@ def sync_detailed(
 
      NON-ADMIN: List or create builds for apps in organizations you belong to. Creating and mutating
     builds requires owner or admin membership. Non–beta users only see stable builds; beta users also
-    see beta builds.
+    see beta builds. Revoked builds only come with `status=revoked`, for owners and admins, and without
+    download links.
 
     Args:
         app (str | Unset):
@@ -125,7 +126,8 @@ def sync(
 
      NON-ADMIN: List or create builds for apps in organizations you belong to. Creating and mutating
     builds requires owner or admin membership. Non–beta users only see stable builds; beta users also
-    see beta builds.
+    see beta builds. Revoked builds only come with `status=revoked`, for owners and admins, and without
+    download links.
 
     Args:
         app (str | Unset):
@@ -164,7 +166,8 @@ async def asyncio_detailed(
 
      NON-ADMIN: List or create builds for apps in organizations you belong to. Creating and mutating
     builds requires owner or admin membership. Non–beta users only see stable builds; beta users also
-    see beta builds.
+    see beta builds. Revoked builds only come with `status=revoked`, for owners and admins, and without
+    download links.
 
     Args:
         app (str | Unset):
@@ -206,7 +209,8 @@ async def asyncio(
 
      NON-ADMIN: List or create builds for apps in organizations you belong to. Creating and mutating
     builds requires owner or admin membership. Non–beta users only see stable builds; beta users also
-    see beta builds.
+    see beta builds. Revoked builds only come with `status=revoked`, for owners and admins, and without
+    download links.
 
     Args:
         app (str | Unset):

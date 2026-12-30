@@ -14,6 +14,7 @@ def _get_kwargs(
     app: str | Unset = UNSET,
     organization: str | Unset = UNSET,
     page: int | Unset = UNSET,
+    status: str | Unset = UNSET,
 ) -> dict[str, Any]:
 
     params: dict[str, Any] = {}
@@ -23,6 +24,8 @@ def _get_kwargs(
     params["organization"] = organization
 
     params["page"] = page
+
+    params["status"] = status
 
     params = {k: v for k, v in params.items() if v is not UNSET and v is not None}
 
@@ -66,17 +69,20 @@ def sync_detailed(
     app: str | Unset = UNSET,
     organization: str | Unset = UNSET,
     page: int | Unset = UNSET,
+    status: str | Unset = UNSET,
 ) -> Response[PaginatedBuildList]:
     """List or create builds (non-admin)
 
      NON-ADMIN: List or create builds for apps in organizations you belong to. Creating and mutating
     builds requires owner or admin membership. Non–beta users only see stable builds; beta users also
-    see beta builds.
+    see beta builds. Revoked builds only come with `status=revoked`, for owners and admins, and without
+    download links.
 
     Args:
         app (str | Unset):
         organization (str | Unset):
         page (int | Unset):
+        status (str | Unset):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -90,6 +96,7 @@ def sync_detailed(
         app=app,
         organization=organization,
         page=page,
+        status=status,
     )
 
     response = client.get_httpx_client().request(
@@ -105,17 +112,20 @@ def sync(
     app: str | Unset = UNSET,
     organization: str | Unset = UNSET,
     page: int | Unset = UNSET,
+    status: str | Unset = UNSET,
 ) -> PaginatedBuildList | None:
     """List or create builds (non-admin)
 
      NON-ADMIN: List or create builds for apps in organizations you belong to. Creating and mutating
     builds requires owner or admin membership. Non–beta users only see stable builds; beta users also
-    see beta builds.
+    see beta builds. Revoked builds only come with `status=revoked`, for owners and admins, and without
+    download links.
 
     Args:
         app (str | Unset):
         organization (str | Unset):
         page (int | Unset):
+        status (str | Unset):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -130,6 +140,7 @@ def sync(
         app=app,
         organization=organization,
         page=page,
+        status=status,
     ).parsed
 
 
@@ -139,17 +150,20 @@ async def asyncio_detailed(
     app: str | Unset = UNSET,
     organization: str | Unset = UNSET,
     page: int | Unset = UNSET,
+    status: str | Unset = UNSET,
 ) -> Response[PaginatedBuildList]:
     """List or create builds (non-admin)
 
      NON-ADMIN: List or create builds for apps in organizations you belong to. Creating and mutating
     builds requires owner or admin membership. Non–beta users only see stable builds; beta users also
-    see beta builds.
+    see beta builds. Revoked builds only come with `status=revoked`, for owners and admins, and without
+    download links.
 
     Args:
         app (str | Unset):
         organization (str | Unset):
         page (int | Unset):
+        status (str | Unset):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -163,6 +177,7 @@ async def asyncio_detailed(
         app=app,
         organization=organization,
         page=page,
+        status=status,
     )
 
     response = await client.get_async_httpx_client().request(**kwargs)
@@ -176,17 +191,20 @@ async def asyncio(
     app: str | Unset = UNSET,
     organization: str | Unset = UNSET,
     page: int | Unset = UNSET,
+    status: str | Unset = UNSET,
 ) -> PaginatedBuildList | None:
     """List or create builds (non-admin)
 
      NON-ADMIN: List or create builds for apps in organizations you belong to. Creating and mutating
     builds requires owner or admin membership. Non–beta users only see stable builds; beta users also
-    see beta builds.
+    see beta builds. Revoked builds only come with `status=revoked`, for owners and admins, and without
+    download links.
 
     Args:
         app (str | Unset):
         organization (str | Unset):
         page (int | Unset):
+        status (str | Unset):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -202,5 +220,6 @@ async def asyncio(
             app=app,
             organization=organization,
             page=page,
+            status=status,
         )
     ).parsed

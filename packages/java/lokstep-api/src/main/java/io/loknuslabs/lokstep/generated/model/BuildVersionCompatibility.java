@@ -55,12 +55,12 @@ public class BuildVersionCompatibility {
   public static final String SERIALIZED_NAME_SERVER_VERSION = "server_version";
   @SerializedName(SERIALIZED_NAME_SERVER_VERSION)
   @javax.annotation.Nullable
-  private String serverVersion = "";
+  private String serverVersion;
 
   public static final String SERIALIZED_NAME_CLIENT_VERSION = "client_version";
   @SerializedName(SERIALIZED_NAME_CLIENT_VERSION)
   @javax.annotation.Nullable
-  private String clientVersion = "";
+  private String clientVersion;
 
   public static final String SERIALIZED_NAME_CREATED_AT = "created_at";
   @SerializedName(SERIALIZED_NAME_CREATED_AT)
