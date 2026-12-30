@@ -65,8 +65,8 @@ def sync_detailed(
 ) -> Response[PaginatedOrganizationMemberList]:
     """List or create organization members (non-admin)
 
-     NON-ADMIN: List organization members for organizations you belong to. Create a member where you have
-    owner/admin access.
+     NON-ADMIN: List organization members for organizations you belong to. Only platform staff can add a
+    member directly; everyone else sends an invitation.
 
     Args:
         organization (str | Unset):
@@ -100,8 +100,8 @@ def sync(
 ) -> PaginatedOrganizationMemberList | None:
     """List or create organization members (non-admin)
 
-     NON-ADMIN: List organization members for organizations you belong to. Create a member where you have
-    owner/admin access.
+     NON-ADMIN: List organization members for organizations you belong to. Only platform staff can add a
+    member directly; everyone else sends an invitation.
 
     Args:
         organization (str | Unset):
@@ -130,8 +130,8 @@ async def asyncio_detailed(
 ) -> Response[PaginatedOrganizationMemberList]:
     """List or create organization members (non-admin)
 
-     NON-ADMIN: List organization members for organizations you belong to. Create a member where you have
-    owner/admin access.
+     NON-ADMIN: List organization members for organizations you belong to. Only platform staff can add a
+    member directly; everyone else sends an invitation.
 
     Args:
         organization (str | Unset):
@@ -163,8 +163,8 @@ async def asyncio(
 ) -> PaginatedOrganizationMemberList | None:
     """List or create organization members (non-admin)
 
-     NON-ADMIN: List organization members for organizations you belong to. Create a member where you have
-    owner/admin access.
+     NON-ADMIN: List organization members for organizations you belong to. Only platform staff can add a
+    member directly; everyone else sends an invitation.
 
     Args:
         organization (str | Unset):

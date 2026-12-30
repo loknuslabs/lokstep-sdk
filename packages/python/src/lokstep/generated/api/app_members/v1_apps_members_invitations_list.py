@@ -67,7 +67,7 @@ def sync_detailed(
 ) -> Response[PaginatedAppMemberInvitationList]:
     """List pending application invitations
 
-     Invitations for addresses that have not verified an account yet. Open and unexpired only.
+     Invitations that nobody accepted yet. Open and unexpired only.
 
     Args:
         app_id (UUID):
@@ -101,7 +101,7 @@ def sync(
 ) -> PaginatedAppMemberInvitationList | None:
     """List pending application invitations
 
-     Invitations for addresses that have not verified an account yet. Open and unexpired only.
+     Invitations that nobody accepted yet. Open and unexpired only.
 
     Args:
         app_id (UUID):
@@ -130,7 +130,7 @@ async def asyncio_detailed(
 ) -> Response[PaginatedAppMemberInvitationList]:
     """List pending application invitations
 
-     Invitations for addresses that have not verified an account yet. Open and unexpired only.
+     Invitations that nobody accepted yet. Open and unexpired only.
 
     Args:
         app_id (UUID):
@@ -162,7 +162,7 @@ async def asyncio(
 ) -> PaginatedAppMemberInvitationList | None:
     """List pending application invitations
 
-     Invitations for addresses that have not verified an account yet. Open and unexpired only.
+     Invitations that nobody accepted yet. Open and unexpired only.
 
     Args:
         app_id (UUID):

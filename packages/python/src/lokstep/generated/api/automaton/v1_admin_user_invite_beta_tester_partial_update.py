@@ -5,16 +5,16 @@ import httpx2
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
-from ...models.patched_user_serializer_admin_request import PatchedUserSerializerAdminRequest
+from ...models.patched_app_invite_request import PatchedAppInviteRequest
 from ...models.user_serializer_admin import UserSerializerAdmin
 from ...types import UNSET, Response, Unset
 
 
 def _get_kwargs(
     *,
-    body: PatchedUserSerializerAdminRequest
-    | PatchedUserSerializerAdminRequest
-    | PatchedUserSerializerAdminRequest
+    body: PatchedAppInviteRequest
+    | PatchedAppInviteRequest
+    | PatchedAppInviteRequest
     | Unset = UNSET,
 ) -> dict[str, Any]:
     headers: dict[str, Any] = {}
@@ -24,7 +24,7 @@ def _get_kwargs(
         "url": "/api/v1/admin/user/invite/beta_tester/",
     }
 
-    if isinstance(body, PatchedUserSerializerAdminRequest):
+    if isinstance(body, PatchedAppInviteRequest):
         if not isinstance(body, Unset):
             _kwargs["json"] = body.to_dict()
 
@@ -62,19 +62,20 @@ def _build_response(
 def sync_detailed(
     *,
     client: AuthenticatedClient | Client,
-    body: PatchedUserSerializerAdminRequest
-    | PatchedUserSerializerAdminRequest
-    | PatchedUserSerializerAdminRequest
+    body: PatchedAppInviteRequest
+    | PatchedAppInviteRequest
+    | PatchedAppInviteRequest
     | Unset = UNSET,
 ) -> Response[UserSerializerAdmin]:
-    """Invite User To Beta Testers
+    """Invite a user to test an application
 
-     Invite User to Beta Tester list, as well as send them a link to the Discord channel
+     Email the user an invitation to become a beta tester of one application. They get the role when they
+    accept.
 
     Args:
-        body (PatchedUserSerializerAdminRequest | Unset):
-        body (PatchedUserSerializerAdminRequest | Unset):
-        body (PatchedUserSerializerAdminRequest | Unset):
+        body (PatchedAppInviteRequest | Unset): Whom to invite to which application.
+        body (PatchedAppInviteRequest | Unset): Whom to invite to which application.
+        body (PatchedAppInviteRequest | Unset): Whom to invite to which application.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -98,19 +99,20 @@ def sync_detailed(
 def sync(
     *,
     client: AuthenticatedClient | Client,
-    body: PatchedUserSerializerAdminRequest
-    | PatchedUserSerializerAdminRequest
-    | PatchedUserSerializerAdminRequest
+    body: PatchedAppInviteRequest
+    | PatchedAppInviteRequest
+    | PatchedAppInviteRequest
     | Unset = UNSET,
 ) -> UserSerializerAdmin | None:
-    """Invite User To Beta Testers
+    """Invite a user to test an application
 
-     Invite User to Beta Tester list, as well as send them a link to the Discord channel
+     Email the user an invitation to become a beta tester of one application. They get the role when they
+    accept.
 
     Args:
-        body (PatchedUserSerializerAdminRequest | Unset):
-        body (PatchedUserSerializerAdminRequest | Unset):
-        body (PatchedUserSerializerAdminRequest | Unset):
+        body (PatchedAppInviteRequest | Unset): Whom to invite to which application.
+        body (PatchedAppInviteRequest | Unset): Whom to invite to which application.
+        body (PatchedAppInviteRequest | Unset): Whom to invite to which application.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -129,19 +131,20 @@ def sync(
 async def asyncio_detailed(
     *,
     client: AuthenticatedClient | Client,
-    body: PatchedUserSerializerAdminRequest
-    | PatchedUserSerializerAdminRequest
-    | PatchedUserSerializerAdminRequest
+    body: PatchedAppInviteRequest
+    | PatchedAppInviteRequest
+    | PatchedAppInviteRequest
     | Unset = UNSET,
 ) -> Response[UserSerializerAdmin]:
-    """Invite User To Beta Testers
+    """Invite a user to test an application
 
-     Invite User to Beta Tester list, as well as send them a link to the Discord channel
+     Email the user an invitation to become a beta tester of one application. They get the role when they
+    accept.
 
     Args:
-        body (PatchedUserSerializerAdminRequest | Unset):
-        body (PatchedUserSerializerAdminRequest | Unset):
-        body (PatchedUserSerializerAdminRequest | Unset):
+        body (PatchedAppInviteRequest | Unset): Whom to invite to which application.
+        body (PatchedAppInviteRequest | Unset): Whom to invite to which application.
+        body (PatchedAppInviteRequest | Unset): Whom to invite to which application.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -163,19 +166,20 @@ async def asyncio_detailed(
 async def asyncio(
     *,
     client: AuthenticatedClient | Client,
-    body: PatchedUserSerializerAdminRequest
-    | PatchedUserSerializerAdminRequest
-    | PatchedUserSerializerAdminRequest
+    body: PatchedAppInviteRequest
+    | PatchedAppInviteRequest
+    | PatchedAppInviteRequest
     | Unset = UNSET,
 ) -> UserSerializerAdmin | None:
-    """Invite User To Beta Testers
+    """Invite a user to test an application
 
-     Invite User to Beta Tester list, as well as send them a link to the Discord channel
+     Email the user an invitation to become a beta tester of one application. They get the role when they
+    accept.
 
     Args:
-        body (PatchedUserSerializerAdminRequest | Unset):
-        body (PatchedUserSerializerAdminRequest | Unset):
-        body (PatchedUserSerializerAdminRequest | Unset):
+        body (PatchedAppInviteRequest | Unset): Whom to invite to which application.
+        body (PatchedAppInviteRequest | Unset): Whom to invite to which application.
+        body (PatchedAppInviteRequest | Unset): Whom to invite to which application.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.

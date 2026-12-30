@@ -14,6 +14,7 @@ def _get_kwargs(
     end: str | Unset = UNSET,
     include_archived: bool | Unset = UNSET,
     organization: str,
+    page: int | Unset = UNSET,
     start: str | Unset = UNSET,
 ) -> dict[str, Any]:
 
@@ -24,6 +25,8 @@ def _get_kwargs(
     params["include_archived"] = include_archived
 
     params["organization"] = organization
+
+    params["page"] = page
 
     params["start"] = start
 
@@ -74,14 +77,18 @@ def sync_detailed(
     end: str | Unset = UNSET,
     include_archived: bool | Unset = UNSET,
     organization: str,
+    page: int | Unset = UNSET,
     start: str | Unset = UNSET,
 ) -> Response[list[BetaTesterAnalytics]]:
     """Beta tester analytics
+
+     At most 500 testers per page.
 
     Args:
         end (str | Unset):
         include_archived (bool | Unset):
         organization (str):
+        page (int | Unset):
         start (str | Unset):
 
     Raises:
@@ -96,6 +103,7 @@ def sync_detailed(
         end=end,
         include_archived=include_archived,
         organization=organization,
+        page=page,
         start=start,
     )
 
@@ -112,14 +120,18 @@ def sync(
     end: str | Unset = UNSET,
     include_archived: bool | Unset = UNSET,
     organization: str,
+    page: int | Unset = UNSET,
     start: str | Unset = UNSET,
 ) -> list[BetaTesterAnalytics] | None:
     """Beta tester analytics
+
+     At most 500 testers per page.
 
     Args:
         end (str | Unset):
         include_archived (bool | Unset):
         organization (str):
+        page (int | Unset):
         start (str | Unset):
 
     Raises:
@@ -135,6 +147,7 @@ def sync(
         end=end,
         include_archived=include_archived,
         organization=organization,
+        page=page,
         start=start,
     ).parsed
 
@@ -145,14 +158,18 @@ async def asyncio_detailed(
     end: str | Unset = UNSET,
     include_archived: bool | Unset = UNSET,
     organization: str,
+    page: int | Unset = UNSET,
     start: str | Unset = UNSET,
 ) -> Response[list[BetaTesterAnalytics]]:
     """Beta tester analytics
+
+     At most 500 testers per page.
 
     Args:
         end (str | Unset):
         include_archived (bool | Unset):
         organization (str):
+        page (int | Unset):
         start (str | Unset):
 
     Raises:
@@ -167,6 +184,7 @@ async def asyncio_detailed(
         end=end,
         include_archived=include_archived,
         organization=organization,
+        page=page,
         start=start,
     )
 
@@ -181,14 +199,18 @@ async def asyncio(
     end: str | Unset = UNSET,
     include_archived: bool | Unset = UNSET,
     organization: str,
+    page: int | Unset = UNSET,
     start: str | Unset = UNSET,
 ) -> list[BetaTesterAnalytics] | None:
     """Beta tester analytics
+
+     At most 500 testers per page.
 
     Args:
         end (str | Unset):
         include_archived (bool | Unset):
         organization (str):
+        page (int | Unset):
         start (str | Unset):
 
     Raises:
@@ -205,6 +227,7 @@ async def asyncio(
             end=end,
             include_archived=include_archived,
             organization=organization,
+            page=page,
             start=start,
         )
     ).parsed

@@ -68,7 +68,8 @@ def sync_detailed(
 ) -> Response[ErrorCodeResponse | ErrorResponse | MessageResponse]:
     """Forget a remembered device
 
-     The device stays signed in but needs two-factor at its next sign-in.
+     The device stays signed in but needs two-factor at its next sign-in. One that `signs_in` with a key
+    is signed out as well, unless it is the device making this request.
 
     Args:
         device_id (int):
@@ -99,7 +100,8 @@ def sync(
 ) -> ErrorCodeResponse | ErrorResponse | MessageResponse | None:
     """Forget a remembered device
 
-     The device stays signed in but needs two-factor at its next sign-in.
+     The device stays signed in but needs two-factor at its next sign-in. One that `signs_in` with a key
+    is signed out as well, unless it is the device making this request.
 
     Args:
         device_id (int):
@@ -125,7 +127,8 @@ async def asyncio_detailed(
 ) -> Response[ErrorCodeResponse | ErrorResponse | MessageResponse]:
     """Forget a remembered device
 
-     The device stays signed in but needs two-factor at its next sign-in.
+     The device stays signed in but needs two-factor at its next sign-in. One that `signs_in` with a key
+    is signed out as well, unless it is the device making this request.
 
     Args:
         device_id (int):
@@ -154,7 +157,8 @@ async def asyncio(
 ) -> ErrorCodeResponse | ErrorResponse | MessageResponse | None:
     """Forget a remembered device
 
-     The device stays signed in but needs two-factor at its next sign-in.
+     The device stays signed in but needs two-factor at its next sign-in. One that `signs_in` with a key
+    is signed out as well, unless it is the device making this request.
 
     Args:
         device_id (int):

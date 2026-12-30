@@ -69,7 +69,9 @@ def sync_detailed(
     """Confirm password reset
 
      Confirm password reset with token and set new password. The token is time-limited (default 7 days)
-    and single-use.
+    and single-use. It also confirms the account's email address, because the link was sent there. Two-
+    factor stays on, except on an account that never confirmed any address, unless it is a staff
+    account.
 
     Args:
         body (PasswordResetConfirmRequest): Serializer for password reset confirmation.
@@ -106,7 +108,9 @@ async def asyncio_detailed(
     """Confirm password reset
 
      Confirm password reset with token and set new password. The token is time-limited (default 7 days)
-    and single-use.
+    and single-use. It also confirms the account's email address, because the link was sent there. Two-
+    factor stays on, except on an account that never confirmed any address, unless it is a staff
+    account.
 
     Args:
         body (PasswordResetConfirmRequest): Serializer for password reset confirmation.

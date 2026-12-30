@@ -28,6 +28,8 @@ import {
   PublicNamespace,
   RegistrationModule,
   VersionsModule,
+  type Release,
+  type ReleaseNotesResult,
   type VersionCheckResult,
 } from "./modules/resources";
 
@@ -47,6 +49,8 @@ export type {
   PortalShop,
   PortalStorage,
   PortalTerms,
+  Release,
+  ReleaseNotesResult,
   VersionCheckResult,
 };
 

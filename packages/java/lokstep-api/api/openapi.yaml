@@ -7,7 +7,7 @@ info:
   license:
     name: Proprietary
   title: LokStep API
-  version: 1.10.0
+  version: 1.10.2
 servers:
 - url: /
 paths:
@@ -193,7 +193,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/User"
+                $ref: "#/components/schemas/Account"
           description: ""
       summary: Retrieve user info
       tags:
@@ -240,25 +240,26 @@ paths:
       - application/json
   /api/v1/user/modify/:
     patch:
-      description: Modify user information
+      description: Modify your own information. The address is changed with `POST
+        /api/v1/user/email/change/`.
       operationId: v1_user_modify_partial_update
       requestBody:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/PatchedUserRequest"
+              $ref: "#/components/schemas/PatchedAccountRequest"
           application/x-www-form-urlencoded:
             schema:
-              $ref: "#/components/schemas/PatchedUserRequest"
+              $ref: "#/components/schemas/PatchedAccountRequest"
           multipart/form-data:
             schema:
-              $ref: "#/components/schemas/PatchedUserRequest"
+              $ref: "#/components/schemas/PatchedAccountRequest"
       responses:
         "200":
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/User"
+                $ref: "#/components/schemas/Account"
           description: ""
       summary: Modify user
       tags:
@@ -329,8 +330,10 @@ paths:
       - application/json
   /api/v1/user/password/reset/confirm/:
     post:
-      description: Confirm password reset with token and set new password. The token
-        is time-limited (default 7 days) and single-use.
+      description: "Confirm password reset with token and set new password. The token\
+        \ is time-limited (default 7 days) and single-use. It also confirms the account's\
+        \ email address, because the link was sent there. Two-factor stays on, except\
+        \ on an account that never confirmed any address, unless it is a staff account."
       operationId: v1_user_password_reset_confirm_create
       requestBody:
         content:
@@ -359,12 +362,11 @@ paths:
       - application/json
   /api/v1/apps/{app_id}/members/:
     get:
-      description: "List the members of an application, or grant a role by exact email.\
-        \ Adding never reveals whether the email has an account: an address with a\
-        \ verified account is granted the role, any other address receives a pending\
-        \ invitation that is claimed once the address is verified. Allowed for app\
-        \ admins, organization owners and admins, and staff. App admins cannot grant\
-        \ `admin`."
+      description: "List the members of an application, or invite someone by exact\
+        \ email. They get the role after they accept, signed in to an account that\
+        \ verified the address. The answer never says whether the email has an account.\
+        \ Allowed for app admins, organization owners and admins, and staff. App admins\
+        \ cannot grant `admin`."
       operationId: v1_apps_members_list
       parameters:
       - explode: false
@@ -402,12 +404,11 @@ paths:
       x-accepts:
       - application/json
     post:
-      description: "List the members of an application, or grant a role by exact email.\
-        \ Adding never reveals whether the email has an account: an address with a\
-        \ verified account is granted the role, any other address receives a pending\
-        \ invitation that is claimed once the address is verified. Allowed for app\
-        \ admins, organization owners and admins, and staff. App admins cannot grant\
-        \ `admin`."
+      description: "List the members of an application, or invite someone by exact\
+        \ email. They get the role after they accept, signed in to an account that\
+        \ verified the address. The answer never says whether the email has an account.\
+        \ Allowed for app admins, organization owners and admins, and staff. App admins\
+        \ cannot grant `admin`."
       operationId: v1_apps_members_create
       parameters:
       - explode: false
@@ -512,7 +513,7 @@ paths:
       - application/json
   /api/v1/apps/{app_id}/members/bulk/:
     post:
-      description: "Grant one role to up to 50 emails. The response is the same whichever\
+      description: "Invite up to 50 emails to one role. The response is the same whichever\
         \ addresses have accounts. Allowed for app admins, organization owners and\
         \ admins, and staff."
       operationId: v1_apps_members_bulk_create
@@ -552,8 +553,7 @@ paths:
       - application/json
   /api/v1/apps/{app_id}/members/invitations/:
     get:
-      description: Invitations for addresses that have not verified an account yet.
-        Open and unexpired only.
+      description: Invitations that nobody accepted yet. Open and unexpired only.
       operationId: v1_apps_members_invitations_list
       parameters:
       - explode: false
@@ -819,6 +819,45 @@ paths:
       x-content-type: application/json
       x-accepts:
       - application/json
+  /api/v1/user/email/change/:
+    post:
+      description: "Email a link to the new address. The current one stays, also for\
+        \ signing in, until the link is opened while signed in to this account (`POST\
+        \ /api/v1/user/email/verify/confirm/`). Confirm your identity first with `POST\
+        \ /api/auth/confirm`; each check covers one request. The answer is the same\
+        \ when another account already uses the address. The current address gets\
+        \ a notice. Sending the current address cancels a waiting change."
+      operationId: v1_user_email_change_create
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EmailChangeRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/EmailChangeRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/EmailChangeRequest"
+        required: true
+      responses:
+        "202":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EmailChangeAccepted"
+          description: ""
+        "400":
+          description: Not a usable address
+        "403":
+          description: "Identity not confirmed (`verification_required`), or an API\
+            \ key"
+      summary: Ask to change your email address
+      tags:
+      - User
+      x-content-type: application/json
+      x-accepts:
+      - application/json
   /api/v1/user/email/verify/request/:
     post:
       description: Email a verification link to the signed-in user's address. Verified
@@ -839,8 +878,13 @@ paths:
       - application/json
   /api/v1/user/email/verify/confirm/:
     post:
-      description: Confirm the address from the link in the verification email. Pending
-        application invitations for the address are applied once it is verified.
+      description: "Confirm the address from the link in the verification email, or\
+        \ in the email about a new address, which then replaces the current one. The\
+        \ person has to be signed in to the account the link was made for, because\
+        \ anyone can sign up with someone else's address. Pending application invitations\
+        \ and licenses for the address are handed over once it is verified. Someone\
+        \ who doesn't know the password can reset it instead, which confirms the address\
+        \ too."
       operationId: v1_user_email_verify_confirm_create
       requestBody:
         content:
@@ -859,12 +903,15 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/EmailVerificationStatus"
+                $ref: "#/components/schemas/EmailConfirmed"
           description: ""
         "400":
           description: Invalid or expired token
-      security:
-      - {}
+        "401":
+          description: Not signed in. The answer says nothing about the token.
+        "403":
+          description: "Signed in to another account (`other_account`), or with an\
+            \ API key"
       summary: Confirm an email address
       tags:
       - User
@@ -1785,7 +1832,9 @@ paths:
   /api/v1/admin/organizations/{organization_id}/apps/{app_id}/:
     delete:
       description: "ADMIN ONLY: Retrieve, update, or delete an app within the selected\
-        \ organization."
+        \ organization. Another `organization` moves the app: its GitHub repositories\
+        \ are unlinked, and the answer is 409 with the `blockers` while beta programs,\
+        \ subscriptions or Stripe records belong to the old one."
       operationId: v1_admin_organizations_apps_destroy
       parameters:
       - explode: false
@@ -1818,7 +1867,9 @@ paths:
       - application/json
     get:
       description: "ADMIN ONLY: Retrieve, update, or delete an app within the selected\
-        \ organization."
+        \ organization. Another `organization` moves the app: its GitHub repositories\
+        \ are unlinked, and the answer is 409 with the `blockers` while beta programs,\
+        \ subscriptions or Stripe records belong to the old one."
       operationId: v1_admin_organizations_apps_retrieve
       parameters:
       - explode: false
@@ -1851,7 +1902,9 @@ paths:
       - application/json
     patch:
       description: "ADMIN ONLY: Retrieve, update, or delete an app within the selected\
-        \ organization."
+        \ organization. Another `organization` moves the app: its GitHub repositories\
+        \ are unlinked, and the answer is 409 with the `blockers` while beta programs,\
+        \ subscriptions or Stripe records belong to the old one."
       operationId: v1_admin_organizations_apps_partial_update
       parameters:
       - explode: false
@@ -1896,7 +1949,9 @@ paths:
       - application/json
     put:
       description: "ADMIN ONLY: Retrieve, update, or delete an app within the selected\
-        \ organization."
+        \ organization. Another `organization` moves the app: its GitHub repositories\
+        \ are unlinked, and the answer is 409 with the `blockers` while beta programs,\
+        \ subscriptions or Stripe records belong to the old one."
       operationId: v1_admin_organizations_apps_update
       parameters:
       - explode: false
@@ -2782,11 +2837,192 @@ paths:
       x-content-type: application/json
       x-accepts:
       - application/json
+  /api/v1/organizations/{organization_id}/invitations/:
+    get:
+      operationId: v1_organizations_invitations_list
+      parameters:
+      - explode: false
+        in: path
+        name: organization_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - description: A page number within the paginated result set.
+        explode: true
+        in: query
+        name: page
+        required: false
+        schema:
+          type: integer
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedOrganizationInvitationList"
+          description: ""
+      summary: List pending organization invitations
+      tags:
+      - Organizations
+      x-accepts:
+      - application/json
+    post:
+      description: "Invite someone by email address. They join after they accept,\
+        \ signed in to an account that confirmed this address. The answer never says\
+        \ whether the address has an account. Organization owners, admins and staff\
+        \ only; only the owner can invite another owner."
+      operationId: v1_organizations_invitations_create
+      parameters:
+      - explode: false
+        in: path
+        name: organization_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OrganizationInvitationCreateRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/OrganizationInvitationCreateRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/OrganizationInvitationCreateRequest"
+        required: true
+      responses:
+        "202":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AppMemberAccepted"
+          description: ""
+      summary: Invite someone to the organization
+      tags:
+      - Organizations
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /api/v1/organizations/{organization_id}/invitations/{id}/:
+    delete:
+      operationId: v1_organizations_invitations_destroy
+      parameters:
+      - explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: organization_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      responses:
+        "204":
+          description: No response body
+      summary: Cancel a pending organization invitation
+      tags:
+      - Organizations
+      x-accepts:
+      - application/json
+  /api/v1/my/invitations/:
+    get:
+      description: Open invitations to organizations and apps for your address. Empty
+        until you confirmed the address.
+      operationId: v1_my_invitations_list
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: "#/components/schemas/MyInvitation"
+                type: array
+          description: ""
+      summary: List the invitations you can accept
+      tags:
+      - Invitations
+      x-accepts:
+      - application/json
+  /api/v1/my/invitations/{kind}/{id}/accept/:
+    post:
+      operationId: v1_my_invitations_accept_create
+      parameters:
+      - explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: kind
+        required: true
+        schema:
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MyInvitation"
+          description: ""
+        "404":
+          description: No open invitation for you
+      summary: Accept an invitation
+      tags:
+      - Invitations
+      x-accepts:
+      - application/json
+  /api/v1/my/invitations/{kind}/{id}/decline/:
+    post:
+      operationId: v1_my_invitations_decline_create
+      parameters:
+      - explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: kind
+        required: true
+        schema:
+          type: string
+        style: simple
+      responses:
+        "204":
+          description: No response body
+        "404":
+          description: No open invitation for you
+      summary: Decline an invitation
+      tags:
+      - Invitations
+      x-accepts:
+      - application/json
   /api/v1/public/apps/:
     get:
       description: "Public catalog of apps an organization has chosen to list. An\
         \ app is included only when it is public, active, and its organization is\
-        \ active."
+        \ active. `description` holds the first 500 characters."
       operationId: v1_public_apps_list
       parameters:
       - description: Exact app category
@@ -3161,7 +3397,8 @@ paths:
   /api/v1/organization-members/:
     get:
       description: "NON-ADMIN: List organization members for organizations you belong\
-        \ to. Create a member where you have owner/admin access."
+        \ to. Only platform staff can add a member directly; everyone else sends an\
+        \ invitation."
       operationId: v1_organization_members_list
       parameters:
       - description: Filter members by organization UUID
@@ -3194,7 +3431,8 @@ paths:
       - application/json
     post:
       description: "NON-ADMIN: List organization members for organizations you belong\
-        \ to. Create a member where you have owner/admin access."
+        \ to. Only platform staff can add a member directly; everyone else sends an\
+        \ invitation."
       operationId: v1_organization_members_create
       parameters:
       - description: Filter members by organization UUID
@@ -3998,7 +4236,8 @@ paths:
                 $ref: "#/components/schemas/LicenseKey"
           description: ""
         "403":
-          description: The current terms aren't accepted (`terms_required`)
+          description: "The current terms aren't accepted (`terms_required`), or the\
+            \ key was issued to an address and yours isn't confirmed (`email_unverified`)"
         "404":
           description: No claimable license for this key
       summary: Claim a license key
@@ -4035,7 +4274,8 @@ paths:
         "400":
           description: Free trials are not offered for this application
         "403":
-          description: The current terms aren't accepted (`terms_required`)
+          description: "The current terms aren't accepted (`terms_required`), or your\
+            \ address isn't confirmed (`email_unverified`)"
         "409":
           description: The user already has a license for this application
       summary: Start a free trial license
@@ -4830,20 +5070,21 @@ paths:
         \ call it from any origin, without credentials. `newer` holds up to 10 builds,\
         \ newest first, by the same rules as the update check. An unknown, unregistered,\
         \ unsigned or revoked `build_id` answers 404 `BUILD_IDENTITY_INVALID`. Notes\
-        \ are plain text or Markdown written by the publisher: escape them before\
-        \ showing them."
+        \ of beta and dev builds are empty unless `license_key` is a working key of\
+        \ the app that opens the track. Notes are plain text or Markdown written by\
+        \ the publisher: escape them before showing them."
       operationId: v1_runtime_release_notes_create
       requestBody:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/RuntimeVersionCheckRequestRequest"
+              $ref: "#/components/schemas/RuntimeReleaseNotesRequestRequest"
           application/x-www-form-urlencoded:
             schema:
-              $ref: "#/components/schemas/RuntimeVersionCheckRequestRequest"
+              $ref: "#/components/schemas/RuntimeReleaseNotesRequestRequest"
           multipart/form-data:
             schema:
-              $ref: "#/components/schemas/RuntimeVersionCheckRequestRequest"
+              $ref: "#/components/schemas/RuntimeReleaseNotesRequestRequest"
         required: true
       responses:
         "200":
@@ -4983,8 +5224,9 @@ paths:
       - application/json
   /api/v1/public/build-version-compatibility/:
     post:
-      description: Retrieve compatibility data filtered by client platform and application.
-        Provide a license_key (scoped to its app) or an explicit app id.
+      description: "Retrieve compatibility data filtered by client platform and application.\
+        \ Provide a license_key (scoped to its app) or the id of a publicly listed\
+        \ app. A key that doesn't work, for whatever reason, answers 400."
       operationId: v1_public_build_version_compatibility_create
       requestBody:
         content:
@@ -7476,8 +7718,8 @@ paths:
       - application/json
   /api/v1/admin/organizations/{organization_id}/apps/{app_id}/enforcement/ci/trust/{id}/reset-pin/:
     post:
-      description: Scope admin views to an organization and application from URL path
-        kwargs.
+      description: "Reads the repository's ids from GitHub again, for example after\
+        \ a transfer to a new owner."
       operationId: v1_admin_organizations_apps_enforcement_ci_trust_reset_pin_create
       parameters:
       - explode: false
@@ -7518,7 +7760,8 @@ paths:
       - application/json
   /api/v1/apps/{app_id}/enforcement/ci/trust/{id}/reset-pin/:
     post:
-      description: "CI credentials can sign builds, so reads need ``ci.manage`` too."
+      description: "Reads the repository's ids from GitHub again, for example after\
+        \ a transfer to a new owner."
       operationId: v1_apps_enforcement_ci_trust_reset_pin_create
       parameters:
       - explode: false
@@ -9257,6 +9500,10 @@ paths:
       - application/json
   /api/v1/payment-prices/sync/:
     post:
+      description: "With `stripe_price_id` that price is read at once. Without it\
+        \ all products are read in the background: the answer is 202 with the prices\
+        \ as they are now, so load them again a little later. One such sync runs per\
+        \ application."
       operationId: v1_payment_prices_sync_create
       requestBody:
         content:
@@ -9279,6 +9526,16 @@ paths:
                   $ref: "#/components/schemas/PaymentPrice"
                 type: array
           description: ""
+        "202":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: "#/components/schemas/PaymentPrice"
+                type: array
+          description: The sync of all prices started.
+        "409":
+          description: A sync of this application is already running.
       summary: Synchronize payment prices from Stripe (non-admin)
       tags:
       - Payments
@@ -12291,8 +12548,10 @@ paths:
       - application/json
   /api/v1/admin/organizations/{organization_id}/apps/{app_id}/payment-prices/sync/:
     post:
-      description: Scope admin views to an organization and application from URL path
-        kwargs.
+      description: "With `stripe_price_id` that price is read at once. Without it\
+        \ all products are read in the background: the answer is 202 with the prices\
+        \ as they are now, so load them again a little later. One such sync runs per\
+        \ application."
       operationId: v1_admin_organizations_apps_payment_prices_sync_create
       parameters:
       - explode: false
@@ -12332,6 +12591,16 @@ paths:
                   $ref: "#/components/schemas/PaymentPrice"
                 type: array
           description: ""
+        "202":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: "#/components/schemas/PaymentPrice"
+                type: array
+          description: The sync of all prices started.
+        "409":
+          description: A sync of this application is already running.
       summary: Synchronize payment prices from Stripe (admin only)
       tags:
       - Payments
@@ -13935,11 +14204,10 @@ paths:
         \ includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than,\
         \ less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple\
         \ properties within one filter are ORed. Allowed properties for this endpoint:\
-        \ `anonymous` (boolean), `app` (uuid), `assigned_to__email` (string), `category`\
-        \ (string), `created_at` (datetime), `feedback_type` (string), `priority`\
-        \ (string), `status` (string), `title` (string), `updated_at` (datetime),\
-        \ `user__email` (string). Optional `ordering` is one of `app`, `title`, `feedback_type`,\
-        \ `status`, `priority`, `category`, `anonymous`, `user__email`, `assigned_to__email`,\
+        \ `anonymous` (boolean), `app` (uuid), `category` (string), `created_at` (datetime),\
+        \ `feedback_type` (string), `priority` (string), `status` (string), `title`\
+        \ (string), `updated_at` (datetime). Optional `ordering` is one of `app`,\
+        \ `title`, `feedback_type`, `status`, `priority`, `category`, `anonymous`,\
         \ `created_at`, `updated_at`, with an optional leading `-`."
       operationId: v1_feedback_items_query_create
       parameters:
@@ -14339,12 +14607,10 @@ paths:
         \ includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than,\
         \ less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple\
         \ properties within one filter are ORed. Allowed properties for this endpoint:\
-        \ `app` (uuid), `assigned_to__email` (string), `category` (string), `created_at`\
-        \ (datetime), `priority` (string), `ticket_status` (string), `title` (string),\
-        \ `updated_at` (datetime), `user__email` (string). Optional `ordering` is\
-        \ one of `app`, `title`, `ticket_status`, `priority`, `category`, `user__email`,\
-        \ `assigned_to__email`, `created_at`, `updated_at`, with an optional leading\
-        \ `-`."
+        \ `app` (uuid), `category` (string), `created_at` (datetime), `priority` (string),\
+        \ `ticket_status` (string), `title` (string), `updated_at` (datetime). Optional\
+        \ `ordering` is one of `app`, `title`, `ticket_status`, `priority`, `category`,\
+        \ `created_at`, `updated_at`, with an optional leading `-`."
       operationId: v1_support_tickets_query_create
       parameters:
       - description: A page number within the paginated result set.
@@ -14743,12 +15009,11 @@ paths:
         \ includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than,\
         \ less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple\
         \ properties within one filter are ORed. Allowed properties for this endpoint:\
-        \ `anonymous` (boolean), `app` (uuid), `assigned_to__email` (string), `category`\
-        \ (string), `created_at` (datetime), `priority` (string), `request_status`\
-        \ (string), `title` (string), `updated_at` (datetime), `user__email` (string).\
-        \ Optional `ordering` is one of `app`, `title`, `request_status`, `priority`,\
-        \ `category`, `anonymous`, `user__email`, `assigned_to__email`, `created_at`,\
-        \ `updated_at`, with an optional leading `-`."
+        \ `anonymous` (boolean), `app` (uuid), `category` (string), `created_at` (datetime),\
+        \ `priority` (string), `request_status` (string), `title` (string), `updated_at`\
+        \ (datetime). Optional `ordering` is one of `app`, `title`, `request_status`,\
+        \ `priority`, `category`, `anonymous`, `created_at`, `updated_at`, with an\
+        \ optional leading `-`."
       operationId: v1_feature_requests_query_create
       parameters:
       - description: A page number within the paginated result set.
@@ -20912,6 +21177,7 @@ paths:
       - application/json
   /api/v1/beta-analytics/testers/:
     get:
+      description: At most 500 testers per page.
       operationId: v1_beta_analytics_testers_list
       parameters:
       - explode: true
@@ -20934,6 +21200,13 @@ paths:
         required: true
         schema:
           type: string
+        style: form
+      - explode: true
+        in: query
+        name: page
+        required: false
+        schema:
+          type: integer
         style: form
       - explode: true
         in: query
@@ -23534,10 +23807,10 @@ paths:
         \ includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than,\
         \ less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple\
         \ properties within one filter are ORed. Allowed properties for this endpoint:\
-        \ `author__email` (string), `blog_status` (string), `created_at` (datetime),\
-        \ `tagline` (string), `title` (string), `updated_at` (datetime). Optional\
-        \ `ordering` is one of `title`, `tagline`, `blog_status`, `author__email`,\
-        \ `created_at`, `updated_at`, with an optional leading `-`."
+        \ `blog_status` (string), `created_at` (datetime), `tagline` (string), `title`\
+        \ (string), `updated_at` (datetime). Optional `ordering` is one of `title`,\
+        \ `tagline`, `blog_status`, `created_at`, `updated_at`, with an optional leading\
+        \ `-`."
       operationId: v1_discover_blog_posts_query_create
       parameters:
       - description: A page number within the paginated result set.
@@ -23852,10 +24125,9 @@ paths:
         \ less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple\
         \ properties within one filter are ORed. Allowed properties for this endpoint:\
         \ `created_at` (datetime), `is_anonymous` (boolean), `is_approved` (boolean),\
-        \ `rating` (int), `title` (string), `updated_at` (datetime), `user__email`\
-        \ (string). Optional `ordering` is one of `title`, `rating`, `is_approved`,\
-        \ `is_anonymous`, `user__email`, `created_at`, `updated_at`, with an optional\
-        \ leading `-`."
+        \ `rating` (int), `title` (string), `updated_at` (datetime). Optional `ordering`\
+        \ is one of `title`, `rating`, `is_approved`, `is_anonymous`, `created_at`,\
+        \ `updated_at`, with an optional leading `-`."
       operationId: v1_discover_testimonials_query_create
       parameters:
       - description: A page number within the paginated result set.
@@ -24092,10 +24364,9 @@ paths:
         \ less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple\
         \ properties within one filter are ORed. Allowed properties for this endpoint:\
         \ `created_at` (datetime), `is_anonymous` (boolean), `is_approved` (boolean),\
-        \ `rating` (int), `title` (string), `updated_at` (datetime), `user__email`\
-        \ (string). Optional `ordering` is one of `title`, `rating`, `is_approved`,\
-        \ `is_anonymous`, `user__email`, `created_at`, `updated_at`, with an optional\
-        \ leading `-`."
+        \ `rating` (int), `title` (string), `updated_at` (datetime). Optional `ordering`\
+        \ is one of `title`, `rating`, `is_approved`, `is_anonymous`, `created_at`,\
+        \ `updated_at`, with an optional leading `-`."
       operationId: v1_my_discover_testimonials_query_create
       parameters:
       - description: A page number within the paginated result set.
@@ -24690,9 +24961,8 @@ paths:
         \ includes, ends_with, equals, greater_than, greater_than_or_equal_to, less_than,\
         \ less_than_or_equal_to), and `properties`. Multiple filters are ANDed; multiple\
         \ properties within one filter are ORed. Allowed properties for this endpoint:\
-        \ `email` (string), `subscribed` (boolean), `user__email` (string). Optional\
-        \ `ordering` is one of `email`, `subscribed`, `user__email`, with an optional\
-        \ leading `-`."
+        \ `email` (string), `subscribed` (boolean). Optional `ordering` is one of\
+        \ `email`, `subscribed`, with an optional leading `-`."
       operationId: v1_discover_newsletter_subscribers_query_create
       parameters:
       - description: A page number within the paginated result set.
@@ -25945,8 +26215,9 @@ paths:
     post:
       description: "Called after GitHub redirects back from the installation. The\
         \ signed `state` must have been issued to this user, and the GitHub authorization\
-        \ `code` proves the user can access the installation. Returns the connection\
-        \ id and the repositories it can see; link one with the repositories endpoint."
+        \ `code` proves the user owns the GitHub account (for an organization, is\
+        \ one of its owners). Returns the connection id and the repositories it can\
+        \ see; link one with the repositories endpoint."
       operationId: v1_integrations_github_app_installations_create
       requestBody:
         content:
@@ -26691,20 +26962,20 @@ paths:
       - application/json
   /api/v1/admin/user/invite/developer/:
     patch:
-      description: "Invite User to Developer Group, as well as send them a link to\
-        \ the Discord channel"
+      description: Email the user an invitation to become a developer of one application.
+        They get the role when they accept.
       operationId: v1_admin_user_invite_developer_partial_update
       requestBody:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/PatchedUserSerializerAdminRequest"
+              $ref: "#/components/schemas/PatchedAppInviteRequest"
           application/x-www-form-urlencoded:
             schema:
-              $ref: "#/components/schemas/PatchedUserSerializerAdminRequest"
+              $ref: "#/components/schemas/PatchedAppInviteRequest"
           multipart/form-data:
             schema:
-              $ref: "#/components/schemas/PatchedUserSerializerAdminRequest"
+              $ref: "#/components/schemas/PatchedAppInviteRequest"
       responses:
         "200":
           content:
@@ -26712,7 +26983,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/UserSerializerAdmin"
           description: ""
-      summary: Invite User To Developer Group
+      summary: Invite a user as a developer of an application
       tags:
       - Automaton
       x-content-type: application/json
@@ -26720,20 +26991,20 @@ paths:
       - application/json
   /api/v1/admin/user/invite/beta_tester/:
     patch:
-      description: "Invite User to Beta Tester list, as well as send them a link to\
-        \ the Discord channel"
+      description: Email the user an invitation to become a beta tester of one application.
+        They get the role when they accept.
       operationId: v1_admin_user_invite_beta_tester_partial_update
       requestBody:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/PatchedUserSerializerAdminRequest"
+              $ref: "#/components/schemas/PatchedAppInviteRequest"
           application/x-www-form-urlencoded:
             schema:
-              $ref: "#/components/schemas/PatchedUserSerializerAdminRequest"
+              $ref: "#/components/schemas/PatchedAppInviteRequest"
           multipart/form-data:
             schema:
-              $ref: "#/components/schemas/PatchedUserSerializerAdminRequest"
+              $ref: "#/components/schemas/PatchedAppInviteRequest"
       responses:
         "200":
           content:
@@ -26741,7 +27012,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/UserSerializerAdmin"
           description: ""
-      summary: Invite User To Beta Testers
+      summary: Invite a user to test an application
       tags:
       - Automaton
       x-content-type: application/json
@@ -28374,7 +28645,9 @@ paths:
       - application/json
   /api/auth/remembered-devices/{device_id}:
     delete:
-      description: The device stays signed in but needs two-factor at its next sign-in.
+      description: "The device stays signed in but needs two-factor at its next sign-in.\
+        \ One that `signs_in` with a key is signed out as well, unless it is the device\
+        \ making this request."
       operationId: auth_remembered_devices_destroy
       parameters:
       - explode: false
@@ -28636,6 +28909,281 @@ paths:
       - Device approval
       x-accepts:
       - application/json
+  /api/auth/device/offer:
+    post:
+      description: "Called by a signed-in session. Show `code` as a QR code together\
+        \ with your server's address, then check `auth/device/offer/{id}`. Takes back\
+        \ the session's previous offer."
+      operationId: auth_device_offer_create
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeviceOfferResponse"
+          description: ""
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorCodeResponse"
+          description: ""
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: ""
+      summary: Offer to sign in a new device
+      tags:
+      - Device approval
+      x-accepts:
+      - application/json
+  /api/auth/device/offer/accept:
+    post:
+      description: "Trades the scanned code for a secret, once. Then check `auth/device/status`\
+        \ with it."
+      operationId: auth_device_offer_accept_create
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DeviceOfferAcceptRequestRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/DeviceOfferAcceptRequestRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/DeviceOfferAcceptRequestRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeviceOfferAcceptResponse"
+          description: ""
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: ""
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: ""
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: ""
+      security:
+      - {}
+      summary: Accept an offer on the new device
+      tags:
+      - Device approval
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /api/auth/device/offer/{request_id}:
+    delete:
+      operationId: auth_device_offer_destroy
+      parameters:
+      - explode: false
+        in: path
+        name: request_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+          description: ""
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorCodeResponse"
+          description: ""
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: ""
+      summary: "Refuse the device, or take the offer back"
+      tags:
+      - Device approval
+      x-accepts:
+      - application/json
+    get:
+      description: "When `claimed`, show `device_name` and ask whether to allow it."
+      operationId: auth_device_offer_retrieve
+      parameters:
+      - explode: false
+        in: path
+        name: request_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeviceOfferDetailsResponse"
+          description: ""
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorCodeResponse"
+          description: ""
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: ""
+      summary: Check an offer
+      tags:
+      - Device approval
+      x-accepts:
+      - application/json
+  /api/auth/device/offer/{request_id}/allow:
+    post:
+      operationId: auth_device_offer_allow_create
+      parameters:
+      - explode: false
+        in: path
+        name: request_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+          description: ""
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorCodeResponse"
+          description: ""
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: ""
+      summary: Allow the device that used the offer
+      tags:
+      - Device approval
+      x-accepts:
+      - application/json
+  /api/auth/device-key:
+    post:
+      description: "Gives the current session's device a key that signs it in without\
+        \ the password or second factor. Needs a sign-in from the last 10 minutes,\
+        \ or a fresh check (`POST auth/confirm`)."
+      operationId: auth_device_key_create
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DeviceKeySaveRequestRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/DeviceKeySaveRequestRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/DeviceKeySaveRequestRequest"
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeviceKeyResponse"
+          description: ""
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorCodeResponse"
+          description: ""
+      summary: Save this device
+      tags:
+      - Saved devices
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /api/auth/device-key/sign-in:
+    post:
+      description: "Returns tokens and the next key. The key that was sent stops working,\
+        \ apart from a minute for a retry when the answer did not arrive. Using an\
+        \ older key cancels the device and signs it out."
+      operationId: auth_device_key_sign_in_create
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DeviceKeySignInRequestRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/DeviceKeySignInRequestRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/DeviceKeySignInRequestRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeviceKeySignInResponse"
+          description: ""
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorCodeResponse"
+          description: ""
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorCodeResponse"
+          description: ""
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: ""
+      security:
+      - {}
+      summary: Sign in with a saved device's key
+      tags:
+      - Saved devices
+      x-content-type: application/json
+      x-accepts:
+      - application/json
   /api/auth/api-keys:
     get:
       operationId: auth_api_keys_retrieve
@@ -28740,6 +29288,66 @@ components:
           default: ""
           maxLength: 500
           type: string
+      type: object
+    Account:
+      description: The signed-in person's own account.
+      example:
+        email: email
+        email_verified: true
+        first_name: first_name
+        last_name: last_name
+        is_staff: true
+        is_active: true
+        date_joined: 2000-01-23T04:56:07.000+00:00
+        groups:
+        - name: name
+        - name: name
+        pending_email: pending_email
+      properties:
+        email:
+          format: email
+          type: string
+        email_verified:
+          readOnly: true
+          type: boolean
+        first_name:
+          maxLength: 150
+          type: string
+        last_name:
+          maxLength: 150
+          type: string
+        is_staff:
+          description: Designates whether the user can log into this admin site.
+          readOnly: true
+          title: Staff status
+          type: boolean
+        is_active:
+          description: Designates whether this user should be treated as active. Unselect
+            this instead of deleting accounts.
+          readOnly: true
+          title: Active
+          type: boolean
+        date_joined:
+          format: date-time
+          readOnly: true
+          type: string
+        groups:
+          items:
+            $ref: "#/components/schemas/Group"
+          readOnly: true
+          type: array
+        pending_email:
+          description: "The address they asked to change to, until they confirm it."
+          format: email
+          readOnly: true
+          type: string
+      required:
+      - date_joined
+      - email
+      - email_verified
+      - groups
+      - is_active
+      - is_staff
       type: object
     AccountTypeEnum:
       description: |-
@@ -30687,6 +31295,8 @@ components:
           maxLength: 254
           type: string
         token:
+          description: Always null. The token is only in the invitation email. Published
+            SDKs need the field.
           nullable: true
           readOnly: true
           type: string
@@ -31744,6 +32354,7 @@ components:
           maxLength: 255
           type: string
         content:
+          maxLength: 100000
           type: string
         content_format:
           $ref: "#/components/schemas/RichTextFormatEnum"
@@ -31855,6 +32466,7 @@ components:
           minLength: 1
           type: string
         content:
+          maxLength: 100000
           minLength: 1
           type: string
         content_format:
@@ -33013,6 +33625,166 @@ components:
       - denied
       - expired
       type: string
+    DeviceKeyResponse:
+      example:
+        id: 0
+        device_key: device_key
+        expires_at: 2000-01-23T04:56:07.000+00:00
+      properties:
+        id:
+          description: "For `auth/remembered-devices/{id}`."
+          type: integer
+        device_key:
+          description: Keep behind the device's own lock. Not shown again.
+          type: string
+        expires_at:
+          format: date-time
+          type: string
+      required:
+      - device_key
+      - expires_at
+      - id
+      type: object
+    DeviceKeySaveRequestRequest:
+      example:
+        device_name: device_name
+      properties:
+        device_name:
+          description: Name shown in the session list. Defaults to browser and platform.
+          type: string
+      type: object
+    DeviceKeySignInRequestRequest:
+      example:
+        device_key: device_key
+      properties:
+        device_key:
+          maxLength: 128
+          minLength: 1
+          type: string
+      required:
+      - device_key
+      type: object
+    DeviceKeySignInResponse:
+      example:
+        access_token: access_token
+        refresh_token: refresh_token
+        requires_2fa: true
+        device_key: device_key
+        username: username
+      properties:
+        access_token:
+          type: string
+        refresh_token:
+          type: string
+        requires_2fa:
+          type: boolean
+        device_key:
+          description: Replaces the key that was sent. Save it before anything else.
+          type: string
+        username:
+          type: string
+      required:
+      - access_token
+      - device_key
+      - refresh_token
+      - requires_2fa
+      - username
+      type: object
+    DeviceOfferAcceptRequestRequest:
+      example:
+        code: code
+        device_name: device_name
+      properties:
+        code:
+          maxLength: 128
+          minLength: 1
+          type: string
+        device_name:
+          description: Name shown in the session list. Defaults to browser and platform.
+          type: string
+      required:
+      - code
+      type: object
+    DeviceOfferAcceptResponse:
+      example:
+        device_secret: device_secret
+        expires_in: 0
+        interval: 6
+      properties:
+        device_secret:
+          description: "Keep on the new device, and send it to `auth/device/status`."
+          type: string
+        expires_in:
+          description: Seconds.
+          type: integer
+        interval:
+          description: Seconds to wait between status checks.
+          type: integer
+      required:
+      - device_secret
+      - expires_in
+      - interval
+      type: object
+    DeviceOfferDetailsResponse:
+      example:
+        status: offered
+        device_name: device_name
+        ip_address: ip_address
+      properties:
+        status:
+          $ref: "#/components/schemas/DeviceOfferDetailsResponseStatusEnum"
+        device_name:
+          description: Empty until a device used the code.
+          type: string
+        ip_address:
+          nullable: true
+          type: string
+      required:
+      - device_name
+      - ip_address
+      - status
+      type: object
+    DeviceOfferDetailsResponseStatusEnum:
+      description: |-
+        * `offered` - offered
+        * `claimed` - claimed
+        * `approved` - approved
+        * `collected` - collected
+        * `denied` - denied
+        * `expired` - expired
+      enum:
+      - offered
+      - claimed
+      - approved
+      - collected
+      - denied
+      - expired
+      type: string
+    DeviceOfferResponse:
+      example:
+        id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        code: code
+        expires_in: 0
+        interval: 6
+      properties:
+        id:
+          format: uuid
+          type: string
+        code:
+          description: "Works once. Show it as a QR code, with your server's address."
+          type: string
+        expires_in:
+          description: Seconds.
+          type: integer
+        interval:
+          description: Seconds to wait between checks.
+          type: integer
+      required:
+      - code
+      - expires_in
+      - id
+      - interval
+      type: object
     DisableTwoFAResponse:
       example:
         message: message
@@ -33032,6 +33804,43 @@ components:
       - electron
       - play
       type: string
+    EmailChangeAccepted:
+      example:
+        message: message
+      properties:
+        message:
+          type: string
+      required:
+      - message
+      type: object
+    EmailChangeRequest:
+      example:
+        email: email
+      properties:
+        email:
+          format: email
+          maxLength: 150
+          minLength: 1
+          type: string
+      required:
+      - email
+      type: object
+    EmailConfirmed:
+      example:
+        email_verified: true
+        email: email
+      properties:
+        email_verified:
+          type: boolean
+        email:
+          description: The account's address now. The link may have been for a new
+            one.
+          format: email
+          type: string
+      required:
+      - email
+      - email_verified
+      type: object
     EmailVerificationConfirmRequest:
       example:
         token: token
@@ -33403,6 +34212,7 @@ components:
           maxLength: 500
           type: string
         answer:
+          maxLength: 100000
           type: string
         answer_format:
           $ref: "#/components/schemas/RichTextFormatEnum"
@@ -33452,6 +34262,7 @@ components:
           minLength: 1
           type: string
         answer:
+          maxLength: 100000
           minLength: 1
           type: string
         answer_format:
@@ -35719,6 +36530,52 @@ components:
       - display_name
       - key
       type: object
+    MyInvitation:
+      description: An invitation as the invited person sees it. ``name`` is the organization
+        or the app.
+      example:
+        id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        kind: organization
+        name: name
+        organization_name: organization_name
+        role: role
+        created_at: 2000-01-23T04:56:07.000+00:00
+        expires_at: 2000-01-23T04:56:07.000+00:00
+      properties:
+        id:
+          format: uuid
+          type: string
+        kind:
+          $ref: "#/components/schemas/MyInvitationKindEnum"
+        name:
+          type: string
+        organization_name:
+          type: string
+        role:
+          type: string
+        created_at:
+          format: date-time
+          type: string
+        expires_at:
+          format: date-time
+          type: string
+      required:
+      - created_at
+      - expires_at
+      - id
+      - kind
+      - name
+      - organization_name
+      - role
+      type: object
+    MyInvitationKindEnum:
+      description: |-
+        * `organization` - organization
+        * `app` - app
+      enum:
+      - organization
+      - app
+      type: string
     Newsletter:
       description: "Stores markdown source or sanitized HTML, and exposes rendered\
         \ HTML."
@@ -35749,6 +36606,7 @@ components:
           maxLength: 200
           type: string
         content:
+          maxLength: 100000
           type: string
         content_format:
           $ref: "#/components/schemas/RichTextFormatEnum"
@@ -35845,6 +36703,7 @@ components:
           minLength: 1
           type: string
         content:
+          maxLength: 100000
           minLength: 1
           type: string
         content_format:
@@ -35866,6 +36725,7 @@ components:
         user: 0
         email: email
         subscribed: true
+        confirmed_at: 2000-01-23T04:56:07.000+00:00
       properties:
         id:
           format: uuid
@@ -35876,37 +36736,44 @@ components:
           type: string
         user:
           nullable: true
+          readOnly: true
           type: integer
         email:
           format: email
           maxLength: 254
           type: string
         subscribed:
+          description: "Only the person can subscribe, with the link in the confirmation\
+            \ email. Send `false` to unsubscribe them."
           type: boolean
+        confirmed_at:
+          format: date-time
+          nullable: true
+          readOnly: true
+          type: string
       required:
       - app
       - email
       - id
+      - user
       type: object
     NewsletterSubscriberRequest:
       example:
         app: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-        user: 0
         email: email
         subscribed: true
       properties:
         app:
           format: uuid
           type: string
-        user:
-          nullable: true
-          type: integer
         email:
           format: email
           maxLength: 254
           minLength: 1
           type: string
         subscribed:
+          description: "Only the person can subscribe, with the link in the confirmation\
+            \ email. Send `false` to unsubscribe them."
           type: boolean
       required:
       - app
@@ -37005,6 +37872,74 @@ components:
       - developer
       - viewer
       type: string
+    OrganizationInvitation:
+      example:
+        id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        organization: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        email: email
+        role: ""
+        status: status
+        invited_by: invited_by
+        created_at: 2000-01-23T04:56:07.000+00:00
+        expires_at: 2000-01-23T04:56:07.000+00:00
+      properties:
+        id:
+          format: uuid
+          readOnly: true
+          type: string
+        organization:
+          format: uuid
+          readOnly: true
+          type: string
+        email:
+          format: email
+          readOnly: true
+          type: string
+        role:
+          allOf:
+          - $ref: "#/components/schemas/OrganizationMemberRoleEnum"
+          readOnly: true
+        status:
+          readOnly: true
+          type: string
+        invited_by:
+          nullable: true
+          readOnly: true
+          type: string
+        created_at:
+          format: date-time
+          readOnly: true
+          type: string
+        expires_at:
+          format: date-time
+          readOnly: true
+          type: string
+      required:
+      - created_at
+      - email
+      - expires_at
+      - id
+      - invited_by
+      - organization
+      - role
+      - status
+      type: object
+    OrganizationInvitationCreateRequest:
+      example:
+        email: email
+        role: owner
+      properties:
+        email:
+          format: email
+          maxLength: 254
+          minLength: 1
+          type: string
+        role:
+          $ref: "#/components/schemas/OrganizationMemberRoleEnum"
+      required:
+      - email
+      - role
+      type: object
     OrganizationMember:
       example:
         id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
@@ -38862,11 +39797,13 @@ components:
           user: 0
           email: email
           subscribed: true
+          confirmed_at: 2000-01-23T04:56:07.000+00:00
         - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
           app: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
           user: 0
           email: email
           subscribed: true
+          confirmed_at: 2000-01-23T04:56:07.000+00:00
       properties:
         count:
           example: 123
@@ -38884,6 +39821,50 @@ components:
         results:
           items:
             $ref: "#/components/schemas/NewsletterSubscriber"
+          type: array
+      required:
+      - count
+      - results
+      type: object
+    PaginatedOrganizationInvitationList:
+      example:
+        count: 123
+        next: http://api.example.org/accounts/?page=4
+        previous: http://api.example.org/accounts/?page=2
+        results:
+        - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          organization: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          email: email
+          role: ""
+          status: status
+          invited_by: invited_by
+          created_at: 2000-01-23T04:56:07.000+00:00
+          expires_at: 2000-01-23T04:56:07.000+00:00
+        - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          organization: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          email: email
+          role: ""
+          status: status
+          invited_by: invited_by
+          created_at: 2000-01-23T04:56:07.000+00:00
+          expires_at: 2000-01-23T04:56:07.000+00:00
+      properties:
+        count:
+          example: 123
+          type: integer
+        next:
+          example: http://api.example.org/accounts/?page=4
+          format: uri
+          nullable: true
+          type: string
+        previous:
+          example: http://api.example.org/accounts/?page=2
+          format: uri
+          nullable: true
+          type: string
+        results:
+          items:
+            $ref: "#/components/schemas/OrganizationInvitation"
           type: array
       required:
       - count
@@ -39128,6 +40109,7 @@ components:
         - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
           app: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
           user: 0
+          payer_email: payer_email
           stripe_payment_id: stripe_payment_id
           checkout_session: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
           product: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
@@ -39170,6 +40152,7 @@ components:
         - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
           app: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
           user: 0
+          payer_email: payer_email
           stripe_payment_id: stripe_payment_id
           checkout_session: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
           product: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
@@ -40464,6 +41447,43 @@ components:
       - token
       - uid
       type: object
+    PatchedAccountRequest:
+      description: The signed-in person's own account.
+      example:
+        password: password
+        email: email
+        first_name: first_name
+        last_name: last_name
+      properties:
+        password:
+          maxLength: 128
+          minLength: 1
+          type: string
+          writeOnly: true
+        email:
+          format: email
+          minLength: 1
+          type: string
+        first_name:
+          maxLength: 150
+          type: string
+        last_name:
+          maxLength: 150
+          type: string
+      type: object
+    PatchedAppInviteRequest:
+      description: Whom to invite to which application.
+      example:
+        id: 0
+        app: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+      properties:
+        id:
+          description: The user.
+          type: integer
+        app:
+          format: uuid
+          type: string
+      type: object
     PatchedAppMemberUpdateRequest:
       example:
         role: admin
@@ -40896,6 +41916,7 @@ components:
           minLength: 1
           type: string
         content:
+          maxLength: 100000
           minLength: 1
           type: string
         content_format:
@@ -40933,6 +41954,7 @@ components:
         track:
           $ref: "#/components/schemas/TrackEnum"
         release_notes:
+          maxLength: 20000
           type: string
       type: object
     PatchedBuildRequest:
@@ -41024,6 +42046,7 @@ components:
           minLength: 1
           type: string
         answer:
+          maxLength: 100000
           minLength: 1
           type: string
         answer_format:
@@ -41393,6 +42416,7 @@ components:
           minLength: 1
           type: string
         content:
+          maxLength: 100000
           minLength: 1
           type: string
         content_format:
@@ -41405,22 +42429,20 @@ components:
     PatchedNewsletterSubscriberRequest:
       example:
         app: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-        user: 0
         email: email
         subscribed: true
       properties:
         app:
           format: uuid
           type: string
-        user:
-          nullable: true
-          type: integer
         email:
           format: email
           maxLength: 254
           minLength: 1
           type: string
         subscribed:
+          description: "Only the person can subscribe, with the link in the confirmation\
+            \ email. Send `false` to unsubscribe them."
           type: boolean
       type: object
     PatchedNotificationChannelUpdateRequest:
@@ -41588,6 +42610,7 @@ components:
       example:
         app: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
         user: 0
+        payer_email: payer_email
         stripe_payment_id: stripe_payment_id
         amount: amount
         currency: currency
@@ -41599,6 +42622,10 @@ components:
         user:
           nullable: true
           type: integer
+        payer_email:
+          format: email
+          maxLength: 254
+          type: string
         stripe_payment_id:
           maxLength: 100
           minLength: 1
@@ -41817,29 +42844,6 @@ components:
         is_anonymous:
           type: boolean
       type: object
-    PatchedUserRequest:
-      example:
-        password: password
-        email: email
-        first_name: first_name
-        last_name: last_name
-      properties:
-        password:
-          maxLength: 128
-          minLength: 1
-          type: string
-          writeOnly: true
-        email:
-          format: email
-          minLength: 1
-          type: string
-        first_name:
-          maxLength: 150
-          type: string
-        last_name:
-          maxLength: 150
-          type: string
-      type: object
     PatchedUserSerializerAdminRequest:
       example:
         email: email
@@ -41881,6 +42885,7 @@ components:
         id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
         app: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
         user: 0
+        payer_email: payer_email
         stripe_payment_id: stripe_payment_id
         checkout_session: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
         product: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
@@ -41931,6 +42936,10 @@ components:
         user:
           nullable: true
           type: integer
+        payer_email:
+          format: email
+          maxLength: 254
+          type: string
         stripe_payment_id:
           maxLength: 100
           type: string
@@ -42322,6 +43331,7 @@ components:
       example:
         app: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
         user: 0
+        payer_email: payer_email
         stripe_payment_id: stripe_payment_id
         amount: amount
         currency: currency
@@ -42333,6 +43343,10 @@ components:
         user:
           nullable: true
           type: integer
+        payer_email:
+          format: email
+          maxLength: 254
+          type: string
         stripe_payment_id:
           maxLength: 100
           minLength: 1
@@ -43673,6 +44687,7 @@ components:
           id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
           app: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
           user: 0
+          payer_email: payer_email
           stripe_payment_id: stripe_payment_id
           checkout_session: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
           product: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
@@ -44448,6 +45463,7 @@ components:
       example:
         id: 6
         device_name: device_name
+        signs_in: true
         ip_address: ip_address
         user_agent: user_agent
         created_at: 2000-01-23T04:56:07.000+00:00
@@ -44460,6 +45476,10 @@ components:
         device_name:
           maxLength: 100
           type: string
+        signs_in:
+          description: "True: signs in with its own key. False: only skips two-factor\
+            \ at password sign-in."
+          type: boolean
         ip_address:
           nullable: true
           type: string
@@ -44790,6 +45810,24 @@ components:
       - released_at
       - version
       type: object
+    RuntimeReleaseNotesRequestRequest:
+      example:
+        build_id: build_id
+        license_key: license_key
+      properties:
+        build_id:
+          maxLength: 36
+          minLength: 1
+          type: string
+        license_key:
+          description: Needed for the notes of beta and dev builds. Without a working
+            one they come back empty.
+          maxLength: 64
+          minLength: 1
+          type: string
+      required:
+      - build_id
+      type: object
     RuntimeReleaseNotesResponse:
       example:
         current:
@@ -45092,6 +46130,7 @@ components:
         remembered_devices:
         - id: 6
           device_name: device_name
+          signs_in: true
           ip_address: ip_address
           user_agent: user_agent
           created_at: 2000-01-23T04:56:07.000+00:00
@@ -45099,6 +46138,7 @@ components:
           expires_at: 2000-01-23T04:56:07.000+00:00
         - id: 6
           device_name: device_name
+          signs_in: true
           ip_address: ip_address
           user_agent: user_agent
           created_at: 2000-01-23T04:56:07.000+00:00

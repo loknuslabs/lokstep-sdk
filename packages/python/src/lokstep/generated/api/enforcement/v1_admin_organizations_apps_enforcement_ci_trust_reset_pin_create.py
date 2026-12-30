@@ -63,7 +63,7 @@ def sync_detailed(
 ) -> Response[AppCITrust]:
     """Reset a CI trust's pinned GitHub repository ids (admin only)
 
-     Scope admin views to an organization and application from URL path kwargs.
+     Reads the repository's ids from GitHub again, for example after a transfer to a new owner.
 
     Args:
         organization_id (UUID):
@@ -100,7 +100,7 @@ def sync(
 ) -> AppCITrust | None:
     """Reset a CI trust's pinned GitHub repository ids (admin only)
 
-     Scope admin views to an organization and application from URL path kwargs.
+     Reads the repository's ids from GitHub again, for example after a transfer to a new owner.
 
     Args:
         organization_id (UUID):
@@ -132,7 +132,7 @@ async def asyncio_detailed(
 ) -> Response[AppCITrust]:
     """Reset a CI trust's pinned GitHub repository ids (admin only)
 
-     Scope admin views to an organization and application from URL path kwargs.
+     Reads the repository's ids from GitHub again, for example after a transfer to a new owner.
 
     Args:
         organization_id (UUID):
@@ -167,7 +167,7 @@ async def asyncio(
 ) -> AppCITrust | None:
     """Reset a CI trust's pinned GitHub repository ids (admin only)
 
-     Scope admin views to an organization and application from URL path kwargs.
+     Reads the repository's ids from GitHub again, for example after a transfer to a new owner.
 
     Args:
         organization_id (UUID):

@@ -45,7 +45,7 @@ Per-application registration: the application administrator sets registration to
 
 Public calls do not send credentials. `api_key` is sent as `Authorization: Api-Key ...` and is preferred over `access_token`. Authenticated modules are `licensing`, `builds`, `payments`, `beta`, `feedback`, `analytics`, `audit`, and `app_members`. `registration` is anonymous. `lokstep.raw` is the generated client.
 
-Application admins read `audit.for_app()`; organization owners and admins read `audit.for_organization()`; staff read `audit.platform()`. `app_members.grant(email=..., role=...)` always returns the same acknowledgement, whether the address already has a verified account or receives an invitation. `app_members.entitlements()` returns the signed-in user's effective application roles and capabilities.
+Application admins read `audit.for_app()`; organization owners and admins read `audit.for_organization()`; staff read `audit.platform()`. `app_members.grant(email=..., role=...)` sends an invitation, and the person gets the role when they accept. It always returns the same acknowledgement, whether or not the address has an account. `app_members.entitlements()` returns the signed-in user's effective application roles and capabilities.
 
 `pricing`, `features`, and `announcements` raise `LokSTEPError` with code `unsupported`. `public.downloads.list()` returns the newest stable build per component and platform and `public.changelog.list()` the whole stable release history with release notes; both accept `component`, `platform`, `page`, and `page_size`.
 

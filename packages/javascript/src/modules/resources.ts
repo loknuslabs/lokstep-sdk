@@ -467,8 +467,8 @@ export class AppMembersModule {
   }
 
   /**
-   * Grant a role by exact email. Always returns the same acknowledgement, whether the address already
-   * has a verified account or receives an invitation.
+   * Offer a role by exact email. The person gets it when they accept the invitation. Always returns the same
+   * acknowledgement, whether or not the address has an account.
    */
   async grant(body: { email: string; role: components["schemas"]["AppMemberCreateRequest"]["role"] }, app?: string) {
     return dataOf(
@@ -528,7 +528,30 @@ export interface VersionCheckResult {
   latest: { buildId: string; version: string; releaseLink: string; releasedAt: string } | null;
 }
 
+export interface Release {
+  version: string;
+  /** Plain text or Markdown written by the publisher: escape it before showing it. */
+  releaseNotes: string;
+  releaseLink: string;
+  releasedAt: string;
+}
+
+export interface ReleaseNotesResult {
+  current: Release;
+  /** Newer builds, newest first. LokSTEP names at most 10. */
+  newer: Release[];
+}
+
 const VERSION_CHECK_TIMEOUT_MS = 5_000;
+
+function toRelease(release: components["schemas"]["RuntimeRelease"]): Release {
+  return {
+    version: release.version,
+    releaseNotes: release.release_notes,
+    releaseLink: release.release_link,
+    releasedAt: release.released_at,
+  };
+}
 
 export class VersionsModule {
   constructor(private readonly ctx: SdkContext) {}
@@ -542,14 +565,7 @@ export class VersionsModule {
     buildId: string,
     opts: { signal?: AbortSignal; timeoutMs?: number } = {},
   ): Promise<VersionCheckResult> {
-    const timeoutMs = opts.timeoutMs ?? VERSION_CHECK_TIMEOUT_MS;
-    if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) {
-      throw new Error("timeoutMs must be a positive number of milliseconds.");
-    }
-    const timeout = new AbortController();
-    const timer = setTimeout(() => timeout.abort(), timeoutMs);
-    const { signal, dispose } = linkSignals([timeout.signal, opts.signal]);
-    try {
+    return this.within(opts, async (signal) => {
       const { update_available, latest } = await dataOf(
         await this.ctx.client.POST("/api/v1/runtime/versions/check/", {
           body: { build_id: buildId },
@@ -567,6 +583,43 @@ export class VersionsModule {
             }
           : null,
       };
+    });
+  }
+
+  /**
+   * The release notes of the installed build and of newer ones, for a "What's new" page. Pass the installation's
+   * `licenseKey` in beta and dev builds: without a working one that opens the track, their notes come back empty.
+   * Anonymous like `check`, and it fails the same way.
+   */
+  async releaseNotes(
+    buildId: string,
+    opts: { licenseKey?: string; signal?: AbortSignal; timeoutMs?: number } = {},
+  ): Promise<ReleaseNotesResult> {
+    return this.within(opts, async (signal) => {
+      const { current, newer } = await dataOf(
+        await this.ctx.client.POST("/api/v1/runtime/release-notes/", {
+          body: { build_id: buildId, ...(opts.licenseKey ? { license_key: opts.licenseKey } : {}) },
+          signal,
+        }),
+      );
+      return { current: toRelease(current), newer: newer.map(toRelease) };
+    });
+  }
+
+  /** Run `send`, and give up after `timeoutMs` or when the caller's signal aborts. */
+  private async within<T>(
+    opts: { signal?: AbortSignal; timeoutMs?: number },
+    send: (signal: AbortSignal) => Promise<T>,
+  ): Promise<T> {
+    const timeoutMs = opts.timeoutMs ?? VERSION_CHECK_TIMEOUT_MS;
+    if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) {
+      throw new Error("timeoutMs must be a positive number of milliseconds.");
+    }
+    const timeout = new AbortController();
+    const timer = setTimeout(() => timeout.abort(), timeoutMs);
+    const { signal, dispose } = linkSignals([timeout.signal, opts.signal]);
+    try {
+      return await send(signal);
     } catch (error) {
       if (timeout.signal.aborted && !opts.signal?.aborted) {
         throw new LokSTEPError({ message: "Request timed out.", code: "timeout", retryable: false });

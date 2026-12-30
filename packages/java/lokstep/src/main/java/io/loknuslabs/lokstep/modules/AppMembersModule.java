@@ -15,8 +15,8 @@ import io.loknuslabs.lokstep.generated.model.UserEntitlements;
 import java.util.UUID;
 
 /**
- * Application roles. Granting by email always returns the same acknowledgement, whether the address
- * already has a verified account or receives an invitation.
+ * Application roles. Granting by email sends an invitation, and the person gets the role when they
+ * accept. It always returns the same acknowledgement, whether or not the address has an account.
  */
 public final class AppMembersModule {
   private final AppMembersApi members;

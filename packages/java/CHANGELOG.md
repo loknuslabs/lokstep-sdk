@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.4.0
+
+- An answer with fields that this version doesn't know is accepted. Until now the whole call failed, so **update before your LokSTEP moves to API 1.10.2**: 1.3.0 and older can fail on payments, newsletter subscribers, the session list and the signed-in user's details. Unknown fields are in `getAdditionalProperties()`.
+- Regenerated from LokSTEP API 1.10.2, which adds organization invitations, your own invitations and changing your email address.
+- Granting a role by email now always sends an invitation. The person gets the role when they accept.
+- For the release notes of beta and dev builds, set `licenseKey` on `RuntimeReleaseNotesRequestRequest`. From API 1.10.2 they are empty without it.
+- `getToken()` of a beta invitation is always null. It is only in the invitation email.
+
 ## 1.3.0
 
 - Regenerated from LokSTEP API 1.10.0, which adds the customer portal's lists, checkout, beta and terms.

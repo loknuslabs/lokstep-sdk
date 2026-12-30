@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import Any, TypeVar, cast
+from typing import Any, TypeVar
 from uuid import UUID
 
 from attrs import define as _attrs_define
@@ -18,13 +18,12 @@ class PatchedNewsletterSubscriberRequest:
     """
     Attributes:
         app (UUID | Unset):
-        user (int | None | Unset):
         email (str | Unset):
-        subscribed (bool | Unset):
+        subscribed (bool | Unset): Only the person can subscribe, with the link in the confirmation email. Send `false`
+            to unsubscribe them.
     """
 
     app: UUID | Unset = UNSET
-    user: int | None | Unset = UNSET
     email: str | Unset = UNSET
     subscribed: bool | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
@@ -33,12 +32,6 @@ class PatchedNewsletterSubscriberRequest:
         app: str | Unset = UNSET
         if not isinstance(self.app, Unset):
             app = str(self.app)
-
-        user: int | None | Unset
-        if isinstance(self.user, Unset):
-            user = UNSET
-        else:
-            user = self.user
 
         email = self.email
 
@@ -49,8 +42,6 @@ class PatchedNewsletterSubscriberRequest:
         field_dict.update({})
         if app is not UNSET:
             field_dict["app"] = app
-        if user is not UNSET:
-            field_dict["user"] = user
         if email is not UNSET:
             field_dict["email"] = email
         if subscribed is not UNSET:
@@ -63,12 +54,6 @@ class PatchedNewsletterSubscriberRequest:
 
         if not isinstance(self.app, Unset):
             files.append(("app", (None, str(self.app), "text/plain")))
-
-        if not isinstance(self.user, Unset):
-            if isinstance(self.user, int):
-                files.append(("user", (None, str(self.user).encode(), "text/plain")))
-            else:
-                files.append(("user", (None, str(self.user).encode(), "text/plain")))
 
         if not isinstance(self.email, Unset):
             files.append(("email", (None, str(self.email).encode(), "text/plain")))
@@ -91,22 +76,12 @@ class PatchedNewsletterSubscriberRequest:
         else:
             app = UUID(_app)
 
-        def _parse_user(data: object) -> int | None | Unset:
-            if data is None:
-                return data
-            if isinstance(data, Unset):
-                return data
-            return cast(int | None | Unset, data)
-
-        user = _parse_user(d.pop("user", UNSET))
-
         email = d.pop("email", UNSET)
 
         subscribed = d.pop("subscribed", UNSET)
 
         patched_newsletter_subscriber_request = cls(
             app=app,
-            user=user,
             email=email,
             subscribed=subscribed,
         )

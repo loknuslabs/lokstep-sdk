@@ -9,12 +9,13 @@ from attrs import field as _attrs_field
 from .. import types
 from ..types import UNSET, Unset
 
-T = TypeVar("T", bound="PatchedUserRequest")
+T = TypeVar("T", bound="PatchedAccountRequest")
 
 
 @_attrs_define
-class PatchedUserRequest:
-    """
+class PatchedAccountRequest:
+    """The signed-in person's own account.
+
     Attributes:
         password (str | Unset):
         email (str | Unset):
@@ -82,15 +83,15 @@ class PatchedUserRequest:
 
         last_name = d.pop("last_name", UNSET)
 
-        patched_user_request = cls(
+        patched_account_request = cls(
             password=password,
             email=email,
             first_name=first_name,
             last_name=last_name,
         )
 
-        patched_user_request.additional_properties = d
-        return patched_user_request
+        patched_account_request.additional_properties = d
+        return patched_account_request
 
     @property
     def additional_keys(self) -> list[str]:

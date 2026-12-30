@@ -22,6 +22,7 @@ class PaymentRequest:
         stripe_payment_id (str):
         amount (str):
         user (int | None | Unset):
+        payer_email (str | Unset):
         currency (str | Unset):
         payment_status (PaymentStatusEnum | Unset): * `pending` - Pending
             * `processing` - Processing
@@ -36,6 +37,7 @@ class PaymentRequest:
     stripe_payment_id: str
     amount: str
     user: int | None | Unset = UNSET
+    payer_email: str | Unset = UNSET
     currency: str | Unset = UNSET
     payment_status: PaymentStatusEnum | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
@@ -52,6 +54,8 @@ class PaymentRequest:
             user = UNSET
         else:
             user = self.user
+
+        payer_email = self.payer_email
 
         currency = self.currency
 
@@ -70,6 +74,8 @@ class PaymentRequest:
         )
         if user is not UNSET:
             field_dict["user"] = user
+        if payer_email is not UNSET:
+            field_dict["payer_email"] = payer_email
         if currency is not UNSET:
             field_dict["currency"] = currency
         if payment_status is not UNSET:
@@ -93,6 +99,9 @@ class PaymentRequest:
                 files.append(("user", (None, str(self.user).encode(), "text/plain")))
             else:
                 files.append(("user", (None, str(self.user).encode(), "text/plain")))
+
+        if not isinstance(self.payer_email, Unset):
+            files.append(("payer_email", (None, str(self.payer_email).encode(), "text/plain")))
 
         if not isinstance(self.currency, Unset):
             files.append(("currency", (None, str(self.currency).encode(), "text/plain")))
@@ -125,6 +134,8 @@ class PaymentRequest:
 
         user = _parse_user(d.pop("user", UNSET))
 
+        payer_email = d.pop("payer_email", UNSET)
+
         currency = d.pop("currency", UNSET)
 
         _payment_status = d.pop("payment_status", UNSET)
@@ -139,6 +150,7 @@ class PaymentRequest:
             stripe_payment_id=stripe_payment_id,
             amount=amount,
             user=user,
+            payer_email=payer_email,
             currency=currency,
             payment_status=payment_status,
         )

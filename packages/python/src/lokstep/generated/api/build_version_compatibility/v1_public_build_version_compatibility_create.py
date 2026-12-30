@@ -70,7 +70,8 @@ def sync_detailed(
     """[PUBLIC] Get Build Version Compatibility System
 
      Retrieve compatibility data filtered by client platform and application. Provide a license_key
-    (scoped to its app) or an explicit app id.
+    (scoped to its app) or the id of a publicly listed app. A key that doesn't work, for whatever
+    reason, answers 400.
 
     Args:
         body (BuildVersionCompatibilityRequest | Unset):
@@ -107,7 +108,8 @@ def sync(
     """[PUBLIC] Get Build Version Compatibility System
 
      Retrieve compatibility data filtered by client platform and application. Provide a license_key
-    (scoped to its app) or an explicit app id.
+    (scoped to its app) or the id of a publicly listed app. A key that doesn't work, for whatever
+    reason, answers 400.
 
     Args:
         body (BuildVersionCompatibilityRequest | Unset):
@@ -139,7 +141,8 @@ async def asyncio_detailed(
     """[PUBLIC] Get Build Version Compatibility System
 
      Retrieve compatibility data filtered by client platform and application. Provide a license_key
-    (scoped to its app) or an explicit app id.
+    (scoped to its app) or the id of a publicly listed app. A key that doesn't work, for whatever
+    reason, answers 400.
 
     Args:
         body (BuildVersionCompatibilityRequest | Unset):
@@ -174,7 +177,8 @@ async def asyncio(
     """[PUBLIC] Get Build Version Compatibility System
 
      Retrieve compatibility data filtered by client platform and application. Provide a license_key
-    (scoped to its app) or an explicit app id.
+    (scoped to its app) or the id of a publicly listed app. A key that doesn't work, for whatever
+    reason, answers 400.
 
     Args:
         body (BuildVersionCompatibilityRequest | Unset):
