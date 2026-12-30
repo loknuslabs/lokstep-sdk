@@ -13,7 +13,7 @@ What customers find there:
 | Payments | `payments` | Their payments and refunds. They come back here after paying. |
 | Account | `profile` | Their name and email address. |
 
-Until a customer has accepted your current terms, the portal asks for that before anything else, including your own pages.
+Until a customer has accepted the current terms, the portal asks for that before anything else, including your own pages. There are two texts: LokSTEP's own, for the account, and then your app's, for its licenses.
 
 ## Install
 

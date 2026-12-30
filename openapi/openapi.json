@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "LokStep API",
-    "version": "1.10.2",
+    "version": "1.11.0",
     "contact": {
       "name": "Loknus Labs LLC",
       "email": "support@lokstep.net",
@@ -33559,8 +33559,19 @@
     "/api/v1/public/terms/": {
       "get": {
         "operationId": "v1_public_terms_retrieve",
-        "description": "For the sign-up page, where the person has no account yet.",
+        "description": "LokSTEP's own terms, for the sign-up page. With `app`, that app's own terms, for its site. `current` is null while there are none, also for an unknown app.",
         "summary": "Show the current terms to anyone",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "app",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Show this app's own terms."
+          }
+        ],
         "tags": [
           "Terms"
         ],
@@ -33584,7 +33595,19 @@
     "/api/v1/terms/": {
       "get": {
         "operationId": "v1_terms_retrieve",
-        "summary": "Show the current terms and whether you accepted them",
+        "description": "`current` is the next text to accept: LokSTEP's own, then the app's. Ask again after each answer until `accepted` is true. Without `app`, the apps are those with a license that waits for you.",
+        "summary": "Show the terms to accept next",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "app",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The app you are joining."
+          }
+        ],
         "tags": [
           "Terms"
         ],
@@ -33605,7 +33628,7 @@
     "/api/v1/terms/accept/": {
       "post": {
         "operationId": "v1_terms_accept_create",
-        "description": "Records who accepted which version, when, and for which app. The record can't be changed. Licenses that were waiting for this become usable and their keys are emailed. API keys are refused, because a person has to accept.",
+        "description": "Records who accepted which version, when, and for which app. The record can't be changed. Licenses that waited only for this become usable and their keys are emailed. The answer shows what is left to accept. API keys are refused, because a person has to accept.",
         "summary": "Accept the current terms",
         "tags": [
           "Terms"
@@ -36410,10 +36433,9 @@
       }
     },
     "/api/auth/device/offer/{request_id}": {
-      "get": {
-        "operationId": "auth_device_offer_retrieve",
-        "description": "When `claimed`, show `device_name` and ask whether to allow it.",
-        "summary": "Check an offer",
+      "delete": {
+        "operationId": "auth_device_offer_destroy",
+        "summary": "Refuse the device, or take the offer back",
         "parameters": [
           {
             "in": "path",
@@ -36433,7 +36455,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/DeviceOfferDetailsResponse"
+                  "$ref": "#/components/schemas/MessageResponse"
                 }
               }
             },
@@ -36461,9 +36483,10 @@
           }
         }
       },
-      "delete": {
-        "operationId": "auth_device_offer_destroy",
-        "summary": "Refuse the device, or take the offer back",
+      "get": {
+        "operationId": "auth_device_offer_retrieve",
+        "description": "When `claimed`, show `device_name` and ask whether to allow it.",
+        "summary": "Check an offer",
         "parameters": [
           {
             "in": "path",
@@ -36483,7 +36506,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/MessageResponse"
+                  "$ref": "#/components/schemas/DeviceOfferDetailsResponse"
                 }
               }
             },
@@ -36691,35 +36714,6 @@
       }
     },
     "/api/auth/api-keys": {
-      "get": {
-        "operationId": "auth_api_keys_retrieve",
-        "summary": "List API keys for the authenticated user",
-        "tags": [
-          "API Keys"
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiKeyListResponse"
-                }
-              }
-            },
-            "description": ""
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": ""
-          }
-        }
-      },
       "post": {
         "operationId": "auth_api_keys_create",
         "summary": "Create an API key",
@@ -36761,6 +36755,35 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "get": {
+        "operationId": "auth_api_keys_retrieve",
+        "summary": "List API keys for the authenticated user",
+        "tags": [
+          "API Keys"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiKeyListResponse"
                 }
               }
             },
@@ -52938,15 +52961,15 @@
               }
             ],
             "nullable": true,
-            "description": "Null until the first version is published."
+            "description": "The next text to accept, or the newest one when nothing is left. Null until it is published."
           },
           "accepted": {
             "type": "boolean",
-            "description": "Whether new licenses can be issued to this person."
+            "description": "Whether everything is accepted, so that new licenses work."
           },
           "accepted_before": {
             "type": "boolean",
-            "description": "Whether this person ever accepted any version."
+            "description": "Whether this person ever accepted an earlier or current version of the text in `current`."
           },
           "held_licenses": {
             "type": "integer",
@@ -52967,6 +52990,11 @@
             "type": "string",
             "readOnly": true
           },
+          "app_name": {
+            "type": "string",
+            "readOnly": true,
+            "description": "Empty for LokSTEP's own text."
+          },
           "terms_url": {
             "type": "string",
             "format": "uri",
@@ -52984,6 +53012,7 @@
           }
         },
         "required": [
+          "app_name",
           "privacy_url",
           "published_at",
           "terms_url",

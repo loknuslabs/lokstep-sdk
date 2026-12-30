@@ -24,7 +24,7 @@ const testimonials = await lokstep.public.testimonials.list();
 const pricing = await lokstep.public.pricing.list();
 ```
 
-`pricing`, `features`, and `announcements` raise `LokSTEPError` with code `unsupported` because those operations are not in the OpenAPI contract. `products`, `testimonials`, `blog`, `faq`, `newsletters`, `downloads`, and `changelog` call the generated public endpoints. `downloads.list()` returns the newest stable build per component and platform, `changelog.list()` the whole stable release history with release notes; both accept `component`, `platform`, `page`, and `pageSize`.
+`pricing`, `features`, and `announcements` raise `LokSTEPError` with code `unsupported` because those operations are not in the OpenAPI contract. `products`, `testimonials`, `blog`, `faq`, `newsletters`, `downloads`, and `changelog` call the generated public endpoints. `downloads.list()` returns the newest stable build per component and platform, `changelog.list()` the whole stable release history with release notes; both accept `component`, `platform`, `page`, and `pageSize`. `terms()` returns the addresses of your app's own terms and privacy policy, or null.
 
 Licensing without a payment (org owners and admins): `licensing.issue(body)`, `licensing.issueBulk({ recipients | count, license_type })`. A signed-in user can `licensing.startTrial()` when the app offers a free trial and `licensing.claim(key)` for a key issued to their email. Owners manage trial settings with `licensing.getRules()` and `licensing.updateRules({ allow_free_trial, trial_days })`. `builds.updateReleaseNotes({ versionNumber, component, releaseNotes })` rewrites the notes of every platform build of a version.
 
@@ -74,7 +74,7 @@ await account.signOut();
 - `finishSignIn()` takes the one-time code out of the address bar. After any error from it, let the person sign in again. The code is `sign_in_failed` when LokSTEP refused the sign-in.
 - `me()` renews an expired sign-in for you. If it throws code `signed_out`, the sign-in has ended: show "Sign in". After any other error from it the person is still signed in.
 - `licenses()`, `downloads()` and `payments()` return one page: `count` and `results`, 20 at a time. Pass `page` and `pageSize` for others, and `latest: true` to `downloads()` for the newest build of each kind.
-- While `me()` says `terms.accepted` is false, show `terms.current` and send both confirmations with `acceptTerms()`. Until then the customer can't join the beta or buy.
+- While `me()` says `terms.accepted` is false, show `terms.current` and send both confirmations with `acceptTerms()`. There are two texts, LokSTEP's own and then your app's (`app_name` says whose it is), so go on until `accepted` is true. Until then the customer can't join the beta or buy.
 - `beta()` and `joinBeta()` cover an open beta.
 - `products()` says what your app sells and whether this customer can buy it. `startCheckout({ returnUrl })` gives you the payment page's address. The customer comes back to `returnUrl` with `checkout=<id>`. Ask `checkout(id)` how it ended, and don't trust the address: it stays `open` until the payment is confirmed.
 - `isSignedIn()` only looks at this tab, without a request.

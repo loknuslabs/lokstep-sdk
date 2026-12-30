@@ -585,6 +585,33 @@ describe("the terms", () => {
     expect(document.activeElement).not.toBe(document.body);
   });
 
+  it("are LokSTEP's first and then the app's", async () => {
+    signedIn();
+    asks({ accepted_before: false, current: { ...TERMS.current, app_name: "" } });
+    site.answers[ACCEPT] = ({ body }) => {
+      const isLast = JSON.parse(body).version === "Acme 1.0";
+      asks({
+        accepted: isLast,
+        accepted_before: false,
+        current: { ...TERMS.current, version: "Acme 1.0", app_name: "Acme Notes" },
+      });
+      return json({ ...TERMS });
+    };
+    open("/account/downloads");
+    expect(await heading("LokSTEP terms and privacy")).toBeTruthy();
+    expect(screen.getByText(/Acme Notes uses LokSTEP for its accounts/)).toBeTruthy();
+    await tick();
+    await press("Continue");
+    const next = await heading("Acme Notes terms and privacy");
+    expect(document.activeElement).toBe(next);
+    expect(screen.queryByText(/uses LokSTEP/)).toBeNull();
+    expect(screen.getAllByRole<HTMLInputElement>("checkbox").map((box) => box.checked)).toEqual([false, false]);
+    await tick();
+    await press("Continue");
+    expect(await heading("Downloads")).toBeTruthy();
+    expect(callsTo(ACCEPT).map((call) => JSON.parse(call.body).version)).toEqual(["1.0", "Acme 1.0"]);
+  });
+
   it("start over when a newer version came out", async () => {
     signedIn();
     asks();

@@ -207,7 +207,8 @@ export class PortalModule {
 
   /**
    * Records that the customer accepts the terms and privacy policy they were shown, and that they are 18 or over and
-   * in the United States. Ask them for both. Throws status 409 when `version` isn't the current one: load `me()` again.
+   * in the United States. Ask them for both. The answer holds the next text in `current`, LokSTEP's own and then the
+   * app's, until `accepted` is true. Throws status 409 when `version` isn't the current one: load `me()` again.
    */
   async acceptTerms(confirmation: {
     version: string;

@@ -117,6 +117,16 @@ describe("public API", () => {
     expect(calls[0]?.url).toContain("page_size=5");
   });
 
+  it("reads the app's own terms, or null while there are none", async () => {
+    const own = { version: "Acme 1.0", app_name: "Acme", terms_url: "https://a.test/t", privacy_url: "https://a.test/p" };
+    const { fetch, calls } = recordedFetch((_, attempt) => jsonResponse({ current: attempt === 1 ? own : null }));
+    const lokstep = new LokSTEP({ applicationId: APP_ID, baseUrl: "https://api.example.com", fetch, retries: 0 });
+    const first = await lokstep.public.terms();
+    expect(calls[0]?.url).toBe(`https://api.example.com/api/v1/public/terms/?app=${APP_ID}`);
+    expect(calls[0]?.authorization).toBeNull();
+    expect([first, await lokstep.public.terms()]).toEqual(expect.arrayContaining([own, null]));
+  });
+
   it("retrieves one public build", async () => {
     const { fetch, calls } = recordedFetch(() => jsonResponse({ id: "b1" }));
     const lokstep = new LokSTEP({ applicationId: APP_ID, baseUrl: "https://api.example.com", fetch, retries: 0 });

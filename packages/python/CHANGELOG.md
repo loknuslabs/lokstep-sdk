@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.0
+
+- Regenerated from LokSTEP API 1.11.0. A license now needs two texts: LokSTEP's own terms and the app's. `current` is the next one to accept, and its new `app_name` says whose it is (empty for LokSTEP's).
+- The public terms and your terms status take an optional `app`.
+- `TermsVersion` needs `app_name`, so reading the terms with this version needs LokSTEP API 1.11.0.
+
 ## 1.4.0
 
 - Regenerated from LokSTEP API 1.10.2, which adds organization invitations, your own invitations and changing your email address.

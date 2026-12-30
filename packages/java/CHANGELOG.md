@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.5.0
+
+- Regenerated from LokSTEP API 1.11.0. A license now needs two texts: LokSTEP's own terms and the app's. `current` is the next one to accept, and its new `app_name` says whose it is (empty for LokSTEP's).
+- **`v1PublicTermsRetrieve` and `v1TermsRetrieve` now take the app's id.** Pass null for LokSTEP's own text, or for the apps you have a license for that waits.
+
 ## 1.4.0
 
 - An answer with fields that this version doesn't know is accepted. Until now the whole call failed, so **update before your LokSTEP moves to API 1.10.2**: 1.3.0 and older can fail on payments, newsletter subscribers, the session list and the signed-in user's details. Unknown fields are in `getAdditionalProperties()`.

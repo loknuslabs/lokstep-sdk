@@ -1,19 +1,33 @@
 from http import HTTPStatus
 from typing import Any
+from uuid import UUID
 
 import httpx2
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
 from ...models.public_terms import PublicTerms
-from ...types import Response
+from ...types import UNSET, Response, Unset
 
 
-def _get_kwargs() -> dict[str, Any]:
+def _get_kwargs(
+    *,
+    app: UUID | Unset = UNSET,
+) -> dict[str, Any]:
+
+    params: dict[str, Any] = {}
+
+    json_app: str | Unset = UNSET
+    if not isinstance(app, Unset):
+        json_app = str(app)
+    params["app"] = json_app
+
+    params = {k: v for k, v in params.items() if v is not UNSET and v is not None}
 
     _kwargs: dict[str, Any] = {
         "method": "get",
         "url": "/api/v1/public/terms/",
+        "params": params,
     }
 
     return _kwargs
@@ -47,10 +61,15 @@ def _build_response(
 def sync_detailed(
     *,
     client: AuthenticatedClient,
+    app: UUID | Unset = UNSET,
 ) -> Response[PublicTerms]:
     """Show the current terms to anyone
 
-     For the sign-up page, where the person has no account yet.
+     LokSTEP's own terms, for the sign-up page. With `app`, that app's own terms, for its site. `current`
+    is null while there are none, also for an unknown app.
+
+    Args:
+        app (UUID | Unset):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -60,7 +79,9 @@ def sync_detailed(
         Response[PublicTerms]
     """
 
-    kwargs = _get_kwargs()
+    kwargs = _get_kwargs(
+        app=app,
+    )
 
     response = client.get_httpx_client().request(
         **kwargs,
@@ -72,10 +93,15 @@ def sync_detailed(
 def sync(
     *,
     client: AuthenticatedClient,
+    app: UUID | Unset = UNSET,
 ) -> PublicTerms | None:
     """Show the current terms to anyone
 
-     For the sign-up page, where the person has no account yet.
+     LokSTEP's own terms, for the sign-up page. With `app`, that app's own terms, for its site. `current`
+    is null while there are none, also for an unknown app.
+
+    Args:
+        app (UUID | Unset):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -87,16 +113,22 @@ def sync(
 
     return sync_detailed(
         client=client,
+        app=app,
     ).parsed
 
 
 async def asyncio_detailed(
     *,
     client: AuthenticatedClient,
+    app: UUID | Unset = UNSET,
 ) -> Response[PublicTerms]:
     """Show the current terms to anyone
 
-     For the sign-up page, where the person has no account yet.
+     LokSTEP's own terms, for the sign-up page. With `app`, that app's own terms, for its site. `current`
+    is null while there are none, also for an unknown app.
+
+    Args:
+        app (UUID | Unset):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -106,7 +138,9 @@ async def asyncio_detailed(
         Response[PublicTerms]
     """
 
-    kwargs = _get_kwargs()
+    kwargs = _get_kwargs(
+        app=app,
+    )
 
     response = await client.get_async_httpx_client().request(**kwargs)
 
@@ -116,10 +150,15 @@ async def asyncio_detailed(
 async def asyncio(
     *,
     client: AuthenticatedClient,
+    app: UUID | Unset = UNSET,
 ) -> PublicTerms | None:
     """Show the current terms to anyone
 
-     For the sign-up page, where the person has no account yet.
+     LokSTEP's own terms, for the sign-up page. With `app`, that app's own terms, for its site. `current`
+    is null while there are none, also for an unknown app.
+
+    Args:
+        app (UUID | Unset):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -132,5 +171,6 @@ async def asyncio(
     return (
         await asyncio_detailed(
             client=client,
+            app=app,
         )
     ).parsed

@@ -103,7 +103,13 @@ function SignedIn({ account, hide, extraPages }: PrivateProps) {
   if (terms.current && !terms.accepted) {
     return (
       <View key="terms" replaced={retried}>
-        <TermsPage account={account} terms={terms} current={terms.current} onChange={retry} />
+        <TermsPage
+          account={account}
+          appName={customer.app.name}
+          terms={terms}
+          current={terms.current}
+          onChange={retry}
+        />
       </View>
     );
   }

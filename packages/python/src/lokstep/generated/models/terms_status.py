@@ -17,9 +17,11 @@ T = TypeVar("T", bound="TermsStatus")
 class TermsStatus:
     """
     Attributes:
-        current (None | TermsVersion): Null until the first version is published.
-        accepted (bool): Whether new licenses can be issued to this person.
-        accepted_before (bool): Whether this person ever accepted any version.
+        current (None | TermsVersion): The next text to accept, or the newest one when nothing is left. Null until it is
+            published.
+        accepted (bool): Whether everything is accepted, so that new licenses work.
+        accepted_before (bool): Whether this person ever accepted an earlier or current version of the text in
+            `current`.
         held_licenses (int): Licenses that wait for this person to accept.
     """
 

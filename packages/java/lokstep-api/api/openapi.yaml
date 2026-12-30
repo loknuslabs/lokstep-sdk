@@ -7,7 +7,7 @@ info:
   license:
     name: Proprietary
   title: LokStep API
-  version: 1.10.2
+  version: 1.11.0
 servers:
 - url: /
 paths:
@@ -26893,8 +26893,20 @@ paths:
       - application/json
   /api/v1/public/terms/:
     get:
-      description: "For the sign-up page, where the person has no account yet."
+      description: "LokSTEP's own terms, for the sign-up page. With `app`, that app's\
+        \ own terms, for its site. `current` is null while there are none, also for\
+        \ an unknown app."
       operationId: v1_public_terms_retrieve
+      parameters:
+      - description: Show this app's own terms.
+        explode: true
+        in: query
+        name: app
+        required: false
+        schema:
+          format: uuid
+          type: string
+        style: form
       responses:
         "200":
           content:
@@ -26911,7 +26923,20 @@ paths:
       - application/json
   /api/v1/terms/:
     get:
+      description: "`current` is the next text to accept: LokSTEP's own, then the\
+        \ app's. Ask again after each answer until `accepted` is true. Without `app`,\
+        \ the apps are those with a license that waits for you."
       operationId: v1_terms_retrieve
+      parameters:
+      - description: The app you are joining.
+        explode: true
+        in: query
+        name: app
+        required: false
+        schema:
+          format: uuid
+          type: string
+        style: form
       responses:
         "200":
           content:
@@ -26919,7 +26944,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/TermsStatus"
           description: ""
-      summary: Show the current terms and whether you accepted them
+      summary: Show the terms to accept next
       tags:
       - Terms
       x-accepts:
@@ -26927,9 +26952,9 @@ paths:
   /api/v1/terms/accept/:
     post:
       description: "Records who accepted which version, when, and for which app. The\
-        \ record can't be changed. Licenses that were waiting for this become usable\
-        \ and their keys are emailed. API keys are refused, because a person has to\
-        \ accept."
+        \ record can't be changed. Licenses that waited only for this become usable\
+        \ and their keys are emailed. The answer shows what is left to accept. API\
+        \ keys are refused, because a person has to accept."
       operationId: v1_terms_accept_create
       requestBody:
         content:
@@ -47259,13 +47284,15 @@ components:
         current:
           allOf:
           - $ref: "#/components/schemas/TermsVersion"
-          description: Null until the first version is published.
+          description: "The next text to accept, or the newest one when nothing is\
+            \ left. Null until it is published."
           nullable: true
         accepted:
-          description: Whether new licenses can be issued to this person.
+          description: "Whether everything is accepted, so that new licenses work."
           type: boolean
         accepted_before:
-          description: Whether this person ever accepted any version.
+          description: Whether this person ever accepted an earlier or current version
+            of the text in `current`.
           type: boolean
         held_licenses:
           description: Licenses that wait for this person to accept.
@@ -47281,6 +47308,10 @@ components:
         version:
           readOnly: true
           type: string
+        app_name:
+          description: Empty for LokSTEP's own text.
+          readOnly: true
+          type: string
         terms_url:
           format: uri
           readOnly: true
@@ -47294,6 +47325,7 @@ components:
           readOnly: true
           type: string
       required:
+      - app_name
       - privacy_url
       - published_at
       - terms_url

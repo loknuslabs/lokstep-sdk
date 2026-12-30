@@ -143,7 +143,7 @@ export class PublicNamespace {
   readonly downloads: PublicBuilds;
   readonly newsletters: ResourceList;
 
-  constructor(ctx: SdkContext) {
+  constructor(private readonly ctx: SdkContext) {
     this.testimonials = new ResourceList(
       ctx,
       "/api/v1/public/discover/testimonials/",
@@ -166,6 +166,16 @@ export class PublicNamespace {
     this.changelog = new PublicBuilds(ctx, false);
     this.announcements = new UnsupportedResource("announcements");
     this.downloads = new PublicBuilds(ctx, true);
+  }
+
+  /**
+   * The app's own terms and privacy policy, for the links on its site. Null while it has none. Needs LokSTEP API 1.11.0:
+   * an older one answers with LokSTEP's own.
+   */
+  async terms() {
+    const query = { app: this.ctx.config.applicationId };
+    const { current } = await dataOf(await this.ctx.client.GET("/api/v1/public/terms/", { params: { query } }));
+    return current;
   }
 }
 

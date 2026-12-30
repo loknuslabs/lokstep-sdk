@@ -1,19 +1,33 @@
 from http import HTTPStatus
 from typing import Any
+from uuid import UUID
 
 import httpx2
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
 from ...models.terms_status import TermsStatus
-from ...types import Response
+from ...types import UNSET, Response, Unset
 
 
-def _get_kwargs() -> dict[str, Any]:
+def _get_kwargs(
+    *,
+    app: UUID | Unset = UNSET,
+) -> dict[str, Any]:
+
+    params: dict[str, Any] = {}
+
+    json_app: str | Unset = UNSET
+    if not isinstance(app, Unset):
+        json_app = str(app)
+    params["app"] = json_app
+
+    params = {k: v for k, v in params.items() if v is not UNSET and v is not None}
 
     _kwargs: dict[str, Any] = {
         "method": "get",
         "url": "/api/v1/terms/",
+        "params": params,
     }
 
     return _kwargs
@@ -47,8 +61,15 @@ def _build_response(
 def sync_detailed(
     *,
     client: AuthenticatedClient | Client,
+    app: UUID | Unset = UNSET,
 ) -> Response[TermsStatus]:
-    """Show the current terms and whether you accepted them
+    """Show the terms to accept next
+
+     `current` is the next text to accept: LokSTEP's own, then the app's. Ask again after each answer
+    until `accepted` is true. Without `app`, the apps are those with a license that waits for you.
+
+    Args:
+        app (UUID | Unset):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -58,7 +79,9 @@ def sync_detailed(
         Response[TermsStatus]
     """
 
-    kwargs = _get_kwargs()
+    kwargs = _get_kwargs(
+        app=app,
+    )
 
     response = client.get_httpx_client().request(
         **kwargs,
@@ -70,8 +93,15 @@ def sync_detailed(
 def sync(
     *,
     client: AuthenticatedClient | Client,
+    app: UUID | Unset = UNSET,
 ) -> TermsStatus | None:
-    """Show the current terms and whether you accepted them
+    """Show the terms to accept next
+
+     `current` is the next text to accept: LokSTEP's own, then the app's. Ask again after each answer
+    until `accepted` is true. Without `app`, the apps are those with a license that waits for you.
+
+    Args:
+        app (UUID | Unset):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -83,14 +113,22 @@ def sync(
 
     return sync_detailed(
         client=client,
+        app=app,
     ).parsed
 
 
 async def asyncio_detailed(
     *,
     client: AuthenticatedClient | Client,
+    app: UUID | Unset = UNSET,
 ) -> Response[TermsStatus]:
-    """Show the current terms and whether you accepted them
+    """Show the terms to accept next
+
+     `current` is the next text to accept: LokSTEP's own, then the app's. Ask again after each answer
+    until `accepted` is true. Without `app`, the apps are those with a license that waits for you.
+
+    Args:
+        app (UUID | Unset):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -100,7 +138,9 @@ async def asyncio_detailed(
         Response[TermsStatus]
     """
 
-    kwargs = _get_kwargs()
+    kwargs = _get_kwargs(
+        app=app,
+    )
 
     response = await client.get_async_httpx_client().request(**kwargs)
 
@@ -110,8 +150,15 @@ async def asyncio_detailed(
 async def asyncio(
     *,
     client: AuthenticatedClient | Client,
+    app: UUID | Unset = UNSET,
 ) -> TermsStatus | None:
-    """Show the current terms and whether you accepted them
+    """Show the terms to accept next
+
+     `current` is the next text to accept: LokSTEP's own, then the app's. Ask again after each answer
+    until `accepted` is true. Without `app`, the apps are those with a license that waits for you.
+
+    Args:
+        app (UUID | Unset):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -124,5 +171,6 @@ async def asyncio(
     return (
         await asyncio_detailed(
             client=client,
+            app=app,
         )
     ).parsed
