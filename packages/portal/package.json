@@ -1,6 +1,6 @@
 {
   "name": "@loknuslabs/lokstep-portal",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Customer portal for apps on LokSTEP, as a React component",
   "license": "MIT",
   "type": "module",

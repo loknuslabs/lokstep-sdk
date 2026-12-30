@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1
+
+- No changes. Version bumped after the 0.2.0 release, as the version check requires.
+
 ## 0.2.0
 
 - Customers see their licenses with keys and machines, the builds they can download, and their payments.
