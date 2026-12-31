@@ -7,7 +7,7 @@ info:
   license:
     name: Proprietary
   title: LokStep API
-  version: 1.14.0
+  version: 1.15.0
 servers:
 - url: /
 paths:
@@ -20727,6 +20727,70 @@ paths:
       x-content-type: application/json
       x-accepts:
       - application/json
+  /api/v1/beta-tasks/publish/:
+    post:
+      description: "Publish the listed tasks of one app, or all its drafts. A task\
+        \ that can't be published doesn't stop the others. The answer counts what\
+        \ was skipped, with the reason. A task of another app counts as not found.\
+        \ Published tasks with `for_all_testers` are given to everyone who tests."
+      operationId: v1_beta_tasks_publish_several_create
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BetaTasksPublishRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/BetaTasksPublishRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/BetaTasksPublishRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BetaTasksPublishResult"
+          description: ""
+      summary: Publish several beta tasks
+      tags:
+      - Beta Task
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /api/v1/beta-tasks/assign/:
+    post:
+      description: |-
+        Give the listed published tasks of one app, or all of them, to the listed testers, or to all. Someone who has a task keeps it as it is. What can't be assigned doesn't stop the rest: the answer counts it, with the reason. A task or tester of another app counts as not found. Each tester gets one email.
+
+        `all_testers` also turns on `for_all_testers` for these tasks, so people who join later get them too.
+      operationId: v1_beta_tasks_assign_several_create
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BetaTasksAssignRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/BetaTasksAssignRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/BetaTasksAssignRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BetaTasksAssignResult"
+          description: ""
+      summary: Assign several beta tasks to several testers
+      tags:
+      - Beta Task
+      x-content-type: application/json
+      x-accepts:
+      - application/json
   /api/v1/beta-tasks/{id}/:
     delete:
       operationId: v1_beta_tasks_destroy
@@ -33685,6 +33749,7 @@ components:
         task_type: general
         status: draft
         is_required: true
+        for_all_testers: true
         sort_order: -7746104769210155008
         available_from: 2000-01-23T04:56:07.000+00:00
         due_date: 2000-01-23T04:56:07.000+00:00
@@ -33717,6 +33782,10 @@ components:
         status:
           $ref: "#/components/schemas/BetaTaskStatusEnum"
         is_required:
+          type: boolean
+        for_all_testers:
+          description: "Everyone who tests gets this task once it is published, also\
+            \ people who join later."
           type: boolean
         sort_order:
           format: int64
@@ -33932,6 +34001,7 @@ components:
         task_type: general
         status: draft
         is_required: true
+        for_all_testers: true
         sort_order: -7746104769210155008
         available_from: 2000-01-23T04:56:07.000+00:00
         due_date: 2000-01-23T04:56:07.000+00:00
@@ -33960,6 +34030,10 @@ components:
           $ref: "#/components/schemas/BetaTaskStatusEnum"
         is_required:
           type: boolean
+        for_all_testers:
+          description: "Everyone who tests gets this task once it is published, also\
+            \ people who join later."
+          type: boolean
         sort_order:
           format: int64
           maximum: 9223372036854775807
@@ -33978,6 +34052,28 @@ components:
       - description
       - title
       type: object
+    BetaTaskSkippedEnum:
+      description: |-
+        * `task_not_found` - Tasks that aren't in this app
+        * `task_draft` - Tasks that are still drafts
+        * `task_closed` - Tasks that are closed or archived
+        * `task_published` - Tasks that were published already
+        * `task_program` - Tasks of a program that isn't running or takes no tasks
+        * `tester_not_found` - Testers who aren't in this app's programs
+        * `tester_not_active` - Testers who haven't joined yet, or no longer test
+        * `not_in_program` - Assignments of a task to someone who isn't in its program
+        * `already_assigned` - Assignments that were there already
+      enum:
+      - task_not_found
+      - task_draft
+      - task_closed
+      - task_published
+      - task_program
+      - tester_not_found
+      - tester_not_active
+      - not_in_program
+      - already_assigned
+      type: string
     BetaTaskStatusEnum:
       description: |-
         * `draft` - Draft
@@ -33990,6 +34086,160 @@ components:
       - closed
       - archived
       type: string
+    BetaTasksAssignRequest:
+      description: "Either a list or everything, never both and never neither."
+      example:
+        app: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        tasks:
+        - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        all_published: true
+        testers:
+        - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        all_testers: true
+      properties:
+        app:
+          format: uuid
+          type: string
+        tasks:
+          description: "The tasks to assign, at most 500."
+          items:
+            format: uuid
+            type: string
+          maxItems: 500
+          type: array
+        all_published:
+          description: Every published task of the app instead of a list.
+          type: boolean
+        testers:
+          description: "The testers who get them, at most 500."
+          items:
+            format: uuid
+            type: string
+          maxItems: 500
+          type: array
+        all_testers:
+          description: "Everyone who tests, each in their own program. People who\
+            \ join later get the tasks too."
+          type: boolean
+      required:
+      - app
+      type: object
+    BetaTasksAssignResult:
+      example:
+        assigned: 0
+        skipped: 6
+        reasons:
+        - code: task_not_found
+          count: 1
+        - code: task_not_found
+          count: 1
+        email_problem: email_problem
+        tasks: 1
+      properties:
+        assigned:
+          description: Assignments that were made.
+          type: integer
+        skipped:
+          type: integer
+        reasons:
+          items:
+            $ref: "#/components/schemas/BetaTasksSkipped"
+          type: array
+        email_problem:
+          description: Why testers got no email. Empty when nothing went wrong.
+          type: string
+        tasks:
+          description: Tasks that could be assigned.
+          type: integer
+      required:
+      - assigned
+      - email_problem
+      - reasons
+      - skipped
+      - tasks
+      type: object
+    BetaTasksPublishRequest:
+      description: "Either a list or everything, never both and never neither."
+      example:
+        app: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        tasks:
+        - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        all_drafts: true
+      properties:
+        app:
+          format: uuid
+          type: string
+        tasks:
+          description: "The tasks to publish, at most 500."
+          items:
+            format: uuid
+            type: string
+          maxItems: 500
+          type: array
+        all_drafts:
+          description: Every draft of the app instead of a list.
+          type: boolean
+      required:
+      - app
+      type: object
+    BetaTasksPublishResult:
+      example:
+        assigned: 0
+        skipped: 6
+        reasons:
+        - code: task_not_found
+          count: 1
+        - code: task_not_found
+          count: 1
+        email_problem: email_problem
+        published: 5
+      properties:
+        assigned:
+          description: Assignments that were made.
+          type: integer
+        skipped:
+          type: integer
+        reasons:
+          items:
+            $ref: "#/components/schemas/BetaTasksSkipped"
+          type: array
+        email_problem:
+          description: Why testers got no email. Empty when nothing went wrong.
+          type: string
+        published:
+          type: integer
+      required:
+      - assigned
+      - email_problem
+      - published
+      - reasons
+      - skipped
+      type: object
+    BetaTasksSkipped:
+      example:
+        code: task_not_found
+        count: 1
+      properties:
+        code:
+          $ref: "#/components/schemas/BetaTaskSkippedEnum"
+        count:
+          type: integer
+      required:
+      - code
+      - count
+      type: object
     BetaTester:
       example:
         id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
@@ -41546,6 +41796,7 @@ components:
           task_type: general
           status: draft
           is_required: true
+          for_all_testers: true
           sort_order: -7746104769210155008
           available_from: 2000-01-23T04:56:07.000+00:00
           due_date: 2000-01-23T04:56:07.000+00:00
@@ -41562,6 +41813,7 @@ components:
           task_type: general
           status: draft
           is_required: true
+          for_all_testers: true
           sort_order: -7746104769210155008
           available_from: 2000-01-23T04:56:07.000+00:00
           due_date: 2000-01-23T04:56:07.000+00:00
@@ -44658,6 +44910,7 @@ components:
         task_type: general
         status: draft
         is_required: true
+        for_all_testers: true
         sort_order: -7746104769210155008
         available_from: 2000-01-23T04:56:07.000+00:00
         due_date: 2000-01-23T04:56:07.000+00:00
@@ -44685,6 +44938,10 @@ components:
         status:
           $ref: "#/components/schemas/BetaTaskStatusEnum"
         is_required:
+          type: boolean
+        for_all_testers:
+          description: "Everyone who tests gets this task once it is published, also\
+            \ people who join later."
           type: boolean
         sort_order:
           format: int64

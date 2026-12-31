@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.8.0
+
+- Regenerated from LokSTEP API 1.15.0, which publishes and assigns several beta tasks in one call:
+  - `v1BetaTasksPublishSeveralCreate` publishes the listed tasks of an app, or all its drafts.
+  - `v1BetaTasksAssignSeveralCreate` gives the listed or all published tasks to the listed or all testers, and says what was skipped and why.
+  - A beta task can have `for_all_testers`: everyone who tests has it, also people who join later. It is missing while it is off.
+- Existing calls stay the same.
+
 ## 1.7.0
 
 - Regenerated from LokSTEP API 1.14.0, which adds two calls for install and update scripts. Neither needs a sign-in:

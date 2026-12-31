@@ -82,7 +82,13 @@ from .beta_task_assignment_status_enum import BetaTaskAssignmentStatusEnum
 from .beta_task_bulk_assign_request import BetaTaskBulkAssignRequest
 from .beta_task_priority_enum import BetaTaskPriorityEnum
 from .beta_task_request import BetaTaskRequest
+from .beta_task_skipped_enum import BetaTaskSkippedEnum
 from .beta_task_status_enum import BetaTaskStatusEnum
+from .beta_tasks_assign_request import BetaTasksAssignRequest
+from .beta_tasks_assign_result import BetaTasksAssignResult
+from .beta_tasks_publish_request import BetaTasksPublishRequest
+from .beta_tasks_publish_result import BetaTasksPublishResult
+from .beta_tasks_skipped import BetaTasksSkipped
 from .beta_tester import BetaTester
 from .beta_tester_activity import BetaTesterActivity
 from .beta_tester_activity_request import BetaTesterActivityRequest
@@ -705,6 +711,12 @@ __all__ = (
     "BetaTaskBulkAssignRequest",
     "BetaTaskPriorityEnum",
     "BetaTaskRequest",
+    "BetaTasksAssignRequest",
+    "BetaTasksAssignResult",
+    "BetaTaskSkippedEnum",
+    "BetaTasksPublishRequest",
+    "BetaTasksPublishResult",
+    "BetaTasksSkipped",
     "BetaTaskStatusEnum",
     "BetaTester",
     "BetaTesterActivity",
