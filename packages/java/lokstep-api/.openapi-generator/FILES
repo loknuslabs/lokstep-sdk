@@ -159,7 +159,13 @@ src/main/java/io/loknuslabs/lokstep/generated/model/BetaTaskAssignmentStatusEnum
 src/main/java/io/loknuslabs/lokstep/generated/model/BetaTaskBulkAssignRequest.java
 src/main/java/io/loknuslabs/lokstep/generated/model/BetaTaskPriorityEnum.java
 src/main/java/io/loknuslabs/lokstep/generated/model/BetaTaskRequest.java
+src/main/java/io/loknuslabs/lokstep/generated/model/BetaTaskSkippedEnum.java
 src/main/java/io/loknuslabs/lokstep/generated/model/BetaTaskStatusEnum.java
+src/main/java/io/loknuslabs/lokstep/generated/model/BetaTasksAssignRequest.java
+src/main/java/io/loknuslabs/lokstep/generated/model/BetaTasksAssignResult.java
+src/main/java/io/loknuslabs/lokstep/generated/model/BetaTasksPublishRequest.java
+src/main/java/io/loknuslabs/lokstep/generated/model/BetaTasksPublishResult.java
+src/main/java/io/loknuslabs/lokstep/generated/model/BetaTasksSkipped.java
 src/main/java/io/loknuslabs/lokstep/generated/model/BetaTester.java
 src/main/java/io/loknuslabs/lokstep/generated/model/BetaTesterActivity.java
 src/main/java/io/loknuslabs/lokstep/generated/model/BetaTesterActivityRequest.java

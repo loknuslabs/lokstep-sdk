@@ -42,6 +42,8 @@ class BetaTaskRequest:
             * `closed` - Closed
             * `archived` - Archived
         is_required (bool | Unset):
+        for_all_testers (bool | Unset): Everyone who tests gets this task once it is published, also people who join
+            later.
         sort_order (int | Unset):
         available_from (datetime.datetime | None | Unset):
         due_date (datetime.datetime | None | Unset):
@@ -56,6 +58,7 @@ class BetaTaskRequest:
     task_type: TaskTypeEnum | Unset = UNSET
     status: BetaTaskStatusEnum | Unset = UNSET
     is_required: bool | Unset = UNSET
+    for_all_testers: bool | Unset = UNSET
     sort_order: int | Unset = UNSET
     available_from: datetime.datetime | None | Unset = UNSET
     due_date: datetime.datetime | None | Unset = UNSET
@@ -91,6 +94,8 @@ class BetaTaskRequest:
             status = self.status
 
         is_required = self.is_required
+
+        for_all_testers = self.for_all_testers
 
         sort_order = self.sort_order
 
@@ -131,6 +136,8 @@ class BetaTaskRequest:
             field_dict["status"] = status
         if is_required is not UNSET:
             field_dict["is_required"] = is_required
+        if for_all_testers is not UNSET:
+            field_dict["for_all_testers"] = for_all_testers
         if sort_order is not UNSET:
             field_dict["sort_order"] = sort_order
         if available_from is not UNSET:
@@ -169,6 +176,11 @@ class BetaTaskRequest:
 
         if not isinstance(self.is_required, Unset):
             files.append(("is_required", (None, str(self.is_required).encode(), "text/plain")))
+
+        if not isinstance(self.for_all_testers, Unset):
+            files.append(
+                ("for_all_testers", (None, str(self.for_all_testers).encode(), "text/plain"))
+            )
 
         if not isinstance(self.sort_order, Unset):
             files.append(("sort_order", (None, str(self.sort_order).encode(), "text/plain")))
@@ -248,6 +260,8 @@ class BetaTaskRequest:
 
         is_required = d.pop("is_required", UNSET)
 
+        for_all_testers = d.pop("for_all_testers", UNSET)
+
         sort_order = d.pop("sort_order", UNSET)
 
         def _parse_available_from(data: object) -> datetime.datetime | None | Unset:
@@ -294,6 +308,7 @@ class BetaTaskRequest:
             task_type=task_type,
             status=status,
             is_required=is_required,
+            for_all_testers=for_all_testers,
             sort_order=sort_order,
             available_from=available_from,
             due_date=due_date,

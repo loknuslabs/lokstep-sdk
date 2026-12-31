@@ -6899,6 +6899,48 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/beta-tasks/publish/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Publish several beta tasks
+         * @description Publish the listed tasks of one app, or all its drafts. A task that can't be published doesn't stop the others. The answer counts what was skipped, with the reason. A task of another app counts as not found. Published tasks with `for_all_testers` are given to everyone who tests.
+         */
+        post: operations["v1_beta_tasks_publish_several_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/beta-tasks/assign/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Assign several beta tasks to several testers
+         * @description Give the listed published tasks of one app, or all of them, to the listed testers, or to all. Someone who has a task keeps it as it is. What can't be assigned doesn't stop the rest: the answer counts it, with the reason. A task or tester of another app counts as not found. Each tester gets one email.
+         *
+         *     `all_testers` also turns on `for_all_testers` for these tasks, so people who join later get them too.
+         */
+        post: operations["v1_beta_tasks_assign_several_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/beta-tasks/{id}/": {
         parameters: {
             query?: never;
@@ -11370,6 +11412,8 @@ export interface components {
             task_type?: components["schemas"]["TaskTypeEnum"];
             status?: components["schemas"]["BetaTaskStatusEnum"];
             is_required?: boolean;
+            /** @description Everyone who tests gets this task once it is published, also people who join later. */
+            for_all_testers?: boolean;
             /** Format: int64 */
             sort_order?: number;
             /** Format: date-time */
@@ -11460,6 +11504,8 @@ export interface components {
             task_type?: components["schemas"]["TaskTypeEnum"];
             status?: components["schemas"]["BetaTaskStatusEnum"];
             is_required?: boolean;
+            /** @description Everyone who tests gets this task once it is published, also people who join later. */
+            for_all_testers?: boolean;
             /** Format: int64 */
             sort_order?: number;
             /** Format: date-time */
@@ -11468,6 +11514,19 @@ export interface components {
             due_date?: string | null;
         };
         /**
+         * @description * `task_not_found` - Tasks that aren't in this app
+         *     * `task_draft` - Tasks that are still drafts
+         *     * `task_closed` - Tasks that are closed or archived
+         *     * `task_published` - Tasks that were published already
+         *     * `task_program` - Tasks of a program that isn't running or takes no tasks
+         *     * `tester_not_found` - Testers who aren't in this app's programs
+         *     * `tester_not_active` - Testers who haven't joined yet, or no longer test
+         *     * `not_in_program` - Assignments of a task to someone who isn't in its program
+         *     * `already_assigned` - Assignments that were there already
+         * @enum {string}
+         */
+        BetaTaskSkippedEnum: "task_not_found" | "task_draft" | "task_closed" | "task_published" | "task_program" | "tester_not_found" | "tester_not_active" | "not_in_program" | "already_assigned";
+        /**
          * @description * `draft` - Draft
          *     * `published` - Published
          *     * `closed` - Closed
@@ -11475,6 +11534,51 @@ export interface components {
          * @enum {string}
          */
         BetaTaskStatusEnum: "draft" | "published" | "closed" | "archived";
+        /** @description Either a list or everything, never both and never neither. */
+        BetaTasksAssignRequest: {
+            /** Format: uuid */
+            app: string;
+            /** @description The tasks to assign, at most 500. */
+            tasks?: string[];
+            /** @description Every published task of the app instead of a list. */
+            all_published?: boolean;
+            /** @description The testers who get them, at most 500. */
+            testers?: string[];
+            /** @description Everyone who tests, each in their own program. People who join later get the tasks too. */
+            all_testers?: boolean;
+        };
+        BetaTasksAssignResult: {
+            /** @description Assignments that were made. */
+            assigned: number;
+            skipped: number;
+            reasons: components["schemas"]["BetaTasksSkipped"][];
+            /** @description Why testers got no email. Empty when nothing went wrong. */
+            email_problem: string;
+            /** @description Tasks that could be assigned. */
+            tasks: number;
+        };
+        /** @description Either a list or everything, never both and never neither. */
+        BetaTasksPublishRequest: {
+            /** Format: uuid */
+            app: string;
+            /** @description The tasks to publish, at most 500. */
+            tasks?: string[];
+            /** @description Every draft of the app instead of a list. */
+            all_drafts?: boolean;
+        };
+        BetaTasksPublishResult: {
+            /** @description Assignments that were made. */
+            assigned: number;
+            skipped: number;
+            reasons: components["schemas"]["BetaTasksSkipped"][];
+            /** @description Why testers got no email. Empty when nothing went wrong. */
+            email_problem: string;
+            published: number;
+        };
+        BetaTasksSkipped: {
+            code: components["schemas"]["BetaTaskSkippedEnum"];
+            count: number;
+        };
         BetaTester: {
             /** Format: uuid */
             readonly id: string;
@@ -14744,6 +14848,8 @@ export interface components {
             task_type?: components["schemas"]["TaskTypeEnum"];
             status?: components["schemas"]["BetaTaskStatusEnum"];
             is_required?: boolean;
+            /** @description Everyone who tests gets this task once it is published, also people who join later. */
+            for_all_testers?: boolean;
             /** Format: int64 */
             sort_order?: number;
             /** Format: date-time */
@@ -30555,6 +30661,56 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PaginatedBetaTaskList"];
+                };
+            };
+        };
+    };
+    v1_beta_tasks_publish_several_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BetaTasksPublishRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["BetaTasksPublishRequest"];
+                "multipart/form-data": components["schemas"]["BetaTasksPublishRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BetaTasksPublishResult"];
+                };
+            };
+        };
+    };
+    v1_beta_tasks_assign_several_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BetaTasksAssignRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["BetaTasksAssignRequest"];
+                "multipart/form-data": components["schemas"]["BetaTasksAssignRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BetaTasksAssignResult"];
                 };
             };
         };

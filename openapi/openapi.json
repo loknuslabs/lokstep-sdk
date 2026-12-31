@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "LokStep API",
-    "version": "1.14.0",
+    "version": "1.15.0",
     "contact": {
       "name": "Loknus Labs LLC",
       "email": "support@lokstep.net",
@@ -25718,6 +25718,90 @@
         }
       }
     },
+    "/api/v1/beta-tasks/publish/": {
+      "post": {
+        "operationId": "v1_beta_tasks_publish_several_create",
+        "description": "Publish the listed tasks of one app, or all its drafts. A task that can't be published doesn't stop the others. The answer counts what was skipped, with the reason. A task of another app counts as not found. Published tasks with `for_all_testers` are given to everyone who tests.",
+        "summary": "Publish several beta tasks",
+        "tags": [
+          "Beta Task"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BetaTasksPublishRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/BetaTasksPublishRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/BetaTasksPublishRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BetaTasksPublishResult"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/beta-tasks/assign/": {
+      "post": {
+        "operationId": "v1_beta_tasks_assign_several_create",
+        "description": "Give the listed published tasks of one app, or all of them, to the listed testers, or to all. Someone who has a task keeps it as it is. What can't be assigned doesn't stop the rest: the answer counts it, with the reason. A task or tester of another app counts as not found. Each tester gets one email.\n\n`all_testers` also turns on `for_all_testers` for these tasks, so people who join later get them too.",
+        "summary": "Assign several beta tasks to several testers",
+        "tags": [
+          "Beta Task"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BetaTasksAssignRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/BetaTasksAssignRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/BetaTasksAssignRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BetaTasksAssignResult"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
     "/api/v1/beta-tasks/{id}/": {
       "get": {
         "operationId": "v1_beta_tasks_retrieve",
@@ -38715,10 +38799,9 @@
       }
     },
     "/api/auth/device/offer/{request_id}": {
-      "get": {
-        "operationId": "auth_device_offer_retrieve",
-        "description": "When `claimed`, show `device_name` and ask whether to allow it.",
-        "summary": "Check an offer",
+      "delete": {
+        "operationId": "auth_device_offer_destroy",
+        "summary": "Refuse the device, or take the offer back",
         "parameters": [
           {
             "in": "path",
@@ -38738,7 +38821,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/DeviceOfferDetailsResponse"
+                  "$ref": "#/components/schemas/MessageResponse"
                 }
               }
             },
@@ -38766,9 +38849,10 @@
           }
         }
       },
-      "delete": {
-        "operationId": "auth_device_offer_destroy",
-        "summary": "Refuse the device, or take the offer back",
+      "get": {
+        "operationId": "auth_device_offer_retrieve",
+        "description": "When `claimed`, show `device_name` and ask whether to allow it.",
+        "summary": "Check an offer",
         "parameters": [
           {
             "in": "path",
@@ -38788,7 +38872,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/MessageResponse"
+                  "$ref": "#/components/schemas/DeviceOfferDetailsResponse"
                 }
               }
             },
@@ -41506,6 +41590,10 @@
           "is_required": {
             "type": "boolean"
           },
+          "for_all_testers": {
+            "type": "boolean",
+            "description": "Everyone who tests gets this task once it is published, also people who join later."
+          },
           "sort_order": {
             "type": "integer",
             "maximum": 9223372036854775807,
@@ -41758,6 +41846,10 @@
           "is_required": {
             "type": "boolean"
           },
+          "for_all_testers": {
+            "type": "boolean",
+            "description": "Everyone who tests gets this task once it is published, also people who join later."
+          },
           "sort_order": {
             "type": "integer",
             "maximum": 9223372036854775807,
@@ -41781,6 +41873,21 @@
           "title"
         ]
       },
+      "BetaTaskSkippedEnum": {
+        "enum": [
+          "task_not_found",
+          "task_draft",
+          "task_closed",
+          "task_published",
+          "task_program",
+          "tester_not_found",
+          "tester_not_active",
+          "not_in_program",
+          "already_assigned"
+        ],
+        "type": "string",
+        "description": "* `task_not_found` - Tasks that aren't in this app\n* `task_draft` - Tasks that are still drafts\n* `task_closed` - Tasks that are closed or archived\n* `task_published` - Tasks that were published already\n* `task_program` - Tasks of a program that isn't running or takes no tasks\n* `tester_not_found` - Testers who aren't in this app's programs\n* `tester_not_active` - Testers who haven't joined yet, or no longer test\n* `not_in_program` - Assignments of a task to someone who isn't in its program\n* `already_assigned` - Assignments that were there already"
+      },
       "BetaTaskStatusEnum": {
         "enum": [
           "draft",
@@ -41790,6 +41897,151 @@
         ],
         "type": "string",
         "description": "* `draft` - Draft\n* `published` - Published\n* `closed` - Closed\n* `archived` - Archived"
+      },
+      "BetaTasksAssignRequest": {
+        "type": "object",
+        "description": "Either a list or everything, never both and never neither.",
+        "properties": {
+          "app": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "tasks": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The tasks to assign, at most 500.",
+            "maxItems": 500
+          },
+          "all_published": {
+            "type": "boolean",
+            "description": "Every published task of the app instead of a list."
+          },
+          "testers": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The testers who get them, at most 500.",
+            "maxItems": 500
+          },
+          "all_testers": {
+            "type": "boolean",
+            "description": "Everyone who tests, each in their own program. People who join later get the tasks too."
+          }
+        },
+        "required": [
+          "app"
+        ]
+      },
+      "BetaTasksAssignResult": {
+        "type": "object",
+        "properties": {
+          "assigned": {
+            "type": "integer",
+            "description": "Assignments that were made."
+          },
+          "skipped": {
+            "type": "integer"
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BetaTasksSkipped"
+            }
+          },
+          "email_problem": {
+            "type": "string",
+            "description": "Why testers got no email. Empty when nothing went wrong."
+          },
+          "tasks": {
+            "type": "integer",
+            "description": "Tasks that could be assigned."
+          }
+        },
+        "required": [
+          "assigned",
+          "email_problem",
+          "reasons",
+          "skipped",
+          "tasks"
+        ]
+      },
+      "BetaTasksPublishRequest": {
+        "type": "object",
+        "description": "Either a list or everything, never both and never neither.",
+        "properties": {
+          "app": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "tasks": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The tasks to publish, at most 500.",
+            "maxItems": 500
+          },
+          "all_drafts": {
+            "type": "boolean",
+            "description": "Every draft of the app instead of a list."
+          }
+        },
+        "required": [
+          "app"
+        ]
+      },
+      "BetaTasksPublishResult": {
+        "type": "object",
+        "properties": {
+          "assigned": {
+            "type": "integer",
+            "description": "Assignments that were made."
+          },
+          "skipped": {
+            "type": "integer"
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BetaTasksSkipped"
+            }
+          },
+          "email_problem": {
+            "type": "string",
+            "description": "Why testers got no email. Empty when nothing went wrong."
+          },
+          "published": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "assigned",
+          "email_problem",
+          "published",
+          "reasons",
+          "skipped"
+        ]
+      },
+      "BetaTasksSkipped": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/BetaTaskSkippedEnum"
+          },
+          "count": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "code",
+          "count"
+        ]
       },
       "BetaTester": {
         "type": "object",
@@ -50886,6 +51138,10 @@
           },
           "is_required": {
             "type": "boolean"
+          },
+          "for_all_testers": {
+            "type": "boolean",
+            "description": "Everyone who tests gets this task once it is published, also people who join later."
           },
           "sort_order": {
             "type": "integer",
