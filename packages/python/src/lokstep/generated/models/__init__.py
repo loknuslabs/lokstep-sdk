@@ -205,6 +205,12 @@ from .home_attention import HomeAttention
 from .home_attention_kind_enum import HomeAttentionKindEnum
 from .home_release import HomeRelease
 from .home_releases import HomeReleases
+from .installer_pair import InstallerPair
+from .installer_release_request_request import InstallerReleaseRequestRequest
+from .installer_release_response import InstallerReleaseResponse
+from .installer_version import InstallerVersion
+from .installer_versions_request_request import InstallerVersionsRequestRequest
+from .installer_versions_response import InstallerVersionsResponse
 from .key_enum import KeyEnum
 from .kind_enum import KindEnum
 from .license_activation import LicenseActivation
@@ -822,6 +828,12 @@ __all__ = (
     "HomeAttentionKindEnum",
     "HomeRelease",
     "HomeReleases",
+    "InstallerPair",
+    "InstallerReleaseRequestRequest",
+    "InstallerReleaseResponse",
+    "InstallerVersion",
+    "InstallerVersionsRequestRequest",
+    "InstallerVersionsResponse",
     "KeyEnum",
     "KindEnum",
     "LicenseActivation",

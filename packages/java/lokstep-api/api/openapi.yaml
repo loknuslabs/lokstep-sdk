@@ -7,7 +7,7 @@ info:
   license:
     name: Proprietary
   title: LokStep API
-  version: 1.13.0
+  version: 1.14.0
 servers:
 - url: /
 paths:
@@ -4988,6 +4988,82 @@ paths:
       security:
       - {}
       summary: Validate a license for a running build
+      tags:
+      - Runtime
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /api/v1/runtime/license/versions/:
+    post:
+      description: "For install and update scripts, before the app runs. Uses none\
+        \ of the key's machines. Lists up to 50 container versions of the server and\
+        \ of the client, newest first, on the channels the key opens, and the pairs\
+        \ that the publisher recorded as working together. A key that doesn't work,\
+        \ for whatever reason, or belongs to another app answers 400 `LICENSE_INVALID`.\
+        \ Counts toward the license check limit."
+      operationId: v1_runtime_license_versions_create
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InstallerVersionsRequestRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/InstallerVersionsRequestRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/InstallerVersionsRequestRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InstallerVersionsResponse"
+          description: ""
+        "400":
+          description: "`{error: LICENSE_INVALID}` or `{error: validation_error, details}`"
+      security:
+      - {}
+      summary: Check a license key and list the versions it may use
+      tags:
+      - Runtime
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /api/v1/runtime/license/release/:
+    post:
+      description: "For uninstall scripts, once the app has stopped and its data is\
+        \ about to be deleted. The key can then be used on another machine. Repeating\
+        \ it is fine: `released` is then 0. A machine that an administrator deactivated\
+        \ answers 403 `LICENSE_REVOKED` and stays that way. Limited per key and day."
+      operationId: v1_runtime_license_release_create
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InstallerReleaseRequestRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/InstallerReleaseRequestRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/InstallerReleaseRequestRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InstallerReleaseResponse"
+          description: ""
+        "400":
+          description: "`{error: LICENSE_INVALID}` or `{error: validation_error, details}`"
+        "403":
+          description: "`{error: LICENSE_REVOKED}`"
+      security:
+      - {}
+      summary: Give a machine's place back
       tags:
       - Runtime
       x-content-type: application/json
@@ -38115,6 +38191,156 @@ components:
       - beta
       - dev
       - stable
+      type: object
+    InstallerPair:
+      example:
+        server: server
+        client: client
+      properties:
+        server:
+          type: string
+        client:
+          type: string
+      required:
+      - client
+      - server
+      type: object
+    InstallerReleaseRequestRequest:
+      example:
+        license_key: license_key
+        app: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        installation_id: installation_id
+      properties:
+        license_key:
+          maxLength: 64
+          minLength: 1
+          type: string
+        app:
+          format: uuid
+          type: string
+        installation_id:
+          maxLength: 64
+          minLength: 1
+          pattern: "^[A-Za-z0-9-]{1,64}$"
+          type: string
+      required:
+      - app
+      - installation_id
+      - license_key
+      type: object
+    InstallerReleaseResponse:
+      example:
+        released: 0
+      properties:
+        released:
+          type: integer
+      required:
+      - released
+      type: object
+    InstallerVersion:
+      example:
+        version: version
+        channel: channel
+        released_at: 2000-01-23T04:56:07.000+00:00
+        image_digest: image_digest
+      properties:
+        version:
+          type: string
+        channel:
+          type: string
+        released_at:
+          format: date-time
+          type: string
+        image_digest:
+          description: Digest for every architecture together. Empty when unknown.
+          type: string
+      required:
+      - channel
+      - image_digest
+      - released_at
+      - version
+      type: object
+    InstallerVersionsRequestRequest:
+      example:
+        license_key: license_key
+        app: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        images:
+        - images
+        - images
+        - images
+        - images
+        - images
+      properties:
+        license_key:
+          maxLength: 64
+          minLength: 1
+          type: string
+        app:
+          format: uuid
+          type: string
+        images:
+          description: "Only versions published as one of these images, such as `ghcr.io/maker/app`.\
+            \ Without it, all."
+          items:
+            maxLength: 255
+            minLength: 1
+            type: string
+          maxItems: 10
+          type: array
+      required:
+      - app
+      - license_key
+      type: object
+    InstallerVersionsResponse:
+      example:
+        channels:
+        - channels
+        - channels
+        server:
+        - version: version
+          channel: channel
+          released_at: 2000-01-23T04:56:07.000+00:00
+          image_digest: image_digest
+        - version: version
+          channel: channel
+          released_at: 2000-01-23T04:56:07.000+00:00
+          image_digest: image_digest
+        client:
+        - version: version
+          channel: channel
+          released_at: 2000-01-23T04:56:07.000+00:00
+          image_digest: image_digest
+        - version: version
+          channel: channel
+          released_at: 2000-01-23T04:56:07.000+00:00
+          image_digest: image_digest
+        pairs:
+        - server: server
+          client: client
+        - server: server
+          client: client
+      properties:
+        channels:
+          items:
+            type: string
+          type: array
+        server:
+          items:
+            $ref: "#/components/schemas/InstallerVersion"
+          type: array
+        client:
+          items:
+            $ref: "#/components/schemas/InstallerVersion"
+          type: array
+        pairs:
+          items:
+            $ref: "#/components/schemas/InstallerPair"
+          type: array
+      required:
+      - channels
+      - client
+      - pairs
+      - server
       type: object
     KeyEnum:
       description: |-

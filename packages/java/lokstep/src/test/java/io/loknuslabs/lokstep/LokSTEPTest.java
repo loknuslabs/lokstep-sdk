@@ -82,7 +82,7 @@ class LokSTEPTest {
       RecordedRequest request = server.takeRequest();
       assertNull(request.getHeader("Authorization"));
       assertTrue(request.getPath().contains("app=" + APP_ID));
-      assertEquals("lokstep-sdk-java/1.6.0", request.getHeader("User-Agent"));
+      assertEquals("lokstep-sdk-java/1.7.0", request.getHeader("User-Agent"));
     }
   }
 
