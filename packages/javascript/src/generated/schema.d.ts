@@ -1921,6 +1921,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/runtime/license/versions/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Check a license key and list the versions it may use
+         * @description For install and update scripts, before the app runs. Uses none of the key's machines. Lists up to 50 container versions of the server and of the client, newest first, on the channels the key opens, and the pairs that the publisher recorded as working together. A key that doesn't work, for whatever reason, or belongs to another app answers 400 `LICENSE_INVALID`. Counts toward the license check limit.
+         */
+        post: operations["v1_runtime_license_versions_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/runtime/license/release/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Give a machine's place back
+         * @description For uninstall scripts, once the app has stopped and its data is about to be deleted. The key can then be used on another machine. Repeating it is fine: `released` is then 0. A machine that an administrator deactivated answers 403 `LICENSE_REVOKED` and stays that way. Limited per key and day.
+         */
+        post: operations["v1_runtime_license_release_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/apps/{app_id}/license-validation-events/": {
         parameters: {
             query?: never;
@@ -12718,6 +12758,40 @@ export interface components {
             beta: components["schemas"]["HomeRelease"] | null;
             stable: components["schemas"]["HomeRelease"] | null;
         };
+        InstallerPair: {
+            server: string;
+            client: string;
+        };
+        InstallerReleaseRequestRequest: {
+            license_key: string;
+            /** Format: uuid */
+            app: string;
+            installation_id: string;
+        };
+        InstallerReleaseResponse: {
+            released: number;
+        };
+        InstallerVersion: {
+            version: string;
+            channel: string;
+            /** Format: date-time */
+            released_at: string;
+            /** @description Digest for every architecture together. Empty when unknown. */
+            image_digest: string;
+        };
+        InstallerVersionsRequestRequest: {
+            license_key: string;
+            /** Format: uuid */
+            app: string;
+            /** @description Only versions published as one of these images, such as `ghcr.io/maker/app`. Without it, all. */
+            images?: string[];
+        };
+        InstallerVersionsResponse: {
+            channels: string[];
+            server: components["schemas"]["InstallerVersion"][];
+            client: components["schemas"]["InstallerVersion"][];
+            pairs: components["schemas"]["InstallerPair"][];
+        };
         /**
          * @description * `licensing` - Licensing
          *     * `builds` - Build Tracking
@@ -20412,6 +20486,77 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["RuntimeLicenseEnvelope"];
                 };
+            };
+        };
+    };
+    v1_runtime_license_versions_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InstallerVersionsRequestRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["InstallerVersionsRequestRequest"];
+                "multipart/form-data": components["schemas"]["InstallerVersionsRequestRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InstallerVersionsResponse"];
+                };
+            };
+            /** @description `{error: LICENSE_INVALID}` or `{error: validation_error, details}` */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    v1_runtime_license_release_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InstallerReleaseRequestRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["InstallerReleaseRequestRequest"];
+                "multipart/form-data": components["schemas"]["InstallerReleaseRequestRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InstallerReleaseResponse"];
+                };
+            };
+            /** @description `{error: LICENSE_INVALID}` or `{error: validation_error, details}` */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `{error: LICENSE_REVOKED}` */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

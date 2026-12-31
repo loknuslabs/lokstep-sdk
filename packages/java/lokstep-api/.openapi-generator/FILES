@@ -282,6 +282,12 @@ src/main/java/io/loknuslabs/lokstep/generated/model/HomeAttention.java
 src/main/java/io/loknuslabs/lokstep/generated/model/HomeAttentionKindEnum.java
 src/main/java/io/loknuslabs/lokstep/generated/model/HomeRelease.java
 src/main/java/io/loknuslabs/lokstep/generated/model/HomeReleases.java
+src/main/java/io/loknuslabs/lokstep/generated/model/InstallerPair.java
+src/main/java/io/loknuslabs/lokstep/generated/model/InstallerReleaseRequestRequest.java
+src/main/java/io/loknuslabs/lokstep/generated/model/InstallerReleaseResponse.java
+src/main/java/io/loknuslabs/lokstep/generated/model/InstallerVersion.java
+src/main/java/io/loknuslabs/lokstep/generated/model/InstallerVersionsRequestRequest.java
+src/main/java/io/loknuslabs/lokstep/generated/model/InstallerVersionsResponse.java
 src/main/java/io/loknuslabs/lokstep/generated/model/KeyEnum.java
 src/main/java/io/loknuslabs/lokstep/generated/model/KindEnum.java
 src/main/java/io/loknuslabs/lokstep/generated/model/LicenseActivation.java

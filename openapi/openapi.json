@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "LokStep API",
-    "version": "1.13.0",
+    "version": "1.14.0",
     "contact": {
       "name": "Loknus Labs LLC",
       "email": "support@lokstep.net",
@@ -6224,6 +6224,105 @@
               }
             },
             "description": "Signed `valid: false`"
+          }
+        }
+      }
+    },
+    "/api/v1/runtime/license/versions/": {
+      "post": {
+        "operationId": "v1_runtime_license_versions_create",
+        "description": "For install and update scripts, before the app runs. Uses none of the key's machines. Lists up to 50 container versions of the server and of the client, newest first, on the channels the key opens, and the pairs that the publisher recorded as working together. A key that doesn't work, for whatever reason, or belongs to another app answers 400 `LICENSE_INVALID`. Counts toward the license check limit.",
+        "summary": "Check a license key and list the versions it may use",
+        "tags": [
+          "Runtime"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InstallerVersionsRequestRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/InstallerVersionsRequestRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/InstallerVersionsRequestRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {}
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InstallerVersionsResponse"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "description": "`{error: LICENSE_INVALID}` or `{error: validation_error, details}`"
+          }
+        }
+      }
+    },
+    "/api/v1/runtime/license/release/": {
+      "post": {
+        "operationId": "v1_runtime_license_release_create",
+        "description": "For uninstall scripts, once the app has stopped and its data is about to be deleted. The key can then be used on another machine. Repeating it is fine: `released` is then 0. A machine that an administrator deactivated answers 403 `LICENSE_REVOKED` and stays that way. Limited per key and day.",
+        "summary": "Give a machine's place back",
+        "tags": [
+          "Runtime"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InstallerReleaseRequestRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/InstallerReleaseRequestRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/InstallerReleaseRequestRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {}
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InstallerReleaseResponse"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "description": "`{error: LICENSE_INVALID}` or `{error: validation_error, details}`"
+          },
+          "403": {
+            "description": "`{error: LICENSE_REVOKED}`"
           }
         }
       }
@@ -38897,35 +38996,6 @@
       }
     },
     "/api/auth/api-keys": {
-      "get": {
-        "operationId": "auth_api_keys_retrieve",
-        "summary": "List API keys for the authenticated user",
-        "tags": [
-          "API Keys"
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiKeyListResponse"
-                }
-              }
-            },
-            "description": ""
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": ""
-          }
-        }
-      },
       "post": {
         "operationId": "auth_api_keys_create",
         "summary": "Create an API key",
@@ -38967,6 +39037,35 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "get": {
+        "operationId": "auth_api_keys_retrieve",
+        "summary": "List API keys for the authenticated user",
+        "tags": [
+          "API Keys"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiKeyListResponse"
                 }
               }
             },
@@ -45782,6 +45881,145 @@
           "beta",
           "dev",
           "stable"
+        ]
+      },
+      "InstallerPair": {
+        "type": "object",
+        "properties": {
+          "server": {
+            "type": "string"
+          },
+          "client": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "client",
+          "server"
+        ]
+      },
+      "InstallerReleaseRequestRequest": {
+        "type": "object",
+        "properties": {
+          "license_key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "app": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "installation_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[A-Za-z0-9-]{1,64}$"
+          }
+        },
+        "required": [
+          "app",
+          "installation_id",
+          "license_key"
+        ]
+      },
+      "InstallerReleaseResponse": {
+        "type": "object",
+        "properties": {
+          "released": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "released"
+        ]
+      },
+      "InstallerVersion": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "string"
+          },
+          "channel": {
+            "type": "string"
+          },
+          "released_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "image_digest": {
+            "type": "string",
+            "description": "Digest for every architecture together. Empty when unknown."
+          }
+        },
+        "required": [
+          "channel",
+          "image_digest",
+          "released_at",
+          "version"
+        ]
+      },
+      "InstallerVersionsRequestRequest": {
+        "type": "object",
+        "properties": {
+          "license_key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "app": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255
+            },
+            "description": "Only versions published as one of these images, such as `ghcr.io/maker/app`. Without it, all.",
+            "maxItems": 10
+          }
+        },
+        "required": [
+          "app",
+          "license_key"
+        ]
+      },
+      "InstallerVersionsResponse": {
+        "type": "object",
+        "properties": {
+          "channels": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "server": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InstallerVersion"
+            }
+          },
+          "client": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InstallerVersion"
+            }
+          },
+          "pairs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InstallerPair"
+            }
+          }
+        },
+        "required": [
+          "channels",
+          "client",
+          "pairs",
+          "server"
         ]
       },
       "KeyEnum": {

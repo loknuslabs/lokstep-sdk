@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.7.0
+
+- Regenerated from LokSTEP API 1.14.0, which adds two calls for install and update scripts. Neither needs a sign-in:
+  - `v1RuntimeLicenseVersionsCreate` checks a license key and lists the server and client versions it opens. It uses none of the key's machines.
+  - `v1RuntimeLicenseReleaseCreate` gives an installation's machine back.
+- Existing calls stay the same.
+
 ## 1.6.0
 
 - New `categories(page)` and `listByCategory(category, page)` on `publicApi().blog()` and `publicApi().faq()`, so your site can group posts and questions. Needs LokSTEP API 1.13.0.
